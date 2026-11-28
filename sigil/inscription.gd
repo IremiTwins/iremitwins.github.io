@@ -222,7 +222,7 @@ func _remove_piece(kind: String, value = null, index := -1) -> void:
 
 ## Pieces mode, right click on the circle: takes out the piece under the mouse.
 func _remove_mark_at(p: Vector2) -> void:
-	var i := _mark_near(p)
+	var i := InkReader.nearest_mark(_marks, p)
 	if i < 0:
 		_status = "Nothing to take out there. Right-click right on a piece."
 		queue_redraw()
@@ -551,36 +551,9 @@ func _add_mark(mark: Dictionary) -> void:
 	_status = SealPieces.ink_note(_reading["roles"][mark["id"]], mark, _reading["recipe"])
 
 
-## The mark nearest to `p` (canvas units) if one is close enough, else -1.
-func _mark_near(p: Vector2) -> int:
-	var best := -1
-	var best_distance := 14.0
-	for i in _marks.size():
-		var mark: Dictionary = _marks[i]
-		var d := INF
-		match mark["k"]:
-			"loop":
-				d = absf(p.distance_to(mark["c"]) - mark["r"])
-			"glyph":
-				d = maxf(0.0, p.distance_to(mark["c"]) - mark["s"] / 2.0)
-			"dot":
-				d = maxf(0.0, p.distance_to(mark["c"]) - 4.0)
-			"token":
-				d = maxf(0.0, p.distance_to(mark["c"]) - SealArt.TOKEN_SIZE / 2.0)
-			"line":
-				d = Geometry2D.get_closest_point_to_segment(p, mark["a"], mark["b"]).distance_to(p)
-			"smudge":
-				for q in mark["pts"]:
-					d = minf(d, p.distance_to(q))
-		if d < best_distance:
-			best_distance = d
-			best = i
-	return best
-
-
 ## Erases the mark nearest to `p` (canvas units), if one is close enough.
 func _erase_at(p: Vector2) -> void:
-	var best := _mark_near(p)
+	var best := InkReader.nearest_mark(_marks, p)
 	if best < 0:
 		_status = "Nothing to erase there. Right-click right on a mark."
 		queue_redraw()
@@ -638,30 +611,7 @@ func _draw() -> void:
 	var right := origin + Vector2(side + GAP, 0)
 	SealMap.draw(self, _font, Rect2(right, Vector2(RIGHT_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())
 	BoardColumns.draw_behaviours(self, right + Vector2(0, BEHAVIOURS_TOP))
-	_draw_reading(layout + Vector2(0, maxf(side, 500.0) + 34.0), full_width)
-
-
-## Under everything: what the seal will do, in words, its cost, and what is still missing.
-func _draw_reading(at: Vector2, width: float) -> void:
-	var recipe = _reading["recipe"]
-	var y := 0.0
-	if Seal.is_complete(recipe):
-		var text := Seal.describe(recipe)
-		_para(at, text, 16, INK, width, 3)
-		y += _font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, 16, 3).y + 4.0
-		var cost := Seal.cost(recipe, _recipes(), _slot)
-		var affordable: bool = _book.unlimited or cost <= _book.mana_max
-		var holding := "unlimited mana" if _book.unlimited else "you can hold %d; press = for more" % int(_book.mana_max)
-		_text(at + Vector2(0, y), "Costs %d mana (%s)." % [cost, holding], 13, GOOD if affordable else BAD, width)
-		y += 19.0
-	else:
-		_text(at, "This seal does nothing yet.", 16, MUTED)
-		y += 21.0
-	for line in _reading["notes"].slice(0, 2):
-		_text(at + Vector2(0, y), "- " + line, 13, WARN, width)
-		y += 18.0
-	if _status != "":
-		_para(at + Vector2(0, y), _status, 13, MUTED, width, 2)
+	BoardColumns.draw_reading(self, layout + Vector2(0, maxf(side, 500.0) + 34.0), full_width)
 
 
 ## One line of text. With a width, text that would not fit is noted in `clipped`

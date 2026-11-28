@@ -208,6 +208,34 @@ static func with_id(mark: Dictionary) -> Dictionary:
 	return mark
 
 
+## The index of the mark in `marks` nearest to `p` (canvas units), if one is within
+## `reach`; else -1. (The board's right click erases it.)
+static func nearest_mark(marks: Array, p: Vector2, reach := 14.0) -> int:
+	var best := -1
+	var best_distance := reach
+	for i in marks.size():
+		var mark: Dictionary = marks[i]
+		var d := INF
+		match mark["k"]:
+			"loop":
+				d = absf(p.distance_to(mark["c"]) - mark["r"])
+			"glyph":
+				d = maxf(0.0, p.distance_to(mark["c"]) - mark["s"] / 2.0)
+			"dot":
+				d = maxf(0.0, p.distance_to(mark["c"]) - 4.0)
+			"token":
+				d = maxf(0.0, p.distance_to(mark["c"]) - SealArt.TOKEN_SIZE / 2.0)
+			"line":
+				d = Geometry2D.get_closest_point_to_segment(p, mark["a"], mark["b"]).distance_to(p)
+			"smudge":
+				for q in mark["pts"]:
+					d = minf(d, p.distance_to(q))
+		if d < best_distance:
+			best_distance = d
+			best = i
+	return best
+
+
 ## A chained seal: slot number `slot` (counting from 0) stamped at `at`.
 static func token(slot: int, at: Vector2) -> Dictionary:
 	return with_id({"k": "token", "slot": slot, "c": at})

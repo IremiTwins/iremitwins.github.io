@@ -1,6 +1,7 @@
 class_name BoardColumns
 extends RefCounted
-## The board's two side columns, split out of sigil/inscription.gd: left, the six essences
+## The board's two side columns and the reading under it, split out of sigil/inscription.gd:
+## left, the six essences
 ## (and what this seal is made of, and the blends found); right, under the map, the six
 ## behaviours as examples (ink) or as pieces to click (pieces), then the stamp row
 ## (sigil/stamp_row.gd). The board calls these with itself as `board`: they read its
@@ -125,3 +126,26 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 		board._text(at + Vector2(46, y + 29), (PIECES[i][2] if board._mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", board.SMALL, board.MUTED if known else board.LOCKED, room)
 		y += 36.0
 	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book)
+
+
+## Under everything: what the seal will do, in words, its cost, and what is still missing.
+static func draw_reading(board: Control, at: Vector2, width: float) -> void:
+	var recipe = board._reading["recipe"]
+	var y := 0.0
+	if Seal.is_complete(recipe):
+		var text := Seal.describe(recipe)
+		board._para(at, text, 16, board.INK, width, 3)
+		y += board._font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, 16, 3).y + 4.0
+		var cost = Seal.cost(recipe, board._recipes(), board._slot)
+		var affordable: bool = board._book.unlimited or cost <= board._book.mana_max
+		var holding = "unlimited mana" if board._book.unlimited else "you can hold %d; press = for more" % int(board._book.mana_max)
+		board._text(at + Vector2(0, y), "Costs %d mana (%s)." % [cost, holding], 13, board.GOOD if affordable else board.BAD, width)
+		y += 19.0
+	else:
+		board._text(at, "This seal does nothing yet.", 16, board.MUTED)
+		y += 21.0
+	for line in board._reading["notes"].slice(0, 2):
+		board._text(at + Vector2(0, y), "- " + line, 13, board.WARN, width)
+		y += 18.0
+	if board._status != "":
+		board._para(at + Vector2(0, y), board._status, 13, board.MUTED, width, 2)

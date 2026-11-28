@@ -279,7 +279,7 @@ seal, two essences blend instead.
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
-| `sigil/board_columns.gd` | The board's side columns: the essences on the left, the six behaviours (examples in ink mode, pieces to click in pieces mode) on the right, and their boxes. |
+| `sigil/board_columns.gd` | The board's side columns: the essences on the left, the six behaviours (examples in ink mode, pieces to click in pieces mode) on the right, their boxes, and the reading under the board (what the seal will do, its cost, notes). |
 | `sigil/stamp_row.gd` | The board's row of stamp buttons (one per `Seal.TRAITS` entry, narrowing to fit) and the line beneath it. |
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
