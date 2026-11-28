@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` A behaviour stamp: Pull. Creatures in reach are drawn in toward the middle just before the burst goes off, so one burst catches a crowd. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
 - `health` Health run (run 25): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
 - `ui` Cards between waves: the small line under each title ("a new word for your seals") is about 8 px at 960x540, and a boon card has none, so the three cards look uneven; give every card the same two lines at 13 px or more.
 - `looks` The mage, first slice: a glow on the casting hand in the essence's colour while casting (later slices: a short trail on dodge, cast poses by essence, cloth shading).
@@ -72,7 +71,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
-- `content` More behaviour marks (Nika asked for non-elemental ones): candidates are return, pull-together, grow-over-distance (delay done in run 14, split-on-kill as Shatter in run 19). The stamp row narrows by itself (`sigil/stamp_row.gd`); past eight buttons the names will not fit, so plan a second row before the ninth. One per run, each with a lesson line and a test.
+- `content` More behaviour marks (Nika asked for non-elemental ones): candidates are return (a bolt comes back to the mage, bursting again on the way), grow-over-distance (a bolt's burst is bigger the further it flew) (delay run 14, shatter run 19, pull run 24). The stamp buttons are two rows of four (`sigil/stamp_row.gd`); a ninth makes rows of five, which still fit names up to about 7 letters at 13 px; check with `tests/test_pull.gd`. One per run, each with a lesson line and a test.
 - `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `content` Dual cast (Kiger): hold two slots and release both.
 - `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
@@ -99,6 +98,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 24: `content` Pull, the eighth stamp. Just before it goes off, creatures within `pull_reach` (2.5 times its reach) are dragged in to the middle (`pull_force`), a ring closing in, and it goes off `pull_delay` (0.35 s) later. New rune `pull` (cost 2); a chain-only seal does not pull. Scroll, picture (arrows in to a dot), example "Whirlpool". The stamp buttons became two rows of four, picture beside name (13 px); the reading under the board moved down to make room (`reading_top()` in `sigil/inscription.gd`). Test `tests/test_pull.gd`; full tests and fuzz clean.
 - Run 23: `looks` Shatter's look. A shattered kill throws shards in the essence's colour and a short crack of light where it fell, just before its smaller burst (`spells/shards.gd`, constants `COUNT`, `SPEED`, `LIFE`, `FLASH`, `SHARD`). `loop/shot.sh` gains `castat=<s>:<example>[:<n>]` (what a bolt seal does where it lands, on the n-th nearest creature). In pictures the shards are hard to tell from lightning's own glints (pale yellow on a pale scene); listed for Nika's judgment. Test: `tests/test_shatter.gd` checks the shards appear.
 - Run 22: `ui` Wave HUD readable. The Health, Mana and Surge labels and the wave counter top right sit on small dark rounded backings (`backed_text`, `label_rect`, `LABEL_PAD`, `BANNER_SIZE` in `ui/hud.gd`); the surge bar moved up 3 px so its label's backing stays on screen. (Also the Next item on the Mana and Surge labels.) Test: `tests/test_hud.gd` 27 to 29.
 - Run 21: `looks` Title screen: grass within `CLEAR_NEAR` (3.2 m) of the title camera is hidden while the menu is up (`Title.clear_near`, shrinks those multimesh copies to nothing; picking a mode reloads the level, so play is unchanged). The blade at the bottom right is gone and the mage stands on clear ground. 2.2 m was tried first and missed the blade (it stood 2.8 m off). Headless, multimesh copies keep no positions, so the picture is the check. Draw calls 813.
