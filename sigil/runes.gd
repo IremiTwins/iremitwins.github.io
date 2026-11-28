@@ -75,6 +75,8 @@ const R := {
 	"push": {"out": "Effect", "ins": ["Ent"], "c": 2, "l": "Push", "slots": [""]},
 	# Do the first input; any creature it fells within a moment sets off the second where it fell.
 	"shatter": {"out": "Effect", "ins": ["Effect", "Effect"], "c": 2, "l": "Shatter", "bind": {1: "land"}, "slots": ["doing", "where each one it fells falls"]},
+	# Draw the creatures around where the input will happen in toward it, then do it.
+	"pull": {"out": "Effect", "ins": ["Effect"], "c": 2, "l": "Pull", "slots": ["then"]},
 	# Hold the input back a beat (spell_caster's wait_delay), then do it.
 	"wait": {"out": "Effect", "ins": ["Effect"], "c": 1, "l": "Wait", "slots": ["then"]},
 	"both": {"out": "Effect", "ins": ["Effect", "Effect"], "c": 0, "l": "Both", "slots": ["", "and"]},

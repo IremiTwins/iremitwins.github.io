@@ -87,7 +87,7 @@ func _initialize() -> void:
 	var font := ThemeDB.fallback_font
 	for i in Seal.TRAITS.size():
 		var title: String = Seal.TRAITS[Seal.TRAITS.keys()[i]]["title"]
-		check("'%s' fits on its button" % title, font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, StampRow.TITLE_SIZE).x < StampRow.box(Vector2.ZERO, i, 400.0).size.x - 6.0)
+		check("'%s' fits on its button" % title, font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, StampRow.TITLE_SIZE).x < StampRow.box(Vector2.ZERO, i, 400.0).size.x - 36.0)
 
 	scene.queue_free()
 	await frames(5)

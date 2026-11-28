@@ -30,6 +30,9 @@ const SHARDS := preload("res://spells/shards.gd")
 @export var curse_range := 4.0       ## how near its point a creature must be for a curse to stick
 @export var wait_delay := 0.8        ## seconds a Delay mark holds the spell back (a fuse burns down meanwhile)
 @export var shatter_window := 1.0    ## seconds after a Shatter spell in which a creature falling counts as its kill
+@export var pull_reach := 2.5        ## a Pull drags in creatures within this many times the burst's reach
+@export var pull_force := 7.0        ## how hard a Pull drags them in
+@export var pull_delay := 0.35       ## seconds between the pull and the spell going off
 
 ## The mage. Set by the player script.
 var caster: Node3D
@@ -120,6 +123,24 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			for victim in _in_reach(kids[0], env):
 				_watch_fall(victim, kids[1], env)
 			_run(kids[0], env, 0.0)
+		"pull":
+			# Everything near where it will go off is dragged in toward the middle, then it goes off.
+			var infuse: Variant = Runes.find(kids[0], "infuse")
+			var area: Variant = _value(infuse["k"][1], env) if infuse != null else null
+			if area != null:
+				var reach: float = area["r"] * pull_reach + 1.0
+				for creature in get_tree().get_nodes_in_group("creature"):
+					var offset: Vector3 = area["pos"] - creature.global_position
+					offset.y = 0.0
+					if creature != caster and creature.has_method("apply_push") and offset.length() < reach and offset.length() > 0.3:
+						creature.apply_push(offset.normalized() * pull_force * clampf(offset.length() / reach + 0.4, 0.4, 1.0) + Vector3.UP * 1.5)
+				var ring := FUSE.new()
+				ring.time = pull_delay
+				ring.radius = reach
+				ring.color = Seal.COLORS["stamp"]
+				var floor_point = Elements.ground_below(caster, area["pos"])
+				Elements.place(_world(), ring, floor_point if floor_point != null else area["pos"])
+			_run(kids[0], env, pull_delay if area != null else 0.0)
 		"wait":
 			# Held back a beat where it will go off, with a fuse showing where and when.
 			var held := env if env.has("held") else _with(env, "held", caster.global_position)

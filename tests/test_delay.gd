@@ -68,12 +68,12 @@ func _initialize() -> void:
 
 	# The board: six buttons across the right column, every name whole.
 	var right := Vector2(100, 0)
-	var last := StampRow.box(right, Seal.TRAITS.size() - 1, 400.0)
-	check("the stamp row ends at the column's edge", absf(last.end.x - (right.x + 400.0)) < 0.5, str(last))
+	var last := StampRow.box(right, ceili(Seal.TRAITS.size() / float(StampRow.ROWS)) - 1, 400.0)
+	check("the first row of stamps ends at the column's edge", absf(last.end.x - (right.x + 400.0)) < 0.5, str(last))
 	var font := ThemeDB.fallback_font
 	for i in Seal.TRAITS.size():
 		var title: String = Seal.TRAITS[Seal.TRAITS.keys()[i]]["title"]
-		check("'%s' fits on its button" % title, font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, StampRow.TITLE_SIZE).x < StampRow.box(right, i, 400.0).size.x - 6.0)
+		check("'%s' fits on its button" % title, font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, StampRow.TITLE_SIZE).x < StampRow.box(right, i, 400.0).size.x - 36.0)
 		if i > 0:
 			check("buttons %d and %d do not overlap" % [i - 1, i], not StampRow.box(right, i - 1, 400.0).intersects(StampRow.box(right, i, 400.0)))
 

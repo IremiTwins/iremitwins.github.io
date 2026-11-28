@@ -402,6 +402,12 @@ func _recipes() -> Array:
 # --- Where things are on screen ------------------------------------------------
 
 ## Side length of the square drawing area, in screen units.
+## How far below the top of the layout the reading starts: under the board, and under
+## the stamp buttons and their line in the right column.
+func reading_top() -> float:
+	return maxf(maxf(_board_side(), 500.0) + 34.0, BEHAVIOURS_TOP + StampRow.beneath(Vector2.ZERO).y + 13.0 * 2.6 + 12.0)
+
+
 func _board_side() -> float:
 	return clampf(size.y - 250.0, 300.0, 440.0)
 
@@ -611,7 +617,7 @@ func _draw() -> void:
 	var right := origin + Vector2(side + GAP, 0)
 	SealMap.draw(self, _font, Rect2(right, Vector2(RIGHT_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())
 	BoardColumns.draw_behaviours(self, right + Vector2(0, BEHAVIOURS_TOP))
-	BoardColumns.draw_reading(self, layout + Vector2(0, maxf(side, 500.0) + 34.0), full_width)
+	BoardColumns.draw_reading(self, layout + Vector2(0, reading_top()), full_width)
 
 
 ## One line of text. With a width, text that would not fit is noted in `clipped`
