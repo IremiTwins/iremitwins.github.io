@@ -34,6 +34,15 @@ func _initialize() -> void:
 	for key in Burst.FLARES:
 		check("FLARES row %s is an essence with every field" % key, key in Elements.ESSENCES
 			and ["peak", "end", "time", "flicker"].all(func(f): return Burst.FLARES[key].has(f)))
+	var mark_shader: Shader = load("res://spells/fx/ground_mark.gdshader")
+	var patterns := {}
+	for key in Burst.MARKS:
+		var pattern: int = Burst.MARKS[key]["pattern"]
+		patterns[pattern] = true
+		check("MARKS row %s's pattern is drawn by the mark shader" % key, pattern == 0 or mark_shader.code.contains("pattern == %d" % pattern) or (pattern == 3 and mark_shader.code.contains("// Swept")))
+	check("no two essences share a mark pattern", patterns.size() == Burst.MARKS.size())
+	for key in Burst.FLARES:
+		check("FLARES row %s flares and goes out within a second" % key, Burst.FLARES[key]["time"] <= 1.0 and Burst.FLARES[key]["peak"] >= 1.0)
 	var fireball: Shader = load("res://spells/fx/fireball.gdshader")
 	check("the fireball is drawn as colour, not added light, so it stays orange in daylight",
 		fireball.code.contains("blend_mix") and not fireball.code.contains("blend_add"))
@@ -71,7 +80,19 @@ func _initialize() -> void:
 
 	burst("water")
 	await frames(2)
-	check("an essence with no MARKS row leaves no mark", marks().is_empty())
+	check("a water burst leaves wet ground", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 2)
+	if marks().size() == 1:
+		check("...wider than the puddle it lays, so the splash shows past it", (marks()[0].mesh as PlaneMesh).size.x > 3.0 * 2.0)
+	clear_marks()
+
+	burst("wind")
+	await frames(2)
+	check("a wind burst leaves grass swept flat", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 3)
+	clear_marks()
+
+	burst("lightning")
+	await frames(2)
+	check("an essence with no MARKS row leaves no mark", Burst.MARKS.has("lightning") or marks().is_empty())
 	clear_marks()
 
 	burst("rupture")   # fire + frost

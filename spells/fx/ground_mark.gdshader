@@ -3,6 +3,9 @@ shader_type spatial;
 // soft edge, darker or paler than the ground, and a glow in it that dies first.
 //   pattern 0 = scorch: blackened, with embers in it that cool from orange to nothing
 //   pattern 1 = rime:   frost that grows out in crystal streaks, with glints in it
+//   pattern 2 = wet:    darkened soaked ground, splash spots thrown past its edge, and a
+//                       wet sheen that dries first
+//   pattern 3 = swept:  grass and dust laid flat in spiral streaks by a whirlwind
 // `heat` (1 -> 0) fades the glow; `fade` (0 -> 1) fades the whole mark away.
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled, unshaded;
 uniform vec4 tint : source_color = vec4(0.08, 0.06, 0.05, 0.8);
@@ -51,12 +54,33 @@ void fragment() {
 		shine = ember * heat * heat;
 		col = mix(col, glow.rgb * 1.6, clamp(shine, 0.0, 1.0));
 		alpha = max(alpha, shine * body);
-	} else {
+	} else if (pattern == 1) {
 		// Rime: streaks of crystal running outward from the middle, and glints along them.
 		float streak = pow(abs(sin(a * 9.0 + n * 3.0)), 6.0) * smoothstep(0.1, 0.5, d);
 		alpha *= 0.55 + 0.45 * n + streak * 0.5;
 		float glint = step(0.985, hash(floor(p * 40.0) + seed)) * body;
 		shine = clamp(glint + streak * 0.5, 0.0, 1.0) * heat;
+		col = mix(col, glow.rgb, shine);
+	} else if (pattern == 2) {
+		// Wet: a soaked ring round the puddle the water lays (which covers the middle),
+		// darkest towards its edge, with drops spattered past it.
+		alpha *= mix(0.5, 1.0, smoothstep(0.2, edge, d)) * (0.75 + n * 0.5);
+		vec2 cell = floor(p * 9.0 + seed);
+		vec2 in_cell = fract(p * 9.0 + seed) - 0.5;
+		float drop = step(0.8, hash(cell)) * (1.0 - smoothstep(0.12, 0.3, length(in_cell)));
+		float ring_out = smoothstep(edge - 0.05, edge + 0.08, d) * (1.0 - smoothstep(0.85 * grow, 0.98 * grow, d));
+		alpha = max(alpha, drop * ring_out * tint.a * 0.9);
+		// Sheen: pale glossy streaks on the wet, strongest just inside the edge.
+		float gloss = smoothstep(0.55, 0.85, noise(q * 1.7 + 5.0)) + smoothstep(edge - 0.2, edge - 0.05, d) * body * 0.6;
+		shine = clamp(gloss, 0.0, 1.0) * body * heat * 0.55;
+		col = mix(col, glow.rgb, shine);
+		alpha = max(alpha, shine * 0.7);
+	} else {
+		// Swept: spiral streaks of flattened grass, the middle blown clear.
+		float spiral = sin(a * 7.0 + d * 13.0 + n * 2.5 + seed);
+		float streak = pow(abs(spiral), 4.0) * smoothstep(0.08, 0.35, d);
+		alpha = body * tint.a * (0.12 + streak * 0.9) * (0.7 + n * 0.6);
+		shine = streak * body * heat * 0.6;
 		col = mix(col, glow.rgb, shine);
 	}
 	ALBEDO = col;

@@ -33,14 +33,19 @@ const MARK := preload("res://spells/fx/ground_mark.gdshader")
 const FLARES := {
 	"fire": {"peak": 1.8, "end": Color(1.0, 0.22, 0.04), "time": 0.8, "flicker": 0.35},
 	"frost": {"peak": 1.5, "end": Color(0.35, 0.65, 1.0), "time": 0.55, "flicker": 0.0},
+	"water": {"peak": 1.2, "end": Color(0.2, 0.5, 1.0), "time": 0.45, "flicker": 0.0},
+	"wind": {"peak": 1.1, "end": Color(0.6, 1.0, 0.85), "time": 0.5, "flicker": 0.2},
 }
 ## What a burst leaves on the ground, per essence. pattern 0 = scorch with embers, 1 = rime
-## with glints (see spells/fx/ground_mark.gdshader). size = times the burst's reach,
-## glow_time = seconds for the embers or glints to die, linger = seconds before it fades.
+## with glints, 2 = wet ground with splash spots and a sheen, 3 = grass swept flat in a
+## spiral (see spells/fx/ground_mark.gdshader). size = times the burst's reach, glow_time =
+## seconds for the embers, glints or sheen to die, linger = seconds before it fades.
 ## An essence with no row leaves no mark.
 const MARKS := {
 	"fire": {"pattern": 0, "color": Color(0.04, 0.03, 0.025, 1.0), "glow": Color(1.0, 0.4, 0.06), "size": 0.95, "glow_time": 2.5, "linger": 4.0},
 	"frost": {"pattern": 1, "color": Color(0.85, 0.94, 1.0, 0.75), "glow": Color(1.0, 1.0, 1.0), "size": 1.1, "glow_time": 3.0, "linger": 5.0},
+	"water": {"pattern": 2, "color": Color(0.07, 0.09, 0.11, 0.7), "glow": Color(0.75, 0.88, 1.0), "size": 1.7, "glow_time": 2.0, "linger": 4.0},
+	"wind": {"pattern": 3, "color": Color(0.95, 0.97, 0.78, 0.7), "glow": Color(1.0, 1.0, 1.0), "size": 1.25, "glow_time": 0.8, "linger": 3.0},
 }
 const MARK_FADE := 1.5      ## seconds a mark takes to fade out at the end
 const MAX_MARKS := 12       ## marks on the ground at once; the oldest goes when there are more

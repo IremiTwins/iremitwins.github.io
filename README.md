@@ -294,7 +294,7 @@ seal, two essences blend instead.
 | `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
-| `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime; `fx/ground_mark.gdshader`) are one table row each. |
+| `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime, water soaked ground with splashes, wind grass swept in a spiral; `fx/ground_mark.gdshader`) are one table row each. |
 | `player/player.gd` | The mage: moving, the camera, dodging, the timing of a cast and its beats, being hurt. |
 | `player/cast_change.gd` | What a key pressed on a beat does to the spell being cast (more bolts, bigger, an essence, on yourself). |
 | `player/mage_anim.gd` | The mage's animations: which one plays, the casting-while-walking copies, the model's setup. |
@@ -330,7 +330,7 @@ godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text b
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
 godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
-godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire scorch and frost rime marks lie on the ground, outlive the burst, are capped; light flares
+godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire, frost, water and wind marks lie on the ground, outlive the burst, are capped; light flares
 godot --headless --path . -s tests/test_hits.gd     # hits: the flash (and a state's tint coming back), the jolt, the fall into bones that settle and clear
 godot --headless --path . -s tests/test_title.gd    # the title screen: the mage framed on the ground in the right half, HUD hidden, cards and text fit
 godot --headless --path . -s tests/test_settings.gd # settings: opened by click or S, rows fit, keys and mouse change values in range, sound on/off and M are one switch, kept between sessions, old mute note carried over
