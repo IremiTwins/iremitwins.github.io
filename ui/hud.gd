@@ -18,6 +18,8 @@ const OUTLINE_ALPHA := 0.75
 ## the mage's spoken lines, like subtitles). How dark they are, and how much room round the text.
 const BACKING := Color(0.03, 0.04, 0.07, 0.6)
 const BACKING_PAD := Vector2(14.0, 7.0)
+const LABEL_PAD := Vector2(7.0, 3.0)   ## the smaller backing behind a bar's label and the wave counter
+const BANNER_SIZE := 24                ## the wave counter, top right
 const MESSAGE_SIZE := 18
 ## The HUD's labels (mana, health) are this size; slot numbers, surge, the lesson panel's
 ## last line and the key line under the casting ring are one smaller. The site's frame shows
@@ -102,7 +104,7 @@ func _draw() -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.mana / book.mana_max, bar.size.y)), MANA)
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
 	var mana_text := "Mana: unlimited" if book.unlimited else "Mana %d / %d" % [int(book.mana), int(book.mana_max)]
-	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text, LABEL_SIZE, INK)
+	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text, LABEL_SIZE, INK)
 
 	# Spell slots, above the mana bar: each seal as it was drawn.
 	var x := 20.0
@@ -193,13 +195,13 @@ func _draw_health_bars() -> void:
 
 ## The surge bar, under the mana bar, and the big words a good beat earns.
 func _draw_surge(book: Spellbook) -> void:
-	var bar := Rect2(20.0, size.y - 14.0, 240.0, 8.0)
+	var bar := Rect2(20.0, size.y - 17.0, 240.0, 8.0)
 	var full: bool = book.surge >= 1.0
 	var glow := 0.75 + 0.25 * sin(Time.get_ticks_msec() / 130.0) if full else 1.0
 	draw_rect(bar, Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.surge, bar.size.y)), Color(1.0, 0.78, 0.25, glow))
 	draw_rect(bar, Color(1, 1, 1, 0.4), false, 1.0)
-	_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), LABEL_SIZE - 1, Color(1.0, 0.85, 0.4) if full else MUTED)
+	backed_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), LABEL_SIZE - 1, Color(1.0, 0.85, 0.4) if full else MUTED)
 	var pop: Dictionary = _player.beat_pop
 	if pop["time"] > 0.0:
 		# It jumps up a little and fades.
@@ -274,11 +276,11 @@ func _draw_run() -> void:
 	draw_rect(bar, Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _player.health / float(_player.max_health), bar.size.y)), Color(0.85, 0.25, 0.25))
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
-	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], LABEL_SIZE, INK)
+	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], LABEL_SIZE, INK)
 	var waves := get_tree().get_first_node_in_group("waves")
 	if waves != null:
 		var banner: String = waves.banner()
-		_text(Vector2(size.x - _font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x - 24.0, 40.0), banner, 24, INK)
+		backed_text(Vector2(size.x - _font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_SIZE).x - 24.0, 40.0), banner, BANNER_SIZE, INK)
 		# The Bone King's health, across the top.
 		if is_instance_valid(waves.boss) and waves.boss.health_fraction() > 0.0:
 			var long := Rect2(size.x / 2.0 - 230.0, 122.0, 460.0, 16.0)
@@ -320,6 +322,18 @@ func message_rect(message: String) -> Rect2:
 	var width := _font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, MESSAGE_SIZE).x
 	var box_size := Vector2(width, MESSAGE_SIZE * 1.25) + BACKING_PAD * 2.0
 	return Rect2(Vector2((size.x - box_size.x) / 2.0, size.y * 0.72 - MESSAGE_SIZE - BACKING_PAD.y), box_size)
+
+
+## Where the backing of a line of text drawn at `at` (its baseline, left) lies.
+func label_rect(at: Vector2, text: String, font_size: int) -> Rect2:
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return Rect2(at + Vector2(-LABEL_PAD.x, -font_size * 0.95 - LABEL_PAD.y), Vector2(width, font_size * 1.25) + LABEL_PAD * 2.0)
+
+
+## Text on a small dark backing, for words over the bright world (bar labels, the wave counter).
+func backed_text(at: Vector2, text: String, font_size: int, color: Color) -> void:
+	_box(label_rect(at, text, font_size), color.a)
+	_text(at, text, font_size, color)
 
 
 ## A soft dark rounded backing, fading with `alpha`.

@@ -56,6 +56,11 @@ func _initialize() -> void:
 					if tiny.search(lines[n]) != null:
 						offenders.append("%s:%d" % [script_path.get_file(), n + 1])
 			check("no text drawn smaller than 12 px anywhere in the UI", offenders.is_empty(), str(offenders))
+			# Bar labels and the wave counter sit on a backing that holds their words (run 22).
+			var label: Rect2 = hud.label_rect(Vector2(270, 600), "Health 10 / 10", hud.LABEL_SIZE)
+			var words: float = hud._font.get_string_size("Health 10 / 10", HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE).x
+			check("a bar's label sits on a backing wider and taller than its words", label.size.x > words and label.size.y > hud.LABEL_SIZE and label.position.x < 270.0 and label.end.y > 600.0)
+			check("the wave counter has a backing on screen at the top right", Rect2(0, 0, 1280, 720).encloses(hud.label_rect(Vector2(1280 - 24 - 140, 40), "Wave 1 in 3", hud.BANNER_SIZE)))
 			# The lesson panel: every lesson's title, instructions and the keys line fit inside it.
 			var room: float = hud.LESSON_WIDTH - 24.0
 			check("the lesson panel's keys line fits", hud._font.get_string_size(hud.LESSON_KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE - 1).x <= room)
