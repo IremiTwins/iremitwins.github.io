@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` No lesson teaches the stamp row: add a tenth lesson ("Stamp a mark: Delay" or Orbit) so stamps are found without reading the board. Check `tests/test_board_layout.gd` and the "Lesson n of 9" texts.
 - `content` A behaviour stamp: Shatter (split-on-kill): when the spell kills a creature, a smaller copy bursts out of it. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
 - `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
 
@@ -40,6 +39,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
+- `ui` Lessons: while a lesson wants a piece, give that piece (essence row, behaviour row or stamp button) a soft pulsing outline on the board, so "click Delay" points at Delay. (Part of the calmer-lessons item.)
+- `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `ui` The cards' description text and the end-of-run lines are 12 to 13 px over a dark dim; at 960x540 they read small next to the 30 px headline. Raise the card body to 15 and check three long scroll texts still fit.
 - `ui` Wave HUD: "Wave 1 in 3" top right is white text on the bright sky with only an outline; give it the K hint's dark backing (`ui/hud.gd` `_box`).
 - `ui` Wave HUD: the "Health 10 / 10" label beside the red bar is about 8 px in the 960x540 frame; make it 13 px with the backing, or put the numbers inside the bar.
@@ -100,6 +101,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 18: `ui` A tenth lesson, "Stamps: when and where": fire, then click Delay in the stamp row (any stamp passes; a mage who had finished the nine gets it). Also fixed run 16's slip: at 13 px the lesson panel's keys line ran past the panel's edge (live for runs 16 and 17); the panel is 400 wide (`LESSON_WIDTH`) and the line shorter (`LESSON_KEYS`). Tests: `tests/test_hud.gd` checks every lesson's title, instructions and the keys line fit; `tests/test_delay.gd` the stamp lesson; the pieces-mode lesson walk in `tests/test_player.gd` clicks stamps.
 - Run 17: `looks` Lightning and earth bursts. Lightning leaves a burnt scar branching out from the strike, its lines glowing blue-white for a moment (`MARKS` pattern 4); earth leaves churned soil with cracks running out and clods round the rim (pattern 5). Lightning flares bright and jittery, earth a warm dusty glow (`FLARES`). Every essence now has a mark and a flare. Draw calls 813. Test: `tests/test_bursts.gd` 34 to 44.
 - Run 16: `ui` Smallest text raised. Nothing in the UI is drawn below 12 px in the 1280x720 canvas (9 px in the site's frame; was 8): HUD labels 14 (`LABEL_SIZE` in `ui/hud.gd`), slot numbers, surge, the lesson panel's last line and the ring's key line 13; the board's small text 13 (`SMALL` in `sigil/inscription.gd`), found blends 12, map labels 12; the cards' scroll line 14. The board still fits with no text cut off. (Also the Next item on the lesson panel's 11 px line.) Test: `tests/test_hud.gd` 22 to 25 (one scans every UI script for sizes under 12).
 - Run 15: `health` Health run. `sigil/inscription.gd` 791 to 677 lines: the side columns (essences, behaviours, their boxes, the PIECES and BEHAVIOURS tables) moved to `sigil/board_columns.gd`, drawn with the board's own text helpers so cut-off text is still caught. Same board pictures before and after. Full tests and fuzz clean (579). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and waves at 960x540); three things added to Next. README file list complete (every game script named).
