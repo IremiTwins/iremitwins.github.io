@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Cards between waves: the small line under each title ("a new word for your seals") is about 8 px at 960x540, and a boon card has none, so the three cards look uneven; give every card the same two lines at 13 px or more.
 - `looks` The mage, first slice: a glow on the casting hand in the essence's colour while casting (later slices: a short trail on dodge, cast poses by essence, cloth shading).
 
 ## Next
@@ -41,7 +40,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### UI and UX
 - `ui` Lessons: while a lesson wants a piece, give that piece (essence row, behaviour row or stamp button) a soft pulsing outline on the board, so "click Delay" points at Delay. (Part of the calmer-lessons item.)
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
-- `ui` The cards' description text and the end-of-run lines are 12 to 13 px over a dark dim; at 960x540 they read small next to the 30 px headline. Raise the card body to 15 and check three long scroll texts still fit.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `ui` Settings in game: the pause menu item should open the same panel (`Settings.draw_panel`); until then settings are only on the title screen (F1).
@@ -97,6 +95,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 26: `ui` Even cards. Every card after a wave says what kind it is under its title ("a new word for your seals" or "a boon for this run"; boons had none), at 15 px; card text 16 px, four lines at most (`KIND_SCROLL`, `KIND_BOON`, `KIND_SIZE`, `CARD_TEXT_SIZE`, `CARD_TEXT_LINES` in `ui/overlay.gd`). (Also the Next item on the cards' small text.) Test: `tests/test_hud.gd` checks every scroll's and boon's words fit a card.
 - Run 25: `health` Health run. `sigil/inscription.gd` 636 to 617: finding the line under the mouse and a line's place in the recipe are `InkReader.line_near` and `InkReader.line_index` (pure functions of the marks), with a new test in `tests/test_ink.gd`. Full tests and fuzz clean (654). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and board at 960x540): nothing new wrong. README file list complete.
 - Run 24: `content` Pull, the eighth stamp. Just before it goes off, creatures within `pull_reach` (2.5 times its reach) are dragged in to the middle (`pull_force`), a ring closing in, and it goes off `pull_delay` (0.35 s) later. New rune `pull` (cost 2); a chain-only seal does not pull. Scroll, picture (arrows in to a dot), example "Whirlpool". The stamp buttons became two rows of four, picture beside name (13 px); the reading under the board moved down to make room (`reading_top()` in `sigil/inscription.gd`). Test `tests/test_pull.gd`; full tests and fuzz clean.
 - Run 23: `looks` Shatter's look. A shattered kill throws shards in the essence's colour and a short crack of light where it fell, just before its smaller burst (`spells/shards.gd`, constants `COUNT`, `SPEED`, `LIFE`, `FLASH`, `SHARD`). `loop/shot.sh` gains `castat=<s>:<example>[:<n>]` (what a bolt seal does where it lands, on the n-th nearest creature). In pictures the shards are hard to tell from lightning's own glints (pale yellow on a pale scene); listed for Nika's judgment. Test: `tests/test_shatter.gd` checks the shards appear.
