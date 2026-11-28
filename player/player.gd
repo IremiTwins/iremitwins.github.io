@@ -162,9 +162,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# Mouse look: left/right turns the camera around the player, up/down tilts it.
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		camera_pivot.rotation.y -= event.relative.x * mouse_sensitivity
+		camera_pivot.rotation.y -= event.relative.x * mouse_sensitivity * Settings.look
 		spring_arm.rotation.x = clampf(
-			spring_arm.rotation.x - event.relative.y * mouse_sensitivity,
+			spring_arm.rotation.x - event.relative.y * mouse_sensitivity * Settings.look,
 			deg_to_rad(min_pitch_degrees),
 			deg_to_rad(max_pitch_degrees))
 	elif event.is_action_pressed("ui_cancel"):

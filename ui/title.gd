@@ -119,21 +119,8 @@ static func stage(tree: SceneTree) -> void:
 
 
 static func draw(c: CanvasItem, size: Vector2, mouse: Vector2) -> void:
+	draw_backdrop(c, size)
 	var font := ThemeDB.fallback_font
-	# Shade the left, where the words are, and leave the mage in the light.
-	var mid := LEFT * 2.0 + CARD_WIDTH * 2.0 + CARD_GAP
-	var dark := Color(SHADE, SHADE_LEFT)
-	var half := Color(SHADE, SHADE_LEFT * 0.65)
-	var clear := Color(SHADE, SHADE_RIGHT)
-	var fade := minf(mid + SHADE_FADE, size.x)
-	c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(mid, 0), Vector2(mid, size.y), Vector2(0, size.y)]), PackedColorArray([dark, half, half, dark]))
-	c.draw_polygon(PackedVector2Array([Vector2(mid, 0), Vector2(fade, 0), Vector2(fade, size.y), Vector2(mid, size.y)]), PackedColorArray([half, clear, clear, half]))
-	if fade < size.x:
-		c.draw_rect(Rect2(fade, 0, size.x - fade, size.y), clear)
-	# The name.
-	c.draw_string_outline(font, Vector2(LEFT, NAME_Y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, 12, Color(0.12, 0.06, 0.02, 0.9))
-	c.draw_string(font, Vector2(LEFT, NAME_Y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, GOLD)
-	c.draw_string(font, Vector2(LEFT + 2.0, NAME_Y + 38.0), TAGLINE, HORIZONTAL_ALIGNMENT_LEFT, -1, TAGLINE_SIZE, MUTED)
 	# The cards.
 	for i in CARDS.size():
 		var entry: Dictionary = CARDS[i]
@@ -160,3 +147,24 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2) -> void:
 		c.draw_multiline_string(font, text.position + lift + Vector2(0, TEXT_SIZE), entry["text"], HORIZONTAL_ALIGNMENT_LEFT, text.size.x, TEXT_SIZE, -1, MUTED)
 		c.draw_rect(box, GOLD if hover else EDGE, false, 3.0 if hover else 1.5)
 	c.draw_string(font, Vector2(LEFT + 2.0, footer_y()), FOOTER, HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_SIZE, MUTED)
+	Settings.draw_button(c, mouse)
+
+
+## The shade over the left and the name: everything but the cards (the settings panel
+## is drawn over this too).
+static func draw_backdrop(c: CanvasItem, size: Vector2) -> void:
+	var font := ThemeDB.fallback_font
+	# Shade the left, where the words are, and leave the mage in the light.
+	var mid := LEFT * 2.0 + CARD_WIDTH * 2.0 + CARD_GAP
+	var dark := Color(SHADE, SHADE_LEFT)
+	var half := Color(SHADE, SHADE_LEFT * 0.65)
+	var clear := Color(SHADE, SHADE_RIGHT)
+	var fade := minf(mid + SHADE_FADE, size.x)
+	c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(mid, 0), Vector2(mid, size.y), Vector2(0, size.y)]), PackedColorArray([dark, half, half, dark]))
+	c.draw_polygon(PackedVector2Array([Vector2(mid, 0), Vector2(fade, 0), Vector2(fade, size.y), Vector2(mid, size.y)]), PackedColorArray([half, clear, clear, half]))
+	if fade < size.x:
+		c.draw_rect(Rect2(fade, 0, size.x - fade, size.y), clear)
+	# The name.
+	c.draw_string_outline(font, Vector2(LEFT, NAME_Y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, 12, Color(0.12, 0.06, 0.02, 0.9))
+	c.draw_string(font, Vector2(LEFT, NAME_Y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, GOLD)
+	c.draw_string(font, Vector2(LEFT + 2.0, NAME_Y + 38.0), TAGLINE, HORIZONTAL_ALIGNMENT_LEFT, -1, TAGLINE_SIZE, MUTED)

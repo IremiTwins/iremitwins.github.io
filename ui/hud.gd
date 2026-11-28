@@ -43,6 +43,7 @@ var _font: Font
 
 
 func _ready() -> void:
+	Settings.load_once()   # every level has a HUD, so the saved volume is in effect from the start
 	_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 

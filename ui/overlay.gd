@@ -1,6 +1,7 @@
 extends Control
 ## The screens that stop the game and ask for a choice:
 ##   the menu      waves or sandbox, when the forest opens (laid out in ui/title.gd)
+##   settings      volume, mouse look speed, full screen; from the menu (ui/settings.gd)
 ##   the cards     one of three, after each wave
 ##   the end       when the mage falls in a wave run
 ## While one is up the world is paused. Pick with the mouse or the number keys.
@@ -9,12 +10,14 @@ const INK := Color(0.93, 0.94, 0.97)
 const MUTED := Color(0.75, 0.78, 0.84)
 const GOLD := Color(1.0, 0.85, 0.45)
 
-var screen := ""            ## "" | "menu" | "cards" | "fallen"
+var screen := ""            ## "" | "menu" | "settings" | "cards" | "fallen"
 var _choices: Array = []    ## the cards on show
 var _headline := ""
 var _detail := ""
 var _mouse := Vector2(-1, -1)
 var _font: Font
+var _row := 0               ## the settings row chosen with the keys
+var _dragging := ""         ## the settings bar being dragged, if any
 
 
 func _ready() -> void:
@@ -69,9 +72,14 @@ func _input(event: InputEvent) -> void:
 	if screen == "":
 		return
 	get_viewport().set_input_as_handled()   # nothing behind the screen should react (done first: picking can reload the level)
+	if screen == "settings":
+		_settings_input(event)
+		return
 	if event is InputEventMouseMotion:
 		_mouse = event.position
 		queue_redraw()
+	elif screen == "menu" and (_clicked(event, Settings.button_rect()) or _pressed(event, KEY_S)):
+		open_settings()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for i in _choices.size():
 			if _box(i).has_point(event.position):
@@ -80,6 +88,75 @@ func _input(event: InputEvent) -> void:
 		var number: int = event.physical_keycode - KEY_1
 		if number >= 0 and number < _choices.size():
 			pick(number)
+
+
+func _clicked(event: InputEvent, box: Rect2) -> bool:
+	return event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and box.has_point(event.position)
+
+
+func _pressed(event: InputEvent, key: Key) -> bool:
+	return event is InputEventKey and event.pressed and event.physical_keycode == key
+
+
+func open_settings() -> void:
+	screen = "settings"
+	_row = 0
+	Sound.ui(self, "ui_open", -6.0)
+	queue_redraw()
+
+
+func close_settings() -> void:
+	screen = "menu"
+	_dragging = ""
+	Sound.ui(self, "ui_click", -6.0)
+	queue_redraw()
+
+
+func _settings_input(event: InputEvent) -> void:
+	var rows := Settings.ROWS
+	if event is InputEventMouseMotion:
+		_mouse = event.position
+		if _dragging != "":
+			Settings.set_value(_dragging, Settings.value_at(_dragging, _mouse.x))
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if not event.pressed:
+			if _dragging != "":
+				Sound.ui(self, "ui_click", -6.0)   # so the new volume is heard
+			_dragging = ""
+			return
+		for i in rows.size():
+			var id: String = rows[i]
+			if id in ["volume", "look"] and Settings.bar_hit(i).has_point(event.position):
+				_row = i
+				_dragging = id
+				Settings.set_value(id, Settings.value_at(id, event.position.x))
+			elif Settings.row_rect(i).has_point(event.position):
+				_row = i
+				_activate(id)
+	elif event is InputEventKey and event.pressed:
+		match event.physical_keycode:
+			KEY_ESCAPE:
+				close_settings()
+			KEY_UP:
+				_row = posmod(_row - 1, rows.size())
+			KEY_DOWN:
+				_row = posmod(_row + 1, rows.size())
+			KEY_LEFT, KEY_RIGHT:
+				if Settings.step(get_tree(), rows[_row], 1 if event.physical_keycode == KEY_RIGHT else -1):
+					Sound.ui(self, "ui_click", -6.0)
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				_activate(rows[_row])
+	queue_redraw()
+
+
+## Enter, or a click on a row that has no bar.
+func _activate(id: String) -> void:
+	match id:
+		"back":
+			close_settings()
+		"fullscreen":
+			Settings.toggle_fullscreen(get_tree())
+			Sound.ui(self, "ui_click", -6.0)
 
 
 ## Takes choice number `i` of whatever is on show.
@@ -109,6 +186,10 @@ func _draw() -> void:
 		return
 	if screen == "menu":
 		Title.draw(self, size, _mouse)
+		return
+	if screen == "settings":
+		Title.draw_backdrop(self, size)
+		Settings.draw_panel(self, get_tree(), _mouse, _row)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
 	_centred(size.y / 2.0 - 160.0, _headline, 30, INK)
