@@ -256,6 +256,7 @@ seal, two essences blend instead.
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
+| `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
 | `sigil/spell_caster.gd` | Walks a spell tree: bolts, wards, rows, pulses, chains. |
 | `world/elements.gd` | The rulebook: every element and blend, and every reaction above. |
@@ -298,6 +299,7 @@ godot --headless --path . -s tests/test_forest.gd   # the forest level builds an
 godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
+godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
 

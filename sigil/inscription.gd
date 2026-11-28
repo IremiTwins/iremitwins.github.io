@@ -29,11 +29,10 @@ const EDGE := Color(0.3, 0.33, 0.42)
 const LEFT_WIDTH := 232.0
 const RIGHT_WIDTH := 400.0
 const GAP := 20.0
-## The map is drawn at this many pixels per metre.
-const MAP_SCALE := 8.5
-## On the map: how far ahead the mage is looking, and how far a chained seal's bolts fly (metres).
-const MAP_LOOK_DISTANCE := 5.0
-const MAP_CHAIN_REACH := 6.0
+## Right column: the map's height, and where the behaviours start below its top.
+const MAP_HEIGHT := 178.0
+const BEHAVIOURS_TOP := MAP_HEIGHT + 26.0
+const LOCKED := Color(0.85, 0.7, 0.45)   ## "scroll not found"
 
 ## In pieces mode: the same six behaviours as things to click. [kind, headline, detail]
 const PIECES := [
@@ -90,6 +89,7 @@ var _recipe: Dictionary = {}    ## pieces mode: what the seal holds. The marks a
 var _carry: Dictionary = {}     ## pieces mode: the piece picked up from a side column {"kind", "value"}
 var _grab: Dictionary = {}      ## pieces mode: the line being turned {"list": "arrows" or "rows", "i"}
 var _mouse := Vector2(-1, -1)   ## where the mouse is, on screen
+var clipped: Array = []         ## text cut off in the last frame drawn (see _text); should stay empty
 
 
 func _ready() -> void:
@@ -383,7 +383,7 @@ func _palette_at(screen: Vector2) -> Dictionary:
 	for i in Seal.ESSENCE_ORDER.size():
 		if _essence_box(layout, i).has_point(screen):
 			return {"kind": "essence", "value": Seal.ESSENCE_ORDER[i]}
-	var right := _board_origin() + Vector2(_board_side() + GAP, 222.0)
+	var right := _board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP)
 	if _stamp_at(screen) != "":
 		return {"kind": "stamp", "value": _stamp_at(screen)}
 	for i in PIECES.size():
@@ -402,7 +402,7 @@ func _stamp_box(right: Vector2, i: int) -> Rect2:
 
 ## Which stamp button is under the mouse ("" if none). The buttons work in both modes.
 func _stamp_at(screen: Vector2) -> String:
-	var right := _board_origin() + Vector2(_board_side() + GAP, 222.0)
+	var right := _board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP)
 	var names: Array = Seal.TRAITS.keys()
 	for i in names.size():
 		if _stamp_box(right, i).has_point(screen):
@@ -743,15 +743,16 @@ func _draw() -> void:
 	var unit := side / InkReader.CANVAS
 	var full_width := LEFT_WIDTH + GAP + side + GAP + RIGHT_WIDTH
 
+	clipped.clear()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.86))
 	if _lesson >= 0:
 		var lesson: Dictionary = Tutorial.LESSONS[_lesson]
-		_text(layout + Vector2(0, -44), "Slot %d   Lesson %d of %d: %s" % [_slot + 1, _lesson + 1, Tutorial.LESSONS.size(), lesson["title"]], 20, GOOD)
-		_text(layout + Vector2(0, -27), ("Done. Press Enter to seal it, then cast it.   " + lesson["why"]) if _lesson_passed() else lesson["place" if _mode == "pieces" else "do"], 14, INK if not _lesson_passed() else GOOD, full_width)
+		_text(layout + Vector2(0, -44), "Slot %d   Lesson %d of %d: %s" % [_slot + 1, _lesson + 1, Tutorial.LESSONS.size(), lesson["title"]], 20, GOOD, full_width)
+		_text(layout + Vector2(0, -27), ("Done: Enter seals it.   " + lesson["why"]) if _lesson_passed() else lesson["place" if _mode == "pieces" else "do"], 14, INK if not _lesson_passed() else GOOD, full_width)
 	else:
 		_text(layout + Vector2(0, -38), "Inscription: slot %d" % (_slot + 1), 24, INK)
 	_text(layout + Vector2(0, -8), ("Click or drag: add a piece    Right click: take one out    Tab: draw by hand instead" if _mode == "pieces"
-		else "Left mouse: draw    Right click: erase a mark    1-5: chain a slot    Tab: use pieces instead") + "    Z: undo    X: clear    E: examples    - = 0: mana    Enter or Q: seal    Esc: cancel", 13, MUTED)
+		else "Left mouse: draw    Right click: erase a mark    1-5: chain a slot    Tab: use pieces instead") + "    Z: undo    X: clear    E: examples    - = 0: mana    Enter or Q: seal    Esc: cancel", 13, MUTED, full_width)
 
 	_draw_essences(layout)
 
@@ -778,8 +779,8 @@ func _draw() -> void:
 	_text(origin + Vector2(side / 2.0 - 56.0, 17.0), "up = where you look", 12, Color(MUTED, 0.7))
 
 	var right := origin + Vector2(side + GAP, 0)
-	_draw_map(Rect2(right, Vector2(RIGHT_WIDTH, 196.0)))
-	_draw_behaviours(right + Vector2(0, 222.0))
+	SealMap.draw(self, _font, Rect2(right, Vector2(RIGHT_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())
+	_draw_behaviours(right + Vector2(0, BEHAVIOURS_TOP))
 	_draw_reading(layout + Vector2(0, maxf(side, 500.0) + 34.0), full_width)
 
 
@@ -796,15 +797,14 @@ func _draw_essences(at: Vector2) -> void:
 				draw_rect(box, Color(Seal.COLORS[essence], 0.7), false, 1.5)
 				_text(box.position + Vector2(box.size.x - 30.0, 26.0), "x%d" % _recipe[essence], 15, Seal.COLORS[essence])
 		SealArt.glyph(self, essence, at + Vector2(18, y + 20), 26.0, Seal.COLORS[essence], 2.4)
-		_text(at + Vector2(46, y + 17), essence.capitalize(), 15, Seal.COLORS[essence])
-		_text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"], 12, MUTED)
-		if not _book.knows(essence):
+		var known := _book.knows(essence)
+		if not known:
 			_draw_locked(_essence_box(at, Seal.ESSENCE_ORDER.find(essence)))
+		_text(at + Vector2(46, y + 17), essence.capitalize(), 15, Color(Seal.COLORS[essence], 1.0 if known else 0.45), LEFT_WIDTH - 50.0)
+		_text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"] if known else "scroll not found", 12, MUTED if known else LOCKED, LEFT_WIDTH - 50.0)
 		y += 43.0
 	y += 16.0
-	_text(at + Vector2(0, y), "More marks: bigger (up to 4).", 12, MUTED)
-	_text(at + Vector2(0, y + 16), "Two different essences blend", 12, MUTED)
-	_text(at + Vector2(0, y + 32), "into a new element.", 12, MUTED)
+	_para(at + Vector2(0, y), "More marks: bigger (up to 4). Two different essences blend into a new element.", 12, MUTED, LEFT_WIDTH - 8.0, 3)
 	y += 56.0
 	# What this seal is made of right now.
 	var recipe = _reading["recipe"]
@@ -812,32 +812,33 @@ func _draw_essences(at: Vector2) -> void:
 	if element != "":
 		var info: Dictionary = Elements.INFO[element]
 		var parts := Elements.parts_of(element)
-		_text(at + Vector2(0, y), "This seal: " + info["name"], 15, info["color"])
+		_text(at + Vector2(0, y), "This seal: " + info["name"], 15, info["color"], LEFT_WIDTH - 8.0)
 		if not parts.is_empty():
-			_text(at + Vector2(0, y + 16), "%s + %s" % [parts[0], parts[1]], 12, MUTED)
-		draw_multiline_string(_font, at + Vector2(0, y + (32 if not parts.is_empty() else 16)), info["note"], HORIZONTAL_ALIGNMENT_LEFT, LEFT_WIDTH - 8.0, 12, 2, INK)
+			_text(at + Vector2(0, y + 16), "%s + %s" % [parts[0], parts[1]], 12, MUTED, LEFT_WIDTH - 8.0)
+		_para(at + Vector2(0, y + (32 if not parts.is_empty() else 16)), info["note"], 12, INK, LEFT_WIDTH - 8.0, 2)
 	y += 66.0
 	var found: Array = _book.notes["found"]
-	_text(at + Vector2(0, y), "Blends found: %d of %d" % [found.size(), Elements.BLENDS.size()], 13, INK)
+	_text(at + Vector2(0, y), "Blends found: %d of %d" % [found.size(), Elements.BLENDS.size()], 13, INK, LEFT_WIDTH - 8.0)
 	if not found.is_empty():
 		var names := ", ".join(found.map(func(blend): return Elements.INFO[blend]["name"].to_lower()))
-		draw_multiline_string(_font, at + Vector2(0, y + 15), names, HORIZONTAL_ALIGNMENT_LEFT, LEFT_WIDTH - 8.0, 11, 4, MUTED)
+		_para(at + Vector2(0, y + 15), names, 11, MUTED, LEFT_WIDTH - 8.0, 4)
+
+
+## Greys out something the mage has no scroll for yet (wave runs only). The row's
+## second line then says "scroll not found" instead of what it does.
+func _draw_locked(box: Rect2) -> void:
+	draw_rect(box, Color(0.04, 0.05, 0.08, 0.78))
 
 
 ## Right of the board, under the map: the marks that change how a seal behaves.
-## Greys out something the mage has no scroll for yet (wave runs only).
-func _draw_locked(box: Rect2) -> void:
-	draw_rect(box, Color(0.04, 0.05, 0.08, 0.78))
-	_text(box.position + Vector2(box.size.x - 118.0, box.size.y / 2.0 + 5.0), "scroll not found", 12, Color(0.85, 0.7, 0.45))
-
-
 func _draw_behaviours(at: Vector2) -> void:
 	_text(at + Vector2(0, 4), "Around it: how it behaves", 16, INK)
 	var y := 14.0
 	var hover := _palette_at(_mouse)
 	for i in BEHAVIOURS.size():
 		var example: Dictionary = _examples[i]
-		if _mode == "pieces":
+		var known := _book.knows(PIECES[i][0])
+		if _mode == "pieces" and known:
 			var kind: String = PIECES[i][0]
 			var have := 0
 			match kind:
@@ -860,10 +861,12 @@ func _draw_behaviours(at: Vector2) -> void:
 					draw_rect(slot_box, Color(GOOD, 0.8) if held > 0 else Color(EDGE, 0.5 if mine else 1.0), false, 1.5)
 					_text(slot_box.position + Vector2(10.0, 20.0), str(slot + 1), 14, Color(MUTED, 0.4) if mine else INK)
 		SealArt.draw(self, example["marks"], example["reading"], at + Vector2(0, y - 2), 36.0 / InkReader.CANVAS, 0.55, _book.slots)
-		_text(at + Vector2(46, y + 14), PIECES[i][1] if _mode == "pieces" else BEHAVIOURS[i][1], 14, INK)
-		_text(at + Vector2(46, y + 29), PIECES[i][2] if _mode == "pieces" else BEHAVIOURS[i][2], 12, MUTED)
-		if not _book.knows(PIECES[i][0]):
+		if not known:
 			_draw_locked(_piece_box(at, i))
+		# Room for the text: up to the slot buttons on the chain row, else up to the "x2" count.
+		var room := RIGHT_WIDTH - 46.0 - (Spellbook.SLOT_COUNT * 32.0 + 4.0 if PIECES[i][0] == "token" and _mode == "pieces" and known else 40.0)
+		_text(at + Vector2(46, y + 14), PIECES[i][1] if _mode == "pieces" else BEHAVIOURS[i][1], 14, INK if known else Color(INK, 0.45), room)
+		_text(at + Vector2(46, y + 29), (PIECES[i][2] if _mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", 12, MUTED if known else LOCKED, room)
 		y += 36.0
 	# The stamped marks: a row of buttons. What the one under the mouse does is written beneath them.
 	var names: Array = Seal.TRAITS.keys()
@@ -874,15 +877,15 @@ func _draw_behaviours(at: Vector2) -> void:
 		var on: bool = recipe != null and recipe[names[i]]
 		draw_rect(box, Color(1, 1, 1, 0.12 if hovered == names[i] else 0.05))
 		draw_rect(box, Color(Seal.COLORS["stamp"], 0.9) if on else EDGE, false, 1.5)
-		SealArt.stamp(self, names[i], box.position + Vector2(15.0, 16.0), 17.0, Seal.COLORS["stamp"] if on else MUTED, 1.8)
-		_text(box.position + Vector2(29.0, 21.0), Seal.TRAITS[names[i]]["title"], 13, INK if on else MUTED)
+		SealArt.stamp(self, names[i], box.position + Vector2(14.0, 16.0), 17.0, Seal.COLORS["stamp"] if on else MUTED, 1.8)
+		_text(box.position + Vector2(26.0, 21.0), Seal.TRAITS[names[i]]["title"], 13, INK if on else MUTED, STAMP_WIDTH - 28.0)
 		if not _book.knows(names[i]):
 			draw_rect(box, Color(0.04, 0.05, 0.08, 0.8))
 	var beneath := at + Vector2(0, STAMP_TOP + 46.0)
 	if hovered != "":
-		_text(beneath, ("No scroll for this yet. " if not _book.knows(hovered) else "") + Seal.TRAITS[hovered]["text"], 12, INK, RIGHT_WIDTH)
+		_para(beneath, ("No scroll for this yet. " if not _book.knows(hovered) else "") + Seal.TRAITS[hovered]["text"], 12, INK, RIGHT_WIDTH, 2)
 	else:
-		_text(beneath, "Five more marks: click one to stamp it on. No line out: it happens where you stand.", 12, MUTED, RIGHT_WIDTH)
+		_para(beneath, "Five more marks: click one to stamp it on. With no line out, a seal goes off where you stand.", 12, MUTED, RIGHT_WIDTH, 2)
 
 
 ## Under everything: what the seal will do, in words, its cost, and what is still missing.
@@ -891,8 +894,8 @@ func _draw_reading(at: Vector2, width: float) -> void:
 	var y := 0.0
 	if Seal.is_complete(recipe):
 		var text := Seal.describe(recipe)
-		draw_multiline_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, width, 16, 3, INK)
-		y += 21.0 * minf(ceilf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / width), 3.0)
+		_para(at, text, 16, INK, width, 3)
+		y += _font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, 16, 3).y + 4.0
 		var cost := Seal.cost(recipe, _recipes(), _slot)
 		var affordable: bool = _book.unlimited or cost <= _book.mana_max
 		var holding := "unlimited mana" if _book.unlimited else "you can hold %d; press = for more" % int(_book.mana_max)
@@ -905,84 +908,20 @@ func _draw_reading(at: Vector2, width: float) -> void:
 		_text(at + Vector2(0, y), "- " + line, 13, WARN, width)
 		y += 18.0
 	if _status != "":
-		_text(at + Vector2(0, y), _status, 13, MUTED)
+		_para(at + Vector2(0, y), _status, 13, MUTED, width, 2)
 
 
-# --- The map: the spell seen from above ---------------------------------------------------
-
-func _draw_map(box: Rect2) -> void:
-	draw_rect(box, PANEL)
-	draw_rect(box, EDGE, false, 1.5)
-	_text(box.position + Vector2(10, 19), "What it will do, from above", 13, MUTED)
-	var you := box.position + Vector2(box.size.x / 2.0, box.size.y - 28.0)
-	var recipe = _reading["recipe"]
-	if Seal.is_complete(recipe):
-		_map_spell(recipe, you, Vector2.UP, MAP_LOOK_DISTANCE, [_slot])
-	draw_colored_polygon(PackedVector2Array([you + Vector2(0, -9), you + Vector2(7, 7), you + Vector2(-7, 7)]), Color("f07ba3"))
-	draw_arc(you + Vector2.UP * MAP_LOOK_DISTANCE * MAP_SCALE, 4.0, 0.0, TAU, 16, Color(1, 1, 1, 0.8), 1.4, true)
-	# Key, in the corner so it never sits under the spell.
-	var key := box.position + Vector2(box.size.x - 118.0, 18.0)
-	draw_colored_polygon(PackedVector2Array([key + Vector2(0, -8), key + Vector2(5, 2), key + Vector2(-5, 2)]), Color("f07ba3"))
-	_text(key + Vector2(10, 1), "you", 11, MUTED)
-	draw_arc(key + Vector2(0, 13), 4.0, 0.0, TAU, 16, Color(1, 1, 1, 0.8), 1.4, true)
-	_text(key + Vector2(10, 17), "where you look", 11, MUTED)
-
-
-## Draws one seal's effect on the map, starting at `from` and facing `facing`.
-## `reach` is how far a line out carries it. Chained seals are drawn from wherever this one goes off.
-func _map_spell(recipe: Dictionary, from: Vector2, facing: Vector2, reach: float, chain: Array) -> void:
-	var stops: Array = []   # [where it goes off, which way it was heading]
-	for angle in recipe["arrows"]:
-		var heading := facing.rotated(deg_to_rad(angle))
-		stops.append([from + heading * reach * MAP_SCALE, heading])
-	if stops.is_empty():
-		stops.append([from, facing])
-	for stop in stops:
-		var where: Vector2 = stop[0]
-		var heading: Vector2 = stop[1]
-		if where != from:
-			SealArt.arrow(self, from + heading * 11.0, where, Seal.COLORS["arrow"], 1.5)
-		if recipe["eye"]:
-			draw_arc(where, 6.0, 0.0, TAU, 16, Seal.COLORS["eye"], 1.5, true)
-			draw_circle(where, 2.0, Seal.COLORS["eye"])
-		if recipe["ward"]:
-			var watch: float = Runes.R[Seal.WARD_AREA]["reach"] * MAP_SCALE
-			draw_circle(where, watch, Color(Seal.COLORS["ward"], 0.14))
-			draw_arc(where, watch, 0.0, TAU, 48, Seal.COLORS["ward"], 2.0, true)
-			draw_arc(where, watch * 0.86, 0.0, TAU, 48, Seal.COLORS["ward"], 1.2, true)
-		if Seal.essence_count(recipe) > 0:
-			var gap := Seal.burst_radius(recipe) * 1.5 * MAP_SCALE
-			var centers: Array = [where]
-			if not recipe["rows"].is_empty():
-				centers.clear()
-				for angle in recipe["rows"]:
-					var along := heading.rotated(deg_to_rad(angle))
-					for i in Seal.ROW_LENGTH:
-						centers.append(where + along * gap * (i - (Seal.ROW_LENGTH - 1) / 2.0))
-			for center in centers:
-				_map_burst(center, recipe, recipe["ward"])
-			if recipe["dots"] > 0:
-				_text(where + Vector2(8, -8), "x%d" % (recipe["dots"] + 1), 12, INK)
-		for slot in recipe["tokens"]:
-			var other = _recipes()[slot] if slot < _book.slots.size() else null
-			if slot in chain or chain.size() >= Seal.MAX_CHAIN_DEPTH or not Seal.is_complete(other):
-				_text(where + Vector2(8, 12), "slot %d fizzles" % (slot + 1), 11, WARN)
-			else:
-				_map_spell(other, where, heading, MAP_CHAIN_REACH, chain + [slot])
-
-
-## One burst on the map, in its element's colour and as wide as that element reaches.
-## Dashed for a ward, since it only happens if something steps in.
-func _map_burst(center: Vector2, recipe: Dictionary, dashed: bool) -> void:
-	var element := Seal.element_of(recipe)
-	var radius := Elements.reach_of(element, Seal.burst_radius(recipe)) * MAP_SCALE
-	var color: Color = Elements.INFO[element]["color"]
-	if dashed:
-		SealArt.dashed_circle(self, center, radius, color, 1.5)
-	else:
-		draw_circle(center, radius, Color(color, 0.16))
-		draw_arc(center, radius, 0.0, TAU, 40, color, 1.6, true)
-
-
+## One line of text. With a width, text that would not fit is noted in `clipped`
+## (tests/test_board_layout.gd fails on it), so nothing on the board is cut off unseen.
 func _text(at: Vector2, text: String, font_size: int, color: Color, max_width := -1.0) -> void:
+	if max_width > 0.0 and _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > max_width:
+		clipped.append(text)
 	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, max_width, font_size, color)
+
+
+## Text wrapped to `width`, at most `lines` lines; anything past them is noted in `clipped`.
+func _para(at: Vector2, text: String, font_size: int, color: Color, width: float, lines: int) -> void:
+	var all := _font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y
+	if all > _font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size, lines).y + 1.0:
+		clipped.append(text)
+	draw_multiline_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size, lines, color)

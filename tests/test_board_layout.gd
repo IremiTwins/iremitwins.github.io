@@ -1,0 +1,74 @@
+extends SceneTree
+# Checks that nothing on the inscription board is cut off: every lesson line, every
+# stamp's hover text, every example's note, both board modes, sandbox and a wave run
+# (where most pieces are still locked), and that the layout fits the 960x540 frame.
+#   godot --headless --path . -s tests/test_board_layout.gd
+var failures := 0
+var board
+func check(label: String, ok: bool, detail := "") -> void:
+	print(("PASS  " if ok else "FAIL  ") + label + ("" if ok else "  " + detail))
+	if not ok: failures += 1
+func frames(n: int) -> void:
+	for i in n: await process_frame
+func _key(code: Key) -> InputEventKey:
+	var ev := InputEventKey.new(); ev.physical_keycode = code; ev.keycode = code; ev.pressed = true
+	return ev
+
+## Redraws the board and returns what it cut off (or ["<not drawn>"] if it never drew).
+func redraw() -> Array:
+	var drew := [false]
+	var mark := func(): drew[0] = true
+	board.draw.connect(mark)
+	board.queue_redraw()
+	await frames(2)
+	board.draw.disconnect(mark)
+	return board.clipped.duplicate() if drew[0] else ["<not drawn>"]
+
+func _initialize() -> void:
+	Spellbook.use_saves = false
+	for mode in ["sandbox", "waves"]:
+		Game.mode = mode
+		var scene: Node = load("res://forest.tscn").instantiate()
+		root.add_child(scene)
+		await frames(30)
+		var p = scene.get_node("Player")
+		board = get_first_node_in_group("inscription")
+		for board_mode in ["pieces", "ink"]:
+			p.spellbook.notes["board"] = board_mode
+			p.open_inscription()
+			await frames(2)
+			var where := "%s, %s" % [mode, board_mode]
+			check(where + ": the board opens and draws with nothing cut off", (await redraw()).is_empty(), str(board.clipped))
+			var total: float = board.LEFT_WIDTH + board.GAP + board._board_side() + board.GAP + board.RIGHT_WIDTH
+			check(where + ": the three columns fit across the screen", board._layout_origin().x + total <= board.size.x, "%.0f > %.0f" % [board._layout_origin().x + total, board.size.x])
+			# Each stamp's hover text.
+			var cut: Array = []
+			var right: Vector2 = board._board_origin() + Vector2(board._board_side() + board.GAP, board.BEHAVIOURS_TOP)
+			for i in Seal.TRAITS.size():
+				board._mouse = board._stamp_box(right, i).get_center()
+				cut += await redraw()
+			board._mouse = Vector2(-1, -1)
+			check(where + ": every stamp's hover text fits under the stamps", cut.is_empty(), str(cut))
+			# Each lesson, before and after it is passed.
+			cut = []
+			var tutorial: Tutorial = get_first_node_in_group("tutorial")
+			for i in Tutorial.LESSONS.size():
+				board._lesson = i
+				cut += await redraw()
+				board._marks = InkReader.ink_for(Seal.recipe(Tutorial.LESSONS[i]["seal"].duplicate(true)))
+				board._reread()
+				cut += await redraw()
+			board._lesson = -1
+			check(where + ": every lesson line fits, before and after it is passed", cut.is_empty(), str(cut))
+			if mode == "sandbox":
+				cut = []
+				for i in Seal.EXAMPLES.size():
+					board._input(_key(KEY_E))
+					cut += await redraw()
+				check(where + ": every example seal's note and reading fits", cut.is_empty(), str(cut))
+			board._input(_key(KEY_ESCAPE))
+			await frames(2)
+		scene.queue_free()
+		await frames(5)
+	print("FAILURES: ", failures)
+	quit(failures)
