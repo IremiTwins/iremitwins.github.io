@@ -205,19 +205,6 @@ script = ExtResource("6_tutorial")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="Controls" type="Label" parent="HUD" groups=["hud"]]
-offset_left = 16.0
-offset_top = 12.0
-offset_right = 900.0
-offset_bottom = 120.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.6)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 14
-text = "WASD: move    Shift: run (tap: dodge)    Space: jump    Mouse: look (click the game first)    Esc: free the mouse
-Left click or F: cast at the crosshair    1 to 5 or mouse wheel: choose a seal    Q: change the seal
-T: lessons    F2: forest / training yard    M: sound    F11: full screen
-While casting you can walk. On a gem of the casting ring: click again, or Z X C V B N, or E R G"
-
 [node name="Status" type="Control" parent="HUD" groups=["hud"]]
 layout_mode = 3
 anchors_preset = 15

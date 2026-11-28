@@ -1,13 +1,43 @@
 extends Control
 ## The heads-up display: crosshair, mana bar, the spell slots (shown as their
 ## drawn seals), creatures' health bars, the current lesson and the latest message. It only reads the player's state; it
-## changes nothing.
+## changes nothing. The one thing it owns is the key sheet: hidden until K is pressed, with a small hint in its place.
 
 const INK := Color(0.93, 0.94, 0.97)
 const MUTED := Color(0.75, 0.78, 0.84)
 const MANA := Color(0.42, 0.65, 0.95)
 const ICON := 56.0
+const SHEET_KEY := KEY_K   ## shows and hides the key sheet
+const SHEET_HINT := "K: keys"
+## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
+## (a test checks every action the game sets up is on the sheet, so it stays true).
+const SHEET := [
+	["WASD or arrows", "move", ["move_forward", "move_back", "move_left", "move_right"]],
+	["Shift", "run (tap: dodge)", ["run"]],
+	["Space", "jump", ["jump"]],
+	["Mouse", "look (click the game first, Esc frees it)", []],
+	["Left click or F", "cast the chosen seal at the crosshair", ["cast"]],
+	["1 to 5, mouse wheel", "choose a seal", ["slot_1", "slot_2", "slot_3", "slot_4", "slot_5"]],
+	["Q", "open the board and change the seal", ["inscribe"]],
+	["Right click or H", "with a full surge: cast it free", ["surge_cast"]],
+	["", "", []],
+	["While casting, on a gem:", "", []],
+	["click again", "perfect: mana back, faster, bigger", []],
+	["Z X C V B N", "add fire, frost, water, wind, lightning, earth", ["beat_fire", "beat_frost", "beat_water", "beat_wind", "beat_lightning", "beat_earth"]],
+	["E   R   G", "more bolts, bigger, on yourself", ["beat_more", "beat_bigger", "beat_self"]],
+	["", "", []],
+	["-  =  0", "less / more mana, unlimited (sandbox)", ["mana_down", "mana_up", "mana_unlimited"]],
+	["T", "lessons on / off", ["lessons"]],
+	["F2", "forest / training yard", ["switch_level"]],
+	["F1", "back to the menu", ["menu"]],
+	["M", "sound on / off", ["mute"]],
+	["F11", "full screen", ["fullscreen"]],
+	["K", "hide this sheet", []],
+]
+const SHEET_KEYS_WIDTH := 170.0   ## width of the keys column on the sheet
+const SHEET_ROW := 19.0           ## line height on the sheet
 
+var showing_keys := false   ## the key sheet is open
 var _player: Node
 var _font: Font
 
@@ -15,6 +45,11 @@ var _font: Font
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == SHEET_KEY:
+		showing_keys = not showing_keys
 
 
 func _process(_delta: float) -> void:
@@ -45,7 +80,7 @@ func _draw() -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.mana / book.mana_max, bar.size.y)), MANA)
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
 	var mana_text := "Mana: unlimited" if book.unlimited else "Mana %d / %d" % [int(book.mana), int(book.mana_max)]
-	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text + ("" if book.in_run() else "    ( - and = change it, 0 unlimited )"), 13, INK)
+	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text, 13, INK)
 
 	# Spell slots, above the mana bar: each seal as it was drawn.
 	var x := 20.0
@@ -74,6 +109,36 @@ func _draw() -> void:
 		var alpha: float = clampf(_player.message_time, 0.0, 1.0)
 		var width: float = _font.get_string_size(_player.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		_text(Vector2((size.x - width) / 2.0, size.y * 0.72), _player.message, 18, Color(1.0, 0.9, 0.6, alpha))
+
+	_draw_keys()
+
+
+## Top left: a small hint, or the key sheet over everything else while it is open.
+func _draw_keys() -> void:
+	if not showing_keys:
+		_text(Vector2(16.0, 26.0), SHEET_HINT, 14, Color(INK, 0.8))
+		return
+	var box := sheet_rect()
+	draw_rect(box, Color(0.04, 0.05, 0.09, 0.86))
+	draw_rect(box, Color(0.87, 0.64, 0.23, 0.7), false, 1.5)
+	var at := box.position + Vector2(14.0, 26.0)
+	_text(at, "Keys", 17, Color(1.0, 0.85, 0.45))
+	at.y += 8.0
+	for row in SHEET:
+		at.y += SHEET_ROW if row[0] != "" else SHEET_ROW * 0.45
+		var heading: bool = row[1] == "" and row[0] != ""
+		_text(at, row[0], 13, Color(0.6, 0.9, 0.6) if heading else Color(1.0, 0.85, 0.45))
+		_text(at + Vector2(SHEET_KEYS_WIDTH, 0.0), row[1], 13, INK)
+
+
+## Where the key sheet sits on the screen (tests check it fits at the smallest size).
+func sheet_rect() -> Rect2:
+	var height := 44.0
+	var widest := 0.0
+	for row in SHEET:
+		height += SHEET_ROW if row[0] != "" else SHEET_ROW * 0.45
+		widest = maxf(widest, _font.get_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+	return Rect2(12.0, 10.0, SHEET_KEYS_WIDTH + widest + 32.0, height)
 
 
 ## A bar over every hurt creature. Drawn here, flat on the screen, so it

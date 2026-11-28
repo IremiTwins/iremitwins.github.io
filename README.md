@@ -17,7 +17,7 @@ The Windows exe in Nika's Battlestation folder is a snapshot from 2026-11-11.
 | Tap Shift | dodge: a quick hop the way you are moving (backwards if standing still). Nothing can hurt you during it. Not while casting; 0.9 s between dodges. |
 | Mouse | look (click the game first; Esc frees the mouse) |
 | Left click or F | cast the chosen seal at the crosshair |
-| 1 to 5 | choose a spell slot |
+| 1 to 5, mouse wheel | choose a spell slot |
 | Q | open the inscription board for the chosen slot |
 | - and = | less / more mana to hold (20 up to 5000) |
 | 0 | unlimited mana on / off |
@@ -26,6 +26,7 @@ The Windows exe in Nika's Battlestation folder is a snapshot from 2026-11-11.
 | F1 | the menu: waves or sandbox |
 | F2 | forest / training yard |
 | M | sound on / off |
+| K | key sheet on / off (the screen shows only "K: keys" until then) |
 | Tab (on the board) | pieces / ink |
 
 On the board: Z undoes, X clears, 1 to 5 chains another slot, Enter or Q
@@ -294,6 +295,7 @@ godot --headless --path . -s tests/test_ink.gd      # ink reading, on simulated 
 godot --headless --path . -s tests/test_player.gd   # casting, reactions, all 15 blends, chains, the board, lessons, saving
 godot --headless --path . -s tests/test_forest.gd   # the forest level builds and spells work on slopes
 godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
+godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
 
