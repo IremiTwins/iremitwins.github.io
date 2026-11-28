@@ -297,7 +297,7 @@ seal, two essences blend instead.
 | `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
-| `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime, water soaked ground with splashes, wind grass swept in a spiral; `fx/ground_mark.gdshader`) are one table row each. |
+| `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime, water soaked ground with splashes, wind grass swept in a spiral, lightning a branching burnt scar, earth cracked churned ground; `fx/ground_mark.gdshader`) are one table row each. |
 | `spells/bolt.gd`, `ward.gd`, `seal_flash.gd`, `fuse.gd` | A bolt in flight, a ward on the ground, the seal glowing as it is cast, the Delay mark's closing ring. |
 | `creatures/hex.gd`, `props/crate.gd` | The hexer skeleton's slow bolt; a loose crate that comes back if thrown off the world. |
 | `player/player.gd` | The mage: moving, the camera, dodging, the timing of a cast and its beats, being hurt. |
@@ -336,7 +336,7 @@ godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air
 godot --headless --path . -s tests/test_delay.gd       # the Delay stamp: a fuse ring, the burst a beat later where the mage stood; six stamp buttons fit
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
 godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
-godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire, frost, water and wind marks lie on the ground, outlive the burst, are capped; light flares
+godot --headless --path . -s tests/test_bursts.gd   # burst looks: every essence's mark lies on the ground, outlive the burst, are capped; light flares
 godot --headless --path . -s tests/test_hits.gd     # hits: the flash (and a state's tint coming back), the jolt, the fall into bones that settle and clear
 godot --headless --path . -s tests/test_title.gd    # the title screen: the mage framed on the ground in the right half, HUD hidden, cards and text fit
 godot --headless --path . -s tests/test_settings.gd # settings: opened by click or S, rows fit, keys and mouse change values in range, sound on/off and M are one switch, kept between sessions, old mute note carried over

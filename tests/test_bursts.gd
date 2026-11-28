@@ -90,10 +90,12 @@ func _initialize() -> void:
 	check("a wind burst leaves grass swept flat", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 3)
 	clear_marks()
 
-	burst("lightning")
-	await frames(2)
-	check("an essence with no MARKS row leaves no mark", Burst.MARKS.has("lightning") or marks().is_empty())
-	clear_marks()
+	for essence in ["lightning", "earth"]:
+		burst(essence)
+		await frames(2)
+		check("a %s burst leaves its own mark" % essence, marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == Burst.MARKS[essence]["pattern"])
+		clear_marks()
+	check("every essence leaves a mark and flares its own light", Elements.ESSENCES.all(func(e): return Burst.MARKS.has(e) and Burst.FLARES.has(e)))
 
 	burst("rupture")   # fire + frost
 	await frames(2)

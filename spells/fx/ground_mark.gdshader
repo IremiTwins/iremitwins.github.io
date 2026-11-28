@@ -6,6 +6,10 @@ shader_type spatial;
 //   pattern 2 = wet:    darkened soaked ground, splash spots thrown past its edge, and a
 //                       wet sheen that dries first
 //   pattern 3 = swept:  grass and dust laid flat in spiral streaks by a whirlwind
+//   pattern 4 = struck: a burnt scar branching out from where the bolt hit, its lines
+//                       glowing blue-white for a moment
+//   pattern 5 = cracked: churned dark soil in the middle, cracks running out from it,
+//                       and clods thrown round the edge
 // `heat` (1 -> 0) fades the glow; `fade` (0 -> 1) fades the whole mark away.
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled, unshaded;
 uniform vec4 tint : source_color = vec4(0.08, 0.06, 0.05, 0.8);
@@ -75,6 +79,36 @@ void fragment() {
 		shine = clamp(gloss, 0.0, 1.0) * body * heat * 0.55;
 		col = mix(col, glow.rgb, shine);
 		alpha = max(alpha, shine * 0.7);
+	} else if (pattern == 4) {
+		// Struck: a few main arms wandering outward, each with finer branches, thinning out.
+		float arms = 7.0;
+		float wander = (noise(vec2(d * 5.0, seed)) - 0.5) * 1.4 + (noise(vec2(d * 17.0, seed + 3.0)) - 0.5) * 0.35;
+		float main_arm = abs(fract(a * arms / 6.2832 + wander + seed) - 0.5) * 6.2832 / arms * d;
+		float twig_wander = (noise(vec2(d * 11.0, seed + 7.0)) - 0.5) * 2.0;
+		float twig = abs(fract(a * arms * 3.0 / 6.2832 + twig_wander + seed * 2.0) - 0.5) * 6.2832 / (arms * 3.0) * d;
+		float reach = edge * 1.15;
+		float main_w = 0.035 * (1.0 - smoothstep(0.0, reach, d)) + 0.004;
+		float twig_w = 0.016 * (1.0 - smoothstep(0.15, reach, d)) * step(0.25, d);
+		float line = max(1.0 - smoothstep(main_w * 0.5, main_w, main_arm), (1.0 - smoothstep(twig_w * 0.5, twig_w, twig)) * 0.8);
+		line *= 1.0 - smoothstep(reach * 0.75, reach, d);
+		float scorch = (1.0 - smoothstep(0.0, 0.22 * grow, d)) * 0.9;   // a burnt spot where it struck
+		alpha = max(line, scorch) * tint.a;
+		shine = line * heat * heat;
+		col = mix(col, glow.rgb * 1.5, clamp(shine, 0.0, 1.0));
+	} else if (pattern == 5) {
+		// Cracked: churned soil in the middle, cracks out from it, clods round the rim.
+		alpha *= (1.0 - smoothstep(0.0, edge * 0.7, d) * 0.55) * (0.7 + n * 0.6);
+		float cracks = 9.0;
+		float bend = (noise(vec2(d * 6.0, seed)) - 0.5) * 0.9;
+		float crack = abs(fract(a * cracks / 6.2832 + bend + seed) - 0.5) * 6.2832 / cracks * d;
+		float crack_w = 0.022 * (1.0 - smoothstep(0.2, edge * 1.25, d));
+		float crack_line = (1.0 - smoothstep(crack_w * 0.4, crack_w, crack)) * step(0.12, d) * (1.0 - smoothstep(edge * 1.0, edge * 1.3 * grow, d));
+		vec2 cell = floor(p * 11.0 + seed);
+		float clod = step(0.72, hash(cell)) * (1.0 - smoothstep(0.1, 0.32, length(fract(p * 11.0 + seed) - 0.5)));
+		float rim = smoothstep(edge - 0.2, edge, d) * (1.0 - smoothstep(edge + 0.05, edge + 0.3, d));
+		alpha = max(alpha, max(crack_line * 0.95, clod * rim * 0.85));
+		col = mix(col, vec3(0.08, 0.05, 0.03), crack_line);
+		col = mix(col, glow.rgb, clod * rim * 0.6);
 	} else {
 		// Swept: spiral streaks of flattened grass, the middle blown clear.
 		float spiral = sin(a * 7.0 + d * 13.0 + n * 2.5 + seed);
