@@ -15,11 +15,36 @@ extends Node3D
 ##   fire       a boiling ball of flame, then embers       frost      spikes of ice shoot out of the ground
 ##   water      a splash crown of droplets                 wind       a whirlwind
 ##   lightning  a bolt from the sky, flickering            earth      chunks of rock and a ring of dust
+##
+## Two shared layers are set per essence by a row in a table, so a new essence look is a
+## row, not new code: FLARES (how the light flares and cools) and MARKS (what the burst
+## leaves on the ground after everything else has gone). A blend uses the first of its
+## essences that has a row.
 
 const RING := preload("res://spells/fx/ring.gdshader")
 const FIREBALL := preload("res://spells/fx/fireball.gdshader")
 const WHIRL := preload("res://spells/fx/whirl.gdshader")
 const ARC := preload("res://world/arc.gd")
+const MARK := preload("res://spells/fx/ground_mark.gdshader")
+
+## The light's flare, per essence: peak = how much brighter than usual it starts, end = the
+## colour it cools to, time = seconds until it is out, flicker = how much it wavers (0 = steady).
+## An essence with no row: a plain flash that is out in 0.4 s.
+const FLARES := {
+	"fire": {"peak": 1.8, "end": Color(1.0, 0.22, 0.04), "time": 0.8, "flicker": 0.35},
+	"frost": {"peak": 1.5, "end": Color(0.35, 0.65, 1.0), "time": 0.55, "flicker": 0.0},
+}
+## What a burst leaves on the ground, per essence. pattern 0 = scorch with embers, 1 = rime
+## with glints (see spells/fx/ground_mark.gdshader). size = times the burst's reach,
+## glow_time = seconds for the embers or glints to die, linger = seconds before it fades.
+## An essence with no row leaves no mark.
+const MARKS := {
+	"fire": {"pattern": 0, "color": Color(0.04, 0.03, 0.025, 1.0), "glow": Color(1.0, 0.4, 0.06), "size": 0.95, "glow_time": 2.5, "linger": 4.0},
+	"frost": {"pattern": 1, "color": Color(0.85, 0.94, 1.0, 0.75), "glow": Color(1.0, 1.0, 1.0), "size": 1.1, "glow_time": 3.0, "linger": 5.0},
+}
+const MARK_FADE := 1.5      ## seconds a mark takes to fade out at the end
+const MAX_MARKS := 12       ## marks on the ground at once; the oldest goes when there are more
+const GROUND := 16          ## physics layer of the level's own ground (marks lie only on that)
 
 var radius := 3.0                      ## how far the burst reaches, in metres
 var tint := Color(1.0, 0.6, 0.15)      ## its main colour
@@ -55,16 +80,19 @@ func _ready() -> void:
 	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_property(flash, "scale", Vector3.ONE * radius * 2.0, 0.22).from(Vector3.ONE * radius * 0.3)
 	tween.tween_property(material, "albedo_color:a", 0.0, 0.28)
-	tween.tween_property(light, "light_energy", 0.0, 0.4)
 
 	if element == "":
 		life = 1.0
+		_flare({})
 	else:
 		_ring(tint, radius * 1.25, 0.4)
 		var parts := Elements.parts_of(element)
+		var essences: Array = [element] if parts.is_empty() else parts
 		var strength := 1.0 if parts.is_empty() else 0.75   # a blend shows two signatures, each a little smaller
-		for essence in ([element] if parts.is_empty() else parts):
+		for essence in essences:
 			call("_" + essence, strength)
+		_flare(_first_row(FLARES, essences))
+		_ground_mark(_first_row(MARKS, essences))
 		_smoke()
 		get_tree().call_group("player", "shake", radius, global_position)
 
@@ -102,6 +130,23 @@ func _fire(strength: float) -> void:
 	embers.initial_velocity_min = 0.5
 	embers.initial_velocity_max = 2.0
 	embers.color_ramp = _fade(Color(1.0, 0.85, 0.4), Color(1.0, 0.25, 0.0, 0.0))
+	# Tongues of flame licking up and out of the ball: long streaks, solid colour, not light.
+	var tongues := _particles(int(12 * strength) + 6, 0.55, Color.WHITE, 0.14 + radius * 0.03, false)
+	(tongues.mesh as SphereMesh).height *= 3.5
+	tongues.particle_flag_align_y = true
+	tongues.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	tongues.emission_sphere_radius = radius * 0.3
+	tongues.direction = Vector3.UP
+	tongues.spread = 35.0
+	tongues.gravity = Vector3(0, 4.0, 0)
+	tongues.initial_velocity_min = 3.0 + radius
+	tongues.initial_velocity_max = 5.0 + radius * 1.8
+	tongues.damping_min = 3.0
+	tongues.damping_max = 6.0
+	var flame := Gradient.new()
+	flame.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	flame.colors = PackedColorArray([Color(1.0, 0.92, 0.55), Color(1.0, 0.45, 0.06, 0.95), Color(0.45, 0.06, 0.02, 0.0)])
+	tongues.color_ramp = flame
 
 
 func _frost(strength: float) -> void:
@@ -144,6 +189,44 @@ func _frost(strength: float) -> void:
 	snow.initial_velocity_min = 1.0
 	snow.initial_velocity_max = 3.0
 	snow.color_ramp = _fade(Color(1, 1, 1, 0.95), Color(0.8, 0.92, 1.0, 0.0))
+	# Cold mist that rolls out low along the ground.
+	var mist := _particles(clampi(int(radius * 4.0 * strength), 6, 14), 1.6, Color.WHITE, 0.45, false, false)
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	mist.emission_sphere_radius = radius * 0.3
+	mist.position.y = -0.05
+	mist.direction = Vector3.UP
+	mist.spread = 88.0
+	mist.flatness = 0.95
+	mist.gravity = Vector3(0, -0.2, 0)
+	mist.initial_velocity_min = radius * 1.0
+	mist.initial_velocity_max = radius * 1.8
+	mist.damping_min = 1.5
+	mist.damping_max = 2.5
+	mist.scale_amount_min = 0.8
+	mist.scale_amount_max = 1.4 + radius * 0.2
+	mist.color_ramp = _fade(Color(0.88, 0.95, 1.0, 0.5), Color(0.8, 0.9, 1.0, 0.0))
+	# When the spikes sink they shatter: chips of ice thrown up and out.
+	get_tree().create_timer(0.8, false).timeout.connect(func():
+		if not is_inside_tree():
+			return
+		var chips := _particles(clampi(int(radius * 8.0 * strength), 8, 28), 0.75, Color.WHITE, 0.0, false)
+		var chip := BoxMesh.new()
+		chip.size = Vector3(0.07, 0.2, 0.07)
+		chip.material = ice
+		chips.mesh = chip
+		chips.particle_flag_align_y = true
+		chips.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		chips.emission_ring_axis = Vector3.UP
+		chips.emission_ring_radius = radius * 0.6
+		chips.emission_ring_inner_radius = radius * 0.2
+		chips.emission_ring_height = 0.3
+		chips.direction = Vector3.UP
+		chips.spread = 55.0
+		chips.gravity = Vector3(0, -14.0, 0)
+		chips.initial_velocity_min = 2.5
+		chips.initial_velocity_max = 4.5 + radius * 0.5
+		chips.scale_amount_min = 0.6
+		chips.scale_amount_max = 1.4)
 
 
 func _water(strength: float) -> void:
@@ -302,6 +385,61 @@ func _ring(color: Color, reach: float, time: float) -> void:
 	var tween := create_tween()
 	tween.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.0, 1.0, time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(ring.queue_free)
+
+
+## The light flares and cools as `row` (from FLARES) says; an empty row is a plain flash.
+func _flare(row: Dictionary) -> void:
+	if row.is_empty():
+		create_tween().tween_property(light, "light_energy", 0.0, 0.4).set_ease(Tween.EASE_OUT)
+		return
+	var peak: float = light.light_energy * row["peak"]
+	var flicker: float = row["flicker"]
+	var tween := create_tween().set_parallel()
+	tween.tween_property(light, "light_color", row["end"], row["time"]).from(Color(1.0, 0.97, 0.9))
+	tween.tween_method(func(v: float): light.light_energy = peak * pow(1.0 - v, 2.0) * (1.0 + randf_range(-flicker, flicker)), 0.0, 1.0, row["time"])
+
+
+## Leaves the mark in `row` (from MARKS) on the ground under the burst, if the ground is
+## near enough. The mark belongs to the world, not the burst, so it outlives it.
+func _ground_mark(row: Dictionary) -> void:
+	if row.is_empty() or get_parent() == null:
+		return
+	var from := global_position + Vector3.UP * 0.5
+	var ray := PhysicsRayQueryParameters3D.create(from, global_position + Vector3.DOWN * (radius * 0.8 + 0.5), GROUND)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		return
+	var marks := get_tree().get_nodes_in_group("burst_mark")
+	while marks.size() >= MAX_MARKS:   # the oldest goes; out of the group now, so a burst in the same frame does not count it
+		var oldest: Node = marks.pop_front()
+		oldest.remove_from_group("burst_mark")
+		oldest.queue_free()
+	var mark := MeshInstance3D.new()
+	mark.add_to_group("burst_mark")
+	var quad := PlaneMesh.new()
+	quad.size = Vector2.ONE * radius * 2.0 * row["size"]
+	mark.mesh = quad
+	var material := _shader(MARK, {"tint": row["color"], "glow": row["glow"], "pattern": row["pattern"], "seed": randf() * 10.0, "grow": 0.0})
+	material.render_priority = -1   # under the patches the element leaves (flames, ice), not over them
+	mark.material_override = material
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(mark)
+	var up: Vector3 = hit["normal"]
+	var side := up.cross(Vector3.FORWARD).normalized() if absf(up.z) < 0.99 else Vector3.RIGHT
+	mark.global_transform = Transform3D(Basis(side, up, side.cross(up)), hit["position"] + up * 0.05)
+	var tween := mark.create_tween().set_parallel()
+	tween.tween_method(func(v: float): material.set_shader_parameter("grow", v), 0.0, 1.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_method(func(v: float): material.set_shader_parameter("heat", v), 1.0, 0.0, row["glow_time"])
+	tween.tween_method(func(v: float): material.set_shader_parameter("fade", v), 0.0, 1.0, MARK_FADE).set_delay(row["linger"])
+	tween.chain().tween_callback(mark.queue_free)
+
+
+## The row of `table` for the first of `essences` that has one, or an empty row.
+func _first_row(table: Dictionary, essences: Array) -> Dictionary:
+	for essence in essences:
+		if table.has(essence):
+			return table[essence]
+	return {}
 
 
 ## Smoke in the element's colour that outlasts everything else.

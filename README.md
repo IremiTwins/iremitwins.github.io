@@ -270,7 +270,7 @@ seal, two essences blend instead.
 | `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
 | `ui/overlay.gd` | The menu, the cards and the end-of-run screen. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
-| `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). |
+| `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime; `fx/ground_mark.gdshader`) are one table row each. |
 | `player/player.gd`, `creatures/skeleton.gd`, `ui/hud.gd` | Mage, targets, HUD. |
 | `characters/` | KayKit models (CC0, Kay Lousberg): the mage and four skeletons (Minion, Mage, Rogue, Warrior). |
 | `nature/` | Forest scenery: trees, bushes, grass and rocks from KayKit's Forest Nature Pack; the camp and old stones from Kenney's Nature Kit. Both CC0 (free for anything). `world/forest.gd` lists which models are used. |
@@ -300,6 +300,7 @@ godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
+godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire scorch and frost rime marks lie on the ground, outlive the burst, are capped; light flares
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
 

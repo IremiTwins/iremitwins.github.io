@@ -1,0 +1,94 @@
+extends SceneTree
+# Checks the shared layers of a burst (spells/explosion.gd): the light's flare and the
+# mark left on the ground, both set per essence by one table row.
+#   godot --headless --path . -s tests/test_bursts.gd
+const Burst = preload("res://spells/explosion.gd")
+var failures := 0
+var scene: Node
+var player: Node3D
+func check(label: String, ok: bool, detail := "") -> void:
+	print(("PASS  " if ok else "FAIL  ") + label + ("" if ok else "  " + detail))
+	if not ok: failures += 1
+func frames(n: int) -> void:
+	for i in n: await physics_frame
+func marks() -> Array:
+	return get_nodes_in_group("burst_mark")
+func clear_marks() -> void:
+	for m in marks(): m.free()
+
+## A burst of `element` on the ground 6 m in front of the mage (or `up` metres above it).
+func burst(element: String, up := 0.2, radius := 3.0) -> Node3D:
+	var point := player.global_position + Vector3(0, 0, -6)
+	var ground = Elements.ground_below(player, point + Vector3.UP * 4.0)
+	Elements._show_burst(player.get_parent(), element, ground + Vector3.UP * up, radius)
+	var all := player.get_parent().get_children().filter(func(c): return c.get_script() == Burst)
+	return all[-1]
+
+func _initialize() -> void:
+	Spellbook.use_saves = false
+	# The tables: every row is an essence and has every field.
+	for key in Burst.MARKS:
+		var row: Dictionary = Burst.MARKS[key]
+		check("MARKS row %s is an essence with every field" % key, key in Elements.ESSENCES
+			and ["pattern", "color", "glow", "size", "glow_time", "linger"].all(func(f): return row.has(f)))
+	for key in Burst.FLARES:
+		check("FLARES row %s is an essence with every field" % key, key in Elements.ESSENCES
+			and ["peak", "end", "time", "flicker"].all(func(f): return Burst.FLARES[key].has(f)))
+	var fireball: Shader = load("res://spells/fx/fireball.gdshader")
+	check("the fireball is drawn as colour, not added light, so it stays orange in daylight",
+		fireball.code.contains("blend_mix") and not fireball.code.contains("blend_add"))
+
+	Game.mode = "sandbox"
+	scene = load("res://forest.tscn").instantiate()
+	root.add_child(scene)
+	await frames(10)
+	player = get_first_node_in_group("player")
+
+	var b := burst("fire")
+	await frames(2)
+	check("a fire burst leaves a scorch mark", marks().size() == 1)
+	if marks().size() == 1:
+		var m: Node3D = marks()[0]
+		var ground = Elements.ground_below(player, m.global_position + Vector3.UP)
+		check("...lying on the ground", ground != null and absf(m.global_position.y - ground.y) < 0.1, str(m.global_position))
+		check("...in the scorch pattern", m.material_override.get_shader_parameter("pattern") == 0)
+		check("...belonging to the world, not the burst", m.get_parent() == b.get_parent())
+	var light: OmniLight3D = b.get_node("Light")
+	check("the fire light flares above the plain flash", light.light_energy > clampf(3.0 * 2.0, 1.0, 5.0), str(light.light_energy))
+	await create_timer(1.0).timeout
+	check("...and is out within a second", light.light_energy < 0.05, str(light.light_energy))
+	await create_timer(2.0).timeout
+	check("the burst is gone but its mark is still there", not is_instance_valid(b) and marks().size() == 1)
+	var fire_row: Dictionary = Burst.MARKS["fire"]
+	await create_timer(fire_row["linger"] + Burst.MARK_FADE - 3.0 + 0.6).timeout
+	check("...until it has lingered and faded out", marks().is_empty())
+
+	clear_marks()
+	burst("frost")
+	await frames(2)
+	check("a frost burst leaves a rime mark", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 1)
+	clear_marks()
+
+	burst("water")
+	await frames(2)
+	check("an essence with no MARKS row leaves no mark", marks().is_empty())
+	clear_marks()
+
+	burst("rupture")   # fire + frost
+	await frames(2)
+	check("a blend leaves one mark, its first essence's", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 0)
+	clear_marks()
+
+	burst("fire", 20.0)
+	await frames(2)
+	check("a burst high in the air leaves no mark", marks().is_empty())
+
+	for i in Burst.MAX_MARKS + 6:
+		burst("fire")
+	await frames(3)
+	check("never more than MAX_MARKS marks at once", marks().size() <= Burst.MAX_MARKS, str(marks().size()))
+
+	scene.queue_free()
+	await frames(5)
+	print("FAILURES: ", failures)
+	quit(failures)

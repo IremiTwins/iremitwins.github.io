@@ -12,7 +12,12 @@ extends SceneTree
 #          hold a key with <seconds>:<key>:<hold seconds>, e.g. 0.5:W:2.0
 #   at     seconds at which to take a picture (default 2.0)
 #   size   WxH (default 1280x720)
-var opts := {"name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720"}
+#   fx     timed bursts, comma separated: <seconds>:<element>[:<radius>], set off on
+#          the ground 8 m in front of the camera, e.g. fx=1.0:fire,1.0:frost:2.5
+#   ahead  how far in front of the camera fx bursts go, in metres (default 8)
+#   side   how far to the right of the crosshair they go, in metres (default 0; the mage
+#          stands in front of the crosshair, so 3 or so keeps the burst in view)
+var opts := {"name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0"}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -34,6 +39,10 @@ func _run() -> void:
 		var hold := float(b[2]) if b.size() > 2 else 0.08
 		events.append({"t": t, "down": true, "key": b[1]})
 		events.append({"t": t + hold, "down": false, "key": b[1]})
+	var bursts: Array = []   # {t, element, radius}
+	for part in String(opts["fx"]).split(",", false):
+		var b := part.split(":")
+		bursts.append({"t": float(b[0]), "element": b[1], "radius": float(b[2]) if b.size() > 2 else 3.0})
 	var shots: Array = []
 	for s in String(opts["at"]).split(",", false): shots.append(float(s))
 	shots.sort()
@@ -49,6 +58,10 @@ func _run() -> void:
 			if t >= e["t"]:
 				_send(e["key"], e["down"])
 				events.erase(e)
+		for b in bursts.duplicate():
+			if t >= b["t"]:
+				_burst(scene, b["element"], b["radius"])
+				bursts.erase(b)
 		if t >= shots[0]:
 			shots.pop_front()
 			await RenderingServer.frame_post_draw
@@ -62,6 +75,18 @@ func _run() -> void:
 				" objects=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
 			n += 1
 	quit(0)
+
+## Sets off a burst on the ground in front of the camera (picture only, via Elements).
+func _burst(scene: Node, element: String, radius: float) -> void:
+	var cam := root.get_camera_3d()
+	var forward := -cam.global_basis.z
+	forward.y = 0.0
+	var point := cam.global_position + forward.normalized() * float(opts["ahead"]) + cam.global_basis.x * float(opts["side"])
+	var player: Node3D = root.get_tree().get_first_node_in_group("player")
+	var ground = Elements.ground_below(player, point + Vector3.UP * 4.0)
+	var center: Vector3 = (ground if ground != null else point) + Vector3.UP * 0.2
+	var world: Node = player.get_parent() if player != null else scene
+	Elements._show_burst(world, element, center, radius)
 
 func _send(key: String, down: bool) -> void:
 	if key == "LMB" or key == "RMB":
