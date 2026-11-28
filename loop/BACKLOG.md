@@ -11,16 +11,14 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-1. `fix` `ui` **Board text that is cut off** ("...it happens wh" under the stamps) and a
-   full layout check of the board at 960x540. Nothing may clip or overlap at that size.
-2. `looks` **Fire and frost bursts.** Nika found the magic too simple. Rebuild these two
+1. `looks` **Fire and frost bursts.** Nika found the magic too simple. Rebuild these two
    essences' effects: layered particles, a light that flares and fades, ground scorch
    or rime that lingers, distinct silhouettes. One shared helper so the other four
    follow the same pattern.
-3. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
+2. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
    knock, a death that falls apart instead of vanishing, health pips over anything
    hurt. Screen shake as a constant, default small.
-4. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
+3. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
    the scene behind it, two mode cards with a picture each, and a settings panel
    (volume, mouse sensitivity, full screen) that is saved.
 
@@ -82,7 +80,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `health` `sigil/inscription.gd` is 988 lines: split drawing, piece handling and layout.
 - `health` `player/player.gd` is 860 lines: split movement, casting timeline and animation.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
-- `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540.
+- `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
+- `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
+- `ui` Board: in a wave run the six "scroll not found" rows dominate the right column. Consider one line ("Find scrolls in waves to unlock these") over a dimmed block instead.
 
 ## Blocked
 
@@ -90,5 +90,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 3: `fix` `ui` Board text no longer cut off. Stamp hint and stamp hover texts wrap to two lines; locked pieces say "scroll not found" in place of their description (no overlap with the slot buttons); map 18 px shorter to make room. Every board string with a width is checked (`clipped`). Map split out to `sigil/seal_map.gd` (`inscription.gd` 988 to 927 lines). Test `tests/test_board_layout.gd`.
 - Run 2: `looks` Sky and air. Sky shader with soft still clouds and sun glow (`world/sky.gdshader`), fog in the horizon colour, filmic tonemap, cool-shadow/warm-highlight grade; all settings in `world/atmosphere.gd`. Height fog tried and left at 0 (it washed out the near ground). Test `tests/test_atmosphere.gd`.
 - Run 1: `ui` Clear the HUD. Control text gone; "K: keys" hint, K key sheet (H was taken by surge cast, so K). Test `tests/test_hud.gd`.
