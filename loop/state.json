@@ -4,6 +4,6 @@
   "lock": {
     "started_at": null
   },
-  "last_notice": null,
+  "last_notice": "pc_unreachable",
   "stopped_at": null
 }

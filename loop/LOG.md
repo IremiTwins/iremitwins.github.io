@@ -17,4 +17,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 5 | 2026-11-28 | health: Health run (pieces rules split to `sigil/seal_pieces.gd`, inscription.gd 927 to 820; shot.sh size= fixed, screen= added; every screen pictured; README) | done | 384 pass full, fuzz clean (+seal_pieces 18) | 809 | - | no (nothing player-visible) | - |
 | 6 | 2026-11-28 | feel: Hits that land (red hit flash, jolt, fall into scattered bones) | done | 405 pass (+hits 21) | 809 | #27 | yes | - |
 | 7 | 2026-11-28 | ui: Title screen (name, mage framed in the forest with key light, mode cards with pictures; settings split to next run) | done | 425 pass (+title 20) | 809 | #28 | yes | - |
-| 8 | 2026-11-28 | ui: Settings panel (volume, mouse look speed, full screen; own file, holds in wave runs) | done | 469 pass (+settings 44) | 809 | #29 | yes (deploy pending) | - |
+| 8 | 2026-11-28 | ui: Settings panel (volume, mouse look speed, full screen; own file, holds in wave runs) | done | 469 pass (+settings 44) | 809 | #29 | yes (deploy pending; PC went offline before the report note was updated) | - |
