@@ -51,6 +51,9 @@ const CAM_AIM_HEIGHT := 1.05
 const CAM_FOV := 52.0
 const KEY_LIGHT := 0.9         ## a soft warm light from the camera's side, so the mage's face reads (0 = none)
 const KEY_LIGHT_COLOR := Color(1.0, 0.9, 0.75)
+## Grass this close to the title camera (metres, along the ground) is hidden while the menu
+## is up, so no blade stands in front of the lens. Picking a mode reloads the level.
+const CLEAR_NEAR := 3.2
 
 
 static func card(i: int) -> Rect2:
@@ -102,6 +105,7 @@ static func stage(tree: SceneTree) -> void:
 	var cam_right := look.normalized().cross(Vector3.UP)
 	cam.look_at(feet + Vector3.UP * CAM_AIM_HEIGHT - cam_right * CAM_AIM_SHIFT)
 	cam.make_current()
+	clear_near(tree, cam.global_position)
 	if KEY_LIGHT > 0.0:
 		var light := OmniLight3D.new()
 		light.name = "TitleLight"
@@ -116,6 +120,20 @@ static func stage(tree: SceneTree) -> void:
 		anim.process_mode = Node.PROCESS_MODE_ALWAYS
 		anim.speed_scale = 1.0
 		anim.play("Idle", 0.0)
+
+
+## Hides the grass within CLEAR_NEAR of `point` (shrinks those copies to nothing).
+## Returns how many were hidden.
+static func clear_near(tree: SceneTree, point: Vector3) -> int:
+	var hidden := 0
+	for node in tree.root.find_children("Grass*", "MultiMeshInstance3D", true, false):
+		var many: MultiMesh = node.multimesh
+		for i in many.instance_count:
+			var place: Transform3D = node.global_transform * many.get_instance_transform(i)
+			if Vector2(place.origin.x - point.x, place.origin.z - point.z).length() < CLEAR_NEAR:
+				many.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), many.get_instance_transform(i).origin))
+				hidden += 1
+	return hidden
 
 
 static func draw(c: CanvasItem, size: Vector2, mouse: Vector2) -> void:

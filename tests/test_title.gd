@@ -40,6 +40,9 @@ func _initialize() -> void:
 		check("...facing the mage (in front of the camera)", not cam.is_position_behind(p.global_position + Vector3.UP))
 		check("...who stands in the right half, clear of the cards", head.x > Title.card(1).end.x and head.x < view.x - 60.0, str(head))
 		check("...head and feet both on screen", head.y > 40.0 and feet.y < view.y, "%s %s" % [head, feet])
+	# Grass near the title camera is hidden (Title.clear_near). Headless, multimesh copies keep no
+	# positions (the dummy renderer), so this is checked in the picture (loop/shot.sh mode=menu).
+	check("grass close to the title camera is cleared from the shot", Title.CLEAR_NEAR >= 1.5)
 	var ground = Elements.ground_below(p, p.global_position + Vector3.UP * 2.0)
 	check("the mage stands on the ground, not in the air", ground != null and absf(p.global_position.y - ground.y) < 0.05, "%s vs %s" % [p.global_position, ground])
 	check("...at rest, breathing while the world is paused", p.anim.current_animation == "Idle" and p.anim.process_mode == Node.PROCESS_MODE_ALWAYS)
