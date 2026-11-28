@@ -131,7 +131,8 @@ while casting, but not run.
 Changes made on a beat are free, every beat hit fills the surge, and hitting
 every beat of a cast that has two or more casts the whole spell twice. Each
 beat takes one press, and a press off the beat wastes the next beat. Ignoring
-the beats costs nothing: the seal is cast as written. The numbers are at the top of `player/player.gd`.
+the beats costs nothing: the seal is cast as written. The timing numbers are at the top of `player/player.gd`;
+the limits of a change (most marks, most bolts) at the top of `player/cast_change.gd`.
 
 ## Five stamped marks
 
@@ -292,7 +293,11 @@ seal, two essences blend instead.
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
 | `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime; `fx/ground_mark.gdshader`) are one table row each. |
-| `player/player.gd`, `creatures/skeleton.gd`, `ui/hud.gd` | Mage, targets, HUD. |
+| `player/player.gd` | The mage: moving, the camera, dodging, the timing of a cast and its beats, being hurt. |
+| `player/cast_change.gd` | What a key pressed on a beat does to the spell being cast (more bolts, bigger, an essence, on yourself). |
+| `player/mage_anim.gd` | The mage's animations: which one plays, the casting-while-walking copies, the model's setup. |
+| `player/player_keys.gd` | Every key, made in code. |
+| `creatures/skeleton.gd`, `ui/hud.gd` | Targets, HUD. |
 | `characters/` | KayKit models (CC0, Kay Lousberg): the mage and four skeletons (Minion, Mage, Rogue, Warrior). |
 | `nature/` | Forest scenery: trees, bushes, grass and rocks from KayKit's Forest Nature Pack; the camp and old stones from Kenney's Nature Kit. Both CC0 (free for anything). `world/forest.gd` lists which models are used. |
 
@@ -327,6 +332,7 @@ godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire scorch a
 godot --headless --path . -s tests/test_hits.gd     # hits: the flash (and a state's tint coming back), the jolt, the fall into bones that settle and clear
 godot --headless --path . -s tests/test_title.gd    # the title screen: the mage framed on the ground in the right half, HUD hidden, cards and text fit
 godot --headless --path . -s tests/test_settings.gd # settings: opened by click or S, rows fit, keys and mouse change values in range, kept between sessions
+godot --headless --path . -s tests/test_cast_change.gd # what a beat does to a spell, without a mage; the key and animation tables
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
 

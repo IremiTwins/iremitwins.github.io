@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Run 10 is a health run (LOOP.md): full tests, every screen pictured, README, and shrink the largest file: `player/player.gd` is 860 lines; split movement, casting timeline and animation (the screen-shake item waits on this).
 - `fix` Mute (M) is a spellbook note, so a wave run neither reads nor keeps it (a run never loads the spellbook's save), and it lives apart from the new volume setting. Move it into `ui/settings.gd` (read the old note once so old saves keep their choice) and show it as a row on the settings panel.
 - `looks` Water and wind effects, on the fire/frost pattern: one row each in `FLARES` and `MARKS` (`spells/explosion.gd`; e.g. water: a dark wet patch; wind: flattened grass streaks).
 - `ui` "K: keys" top left is small light text with no outline; it is hard to read against the bright sky and the pale hillside. Give HUD corner text a dark outline or backing.
@@ -60,7 +59,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` At 960x540, the frame on the site, the whole 1280x720 canvas is drawn at 0.75: the board's 12 px lines (stamp names, "Five more marks", "scroll not found") come out at 9 px and the HUD labels (Health, Mana, Surge, "K: keys") smaller still. Raise the smallest text sizes, or scale the UI less than the 3D view in small windows.
 
 ### Feel and balance
-- `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6: the shake lives in `player/player.gd` (860 lines), which must be split before it grows.
+- `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6; `player/player.gd` was split in run 10 (now about 600 lines), so the shake could move to its own small file with the camera.
 - `feel` Camera: smoother follow, no clipping into trees, a slight pull back when running, a kick on big casts.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
@@ -82,11 +81,13 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Health
 - `health` `spells/explosion.gd` is 512 lines: split the six signatures from the shared layers before it passes 600.
-- `health` `sigil/inscription.gd` is 820 lines (pieces rules split out in run 5): next seam is the side columns' drawing (`_draw_essences`, `_draw_behaviours`, the box helpers).
+- `health` `sigil/inscription.gd` is 820 lines, the largest file since run 10 (pieces rules split out in run 5): next seam is the side columns' drawing (`_draw_essences`, `_draw_behaviours`, the box helpers).
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
 - `ui` The mage's spoken lines are small yellow text with no backing, drawn at 72% height over bright ground; give them a soft dark backing like a subtitle.
+- `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
+- `health` Under load (tests running beside it) `loop/shot.sh` drops key presses at 2.5 s; 4.0 s was safe. Say so at the top of `loop/shot.gd`.
 - `ui` Board: in a wave run the six "scroll not found" rows dominate the right column. Consider one line ("Find scrolls in waves to unlock these") over a dimmed block instead.
 
 ## Blocked
@@ -95,6 +96,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 10: `health` Health run. `player/player.gd` 860 to about 600 lines, split along three seams: `player/mage_anim.gd` (which animation plays, the casting-while-walking copies, the model setup; the cast speeds are one table, `CAST_SPEED`), `player/cast_change.gd` (what a beat does to the spell, now testable without a mage; `MAX_LIVE_MARKS`, `MAX_LIVE_BOLTS`, `BOLT_SPREAD`) and `player/player_keys.gd` (every key). Nothing a player can see changed: same pictures of a cast before and after, draw calls 809. Full tests and fuzz clean; every screen pictured at 1280x720 and the menu and sandbox at 960x540; README file list brought up to date. Test `tests/test_cast_change.gd`.
 - Run 9: `fix` Cards screen overlap. The cards and end-of-run screens now hide the HUD while they are up (as the board does) and show it again on a pick, so the spoken line cannot sit on the cards' hint; one place, `ui/overlay.gd`. (In this run's own pictures the HUD did not show under the dim at all, but with the screen lifted while paused it was there with the line: renderer timing, not a fix.) `loop/shot.sh` gains `say=`. Test: 4 checks in `tests/test_hud.gd`, which fail without the change.
 - Run 8: `ui` Settings panel. A Settings button under the title screen's cards (or S) opens a panel in their place: volume (0 to 100%, reaches the sound at once), mouse look speed (0.25x to 3x, scales `mouse_sensitivity`) and full screen; arrow keys or the mouse, bars click and drag; Esc or Back returns. Kept in `user://settings.cfg`, not the spellbook's notes as first planned: a wave run never loads or writes the spellbook, so settings there would have been lost; old saves untouched. Full screen not kept (browsers allow it only after a click). `ui/settings.gd`; title drawing split into backdrop and cards. Test `tests/test_settings.gd` (the camera turn cannot be checked headless: the mouse cannot be captured there).
 - Run 7: `ui` Title screen (first slice; settings split out to Now). The game opens on its name and a tagline over a shade on the left, the mage standing in the forest on the right (own camera, set on the ground, idling while the world is paused, a soft warm key light on the face), and two mode cards each with a picture of that mode (`ui/menu/*.jpg`, taken with the new `hud=0` option of `loop/shot.sh`). HUD hidden while it is up. Everything is a constant in `ui/title.gd`. Test `tests/test_title.gd`.

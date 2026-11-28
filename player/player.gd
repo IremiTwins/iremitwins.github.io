@@ -21,7 +21,8 @@ extends CharacterBody3D
 ##
 ## This script is movement, the camera and the timing of a cast. The slots
 ## and mana are kept by the Spellbook child; what a spell does to the world
-## is up to the SpellCaster child.
+## is up to the SpellCaster child. Beside it: player_keys.gd (the keys),
+## cast_change.gd (what a beat does to the spell), mage_anim.gd (animations).
 ##
 ## Every number under "Tuning" shows up in the Inspector when you select the
 ## Player node, so you can change the feel of the game without touching code.
@@ -52,9 +53,6 @@ signal died
 @export var max_health := 10               ## in a wave run; outside one the mage cannot be hurt
 
 const HURT_GRACE := 0.7   ## seconds after being hit during which nothing else can hit
-const ESSENCE_KEYS := {"fire": KEY_Z, "frost": KEY_X, "water": KEY_C, "wind": KEY_V, "lightning": KEY_B, "earth": KEY_N}
-const MAX_LIVE_MARKS := 4    ## essence marks a spell can hold, counting ones added mid-cast
-const MAX_LIVE_BOLTS := 11
 @export var beat_surge := 0.07             ## how much of the surge one beat fills
 
 @export_group("Camera")
@@ -62,22 +60,7 @@ const MAX_LIVE_BOLTS := 11
 @export var min_pitch_degrees := -70.0  ## how far the camera can look down
 @export var max_pitch_degrees := 25.0   ## how far the camera can look up
 
-# The speed each animation was drawn for. The animation is played faster or
-# slower to match how fast the mage is really moving, so the feet slide less.
 const SEAL_FLASH := preload("res://spells/seal_flash.tscn")
-const WALK_ANIM_SPEED := 1.0
-const RUN_ANIM_SPEED := 2.4
-# Casting on the move: the arms cast while the legs walk. Each cast animation gets
-# a copy for every way the legs can go, made once at the start (see _make_cast_walks).
-# Each entry: the animation the legs come from, and how fast the legs play.
-const LEGS := {
-	"Walk": ["Walking_A", 1.7],
-	"Back": ["Walking_Backwards", 1.7],
-	"Left": ["Running_Strafe_Left", 0.9],
-	"Right": ["Running_Strafe_Right", 0.9],
-	"Run": ["Running_A", 1.7],
-}
-const CAST_ANIMS := ["Spellcasting", "Spellcast_Shoot", "Spellcast_Raise", "Spellcast_Long"]
 const DODGE_TAP := 0.2         ## Shift let go within this many seconds is a dodge, not a run
 const DODGE_SPEED := 9.0       ## metres per second at the start of a dodge
 const DODGE_SECONDS := 0.32    ## how long a dodge carries the mage (nothing can hurt the mage meanwhile)
@@ -108,9 +91,6 @@ var _cooldown := 0.0
 var _aim_direction := Vector3.FORWARD
 var health := 10
 var dead := false
-var _cast_anim := ""       ## the cast animation playing, without its legs ("Spellcast_Shoot")
-var _cast_anim_speed := 1.0
-var _busy := 0.0           ## seconds a one-off animation (landing, flinch, dodge) still has before walking/idle may replace it
 var _shift_held := -1.0    ## seconds Shift has been down (-1 = it is up)
 var _dodge_left := 0.0     ## seconds of the dodge in progress left
 var _dodge_rest := 0.0     ## seconds until the mage may dodge again
@@ -134,11 +114,13 @@ var _was_on_floor := true
 var _stride := 0.0         ## metres walked since the last footstep sound
 var _shake := 0.0          ## how hard the camera is shaking right now, in metres
 var _camera_side := 0.7    ## the camera's normal offset to the right
+var _anim: MageAnim        ## picks and plays the mage's animations (player/mage_anim.gd)
 
 
 func _ready() -> void:
-	_setup_input_actions()
-	_setup_model()
+	PlayerKeys.setup()
+	_anim = MageAnim.new(self, anim, visual)
+	_anim.setup($Visual/Mage/Rig/Skeleton3D)
 	spell_caster.caster = self
 	spell_caster.hand = staff_hand
 	var board := get_tree().get_first_node_in_group("inscription")
@@ -190,10 +172,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_beat_press("bigger")
 	elif event.is_action_pressed("beat_self"):
 		_beat_press("self")
-	elif ESSENCE_KEYS.keys().any(func(essence): return event.is_action_pressed("beat_" + essence)):
-		for essence in ESSENCE_KEYS:
-			if event.is_action_pressed("beat_" + essence):
-				_beat_press("essence", essence)
+	elif PlayerKeys.essence_pressed(event) != "":
+		_beat_press("essence", PlayerKeys.essence_pressed(event))
 	elif event.is_action_pressed("inscribe"):
 		open_inscription()
 		get_viewport().set_input_as_handled()
@@ -252,7 +232,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor() and not _casting:
 		velocity.y = jump_velocity
 		Sound.at(get_parent(), "jump", global_position, -6.0)
-		_play_once("Jump_Start", 0.3, 1.6, 0.22)   # skip the crouch: the mage is already leaving the ground
+		_anim.play_once("Jump_Start", 0.3, 1.6, 0.22)   # skip the crouch: the mage is already leaving the ground
 
 	# Which way is the player pushing, relative to where the camera is looking?
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -277,7 +257,7 @@ func _physics_process(delta: float) -> void:
 
 	# Landing: a short crouch after a real fall (hardly any after a hop while running).
 	if is_on_floor() and _air_time > 0.3 and not _casting and _dodge_left <= 0.0:
-		_play_once("Jump_Land", 0.3 if direction == Vector3.ZERO else 0.12, 1.7)
+		_anim.play_once("Jump_Land", 0.3 if direction == Vector3.ZERO else 0.12, 1.7)
 	_air_time = 0.0 if is_on_floor() else _air_time + delta
 
 	# Turn the body: towards the target while casting, otherwise towards travel.
@@ -288,7 +268,7 @@ func _physics_process(delta: float) -> void:
 		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, minf(turn * delta, 1.0))
 
 	_update_cast(delta)
-	_update_animation()
+	_anim.update(delta, _casting)
 
 	# Fell off the world? Go back to the start.
 	if global_position.y < -20.0:
@@ -330,59 +310,10 @@ func try_cast(with_surge := false) -> bool:
 	# Turn to face where the camera is facing.
 	var forward := -camera_pivot.global_basis.z
 	_aim_direction = Vector3(forward.x, 0.0, forward.z).normalized()
-	anim.speed_scale = 1.0
-	_busy = 0.0
-	_play_cast("Spellcasting", 1.0)   # gathering the spell, until it is time for the gesture
+	_anim.play_cast("Spellcasting")   # gathering the spell, until it is time for the gesture
 	_glow_hand()
 	Sound.at(get_parent(), "cast_burst", global_position + Vector3.UP, -4.0)
 	return true
-
-
-## The gesture that sends the spell off. It fits the spell: a throw for a bolt, both
-## arms raised for a burst, a long weave for a ward. (The last two are slow
-## animations, so they are played faster to fit.)
-func _play_gesture() -> void:
-	_gestured = true
-	if _cast_recipe["ward"]:
-		_play_cast("Spellcast_Long", 2.6)
-	elif _cast_recipe["arrows"].is_empty():
-		_play_cast("Spellcast_Raise", 2.4)
-	else:
-		_play_cast("Spellcast_Shoot", 1.0)
-
-
-## Starts a cast animation, with legs to match how the mage is moving.
-func _play_cast(base: String, speed: float) -> void:
-	_cast_anim = base
-	_cast_anim_speed = speed
-	anim.play(base + _legs(), 0.1, speed)
-
-
-## Which legs go under a cast right now: "" standing, or one of LEGS, by which way the mage
-## is moving compared with the way the body faces.
-func _legs() -> String:
-	var moving := Vector3(velocity.x, 0.0, velocity.z)
-	if moving.length() < 0.4 or not is_on_floor():
-		return ""
-	if moving.length() > (walk_speed + run_speed) * 0.5:
-		return "Run"
-	var ahead := -visual.global_basis.z
-	var along := moving.normalized().dot(ahead)
-	if absf(along) > 0.6:
-		return "Walk" if along > 0.0 else "Back"
-	return "Right" if moving.dot(visual.global_basis.x) > 0.0 else "Left"
-
-
-## While a cast plays, swaps its legs when the mage starts, stops or changes the way it walks.
-## The arms carry on from where they were.
-func _update_cast_legs() -> void:
-	var wanted := _cast_anim + _legs()
-	if _cast_anim == "" or anim.current_animation == wanted or not anim.current_animation.begins_with(_cast_anim):
-		return
-	var so_far := anim.current_animation_position
-	anim.play(wanted, 0.18, _cast_anim_speed)
-	if _cast_anim != "Spellcasting":   # the gathering pose is held, so it has no place to keep
-		anim.seek(minf(so_far, anim.current_animation_length), true)
 
 
 # --- Beats: changing the spell while it is being cast -------------------------------------
@@ -450,10 +381,10 @@ func _change_cast(kind: String, value) -> Array:
 		if not spellbook.unlimited and not _surging:
 			spellbook.mana = minf(spellbook.mana + _cast_cost * perfect_refund, spellbook.mana_max)
 		# The spell is also one size bigger, if it can be.
-		var kinds_now := Seal.essences_of(_cast_recipe)
-		var grown := not kinds_now.is_empty() and Seal.essence_count(_cast_recipe) < MAX_LIVE_MARKS
+		var bigger := CastChange.grown(_cast_recipe)
+		var grown: bool = bigger != _cast_recipe
 		if grown:
-			_cast_recipe[kinds_now[0]] += 1
+			_cast_recipe = bigger
 			_cast_changed = true
 		# Everything still to come happens in half the time.
 		for beat in _beats:
@@ -462,47 +393,13 @@ func _change_cast(kind: String, value) -> Array:
 		_cast_length = _cast_time + (_cast_length - _cast_time) * 0.5
 		_cooldown = (_cast_length - _cast_time) + cast_recovery
 		return [true, "perfect, bigger" if grown else "perfect"]
-	var changed: Dictionary = _cast_recipe.duplicate(true)
-	var label := ""
-	var kinds := Seal.essences_of(changed)
-	match kind:
-		"essence":
-			if not spellbook.knows(value):
-				return [false, "no scroll for " + value]
-			if not value in kinds and kinds.size() >= 2:
-				return [false, "two essences at most"]
-			if Seal.essence_count(changed) >= MAX_LIVE_MARKS:
-				return [false, "full"]
-			changed[value] += 1
-			label = Seal.element_word(changed)
-		"bigger":
-			if kinds.is_empty() or Seal.essence_count(changed) >= MAX_LIVE_MARKS:
-				return [false, "full" if not kinds.is_empty() else "nothing to grow"]
-			changed[kinds[0]] += 1
-			label = "bigger"
-		"more":
-			if changed["arrows"].is_empty():
-				changed["arrows"] = [0.0]
-				label = "it flies"
-			elif changed["arrows"].size() + 2 > MAX_LIVE_BOLTS:
-				return [false, "full"]
-			else:
-				var spread := 30.0
-				while changed["arrows"].has(spread):
-					spread += 30.0
-				changed["arrows"].append_array([-spread, spread])
-				label = "%d bolts" % changed["arrows"].size()
-		"self":
-			if changed["arrows"].is_empty():
-				return [false, "already on you"]
-			changed["arrows"] = []
-			label = "on yourself"
-	if not Seal.is_complete(changed):
-		return [false, "nothing to change"]
+	var result := CastChange.apply(_cast_recipe, kind, value, spellbook)
+	if not result[0]:
+		return [false, result[1]]
 	# A change made on a beat costs nothing: hitting the beat is the price.
-	_cast_recipe = changed
+	_cast_recipe = result[2]
 	_cast_changed = true
-	return [true, label]
+	return [true, result[1]]
 
 
 ## What the HUD needs to draw the cast bar, or {} when nothing is being cast.
@@ -518,13 +415,13 @@ func cast_view() -> Dictionary:
 func _update_cast(delta: float) -> void:
 	if not _casting:
 		return
-	_update_cast_legs()
 	_cast_time += delta
 	for beat in _beats:   # a beat nobody pressed for simply goes by
 		if beat["state"] == "open" and _cast_time > beat["at"] + beat_window * spellbook.beat_ease:
 			beat["state"] = "missed"
 	if not _gestured and _cast_time >= _cast_length - cast_release_time:
-		_play_gesture()
+		_gestured = true
+		_anim.play_gesture(_cast_recipe)   # a throw for a bolt, both arms raised for a burst, a weave for a ward
 	if not _fired and _cast_time >= _cast_length:
 		_fired = true
 		if _cast_changed:
@@ -595,7 +492,7 @@ func hurt(amount: int, _from: Node = null) -> void:
 	health = maxi(health - amount, 0)
 	_grace = HURT_GRACE
 	if not _casting and health > 0:
-		_play_once("Hit_A", 0.3, 1.4)   # a flinch
+		_anim.play_once("Hit_A", 0.3, 1.4)   # a flinch
 	hurt_flash = 0.45
 	_shake = maxf(_shake, 0.16)
 	Sound.at(get_parent(), "hit", global_position + Vector3.UP, 2.0, 0.6, 0.05)
@@ -603,8 +500,7 @@ func hurt(amount: int, _from: Node = null) -> void:
 		return
 	dead = true
 	_casting = false
-	anim.speed_scale = 1.0
-	anim.play("Death_A", 0.1)
+	_anim.play_death()
 	Sound.at(get_parent(), "bones", global_position, 0.0, 0.7)
 	died.emit()
 
@@ -618,7 +514,6 @@ func apply_push(impulse: Vector3) -> void:
 	velocity += impulse
 
 
-## Shows a line of text on the HUD for a few seconds.
 ## Footsteps (one every stride, quicker when running) and the thump of landing.
 func _step_sounds(delta: float, falling_speed: float) -> void:
 	if is_on_floor() and not _was_on_floor and falling_speed > 2.0:
@@ -663,22 +558,13 @@ func _process(delta: float) -> void:
 	camera.v_offset = randf_range(-1.0, 1.0) * _shake
 
 
+## Shows a line of text on the HUD for a few seconds.
 func say(text: String, seconds := 4.0) -> void:
 	message = text
 	message_time = seconds
 
 
-# --- Animation --------------------------------------------------------------
-
-## Plays a short one-off animation (a landing, a flinch, a dodge). Walking and idling
-## wait `seconds` before taking over again. `from` skips the start of the animation.
-func _play_once(animation: String, seconds: float, speed := 1.0, from := 0.0) -> void:
-	_busy = seconds
-	anim.speed_scale = 1.0
-	anim.play(animation, 0.08, speed)
-	if from > 0.0:
-		anim.seek(from, true)
-
+# --- Dodge -------------------------------------------------------------------
 
 ## The dodge: tap Shift (holding it is running). A quick hop the way the mage is moving,
 ## or backwards when standing still. Nothing can hurt the mage until it ends.
@@ -706,155 +592,10 @@ func dodge(direction: Vector3) -> bool:
 	_grace = maxf(_grace, DODGE_SECONDS)
 	if backwards:
 		_dodge_way = _dodge_way.normalized()
-		_play_once("Dodge_Backward", DODGE_SECONDS, 1.25)
+		_anim.play_once("Dodge_Backward", DODGE_SECONDS, 1.25)
 		_dodge_way_is_back = true
 	else:
-		_play_once("Dodge_Forward", DODGE_SECONDS, 1.25)
+		_anim.play_once("Dodge_Forward", DODGE_SECONDS, 1.25)
 		_dodge_way_is_back = false
 	Sound.at(get_parent(), "jump", global_position, -8.0, 1.4)
 	return true
-
-
-## Picks the animation that matches what the mage is doing right now.
-func _update_animation() -> void:
-	if _casting:
-		return  # the cast animation is playing
-	_busy = maxf(_busy - get_physics_process_delta_time(), 0.0)
-	if _busy > 0.0:
-		return  # a landing, flinch or dodge is playing
-
-	var ground_speed := Vector2(velocity.x, velocity.z).length()
-	var target := "Idle"
-	var playback_speed := 1.0
-
-	if not is_on_floor():
-		if anim.current_animation == "Jump_Start" and anim.is_playing():
-			return   # still pushing off
-		target = "Jump_Idle"
-	elif ground_speed > (walk_speed + run_speed) * 0.5:
-		target = "Running_A"
-		playback_speed = clampf(ground_speed / RUN_ANIM_SPEED, 0.7, 1.7)
-	elif ground_speed > 0.15:
-		target = "Walking_A"
-		playback_speed = clampf(ground_speed / WALK_ANIM_SPEED, 0.7, 1.7)
-
-	anim.speed_scale = playback_speed
-	if anim.current_animation != target:
-		anim.play(target, 0.2)  # 0.2 s cross-fade between animations
-
-
-## One-time setup of the imported Mage model.
-func _setup_model() -> void:
-	# These animations should repeat for as long as they are playing.
-	for anim_name in ["Idle", "Walking_A", "Running_A", "Jump_Idle"]:
-		anim.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
-	_make_cast_walks()
-	# The model comes with every prop attached at once. Keep the staff only.
-	for prop in ["handslot_r/1H_Wand", "handslot_l/Spellbook", "handslot_l/Spellbook_open"]:
-		$Visual/Mage/Rig/Skeleton3D.get_node(prop).hide()
-	anim.play("Idle")
-
-
-## Makes the "casting while walking" animations: for every cast animation and every way
-## the legs can go, a copy of the cast with its leg movement swapped for the walk's.
-## The copies are named cast + legs, such as "Spellcast_ShootWalk".
-func _make_cast_walks() -> void:
-	var library := anim.get_animation_library("")
-	for base: String in CAST_ANIMS:
-		# How fast the cast is played, so the legs can be slowed to match and step at their own pace.
-		var cast_speed := 2.6 if base == "Spellcast_Long" else 2.4 if base == "Spellcast_Raise" else 1.0
-		for legs: String in LEGS:
-			if library.has_animation(base + legs):   # made already, by an earlier visit to this level
-				continue
-			var walk := anim.get_animation(LEGS[legs][0])
-			var pace: float = LEGS[legs][1] / cast_speed   # leg seconds per second of this animation
-			var made: Animation = anim.get_animation(base).duplicate(true)
-			if base == "Spellcasting":
-				# The gathering pose is held for as long as the cast takes: keep its last pose
-				# and loop the legs under it.
-				made.length = walk.length / pace
-				made.loop_mode = Animation.LOOP_LINEAR
-			for track in made.get_track_count():
-				var bone := str(made.track_get_path(track)).get_slice(":", 1)
-				var from := walk.find_track(made.track_get_path(track), made.track_get_type(track))
-				if _is_leg(bone) and from >= 0:
-					_tile_keys(made, track, walk, from, pace)
-				elif base == "Spellcasting":
-					_hold_last_key(made, track)
-			library.add_animation(base + legs, made)
-
-
-func _is_leg(bone: String) -> bool:
-	for part in ["leg", "foot", "toes", "knee", "heel", "roll"]:
-		if bone.contains(part):
-			return true
-	return false
-
-
-## Replaces a track's keys with another animation's, repeated end to end to fill the length.
-func _tile_keys(made: Animation, track: int, walk: Animation, from: int, pace: float) -> void:
-	while made.track_get_key_count(track) > 0:
-		made.track_remove_key(track, 0)
-	var lap := 0
-	while lap * walk.length / pace < made.length:
-		for key in walk.track_get_key_count(from):
-			var time := (lap * walk.length + walk.track_get_key_time(from, key)) / pace
-			if time <= made.length:
-				made.track_insert_key(track, time, walk.track_get_key_value(from, key))
-		lap += 1
-
-
-## Keeps only a track's last key, so that part of the body holds still in its final pose.
-func _hold_last_key(made: Animation, track: int) -> void:
-	var count := made.track_get_key_count(track)
-	if count == 0:
-		return
-	var last = made.track_get_key_value(track, count - 1)
-	while made.track_get_key_count(track) > 0:
-		made.track_remove_key(track, 0)
-	made.track_insert_key(track, 0.0, last)
-
-
-# --- Input ------------------------------------------------------------------
-
-## Creates the input actions in code so the project works straight away,
-## without anything having to be set up in Project Settings > Input Map.
-func _setup_input_actions() -> void:
-	_add_action("move_forward", [KEY_W, KEY_UP])
-	_add_action("move_back", [KEY_S, KEY_DOWN])
-	_add_action("move_left", [KEY_A, KEY_LEFT])
-	_add_action("move_right", [KEY_D, KEY_RIGHT])
-	_add_action("run", [KEY_SHIFT])
-	_add_action("jump", [KEY_SPACE])
-	_add_action("cast", [KEY_F], [MOUSE_BUTTON_LEFT])
-	_add_action("surge_cast", [KEY_H], [MOUSE_BUTTON_RIGHT])
-	_add_action("inscribe", [KEY_Q])
-	_add_action("mana_down", [KEY_MINUS, KEY_KP_SUBTRACT])
-	_add_action("mana_up", [KEY_EQUAL, KEY_KP_ADD])
-	_add_action("mana_unlimited", [KEY_0])
-	_add_action("lessons", [KEY_T])
-	_add_action("fullscreen", [KEY_F11])
-	_add_action("mute", [KEY_M])
-	_add_action("menu", [KEY_F1])
-	_add_action("beat_more", [KEY_E])
-	_add_action("beat_bigger", [KEY_R])
-	_add_action("beat_self", [KEY_G])
-	for essence in ESSENCE_KEYS:
-		_add_action("beat_" + essence, [ESSENCE_KEYS[essence]])
-	_add_action("switch_level", [KEY_F2])
-	for i in Spellbook.SLOT_COUNT:
-		_add_action("slot_%d" % (i + 1), [KEY_1 + i])
-
-
-func _add_action(action: StringName, keys: Array, mouse_buttons: Array = []) -> void:
-	if InputMap.has_action(action):
-		return
-	InputMap.add_action(action)
-	for key in keys:
-		var event := InputEventKey.new()
-		event.physical_keycode = key
-		InputMap.action_add_event(action, event)
-	for button in mouse_buttons:
-		var event := InputEventMouseButton.new()
-		event.button_index = button
-		InputMap.action_add_event(action, event)
