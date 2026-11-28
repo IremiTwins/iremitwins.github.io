@@ -73,6 +73,8 @@ const R := {
 	"orbit": {"out": "Effect", "ins": ["Effect"], "c": 0, "l": "Orbit", "slots": ["of"]},
 	"ward": {"out": "Effect", "ins": ["Area", "Effect"], "c": 6, "l": "Ward", "bind": {1: "ward"}, "slots": ["watching", "when something enters"]},
 	"push": {"out": "Effect", "ins": ["Ent"], "c": 2, "l": "Push", "slots": [""]},
+	# Hold the input back a beat (spell_caster's wait_delay), then do it.
+	"wait": {"out": "Effect", "ins": ["Effect"], "c": 1, "l": "Wait", "slots": ["then"]},
 	"both": {"out": "Effect", "ins": ["Effect", "Effect"], "c": 0, "l": "Both", "slots": ["", "and"]},
 	"then": {"out": "Effect", "ins": ["Effect", "Effect"], "c": 0, "l": "Then", "slots": ["first", "then"]},
 	# Echo repeats its input. A node may carry "turns": one angle in degrees per
@@ -148,6 +150,19 @@ static func repeats(node: Dictionary) -> int:
 		"orbit":
 			return node.get("n", ORBIT_STEPS)
 	return 1
+
+
+## The first node of rune `rune` in the spell, looking depth first, or null.
+static func find(node, rune: String):
+	if node == null:
+		return null
+	if node["r"] == rune:
+		return node
+	for kid in node["k"]:
+		var found = find(kid, rune)
+		if found != null:
+			return found
+	return null
 
 
 ## The first essence used anywhere in the spell, or "" (decides a bolt's colour).

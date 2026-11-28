@@ -44,9 +44,7 @@ const PIECES := [
 	["token", "Chain a slot:", "Pick one, or press 1 to 5."],
 ]
 ## How much one seal may hold (MAX_MARKS, MAX_ARROWS...) is in sigil/seal_pieces.gd.
-## The stamped behaviour marks sit in a row of buttons under the six behaviours.
-const STAMP_TOP := 232.0
-const STAMP_WIDTH := 77.0
+## The stamped behaviour marks sit in a row of buttons under the six behaviours (sigil/stamp_row.gd).
 const AIM_STEP := 15.0    ## dragged lines snap to this many degrees
 
 ## The "how it behaves" column: a tiny example seal, a headline and a line of detail for each mark.
@@ -317,18 +315,9 @@ func _palette_at(screen: Vector2) -> Dictionary:
 	return {}
 
 
-func _stamp_box(right: Vector2, i: int) -> Rect2:
-	return Rect2(right + Vector2(-4.0 + i * (STAMP_WIDTH + 4.0), STAMP_TOP), Vector2(STAMP_WIDTH, 32.0))
-
-
 ## Which stamp button is under the mouse ("" if none). The buttons work in both modes.
 func _stamp_at(screen: Vector2) -> String:
-	var right := _board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP)
-	var names: Array = Seal.TRAITS.keys()
-	for i in names.size():
-		if _stamp_box(right, i).has_point(screen):
-			return names[i]
-	return ""
+	return StampRow.at(_board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP), screen, RIGHT_WIDTH)
 
 
 ## Ink mode: a stamp button puts its mark into the drawing, or takes it out again.
@@ -761,25 +750,7 @@ func _draw_behaviours(at: Vector2) -> void:
 		_text(at + Vector2(46, y + 14), PIECES[i][1] if _mode == "pieces" else BEHAVIOURS[i][1], 14, INK if known else Color(INK, 0.45), room)
 		_text(at + Vector2(46, y + 29), (PIECES[i][2] if _mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", 12, MUTED if known else LOCKED, room)
 		y += 36.0
-	# The stamped marks: a row of buttons. What the one under the mouse does is written beneath them.
-	var names: Array = Seal.TRAITS.keys()
-	var hovered := _stamp_at(_mouse)
-	var recipe = _reading["recipe"]
-	for i in names.size():
-		var box := _stamp_box(at, i)
-		var on: bool = recipe != null and recipe[names[i]]
-		draw_rect(box, Color(1, 1, 1, 0.12 if hovered == names[i] else 0.05))
-		draw_rect(box, Color(Seal.COLORS["stamp"], 0.9) if on else EDGE, false, 1.5)
-		SealArt.stamp(self, names[i], box.position + Vector2(14.0, 16.0), 17.0, Seal.COLORS["stamp"] if on else MUTED, 1.8)
-		_text(box.position + Vector2(26.0, 21.0), Seal.TRAITS[names[i]]["title"], 13, INK if on else MUTED, STAMP_WIDTH - 28.0)
-		if not _book.knows(names[i]):
-			draw_rect(box, Color(0.04, 0.05, 0.08, 0.8))
-	var beneath := at + Vector2(0, STAMP_TOP + 46.0)
-	if hovered != "":
-		_para(beneath, ("No scroll for this yet. " if not _book.knows(hovered) else "") + Seal.TRAITS[hovered]["text"], 12, INK, RIGHT_WIDTH, 2)
-	else:
-		_para(beneath, "Five more marks: click one to stamp it on. With no line out, a seal goes off where you stand.", 12, MUTED, RIGHT_WIDTH, 2)
-
+	StampRow.draw(self, at, RIGHT_WIDTH, _reading["recipe"], _mouse, _book)
 
 ## Under everything: what the seal will do, in words, its cost, and what is still missing.
 func _draw_reading(at: Vector2, width: float) -> void:

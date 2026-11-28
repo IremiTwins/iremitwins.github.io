@@ -85,7 +85,7 @@ func _initialize() -> void:
 				board._input(_key(KEY_TAB))
 			for poke in 8:
 				var kind: String = ["essence", "arrow", "row", "ward", "eye", "dot", "token", "stamp"][rng.randi() % 8]
-				var value = Elements.ESSENCES[rng.randi() % 6] if kind == "essence" else rng.randi() % 5 if kind == "token" else Seal.TRAITS.keys()[rng.randi() % 5] if kind == "stamp" else null
+				var value = Elements.ESSENCES[rng.randi() % 6] if kind == "essence" else rng.randi() % 5 if kind == "token" else Seal.TRAITS.keys()[rng.randi() % Seal.TRAITS.size()] if kind == "stamp" else null
 				if board._mode == "pieces":
 					if rng.randf() < 0.7:
 						board._add_piece(kind, value, Vector2(rng.randf() * 400, rng.randf() * 400) if rng.randf() < 0.5 else null)

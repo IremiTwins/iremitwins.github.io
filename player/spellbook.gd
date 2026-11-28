@@ -56,6 +56,7 @@ const WORDS := {
 	"trail": {"title": "Scroll of the Trail", "text": "A bolt leaves its burst all along its path."},
 	"orbit": {"title": "Scroll of the Orbit", "text": "A spell goes off eight times, all the way round you."},
 	"curse": {"title": "Scroll of the Curse", "text": "A spell sticks to a creature and goes off when it falls."},
+	"delay": {"title": "Scroll of the Delay", "text": "A spell waits a beat where it would go off, then goes."},
 }
 var known: Array = []      ## the words the mage has in this run (not used outside a run)
 var cast_haste := 1.0      ## casts take this share of their usual time (boons lower it)

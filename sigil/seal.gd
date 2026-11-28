@@ -16,12 +16,13 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and five stamped marks (TRAITS below):
+##   and six stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
 ##     orbit     it CIRCLES: the spell goes off eight times, turning all the way round you
 ##     curse     it STICKS to a creature and goes off when that creature falls
+##     delay     it WAITS a beat where it would go off (a fuse ring closes in), then goes
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -56,6 +57,7 @@ const TRAITS := {
 	"trail": {"title": "Trail", "text": "The bolt leaves its burst all along its path, not only at the end. Needs a line out."},
 	"orbit": {"title": "Orbit", "text": "The spell goes off eight times, turning a full circle around you."},
 	"curse": {"title": "Curse", "text": "It sticks to the nearest creature and goes off when that creature falls."},
+	"delay": {"title": "Delay", "text": "It waits a beat where it would go off, a ring closing in, then goes off. A trap, a timed blast."},
 }
 
 ## Bursts get bigger with every essence mark: 1 = small, 2 = wide, 3 = huge, 4 or more = vast.
@@ -178,10 +180,11 @@ static func to_tree(recipe, slots: Array = [], anchor = null, chain: Array = [])
 
 ## What happens at one point, with a curse if the seal has one: the effect is
 ## then held back until the creature nearest that point falls.
+## With a delay, all of it waits a beat first.
 static func _placed(recipe: Dictionary, point: Dictionary, slots: Array, chain: Array):
-	if not recipe["curse"]:
-		return _effect_at(recipe, point, slots, chain)
-	return Runes.make("curse", [point, _effect_at(recipe, Runes.make("pos", [Runes.make("it")]), slots, chain)])
+	var placed = _effect_at(recipe, point, slots, chain) if not recipe["curse"] \
+		else Runes.make("curse", [point, _effect_at(recipe, Runes.make("pos", [Runes.make("it")]), slots, chain)])
+	return Runes.make("wait", [placed]) if recipe["delay"] else placed
 
 
 ## What happens where a bolt lands: the seal's effect, then any forking and bouncing.
@@ -247,7 +250,9 @@ const EXAMPLES := [
 	{"name": "Plague", "note": "Curse and bounce: every creature it jumps to is marked too.", "seal": {"fire": 1, "lightning": 1, "arrows": [0.0], "curse": true, "bounce": true}},
 	{"name": "Glacier road", "note": "Trail, fork and a row: a lot of ice, very quickly.", "seal": {"frost": 1, "earth": 1, "arrows": [0.0], "trail": true, "fork": true, "rows": [90.0]}},
 	{"name": "Thunder garden", "note": "A seeking ward that sets off rows of lightning, over and over.", "seal": {"lightning": 4, "ward": true, "eye": true, "rows": [90.0], "dots": 4, "arrows": [0.0]}},
-	{"name": "Everything", "note": "All five stamps at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
+	{"name": "Fuse", "note": "Delay with a line out: the bolt lands, a ring closes in, then it bursts. Lure them onto it.", "seal": {"fire": 2, "arrows": [0.0], "delay": true}},
+	{"name": "Ripple mine", "note": "Delay with no line out and dots: step away before it goes, then it pulses where you stood.", "seal": {"water": 1, "lightning": 1, "delay": true, "dots": 2}},
+	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
 ]
 
 
@@ -335,6 +340,8 @@ static func describe(recipe) -> String:
 		text += " Where it lands it forks into three smaller bolts that fly on."
 	if recipe["bounce"] and flies:
 		text += " Then it bounces to the next nearest creature, %d times." % Runes.BOUNCES
+	if recipe["delay"]:
+		text += " Delayed: each burst waits a beat first."
 	if recipe["orbit"]:
 		text += " All of this happens %d times over, turning a full circle around you." % Runes.ORBIT_STEPS
 	var idle: Array = ["fork", "bounce", "trail"].filter(func(stamp): return recipe[stamp] and not flies)

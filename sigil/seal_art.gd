@@ -102,6 +102,10 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 		"orbit":     # a ring with something going round it
 			item.draw_arc(center, h * 0.8, 0.0, TAU, 20, color, width, true)
 			item.draw_circle(center + Vector2(h * 0.8, 0).rotated(-0.8), maxf(h * 0.26, 1.0), color)
+		"delay":     # an hourglass
+			var w := h * 0.75
+			item.draw_polyline(PackedVector2Array([center + Vector2(-w, -h), center + Vector2(w, -h), center + Vector2(-w, h),
+				center + Vector2(w, h), center + Vector2(-w, -h)]), color, width, true)
 		"curse":     # a crossed-out mark
 			item.draw_line(center + Vector2(-h, -h) * 0.75, center + Vector2(h, h) * 0.75, color, width, true)
 			item.draw_line(center + Vector2(h, -h) * 0.75, center + Vector2(-h, h) * 0.75, color, width, true)

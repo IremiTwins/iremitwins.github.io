@@ -13,6 +13,7 @@ extends Node
 const BOLT := preload("res://spells/bolt.tscn")
 const WARD := preload("res://spells/ward.tscn")
 const BURST := preload("res://spells/explosion.tscn")
+const FUSE := preload("res://spells/fuse.gd")
 
 @export var gaze_range := 40.0       ## how far the mage can "look", in metres
 @export var push_force := 9.0        ## how hard Push shoves a creature
@@ -26,6 +27,7 @@ const BURST := preload("res://spells/explosion.tscn")
 @export var orbit_reach := 3.5       ## how far out from the mage an orbiting burst circles, in metres
 @export var orbit_delay := 0.5       ## seconds between an orbit's steps
 @export var curse_range := 4.0       ## how near its point a creature must be for a curse to stick
+@export var wait_delay := 0.8        ## seconds a Delay mark holds the spell back (a fuse burns down meanwhile)
 
 ## The mage. Set by the player script.
 var caster: Node3D
@@ -50,6 +52,7 @@ func cast(tree) -> void:
 ##   "land"   where the bolt landed          "it"  who tripped the ward
 ##   "turn"   how far Echo has swung the aim, in degrees (+ = right)
 ##   "shift"  how far along its line a Row has moved the next burst
+##   "held"   where the mage stood when a Delay started (the spell goes off there, not where they moved to)
 func _run(node, env: Dictionary, delay: float) -> void:
 	if delay > 0.0:
 		await get_tree().create_timer(delay, false).timeout
@@ -109,6 +112,11 @@ func _run(node, env: Dictionary, delay: float) -> void:
 				_fizzle(env)
 			else:
 				_push(creature)
+		"wait":
+			# Held back a beat where it will go off, with a fuse showing where and when.
+			var held := env if env.has("held") else _with(env, "held", caster.global_position)
+			_fuse(kids[0], held, Runes.first_essence(kids[0]))
+			_run(kids[0], held, wait_delay)
 		"both":
 			_run(kids[0], env, 0.0)
 			_run(kids[1], env, 0.0)
@@ -189,6 +197,8 @@ func _value(node, env: Dictionary):
 			var intruder = env.get("it")
 			return intruder if is_instance_valid(intruder) else null
 		"pos":
+			if env.has("held") and kids[0] != null and kids[0]["r"] == "self":
+				return env["held"]
 			var creature = _value(kids[0], env)
 			return creature.global_position if creature != null else null
 		"orb", "dome", "vault", "expanse":
@@ -339,6 +349,19 @@ func _puff(where: Vector3, radius: float, color: Color) -> void:
 # --- Small helpers ---------------------------------------------------------------
 
 ## A copy of `env` with one more thing known.
+## The Delay mark's fuse: a ring closing in where the held spell's first burst will be.
+func _fuse(node, env: Dictionary, essence: String) -> void:
+	var infuse: Variant = Runes.find(node, "infuse")
+	var area: Variant = _value(infuse["k"][1], env) if infuse != null else null
+	var spot: Vector3 = area["pos"] if area != null else env.get("land", env["held"])
+	var floor_point = Elements.ground_below(caster, spot)
+	var fuse := FUSE.new()
+	fuse.time = wait_delay
+	fuse.radius = area["r"] if area != null else 1.0
+	fuse.color = Seal.COLORS.get(essence, Seal.COLORS["stamp"])
+	Elements.place(_world(), fuse, floor_point if floor_point != null else spot)
+
+
 func _with(env: Dictionary, key: String, value) -> Dictionary:
 	var copy := env.duplicate()
 	copy[key] = value

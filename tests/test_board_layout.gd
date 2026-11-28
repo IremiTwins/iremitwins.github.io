@@ -45,7 +45,7 @@ func _initialize() -> void:
 			var cut: Array = []
 			var right: Vector2 = board._board_origin() + Vector2(board._board_side() + board.GAP, board.BEHAVIOURS_TOP)
 			for i in Seal.TRAITS.size():
-				board._mouse = board._stamp_box(right, i).get_center()
+				board._mouse = StampRow.box(right, i, board.RIGHT_WIDTH).get_center()
 				cut += await redraw()
 			board._mouse = Vector2(-1, -1)
 			check(where + ": every stamp's hover text fits under the stamps", cut.is_empty(), str(cut))

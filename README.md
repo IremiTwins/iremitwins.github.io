@@ -136,9 +136,9 @@ beat takes one press, and a press off the beat wastes the next beat. Ignoring
 the beats costs nothing: the seal is cast as written. The timing numbers are at the top of `player/player.gd`;
 the limits of a change (most marks, most bolts) at the top of `player/cast_change.gd`.
 
-## Five stamped marks
+## Six stamped marks
 
-Besides the six behaviours there are five marks you stamp on (a row of
+Besides the six behaviours there are six marks you stamp on (a row of
 buttons on the board; in a wave run each needs its scroll):
 
 | Stamp | Does |
@@ -148,6 +148,7 @@ buttons on the board; in a wave run each needs its scroll):
 | Trail | The bolt leaves its burst every few steps of its path |
 | Orbit | The spell goes off eight times, turning a full circle round you. With no line out, the bursts circle you and spare you |
 | Curse | It sticks to the nearest creature and goes off when that creature falls |
+| Delay | It waits a beat where it would go off (a ring closes in on the spot), then goes off. With no line out it goes off where you stood, not where you went. The wait is `wait_delay` in `sigil/spell_caster.gd`; the ring is `spells/fuse.gd` |
 
 Fork, Bounce and Trail need a line out. On the board, E loads example seals
 to take apart (sandbox). Four essence marks now make a fourth size, vast.
@@ -276,6 +277,7 @@ seal, two essences blend instead.
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
+| `sigil/stamp_row.gd` | The board's row of stamp buttons (one per `Seal.TRAITS` entry, narrowing to fit) and the line beneath it. |
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
@@ -328,6 +330,7 @@ godot --headless --path . -s tests/test_forest.gd   # the forest level builds an
 godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540, hidden under the cards and end screens
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
+godot --headless --path . -s tests/test_delay.gd       # the Delay stamp: a fuse ring, the burst a beat later where the mage stood; six stamp buttons fit
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
 godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
 godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire, frost, water and wind marks lie on the ground, outlive the burst, are capped; light flares

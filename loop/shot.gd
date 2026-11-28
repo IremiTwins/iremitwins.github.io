@@ -26,9 +26,11 @@ extends SceneTree
 #          n-th nearest creature to the mage (0 = nearest, the default), e.g. hit=2.5:2,3.0:9
 #   say    a spoken line from the mage at a time: <seconds>:<text> (no commas), e.g.
 #          say=2.0:Skeletons are coming screen=2.2:cards
+#   cast   the mage casts an example seal (Seal.EXAMPLES, by name) at a time, straight
+#          through the spell caster, no board or mana: <seconds>:<name>, e.g. cast=3.0:Fuse
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": ""}
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -61,6 +63,10 @@ func _run() -> void:
 	for part in String(opts["hit"]).split(",", false):
 		var b := part.split(":")
 		hits.append({"t": float(b[0]), "damage": int(b[1]), "n": int(b[2]) if b.size() > 2 else 0})
+	var casts: Array = []   # {t, name}
+	for part in String(opts["cast"]).split(",", false):
+		var b := part.split(":", true, 1)
+		casts.append({"t": float(b[0]), "name": b[1]})
 	var says: Array = []   # {t, text}
 	for part in String(opts["say"]).split(",", false):
 		var b := part.split(":", true, 1)
@@ -88,6 +94,15 @@ func _run() -> void:
 			if t >= h["t"]:
 				_hit(h["damage"], h["n"])
 				hits.erase(h)
+		for c in casts.duplicate():
+			if t >= c["t"]:
+				var found: Array = Seal.EXAMPLES.filter(func(ex): return ex["name"] == c["name"])
+				var caster: Node = root.get_tree().get_first_node_in_group("player")
+				if found.is_empty() or caster == null:
+					print("ERROR shot: no example seal called ", c["name"])
+				else:
+					caster.spell_caster.cast(Seal.to_tree(Seal.recipe(found[0]["seal"].duplicate(true))))
+				casts.erase(c)
 		for sy in says.duplicate():
 			if t >= sy["t"]:
 				var mage: Node = root.get_tree().get_first_node_in_group("player")

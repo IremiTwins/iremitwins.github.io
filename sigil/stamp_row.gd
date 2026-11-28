@@ -1,0 +1,58 @@
+class_name StampRow
+extends RefCounted
+## The stamped behaviour marks (Seal.TRAITS) on the board: one row of buttons under the
+## six behaviours, each a small picture over its name; what the one under the mouse does
+## is written beneath. The board (sigil/inscription.gd) asks it where the buttons are and
+## has it draw them with the board's own text helpers. A new stamp in Seal.TRAITS gets a
+## button here by itself; the buttons narrow to fit the column.
+
+const TOP := 232.0           ## the row's top, measured from the top of the behaviours column
+const HEIGHT := 42.0
+const GAP := 4.0             ## between buttons
+const ICON_SIZE := 15.0
+const TITLE_SIZE := 12
+const HINT := "More marks to stamp on: click one. With no line out, a seal goes off where you stand."
+
+
+## Button `i` of the row, for a column whose top left is `right` and is `column` wide.
+static func box(right: Vector2, i: int, column: float) -> Rect2:
+	var count := Seal.TRAITS.size()
+	var width := (column + 4.0 - GAP * (count - 1)) / count
+	return Rect2(right + Vector2(-4.0 + i * (width + GAP), TOP), Vector2(width, HEIGHT))
+
+
+## Which stamp's button is at `screen` ("" if none).
+static func at(right: Vector2, screen: Vector2, column: float) -> String:
+	var names: Array = Seal.TRAITS.keys()
+	for i in names.size():
+		if box(right, i, column).has_point(screen):
+			return names[i]
+	return ""
+
+
+## Where the line about the stamps starts.
+static func beneath(right: Vector2) -> Vector2:
+	return right + Vector2(0, TOP + HEIGHT + 14.0)
+
+
+## The row and the line beneath it. `board` is the board: its colours and text helpers.
+static func draw(board: Control, right: Vector2, column: float, recipe, mouse: Vector2, book: Spellbook) -> void:
+	var names: Array = Seal.TRAITS.keys()
+	var hovered := at(right, mouse, column)
+	var font := ThemeDB.fallback_font
+	for i in names.size():
+		var b := box(right, i, column)
+		var on: bool = recipe != null and recipe[names[i]]
+		var colour: Color = Seal.COLORS["stamp"] if on else board.MUTED
+		board.draw_rect(b, Color(1, 1, 1, 0.12 if hovered == names[i] else 0.05))
+		board.draw_rect(b, Color(Seal.COLORS["stamp"], 0.9) if on else board.EDGE, false, 1.5)
+		SealArt.stamp(board, names[i], b.position + Vector2(b.size.x / 2.0, 13.0), ICON_SIZE, colour, 1.8)
+		var title: String = Seal.TRAITS[names[i]]["title"]
+		var w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x
+		board._text(b.position + Vector2(maxf((b.size.x - w) / 2.0, 3.0), b.size.y - 7.0), title, TITLE_SIZE, board.INK if on else board.MUTED, b.size.x - 6.0)
+		if not book.knows(names[i]):
+			board.draw_rect(b, Color(0.04, 0.05, 0.08, 0.8))
+	if hovered != "":
+		board._para(beneath(right), ("No scroll for this yet. " if not book.knows(hovered) else "") + Seal.TRAITS[hovered]["text"], 12, board.INK, column, 2)
+	else:
+		board._para(beneath(right), HINT, 12, board.MUTED, column, 2)
