@@ -28,6 +28,7 @@ const FUSE := preload("res://spells/fuse.gd")
 @export var orbit_delay := 0.5       ## seconds between an orbit's steps
 @export var curse_range := 4.0       ## how near its point a creature must be for a curse to stick
 @export var wait_delay := 0.8        ## seconds a Delay mark holds the spell back (a fuse burns down meanwhile)
+@export var shatter_window := 1.0    ## seconds after a Shatter spell in which a creature falling counts as its kill
 
 ## The mage. Set by the player script.
 var caster: Node3D
@@ -112,6 +113,12 @@ func _run(node, env: Dictionary, delay: float) -> void:
 				_fizzle(env)
 			else:
 				_push(creature)
+		"shatter":
+			# Watch the creatures in reach of where it goes off; each that falls soon after
+			# sets off the smaller copy where it fell.
+			for victim in _in_reach(kids[0], env):
+				_watch_fall(victim, kids[1], env)
+			_run(kids[0], env, 0.0)
 		"wait":
 			# Held back a beat where it will go off, with a fuse showing where and when.
 			var held := env if env.has("held") else _with(env, "held", caster.global_position)
@@ -349,6 +356,28 @@ func _puff(where: Vector3, radius: float, color: Color) -> void:
 # --- Small helpers ---------------------------------------------------------------
 
 ## A copy of `env` with one more thing known.
+## The creatures in reach of the first burst in `node` (where it would go off now), not the mage.
+func _in_reach(node, env: Dictionary) -> Array:
+	var infuse: Variant = Runes.find(node, "infuse")
+	var area: Variant = _value(infuse["k"][1], env) if infuse != null else null
+	if area == null:
+		return []
+	var reach: float = area["r"] * 1.3 + 0.5
+	return get_tree().get_nodes_in_group("creature").filter(func(c):
+		return c != caster and c.has_signal("fell") and c.global_position.distance_to(area["pos"]) < reach)
+
+
+## For a moment (shatter_window), if `victim` falls, `effect` happens where it fell.
+func _watch_fall(victim: Node3D, effect, env: Dictionary) -> void:
+	var on_fall := func(_who):
+		if is_instance_valid(victim):
+			_run(effect, _with(env, "land", victim.global_position + Vector3.UP * 0.3), 0.0)
+	victim.fell.connect(on_fall, CONNECT_ONE_SHOT)
+	await get_tree().create_timer(shatter_window, false).timeout
+	if is_instance_valid(victim) and victim.fell.is_connected(on_fall):
+		victim.fell.disconnect(on_fall)
+
+
 ## The Delay mark's fuse: a ring closing in where the held spell's first burst will be.
 func _fuse(node, env: Dictionary, essence: String) -> void:
 	var infuse: Variant = Runes.find(node, "infuse")

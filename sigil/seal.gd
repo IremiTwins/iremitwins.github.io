@@ -16,13 +16,14 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and six stamped marks (TRAITS below):
+##   and seven stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
 ##     orbit     it CIRCLES: the spell goes off eight times, turning all the way round you
 ##     curse     it STICKS to a creature and goes off when that creature falls
 ##     delay     it WAITS a beat where it would go off (a fuse ring closes in), then goes
+##     shatter   whatever it KILLS bursts again, smaller, where it fell
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -57,6 +58,7 @@ const TRAITS := {
 	"trail": {"title": "Trail", "text": "The bolt leaves its burst all along its path, not only at the end. Needs a line out."},
 	"orbit": {"title": "Orbit", "text": "The spell goes off eight times, turning a full circle around you."},
 	"curse": {"title": "Curse", "text": "It sticks to the nearest creature and goes off when that creature falls."},
+	"shatter": {"title": "Shatter", "text": "Whatever it kills bursts again where it fell, one size smaller, and that can kill again."},
 	"delay": {"title": "Delay", "text": "It waits a beat where it would go off, a ring closing in, then goes off. A trap, a timed blast."},
 }
 
@@ -180,11 +182,30 @@ static func to_tree(recipe, slots: Array = [], anchor = null, chain: Array = [])
 
 ## What happens at one point, with a curse if the seal has one: the effect is
 ## then held back until the creature nearest that point falls.
-## With a delay, all of it waits a beat first.
+## With a shatter, whatever it fells bursts again (smaller, no other stamps, no chains) where
+## it fell. With a delay, all of it waits a beat first.
 static func _placed(recipe: Dictionary, point: Dictionary, slots: Array, chain: Array):
 	var placed = _effect_at(recipe, point, slots, chain) if not recipe["curse"] \
 		else Runes.make("curse", [point, _effect_at(recipe, Runes.make("pos", [Runes.make("it")]), slots, chain)])
+	if recipe["shatter"] and essence_count(recipe) > 0:   # a seal of chains only has nothing to shatter
+		var smaller := _shrunk(recipe)
+		for stamp in TRAITS:
+			smaller[stamp] = false
+		smaller["tokens"] = []
+		# It shatters again while it can still get smaller: a three-mark seal goes three deep.
+		smaller["shatter"] = essence_count(smaller) < essence_count(recipe)
+		placed = Runes.make("shatter", [placed, _placed(smaller, Runes.make("here"), slots, chain)])
 	return Runes.make("wait", [placed]) if recipe["delay"] else placed
+
+
+## The recipe one size smaller: one mark fewer of each essence that has more than one... as
+## long as one mark is left in all.
+static func _shrunk(recipe: Dictionary) -> Dictionary:
+	var smaller := recipe.duplicate(true)
+	for essence in essences_of(smaller):
+		if essence_count(smaller) > 1:
+			smaller[essence] -= 1
+	return smaller
 
 
 ## What happens where a bolt lands: the seal's effect, then any forking and bouncing.
@@ -192,11 +213,8 @@ static func _landing(recipe: Dictionary, slots: Array, chain: Array):
 	var parts: Array = [_placed(recipe, Runes.make("here"), slots, chain)]
 	if recipe["fork"]:
 		# Three smaller bolts fly on from where this one landed, fanned out. They do not fork again.
-		var smaller := recipe.duplicate(true)
+		var smaller := _shrunk(recipe)
 		smaller["fork"] = false
-		for essence in essences_of(smaller):
-			if essence_count(smaller) > 1:
-				smaller[essence] -= 1
 		var onward := Runes.make("dart", [Runes.make("here"), Runes.make("ahead", [Runes.make("here")]), _placed(smaller, Runes.make("here"), slots, chain)])
 		var fan := Runes.make("echo", [onward])
 		fan["turns"] = [-35.0, 0.0, 35.0]
@@ -252,6 +270,7 @@ const EXAMPLES := [
 	{"name": "Thunder garden", "note": "A seeking ward that sets off rows of lightning, over and over.", "seal": {"lightning": 4, "ward": true, "eye": true, "rows": [90.0], "dots": 4, "arrows": [0.0]}},
 	{"name": "Fuse", "note": "Delay with a line out: the bolt lands, a ring closes in, then it bursts. Lure them onto it.", "seal": {"fire": 2, "arrows": [0.0], "delay": true}},
 	{"name": "Ripple mine", "note": "Delay with no line out and dots: step away before it goes, then it pulses where you stood.", "seal": {"water": 1, "lightning": 1, "delay": true, "dots": 2}},
+	{"name": "Domino", "note": "Shatter on a huge bolt: each kill bursts again, smaller, and those kills burst too.", "seal": {"lightning": 3, "arrows": [0.0], "shatter": true}},
 	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
 ]
 
@@ -340,6 +359,8 @@ static func describe(recipe) -> String:
 		text += " Where it lands it forks into three smaller bolts that fly on."
 	if recipe["bounce"] and flies:
 		text += " Then it bounces to the next nearest creature, %d times." % Runes.BOUNCES
+	if recipe["shatter"] and essence_count(recipe) > 0:   # a seal of chains only has nothing to shatter
+		text += " Whatever it kills bursts again, smaller."
 	if recipe["delay"]:
 		text += " Delayed: each burst waits a beat first."
 	if recipe["orbit"]:

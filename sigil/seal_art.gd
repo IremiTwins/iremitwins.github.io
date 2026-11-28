@@ -102,6 +102,11 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 		"orbit":     # a ring with something going round it
 			item.draw_arc(center, h * 0.8, 0.0, TAU, 20, color, width, true)
 			item.draw_circle(center + Vector2(h * 0.8, 0).rotated(-0.8), maxf(h * 0.26, 1.0), color)
+		"shatter":   # a dot with shards flying out of it
+			item.draw_circle(center, maxf(h * 0.22, 1.0), color)
+			for k in 6:
+				var dir := Vector2.from_angle(TAU * k / 6.0 - PI / 2.0)
+				item.draw_line(center + dir * h * 0.5, center + dir * h, color, width, true)
 		"delay":     # an hourglass
 			var w := h * 0.75
 			item.draw_polyline(PackedVector2Array([center + Vector2(-w, -h), center + Vector2(w, -h), center + Vector2(-w, h),
