@@ -13,14 +13,18 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `health` Health run (run 15): full tests and fuzz; shrink the largest file, `sigil/inscription.gd` (791 lines), along the side columns' drawing seam (`_draw_essences`, `_draw_behaviours` and their box helpers); README up to date; pictures of every screen (menu, settings, both modes, board in both modes, cards, end of run, lessons) and add what looks wrong to Next.
+- `ui` At 960x540, the frame on the site, the whole 1280x720 canvas is drawn at 0.75: the board's 12 px lines (stamp names, "Five more marks", "scroll not found") come out at 9 px and the HUD labels (Health, Mana, Surge, "K: keys") smaller still. Raise the smallest text sizes, or scale the UI less than the 3D view in small windows.
+- `looks` Lightning and earth effects, on the same pattern.
+- `ui` No lesson teaches the stamp row: add a tenth lesson ("Stamp a mark: Delay" or Orbit) so stamps are found without reading the board. Check `tests/test_board_layout.gd` and the "Lesson n of 9" texts.
+- `content` A behaviour stamp: Shatter (split-on-kill): when the spell kills a creature, a smaller copy bursts out of it. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
+- `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
 
 ## Next
 
 ### Looks
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
-- `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
-- `looks` Lightning and earth effects, on the same pattern.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
@@ -38,7 +42,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
-- `ui` No lesson teaches the stamp row: add a tenth lesson ("Stamp a mark: Delay" or Orbit) so stamps are found without reading the board. Check `tests/test_board_layout.gd` and the "Lesson n of 9" texts.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `ui` The lesson panel's bottom line ("Q: open the board... T: put lessons away") is 11 px, about 8 px in the 960x540 frame; raise it to 13 and check the panel still fits.
 - `ui` Mana and Surge labels beside their bars (13 and 12 px) use the outline only; check them over bright ground at 960x540 and give the bars' text the same backing as the K hint if they do not read.
@@ -58,7 +61,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` First minute in Waves: a three-line intro the first time, never again.
 - `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
-- `ui` At 960x540, the frame on the site, the whole 1280x720 canvas is drawn at 0.75: the board's 12 px lines (stamp names, "Five more marks", "scroll not found") come out at 9 px and the HUD labels (Health, Mana, Surge, "K: keys") smaller still. Raise the smallest text sizes, or scale the UI less than the 3D view in small windows.
 
 ### Feel and balance
 - `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6; `player/player.gd` was split in run 10 (now about 600 lines), so the shake could move to its own small file with the camera.
