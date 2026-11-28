@@ -1,9 +1,11 @@
 # Backlog
 
-Take the top item of **Now**. When Now is empty, move the next six items up from
+Take the top item of **Now**; the loop works through them one after another without
+stopping (LOOP.md). When Now is empty, move the next six items up from
 **Next**, keeping to the balance rule in `LOOP.md` (of any three in a row, at most one
 is new content). Tags: `ui` `looks` `feel` `content` `fix` `health`. An item is one
-run; split anything bigger. Add what you notice to Next; do not reorder Now except for
+run; split anything bigger. Add what you notice to Next, and keep Next at ten or more
+items by adding new ideas (LOOP.md, step 4.4); do not reorder Now except for
 Nika's playtest notes and breakage, which go first.
 
 Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and Kiger,

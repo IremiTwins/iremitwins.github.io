@@ -1,15 +1,20 @@
 # The Little Big Wizard loop
 
-An hourly scheduled task runs this file. Each run is a fresh Claude session with no
-memory of earlier runs; everything it needs to know is in this folder. Set up with
-Nika on 2026-11-28.
+An hourly scheduled task starts a session that runs this file. Each session is a fresh
+Claude session with no memory of earlier ones; everything it needs to know is in this
+folder. Set up with Nika on 2026-11-28.
 
 **Goal (Nika's words):** flesh the game out as much as possible, make it look
 visually stunning, perfect the UI/UX, and anything else that makes it better.
 **Stop:** when Nika switches the scheduled task off, or asks for it to stop. No usage
 meter is read (Nika's call, 2026-11-28).
 
-One run = one backlog item, finished, tested, looked at, and live.
+**Continuous (Nika, 2026-11-28: "one item at a time is too slow").** A session does not
+stop after one item. It does one item (finished, tested, looked at, live), writes it
+down, and goes straight on to the next, and keeps going until Nika stops the loop. Each
+item still gets its own number ("run <n>" in `LOG.md`, the pull request and the report),
+so any one can be undone with Revert. The hourly firing is only there to restart the
+loop if a session ends: while a session is working, the lock makes the others end at once.
 
 ## Where things are
 
@@ -35,7 +40,10 @@ at the top of each note; no dates in file names; do not create, rename, move or 
 notes, only edit the two named above; keep each to one screen, tables and short lines,
 no paragraphs; a table is never indented under a list item; no secrets.
 
-## Every run, in this order
+## Every session, in this order
+
+Steps 1 and 2 once at the start; then steps 3 to 7 for one item; then **Between items**
+and back to step 4, again and again.
 
 ### 1. Gate
 
@@ -53,11 +61,13 @@ no paragraphs; a table is never indented under a list item; no secrets.
 
 ### 2. Lock
 
-If `state.json` `lock.started_at` is less than 3 hours old, another run is working:
+If `state.json` `lock.started_at` is less than 2 hours old, another session is working:
 end silently. Otherwise set `lock.started_at` to now (UTC), commit, and push. If the
-push is rejected, another run won the race: end silently.
+push is rejected, another session won the race: end silently. The working session sets
+`lock.started_at` to now again at the start of every item (see **Between items**), so
+the lock only goes stale when a session has ended.
 
-### 3. Get ready
+### 3. Get ready (first item of a session only)
 
 ```
 bash loop/setup.sh        # engine + web template + import, about a minute
@@ -77,7 +87,12 @@ If the tests fail before you have changed anything, fixing that is this run's it
 2. If the last published run is recorded in `LOG.md` as broken, fix or revert it first.
 3. Otherwise take the top item of `Now` in `BACKLOG.md`. If `Now` is empty, refill it
    from `Next` (see the rules in that file).
-4. An item must fit in one run (aim for 45 minutes of work). If it does not, split
+4. **New items.** The loop thinks up work as well as doing it. Whenever `Next` holds
+   fewer than ten items, add new ones until it holds fifteen: from the pictures you take,
+   from what a player would want next, and towards the goal at the top of this file and
+   the rules for the game. Tag each, keep each to one item's size, and say in a few words
+   what the player would notice.
+5. An item must fit in one run (aim for 45 minutes of work). If it does not, split
    it in the backlog and do the first slice.
 
 Write a five-line plan in your head before touching code: what the player will
@@ -112,7 +127,8 @@ Publish only if the run changed something a player can see, hear or feel. Refact
 and tests are committed to `lbw-source` and not published.
 
 1. Commit the source to `lbw-source` and push.
-2. Shallow-clone `main` into a second folder. Replace the build files in
+2. Shallow-clone `main` into a second folder (or, after the first item, `git fetch` and
+   reset that folder to `origin/main`, then branch from it). Replace the build files in
    `public/first-3d-game/` with `export/web/*` (keep `cover.jpg`). If controls or
    features changed, correct the text in `src/pages/nika/games/first-3d-game.astro`
    so it stays true. Touch nothing else on `main`: no other page, no workflow, no config.
@@ -123,20 +139,33 @@ and tests are committed to `lbw-source` and not published.
    If the merge is refused, push the same commit straight to `main`. If that is
    refused too, leave the pull request open and record `not live: <reason>`.
 4. Check the deploy: `gh api "repos/IremiTwins/iremitwins.github.io/actions/runs?branch=main&per_page=1"`.
-   If it is still running, record `deploy pending` and let the next run confirm it.
+   If it is still running, record `deploy pending` and confirm it during the next item.
    If the last deploy failed because of this loop's change, the next run reverts it.
 
-### 7. Write it down, unlock
+### 7. Write it down
 
 1. `README.md`: correct anything the run made untrue (controls, tables, file list).
 2. `loop/BACKLOG.md`: move the item to `Done` with the run number; add anything
    you noticed to `Next`.
 3. `loop/LOG.md`: one row (format at the top of that file).
-4. `loop/state.json`: `run_count` + 1, clear `lock`.
+4. `loop/state.json`: `run_count` + 1 (the lock stays; it is refreshed for the next item).
 5. Commit and push `lbw-source`.
 6. Update the report note on the PC (format below). Keep it to one screen.
-7. End the run with one short line: `Run <n>: <what changed>. Live: yes/no.`
-   Do not message Nika on a normal run.
+7. Write one short line: `Run <n>: <what changed>. Live: yes/no.` Do not message Nika
+   for a normal item. Then go to **Between items**.
+
+### Between items
+
+1. `git pull --ff-only` on `lbw-source` and read `state.json` again. If `status` is not
+   `running`, clear `lock`, push, and end the session.
+2. Check the PC folder is reachable, as in step 1.3 (if it is not: tell Nika once as
+   there, clear `lock`, push, and end; the hourly firing tries again).
+3. Set `lock.started_at` to now, commit, and push.
+4. Go straight to step 4 (Choose the item). `loop/setup.sh` does not need running again
+   unless the engine or the import breaks.
+5. If the session must end for any other reason (an error you cannot get past, a tool
+   that stops working), clear `lock` and push first if you can, so the next hourly
+   firing picks the loop up straight away; the last line says why it ended.
 
 ## Stopping (Nika asked the loop to stop)
 
@@ -203,7 +232,7 @@ These are Nika's decisions. Do not undo them; build on them.
 - Two essences in one seal blend into a new element; they never act one after the other.
 - Do not attempt: multiplayer, accounts, anything that needs a server, mobile touch controls.
 
-**Balance of work.** Of any three runs in a row, at most one adds a new system or new
+**Balance of work.** Each item counts as a run here. Of any three runs in a row, at most one adds a new system or new
 content; the others polish, fix, or improve looks and UI. Every fifth run is a health
 run: full tests, shrink the largest file, bring `README.md` up to date, take pictures of every
 screen (menu, both modes, board in both modes, cards, end of run, lessons) and add what
