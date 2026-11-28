@@ -11,21 +11,17 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-1. `looks` **Fire and frost bursts.** Nika found the magic too simple. Rebuild these two
-   essences' effects: layered particles, a light that flares and fades, ground scorch
-   or rime that lingers, distinct silhouettes. One shared helper so the other four
-   follow the same pattern.
-2. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
+1. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
    knock, a death that falls apart instead of vanishing, health pips over anything
    hurt. Screen shake as a constant, default small.
-3. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
+2. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
    the scene behind it, two mode cards with a picture each, and a settings panel
    (volume, mouse sensitivity, full screen) that is saved.
 
 ## Next
 
 ### Looks
-- `looks` Water and wind effects, on the fire/frost pattern.
+- `looks` Water and wind effects, on the fire/frost pattern: one row each in `FLARES` and `MARKS` (`spells/explosion.gd`; e.g. water: a dark wet patch; wind: flattened grass streaks).
 - `looks` Lightning and earth effects, on the same pattern.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
@@ -38,6 +34,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` Bolts in flight: a head, a trail and a light per essence.
 - `looks` The casting ring and beats: clearer gems, a satisfying burst on a perfect, a visible "cast twice" moment.
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
+
+- `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
+- `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
@@ -77,6 +76,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
+- `health` `spells/explosion.gd` is 512 lines: split the six signatures from the shared layers before it passes 600.
 - `health` `sigil/inscription.gd` is 988 lines: split drawing, piece handling and layout.
 - `health` `player/player.gd` is 860 lines: split movement, casting timeline and animation.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
@@ -90,6 +90,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 4: `looks` Fire and frost bursts. Fireball drawn as flame colour, not added light (was a pale blob in daylight); flame tongues; scorch mark with cooling embers; frost mist, ice chips when the spikes sink, rime mark with glints; per-essence light flare. Shared tables `FLARES` and `MARKS` in `spells/explosion.gd`, mark shader `spells/fx/ground_mark.gdshader`. `loop/shot.sh` gains `fx=` and `side=`. Test `tests/test_bursts.gd`.
 - Run 3: `fix` `ui` Board text no longer cut off. Stamp hint and stamp hover texts wrap to two lines; locked pieces say "scroll not found" in place of their description (no overlap with the slot buttons); map 18 px shorter to make room. Every board string with a width is checked (`clipped`). Map split out to `sigil/seal_map.gd` (`inscription.gd` 988 to 927 lines). Test `tests/test_board_layout.gd`.
 - Run 2: `looks` Sky and air. Sky shader with soft still clouds and sun glow (`world/sky.gdshader`), fog in the horizon colour, filmic tonemap, cool-shadow/warm-highlight grade; all settings in `world/atmosphere.gd`. Height fog tried and left at 0 (it washed out the near ground). Test `tests/test_atmosphere.gd`.
 - Run 1: `ui` Clear the HUD. Control text gone; "K: keys" hint, K key sheet (H was taken by surge cast, so K). Test `tests/test_hud.gd`.
