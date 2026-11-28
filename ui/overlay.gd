@@ -1,6 +1,6 @@
 extends Control
 ## The screens that stop the game and ask for a choice:
-##   the menu      waves or sandbox, when the forest opens
+##   the menu      waves or sandbox, when the forest opens (laid out in ui/title.gd)
 ##   the cards     one of three, after each wave
 ##   the end       when the mage falls in a wave run
 ## While one is up the world is paused. Pick with the mouse or the number keys.
@@ -8,10 +8,6 @@ extends Control
 const INK := Color(0.93, 0.94, 0.97)
 const MUTED := Color(0.75, 0.78, 0.84)
 const GOLD := Color(1.0, 0.85, 0.45)
-const MENU := [
-	{"id": "waves", "title": "Waves", "text": "Skeletons attack in waves. You have health, two seals and few words. Each wave you clear lets you pick a scroll or a boon. See how far you get."},
-	{"id": "sandbox", "title": "Sandbox", "text": "Nothing fights back and everything is unlocked. Skeletons stand around to be experimented on. Mana is yours to set. The lessons are here."},
-]
 
 var screen := ""            ## "" | "menu" | "cards" | "fallen"
 var _choices: Array = []    ## the cards on show
@@ -28,7 +24,7 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	hide()
 	if Game.mode == "":
-		_show.call_deferred("menu", MENU, "How do you want to play?", "1 or 2, or click.   F1 brings this menu back at any time.")
+		_show.call_deferred("menu", Title.CARDS, "", "")
 
 
 func offer_cards(cards: Array) -> void:
@@ -47,6 +43,8 @@ func _show(which: String, choices: Array, headline: String, detail: String) -> v
 	_detail = detail
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if which == "menu":
+		Title.stage(get_tree())
 	show()
 	queue_redraw()
 
@@ -59,6 +57,8 @@ func _process(_delta: float) -> void:
 
 
 func _box(i: int) -> Rect2:
+	if screen == "menu":
+		return Title.card(i)
 	var width := 300.0
 	var gap := 26.0
 	var total := _choices.size() * width + (_choices.size() - 1) * gap
@@ -106,6 +106,9 @@ func pick(i: int) -> void:
 
 func _draw() -> void:
 	if screen == "":
+		return
+	if screen == "menu":
+		Title.draw(self, size, _mouse)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
 	_centred(size.y / 2.0 - 160.0, _headline, 30, INK)

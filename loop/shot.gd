@@ -24,7 +24,9 @@ extends SceneTree
 #          or <seconds>:fallen (end of run), e.g. mode=waves screen=2.0:cards at=2.5
 #   hit    timed hits on creatures, comma separated: <seconds>:<damage>[:<n>], hurting the
 #          n-th nearest creature to the mage (0 = nearest, the default), e.g. hit=2.5:2,3.0:9
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": ""}
+#   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
+#          menu's card pictures in ui/menu/
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1"}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -86,6 +88,10 @@ func _run() -> void:
 				screens.erase(sc)
 		if t >= shots[0]:
 			shots.pop_front()
+			if opts["hud"] == "0":
+				var hud: Node = root.get_tree().get_first_node_in_group("hud")
+				if hud != null:
+					hud.get_parent().visible = false
 			await RenderingServer.frame_post_draw
 			var img := root.get_texture().get_image()
 			DirAccess.make_dir_recursive_absolute("res://loop/shots")

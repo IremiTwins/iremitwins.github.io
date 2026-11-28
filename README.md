@@ -23,7 +23,7 @@ The Windows exe in Nika's Battlestation folder is a snapshot from 2026-11-11.
 | 0 | unlimited mana on / off |
 | T | lessons: put away, bring back, or start again once finished |
 | F11 | full screen |
-| F1 | the menu: waves or sandbox |
+| F1 | the title screen: waves or sandbox |
 | F2 | forest / training yard |
 | M | sound on / off |
 | K | key sheet on / off (the screen shows only "K: keys" until then) |
@@ -35,7 +35,10 @@ setting, lesson progress, found blends and board mode are saved.
 
 ## Waves or sandbox
 
-The forest opens on a menu. F1 brings it back at any time.
+The game opens on a title screen: its name, the mage standing in the forest, and a
+card with a picture for each way to play (1 or 2, or click). F1 brings it back at any
+time. Its words, layout and the camera behind it are named numbers at the top of
+`ui/title.gd`; the card pictures are `ui/menu/*.jpg`, taken with `loop/shot.sh ... hud=0`.
 
 **Sandbox** is the game as it was: nothing fights back, every word is
 unlocked, mana is yours to set, and the lessons run here.
@@ -277,7 +280,8 @@ seal, two essences blend instead.
 | `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
 | `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
-| `ui/overlay.gd` | The menu, the cards and the end-of-run screen. |
+| `ui/overlay.gd` | The screens that pause the game: the title, the cards and the end-of-run screen. |
+| `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
 | `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime; `fx/ground_mark.gdshader`) are one table row each. |
 | `player/player.gd`, `creatures/skeleton.gd`, `ui/hud.gd` | Mage, targets, HUD. |
@@ -295,7 +299,7 @@ To change a blend: its entry in `INFO` and its branch in `infuse()`, both in
 
 Music. Ink or gems as a limited supply, backlash, per-world laws. The mage is
 not affected by their own spells, puddles, ice or statuses, only by blows and
-shoves. A title screen, a pause menu and settings. What is planned is in
+shoves. A pause menu and settings. What is planned is in
 `loop/BACKLOG.md`.
 
 ## Tests
@@ -313,6 +317,7 @@ godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut
 godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
 godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire scorch and frost rime marks lie on the ground, outlive the burst, are capped; light flares
 godot --headless --path . -s tests/test_hits.gd     # hits: the flash (and a state's tint coming back), the jolt, the fall into bones that settle and clear
+godot --headless --path . -s tests/test_title.gd    # the title screen: the mage framed on the ground in the right half, HUD hidden, cards and text fit
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
 
