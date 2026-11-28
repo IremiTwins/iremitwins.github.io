@@ -61,6 +61,26 @@ func _initialize() -> void:
 			var words: float = hud._font.get_string_size("Health 10 / 10", HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE).x
 			check("a bar's label sits on a backing wider and taller than its words", label.size.x > words and label.size.y > hud.LABEL_SIZE and label.position.x < 270.0 and label.end.y > 600.0)
 			check("the wave counter has a backing on screen at the top right", Rect2(0, 0, 1280, 720).encloses(hud.label_rect(Vector2(1280 - 24 - 140, 40), "Wave 1 in 3", hud.BANNER_SIZE)))
+			# The cards after a wave: every scroll's and boon's words fit, and every card says what kind it is.
+			var card_screen = load("res://ui/overlay.gd").new()
+			var card_font: Font = hud._font
+			var cards_cut: Array = []
+			var all_texts: Array = []
+			for word_id in Spellbook.WORDS:
+				all_texts.append(Spellbook.WORDS[word_id]["text"])
+			for boon_id in Waves.BOONS:
+				all_texts.append(Waves.BOONS[boon_id]["text"])
+			for card_text in all_texts:
+				var whole: float = card_font.get_multiline_string_size(card_text, HORIZONTAL_ALIGNMENT_LEFT, card_screen.CARD_TEXT_WIDTH, card_screen.CARD_TEXT_SIZE).y
+				var shown: float = card_font.get_multiline_string_size(card_text, HORIZONTAL_ALIGNMENT_LEFT, card_screen.CARD_TEXT_WIDTH, card_screen.CARD_TEXT_SIZE, card_screen.CARD_TEXT_LINES).y
+				if whole > shown + 1.0 or 134.0 + shown > 230.0:
+					cards_cut.append(card_text)
+			check("every scroll's and boon's words fit on a card", cards_cut.is_empty(), str(cards_cut))
+			var was_screen: String = card_screen.screen
+			card_screen.screen = "cards"
+			check("a scroll card and a boon card each say what kind they are", card_screen.kind_of({"scroll": true}) == card_screen.KIND_SCROLL and card_screen.kind_of({}) == card_screen.KIND_BOON)
+			card_screen.screen = was_screen
+			card_screen.free()
 			# The lesson panel: every lesson's title, instructions and the keys line fit inside it.
 			var room: float = hud.LESSON_WIDTH - 24.0
 			check("the lesson panel's keys line fits", hud._font.get_string_size(hud.LESSON_KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE - 1).x <= room)

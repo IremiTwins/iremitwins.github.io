@@ -10,6 +10,14 @@ extends Control
 const INK := Color(0.93, 0.94, 0.97)
 const MUTED := Color(0.75, 0.78, 0.84)
 const GOLD := Color(1.0, 0.85, 0.45)
+## The cards after a wave: what kind of card each is (a line under its title, so the three
+## look alike) and the sizes of that line and of what it does.
+const KIND_SCROLL := "a new word for your seals"
+const KIND_BOON := "a boon for this run"
+const KIND_SIZE := 15
+const CARD_TEXT_SIZE := 16
+const CARD_TEXT_LINES := 4
+const CARD_TEXT_WIDTH := 264.0   ## the card's width less its margins
 
 var screen := ""            ## "" | "menu" | "settings" | "cards" | "fallen"
 var _choices: Array = []    ## the cards on show
@@ -208,10 +216,18 @@ func _draw() -> void:
 		draw_rect(box, edge, false, 3.0 if hover else 1.5)
 		draw_string(_font, box.position + Vector2(18, 36), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MUTED)
 		draw_string(_font, box.position + Vector2(18, 78), card["title"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 24, edge)
-		if card.get("scroll", false):
-			draw_string(_font, box.position + Vector2(18, 100), "a new word for your seals", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, MUTED)
-		draw_multiline_string(_font, box.position + Vector2(18, 128), card["text"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 15, 6, INK)
+		var kind := kind_of(card)
+		if kind != "":
+			draw_string(_font, box.position + Vector2(18, 102), kind, HORIZONTAL_ALIGNMENT_LEFT, -1, KIND_SIZE, MUTED)
+		draw_multiline_string(_font, box.position + Vector2(18, 134), card["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_TEXT_WIDTH, CARD_TEXT_SIZE, CARD_TEXT_LINES, INK)
 	_centred(size.y / 2.0 + 160.0, _detail, 15, MUTED)
+
+
+## The line under a card's title: what kind of card it is ("" on the end-of-run screen).
+func kind_of(card: Dictionary) -> String:
+	if screen != "cards":
+		return ""
+	return KIND_SCROLL if card.get("scroll", false) else KIND_BOON
 
 
 func _centred(y: float, text: String, font_size: int, color: Color) -> void:
