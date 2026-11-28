@@ -20,3 +20,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 8 | 2026-11-28 | ui: Settings panel (volume, mouse look speed, full screen; own file, holds in wave runs) | done | 469 pass (+settings 44) | 809 | #29 | yes (deploy confirmed in run 9; PC went offline before the report note was updated) | - |
 | 9 | 2026-11-28 | fix: Cards screen overlap (cards and end-of-run screens hide the HUD; shot.sh say=) | done | 473 pass (+hud 4) | 809 | #30 | yes | - |
 | 10 | 2026-11-28 | health: Health run (`player/player.gd` 860 to 601: animations to `mage_anim.gd`, beat changes to `cast_change.gd`, keys to `player_keys.gd`; every screen pictured; README) | done | 494 pass full, fuzz clean (+cast_change 21) | 809 | - | no (nothing player-visible) | - |
+| 11 | 2026-11-28 | fix: Sound on/off moves into Settings (a row on the panel, same switch as M, kept in wave runs; old mute note carried over once) | done | 520 pass (settings 44 to 69) | 809 | #31 | yes (deploy pending) | - |

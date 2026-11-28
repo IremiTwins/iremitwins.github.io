@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `fix` Mute (M) is a spellbook note, so a wave run neither reads nor keeps it (a run never loads the spellbook's save), and it lives apart from the new volume setting. Move it into `ui/settings.gd` (read the old note once so old saves keep their choice) and show it as a row on the settings panel.
 - `looks` Water and wind effects, on the fire/frost pattern: one row each in `FLARES` and `MARKS` (`spells/explosion.gd`; e.g. water: a dark wet patch; wind: flattened grass streaks).
 - `ui` "K: keys" top left is small light text with no outline; it is hard to read against the bright sky and the pale hillside. Give HUD corner text a dark outline or backing.
 - `content` A behaviour mark: delay (a burst that waits a beat before going off). First of the behaviour marks in Next; lesson line and test.
@@ -41,6 +40,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
+- `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `ui` Settings in game: the pause menu item should open the same panel (`Settings.draw_panel`); until then settings are only on the title screen (F1).
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
@@ -96,6 +96,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 11: `fix` Sound on/off is a setting. Mute (M) was a spellbook note, so a wave run neither read nor kept it. It now lives in `ui/settings.gd` (`Settings.sound`, kept in `user://settings.cfg`), shows as a Sound row (a switch, "M" beside the label) under Volume on the panel, and M in play is the same switch. The first time there is no `sound` in the settings file, an old save's "muted" note is read once (`_old_mute`). The note is gone from the spellbook. Panel one row taller (`PANEL` height 376). Test: `tests/test_settings.gd` 44 to 69 checks.
 - Run 10: `health` Health run. `player/player.gd` 860 to about 600 lines, split along three seams: `player/mage_anim.gd` (which animation plays, the casting-while-walking copies, the model setup; the cast speeds are one table, `CAST_SPEED`), `player/cast_change.gd` (what a beat does to the spell, now testable without a mage; `MAX_LIVE_MARKS`, `MAX_LIVE_BOLTS`, `BOLT_SPREAD`) and `player/player_keys.gd` (every key). Nothing a player can see changed: same pictures of a cast before and after, draw calls 809. Full tests and fuzz clean; every screen pictured at 1280x720 and the menu and sandbox at 960x540; README file list brought up to date. Test `tests/test_cast_change.gd`.
 - Run 9: `fix` Cards screen overlap. The cards and end-of-run screens now hide the HUD while they are up (as the board does) and show it again on a pick, so the spoken line cannot sit on the cards' hint; one place, `ui/overlay.gd`. (In this run's own pictures the HUD did not show under the dim at all, but with the screen lifted while paused it was there with the line: renderer timing, not a fix.) `loop/shot.sh` gains `say=`. Test: 4 checks in `tests/test_hud.gd`, which fail without the change.
 - Run 8: `ui` Settings panel. A Settings button under the title screen's cards (or S) opens a panel in their place: volume (0 to 100%, reaches the sound at once), mouse look speed (0.25x to 3x, scales `mouse_sensitivity`) and full screen; arrow keys or the mouse, bars click and drag; Esc or Back returns. Kept in `user://settings.cfg`, not the spellbook's notes as first planned: a wave run never loads or writes the spellbook, so settings there would have been lost; old saves untouched. Full screen not kept (browsers allow it only after a click). `ui/settings.gd`; title drawing split into backdrop and cards. Test `tests/test_settings.gd` (the camera turn cannot be checked headless: the mouse cannot be captured there).
