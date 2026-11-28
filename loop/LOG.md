@@ -25,3 +25,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 13 | 2026-11-28 | ui: Readable HUD text (K hint as a key cap on a backing, spoken lines on a subtitle backing, firmer outline) | done | 543 pass (hud 15 to 22) | 813 | #33 | yes (deploy confirmed in run 14) | - |
 | 14 | 2026-11-28 | content: Delay stamp (fuse ring, goes off a beat later where the mage stood; stamp row split to `sigil/stamp_row.gd`; shot.sh cast=) | done | 579 pass full, fuzz clean (+delay 33) | 813 | #34 | yes (deploy confirmed in run 15) | - |
 | 15 | 2026-11-28 | health: Health run (`sigil/inscription.gd` 791 to 677: side columns to `sigil/board_columns.gd`; every screen pictured; README file list complete) | done | 579 pass full, fuzz clean | 813 | - | no (nothing player-visible) | - |
+| 16 | 2026-11-28 | ui: No UI text below 12 px (HUD labels 14, board small text 13, card line 14; a test holds the floor) | done | 582 pass | 813 | #35 | yes (deploy pending) | - |

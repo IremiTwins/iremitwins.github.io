@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` At 960x540, the frame on the site, the whole 1280x720 canvas is drawn at 0.75: the board's 12 px lines (stamp names, "Five more marks", "scroll not found") come out at 9 px and the HUD labels (Health, Mana, Surge, "K: keys") smaller still. Raise the smallest text sizes, or scale the UI less than the 3D view in small windows.
 - `looks` Lightning and earth effects, on the same pattern.
 - `ui` No lesson teaches the stamp row: add a tenth lesson ("Stamp a mark: Delay" or Orbit) so stamps are found without reading the board. Check `tests/test_board_layout.gd` and the "Lesson n of 9" texts.
 - `content` A behaviour stamp: Shatter (split-on-kill): when the spell kills a creature, a smaller copy bursts out of it. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
@@ -41,11 +40,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
+- `ui` The cards' description text and the end-of-run lines are 12 to 13 px over a dark dim; at 960x540 they read small next to the 30 px headline. Raise the card body to 15 and check three long scroll texts still fit.
 - `ui` Wave HUD: "Wave 1 in 3" top right is white text on the bright sky with only an outline; give it the K hint's dark backing (`ui/hud.gd` `_box`).
 - `ui` Wave HUD: the "Health 10 / 10" label beside the red bar is about 8 px in the 960x540 frame; make it 13 px with the backing, or put the numbers inside the bar.
 - `ui` Cards between waves: the small line under each title ("a new word for your seals") is about 8 px at 960x540, and a boon card has none, so the three cards look uneven; give every card the same two lines at 13 px or more.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
-- `ui` The lesson panel's bottom line ("Q: open the board... T: put lessons away") is 11 px, about 8 px in the 960x540 frame; raise it to 13 and check the panel still fits.
 - `ui` Mana and Surge labels beside their bars (13 and 12 px) use the outline only; check them over bright ground at 960x540 and give the bars' text the same backing as the K hint if they do not read.
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `ui` Settings in game: the pause menu item should open the same panel (`Settings.draw_panel`); until then settings are only on the title screen (F1).
@@ -101,6 +100,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 16: `ui` Smallest text raised. Nothing in the UI is drawn below 12 px in the 1280x720 canvas (9 px in the site's frame; was 8): HUD labels 14 (`LABEL_SIZE` in `ui/hud.gd`), slot numbers, surge, the lesson panel's last line and the ring's key line 13; the board's small text 13 (`SMALL` in `sigil/inscription.gd`), found blends 12, map labels 12; the cards' scroll line 14. The board still fits with no text cut off. (Also the Next item on the lesson panel's 11 px line.) Test: `tests/test_hud.gd` 22 to 25 (one scans every UI script for sizes under 12).
 - Run 15: `health` Health run. `sigil/inscription.gd` 791 to 677 lines: the side columns (essences, behaviours, their boxes, the PIECES and BEHAVIOURS tables) moved to `sigil/board_columns.gd`, drawn with the board's own text helpers so cut-off text is still caught. Same board pictures before and after. Full tests and fuzz clean (579). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and waves at 960x540); three things added to Next. README file list complete (every game script named).
 - Run 14: `content` Delay, the sixth stamp. A delayed seal waits `wait_delay` (0.8 s, `sigil/spell_caster.gd`) where it would go off, with a fuse ring in the essence's colour closing in on the spot (`spells/fuse.gd`), then goes off; with no line out it goes off where the mage stood ("held" in the caster's env). New rune `wait` (cost 1) and `Runes.find`. Scroll of the Delay for wave runs, hourglass picture, examples Fuse and Ripple mine. The board's stamp row moved to `sigil/stamp_row.gd` (picture over name, buttons narrow to fit; `inscription.gd` 820 to 791 lines). `loop/shot.sh` gains `cast=<s>:<example name>`. The "Everything" example leaves Delay out: with it the reading ran past three lines. Lesson for stamps not added (see Next). Test `tests/test_delay.gd`; full tests and fuzz clean.
 - Run 13: `ui` HUD text readable over the bright world (and the Next item on spoken lines, done in the same place). The top-left hint is a small K key cap and "keys" on a dark rounded backing; the mage's spoken lines sit on a soft dark subtitle backing that fades with them; every HUD string's outline is firmer (`OUTLINE_SIZE` 4 to 5, `OUTLINE_ALPHA` 0.6 to 0.75). All in `ui/hud.gd` (`BACKING`, `BACKING_PAD`, `HINT_SIZE`, `MESSAGE_SIZE`). Pictured at 1280x720 and 960x540. Test: `tests/test_hud.gd` 15 to 22 checks.
