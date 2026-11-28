@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://props/crate.tscn" id="2_crate"]
@@ -9,39 +9,12 @@
 [ext_resource type="Script" path="res://world/forest.gd" id="7_forest"]
 [ext_resource type="Script" path="res://world/waves.gd" id="8_waves"]
 [ext_resource type="Script" path="res://ui/overlay.gd" id="9_overlay"]
-
-[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.22, 0.42, 0.72, 1)
-sky_horizon_color = Color(0.78, 0.83, 0.78, 1)
-ground_bottom_color = Color(0.2, 0.26, 0.2, 1)
-ground_horizon_color = Color(0.78, 0.83, 0.78, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_material")
-
-[sub_resource type="Environment" id="environment"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 3
-ambient_light_color = Color(0.55, 0.68, 0.78, 1)
-ambient_light_energy = 0.7
-tonemap_mode = 0
-glow_enabled = true
-glow_intensity = 0.6
-glow_bloom = 0.08
-glow_hdr_threshold = 0.95
-fog_enabled = true
-fog_light_color = Color(0.62, 0.76, 0.8, 1)
-fog_density = 0.011
-fog_sky_affect = 0.25
-adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.14
+[ext_resource type="Script" path="res://world/atmosphere.gd" id="10_atmosphere"]
 
 [node name="Forest" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("environment")
+script = ExtResource("10_atmosphere")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.7660444, -0.3213938, 0.5566704, 0, 0.8660254, 0.5, -0.6427876, -0.3830222, 0.6634139, 0, 10, 0)
