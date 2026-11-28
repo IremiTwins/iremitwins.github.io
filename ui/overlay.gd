@@ -4,7 +4,8 @@ extends Control
 ##   settings      volume, mouse look speed, full screen; from the menu (ui/settings.gd)
 ##   the cards     one of three, after each wave
 ##   the end       when the mage falls in a wave run
-## While one is up the world is paused. Pick with the mouse or the number keys.
+## While one is up the world is paused and the HUD is hidden (its spoken line would sit on
+## the cards' hint). Pick with the mouse or the number keys.
 
 const INK := Color(0.93, 0.94, 0.97)
 const MUTED := Color(0.75, 0.78, 0.84)
@@ -45,6 +46,7 @@ func _show(which: String, choices: Array, headline: String, detail: String) -> v
 	_headline = headline
 	_detail = detail
 	get_tree().paused = true
+	get_tree().call_group("hud", "hide")   # as the board does; shown again on a pick
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if which == "menu":
 		Title.stage(get_tree())
@@ -165,6 +167,7 @@ func pick(i: int) -> void:
 	var was := screen
 	screen = ""
 	hide()
+	get_tree().call_group("hud", "show")
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sound.ui(self, "ui_seal", -5.0)

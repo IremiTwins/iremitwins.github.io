@@ -24,9 +24,11 @@ extends SceneTree
 #          or <seconds>:fallen (end of run), e.g. mode=waves screen=2.0:cards at=2.5
 #   hit    timed hits on creatures, comma separated: <seconds>:<damage>[:<n>], hurting the
 #          n-th nearest creature to the mage (0 = nearest, the default), e.g. hit=2.5:2,3.0:9
+#   say    a spoken line from the mage at a time: <seconds>:<text> (no commas), e.g.
+#          say=2.0:Skeletons are coming screen=2.2:cards
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1"}
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -59,6 +61,10 @@ func _run() -> void:
 	for part in String(opts["hit"]).split(",", false):
 		var b := part.split(":")
 		hits.append({"t": float(b[0]), "damage": int(b[1]), "n": int(b[2]) if b.size() > 2 else 0})
+	var says: Array = []   # {t, text}
+	for part in String(opts["say"]).split(",", false):
+		var b := part.split(":", true, 1)
+		says.append({"t": float(b[0]), "text": b[1]})
 	var shots: Array = []
 	for s in String(opts["at"]).split(",", false): shots.append(float(s))
 	shots.sort()
@@ -82,6 +88,12 @@ func _run() -> void:
 			if t >= h["t"]:
 				_hit(h["damage"], h["n"])
 				hits.erase(h)
+		for sy in says.duplicate():
+			if t >= sy["t"]:
+				var mage: Node = root.get_tree().get_first_node_in_group("player")
+				if mage != null:
+					mage.say(sy["text"], 5.0)
+				says.erase(sy)
 		for sc in screens.duplicate():
 			if t >= sc["t"]:
 				_screen(sc["which"])
