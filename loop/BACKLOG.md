@@ -11,24 +11,20 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-1. `ui` **Clear the HUD.** Four lines of control text sit permanently across the top
-   and a line of help sits inside the mana bar. Replace with: nothing by default, a
-   small "H: keys" hint, and a clean key sheet on hold or toggle. Keep the hint line
-   under the casting ring only while a cast is running.
-2. `looks` **Sky and air.** The sky is a flat gradient and distance has no depth.
+1. `looks` **Sky and air.** The sky is a flat gradient and distance has no depth.
    Add a sky with soft clouds, depth fog tinted to the horizon, tonemapping and a
    gentle colour grade in the WorldEnvironment. Check each setting works in
    `gl_compatibility` by picture.
-3. `fix` `ui` **Board text that is cut off** ("...it happens wh" under the stamps) and a
+2. `fix` `ui` **Board text that is cut off** ("...it happens wh" under the stamps) and a
    full layout check of the board at 960x540. Nothing may clip or overlap at that size.
-4. `looks` **Fire and frost bursts.** Nika found the magic too simple. Rebuild these two
+3. `looks` **Fire and frost bursts.** Nika found the magic too simple. Rebuild these two
    essences' effects: layered particles, a light that flares and fades, ground scorch
    or rime that lingers, distinct silhouettes. One shared helper so the other four
    follow the same pattern.
-5. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
+4. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
    knock, a death that falls apart instead of vanishing, health pips over anything
    hurt. Screen shake as a constant, default small.
-6. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
+5. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
    the scene behind it, two mode cards with a picture each, and a settings panel
    (volume, mouse sensitivity, full screen) that is saved.
 
@@ -61,6 +57,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
 - `ui` First minute in Waves: a three-line intro the first time, never again.
+- `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
@@ -95,4 +92,4 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
-(none yet)
+- Run 1: `ui` Clear the HUD. Control text gone; "K: keys" hint, K key sheet (H was taken by surge cast, so K). Test `tests/test_hud.gd`.
