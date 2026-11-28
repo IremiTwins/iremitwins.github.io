@@ -11,4 +11,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | run | date (UTC) | item | result | tests | draw_calls | PR | live | meter |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2026-11-28 | ui: Clear the HUD (K key sheet) | done | 322 pass (+hud 11) | 809 | #23 | yes | - |
-| 2 | 2026-11-28 | looks: Sky and air (cloud sky, horizon fog, filmic, grade) | done | 331 pass (+atmosphere 9) | 809 | #24 | pending (deploy queued) | - |
+| 2 | 2026-11-28 | looks: Sky and air (cloud sky, horizon fog, filmic, grade) | done | 331 pass (+atmosphere 9) | 809 | #24 | yes | - |
