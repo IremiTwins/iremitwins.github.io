@@ -11,14 +11,17 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-(empty: refill from Next)
+- `health` Run 10 is a health run (LOOP.md): full tests, every screen pictured, README, and shrink the largest file: `player/player.gd` is 860 lines; split movement, casting timeline and animation (the screen-shake item waits on this).
+- `fix` Mute (M) is a spellbook note, so a wave run neither reads nor keeps it (a run never loads the spellbook's save), and it lives apart from the new volume setting. Move it into `ui/settings.gd` (read the old note once so old saves keep their choice) and show it as a row on the settings panel.
+- `looks` Water and wind effects, on the fire/frost pattern: one row each in `FLARES` and `MARKS` (`spells/explosion.gd`; e.g. water: a dark wet patch; wind: flattened grass streaks).
+- `ui` "K: keys" top left is small light text with no outline; it is hard to read against the bright sky and the pale hillside. Give HUD corner text a dark outline or backing.
+- `content` A behaviour mark: delay (a burst that waits a beat before going off). First of the behaviour marks in Next; lesson line and test.
 
 ## Next
 
 ### Looks
 - `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
-- `looks` Water and wind effects, on the fire/frost pattern: one row each in `FLARES` and `MARKS` (`spells/explosion.gd`; e.g. water: a dark wet patch; wind: flattened grass streaks).
 - `looks` Lightning and earth effects, on the same pattern.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
@@ -37,7 +40,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
-- `fix` Mute (M) is a spellbook note, so a wave run neither reads nor keeps it (a run never loads the spellbook's save), and it lives apart from the new volume setting. Move it into `ui/settings.gd` (read the old note once so old saves keep their choice) and show it as a row on the settings panel.
 - `ui` Settings in game: the pause menu item should open the same panel (`Settings.draw_panel`); until then settings are only on the title screen (F1).
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
@@ -53,9 +55,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` First minute in Waves: a three-line intro the first time, never again.
 - `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
-- `fix` Cards screen (1280x720): the mage's spoken line ("Skeletons are coming...") shows through the dim and sits right on the card hint "1, 2 or 3, or click." Hide the spoken line while an overlay screen is open. (Seen in run 5's pictures: `bash loop/shot.sh name=cards mode=waves screen=2.0:cards at=2.6`.)
 - `ui` At 960x540, the frame on the site, the whole 1280x720 canvas is drawn at 0.75: the board's 12 px lines (stamp names, "Five more marks", "scroll not found") come out at 9 px and the HUD labels (Health, Mana, Surge, "K: keys") smaller still. Raise the smallest text sizes, or scale the UI less than the 3D view in small windows.
-- `ui` "K: keys" top left is small light text with no outline; it is hard to read against the bright sky and the pale hillside. Give HUD corner text a dark outline or backing.
 
 ### Feel and balance
 - `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6: the shake lives in `player/player.gd` (860 lines), which must be split before it grows.
@@ -81,10 +81,10 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Health
 - `health` `spells/explosion.gd` is 512 lines: split the six signatures from the shared layers before it passes 600.
 - `health` `sigil/inscription.gd` is 820 lines (pieces rules split out in run 5): next seam is the side columns' drawing (`_draw_essences`, `_draw_behaviours`, the box helpers).
-- `health` `player/player.gd` is 860 lines: split movement, casting timeline and animation.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
+- `ui` The mage's spoken lines are small yellow text with no backing, drawn at 72% height over bright ground; give them a soft dark backing like a subtitle.
 - `ui` Board: in a wave run the six "scroll not found" rows dominate the right column. Consider one line ("Find scrolls in waves to unlock these") over a dimmed block instead.
 
 ## Blocked
@@ -93,6 +93,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 9: `fix` Cards screen overlap. The cards and end-of-run screens now hide the HUD while they are up (as the board does) and show it again on a pick, so the spoken line cannot sit on the cards' hint; one place, `ui/overlay.gd`. (In this run's own pictures the HUD did not show under the dim at all, but with the screen lifted while paused it was there with the line: renderer timing, not a fix.) `loop/shot.sh` gains `say=`. Test: 4 checks in `tests/test_hud.gd`, which fail without the change.
 - Run 8: `ui` Settings panel. A Settings button under the title screen's cards (or S) opens a panel in their place: volume (0 to 100%, reaches the sound at once), mouse look speed (0.25x to 3x, scales `mouse_sensitivity`) and full screen; arrow keys or the mouse, bars click and drag; Esc or Back returns. Kept in `user://settings.cfg`, not the spellbook's notes as first planned: a wave run never loads or writes the spellbook, so settings there would have been lost; old saves untouched. Full screen not kept (browsers allow it only after a click). `ui/settings.gd`; title drawing split into backdrop and cards. Test `tests/test_settings.gd` (the camera turn cannot be checked headless: the mouse cannot be captured there).
 - Run 7: `ui` Title screen (first slice; settings split out to Now). The game opens on its name and a tagline over a shade on the left, the mage standing in the forest on the right (own camera, set on the ground, idling while the world is paused, a soft warm key light on the face), and two mode cards each with a picture of that mode (`ui/menu/*.jpg`, taken with the new `hud=0` option of `loop/shot.sh`). HUD hidden while it is up. Everything is a constant in `ui/title.gd`. Test `tests/test_title.gd`.
 - Run 6: `feel` Hits that land. Damage numbers and health bars were already there; added a red hit flash over any state's tint (`Status.flash()`, `FLASH_COLOR`, `FLASH_TIME`), a jolt back from the mage (looks only, `KNOCK_DISTANCE`), and a fall that comes apart into scattered bones with a dust puff that settle and sink (`creatures/bone_burst.gd`, one MultiMesh). White was tried first and did not read on pale bones. `loop/shot.sh` gains `hit=`. Test `tests/test_hits.gd`.

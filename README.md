@@ -287,7 +287,7 @@ seal, two essences blend instead.
 | `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
 | `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
-| `ui/overlay.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. |
+| `ui/overlay.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. The HUD is hidden while one is up. |
 | `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
@@ -319,7 +319,7 @@ godot --headless --path . -s tests/test_ink.gd      # ink reading, on simulated 
 godot --headless --path . -s tests/test_player.gd   # casting, reactions, all 15 blends, chains, the board, lessons, saving
 godot --headless --path . -s tests/test_forest.gd   # the forest level builds and spells work on slopes
 godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
-godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540
+godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540, hidden under the cards and end screens
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
 godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
