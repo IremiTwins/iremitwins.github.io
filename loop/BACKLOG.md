@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Wave HUD text over the sky: the wave counter top right and the health label get the K hint's dark backing; health at 14 px. (Two Next items: `ui` Wave HUD: "Wave 1 in 3" top right is white text on th...; `ui` Wave HUD: the "Health 10 / 10" label beside...)
 - `looks` Shatter has no look of its own: a shattered kill's burst is a plain smaller burst. Add bone shards flung from the fallen creature when it shatters, so the chain reads. Also give `loop/shot.sh` a way to cast at a creature (e.g. `castat=<s>:<name>:<n>`) to picture it.
 - `content` A behaviour stamp: Pull. Creatures in reach are drawn in toward the middle just before the burst goes off, so one burst catches a crowd. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
 - `health` Health run (run 25): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
@@ -46,7 +45,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `ui` The cards' description text and the end-of-run lines are 12 to 13 px over a dark dim; at 960x540 they read small next to the 30 px headline. Raise the card body to 15 and check three long scroll texts still fit.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
-- `ui` Mana and Surge labels beside their bars (13 and 12 px) use the outline only; check them over bright ground at 960x540 and give the bars' text the same backing as the K hint if they do not read.
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `ui` Settings in game: the pause menu item should open the same panel (`Settings.draw_panel`); until then settings are only on the title screen (F1).
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
@@ -101,6 +99,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 22: `ui` Wave HUD readable. The Health, Mana and Surge labels and the wave counter top right sit on small dark rounded backings (`backed_text`, `label_rect`, `LABEL_PAD`, `BANNER_SIZE` in `ui/hud.gd`); the surge bar moved up 3 px so its label's backing stays on screen. (Also the Next item on the Mana and Surge labels.) Test: `tests/test_hud.gd` 27 to 29.
 - Run 21: `looks` Title screen: grass within `CLEAR_NEAR` (3.2 m) of the title camera is hidden while the menu is up (`Title.clear_near`, shrinks those multimesh copies to nothing; picking a mode reloads the level, so play is unchanged). The blade at the bottom right is gone and the mage stands on clear ground. 2.2 m was tried first and missed the blade (it stood 2.8 m off). Headless, multimesh copies keep no positions, so the picture is the check. Draw calls 813.
 - Run 20: `health` Health run. `sigil/inscription.gd` 677 to 630 lines: finding the mark nearest a point is now `InkReader.nearest_mark` (it knows the marks' shapes), and the reading under the board (what it will do, cost, notes) moved to `BoardColumns.draw_reading`. Full tests and fuzz clean (626). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and board at 960x540): nothing new wrong beyond what Next already holds. README updated.
 - Run 19: `content` Shatter, the seventh stamp. Whatever the spell kills within `shatter_window` (1 s, `sigil/spell_caster.gd`) bursts again where it fell, one size smaller (`Seal._shrunk`), with no other stamps or chains; the copy shatters again while it can still get smaller (three marks go three deep). New rune `shatter` (cost 2). Scroll, picture (a dot with shards), example "Domino". The fuzz suite caught a chain-only seal giving an empty copy; such a seal does not shatter. Test `tests/test_shatter.gd`; full tests and fuzz clean. Not pictured in action: the Domino bolt lands far off in `loop/shot.sh` pictures (see Next).
