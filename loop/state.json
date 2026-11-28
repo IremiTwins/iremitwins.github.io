@@ -1,8 +1,15 @@
 {
   "status": "running",
   "run_count": 0,
-  "lock": {"started_at": null},
-  "last_meter": {"weekly": null, "resets": null, "line": null, "read_at": null},
-  "last_notice": null,
+  "lock": {
+    "started_at": null
+  },
+  "last_meter": {
+    "weekly": null,
+    "resets": null,
+    "line": "not read: page redirected to claude.ai/login",
+    "read_at": "2026-11-28T11:36:27Z"
+  },
+  "last_notice": "meter unreadable: built-in browser signed out of claude.ai (usage page redirects to login)",
   "stopped_at": null
 }
