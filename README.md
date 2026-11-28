@@ -1,0 +1,312 @@
+# Little Big Wizard
+
+A Godot 4.5 project built one feature at a time. A mage walks, runs, jumps and
+casts spells that are **drawn as seals**. The idea comes from the Sigil design
+notes (`NikaVault/Projects/Game Design/Sigil/`).
+
+**To play:** https://iremitwins.com/nika/games/first-3d-game (always the newest build).
+The Windows exe in Nika's Battlestation folder is a snapshot from 2026-11-11.
+**Source of truth:** this branch (`lbw-source`). An hourly loop works on it; see `loop/LOOP.md`.
+**To edit:** Godot 4.5 > Import > pick `project.godot`, then F5.
+
+## Controls
+
+| Key | Does |
+|---|---|
+| WASD / arrows, Shift, Space | move, run, jump |
+| Tap Shift | dodge: a quick hop the way you are moving (backwards if standing still). Nothing can hurt you during it. Not while casting; 0.9 s between dodges. |
+| Mouse | look (click the game first; Esc frees the mouse) |
+| Left click or F | cast the chosen seal at the crosshair |
+| 1 to 5 | choose a spell slot |
+| Q | open the inscription board for the chosen slot |
+| - and = | less / more mana to hold (20 up to 5000) |
+| 0 | unlimited mana on / off |
+| T | lessons: put away, bring back, or start again once finished |
+| F11 | full screen |
+| F1 | the menu: waves or sandbox |
+| F2 | forest / training yard |
+| M | sound on / off |
+| Tab (on the board) | pieces / ink |
+
+On the board: Z undoes, X clears, 1 to 5 chains another slot, Enter or Q
+seals, Esc cancels. The world is paused while it is open. Your seals, mana
+setting, lesson progress, found blends and board mode are saved.
+
+## Waves or sandbox
+
+The forest opens on a menu. F1 brings it back at any time.
+
+**Sandbox** is the game as it was: nothing fights back, every word is
+unlocked, mana is yours to set, and the lessons run here.
+
+**Waves** is a run:
+
+- You have 10 health. Skeletons run at you and swing; a swing takes half a
+  second to land, so you can step away, or stop it by stunning, freezing or
+  shoving the skeleton.
+- You start with two seals (a fire bolt and a wind burst) and three words:
+  fire, wind and the line out. The board greys out everything else.
+- Clear a wave and you heal 1 and pick one of three cards: a **scroll** (a
+  new essence or behaviour for your seals) or a **boon** (health, mana,
+  faster casts, faster mana, easier beats, a heal).
+- A kind of skeleton is only sent once you have a word that can hurt it
+  (embers need water, lightning, earth or frost; brutes need lightning or
+  frost), so a run cannot get stuck. "immune" or "blocked" shows over a
+  skeleton when a hit does nothing.
+- Each wave is bigger and a little faster, and every four waves all
+  skeletons gain 1 health. Nothing in a run is saved, and a run never
+  touches your sandbox seals.
+- Every fifth wave the **Bone King** comes with half the usual crowd. Its
+  health shows across the top of the screen.
+
+| Skeleton | Health | Hits for | What to know |
+|---|---|---|---|
+| Plain | 3 | 1 | |
+| Ember (red) | 4 | 1 | Does not burn. A soaking does 2 damage. |
+| Frost (blue) | 5 | 1 | Cannot be chilled or frozen. Burns twice as hard. |
+| Brute (helmet, big) | 9 | 2 | Armour takes 1 off every hit, unless it is stunned or frozen. |
+| Hexer (pointed hat), from wave 3 | 3 | 1 | Stays back and throws a slow bolt every few seconds. Step aside, or stand behind a pillar or rock. |
+| Stalker (hood), from wave 4 | 2 | 1 | Very fast, runs in a zigzag, strikes quickly. Ice, mud and freezes slow it. |
+| Burster (green), from wave 5 | 2 | 2 | Blows up when it reaches you and when it falls, hurting everything close by (3 to other skeletons). |
+| Caller (purple hat), from wave 6 | 8 | 0 | Stays back and raises two plain skeletons every 7 seconds. |
+| Bone King (gold, huge), every 5th wave | 30, then +12 each time | 3 | Armoured. Slams the ground: a red ring warns for a second, then everything standing in it is hit. Jump as it lands, or leave the ring. Raises three skeletons at two thirds and one third health. Shoves barely move it. |
+
+Waves are laid out in `world/waves.gd`; the kinds are a table at the top of
+`creatures/skeleton.gd`.
+
+## Two ways to make a seal
+
+Press Q to open the board. Tab switches between the two; the choice is saved.
+
+- **Pieces** (the default). Click an essence on the left to put it in the
+  circle. Click a behaviour on the right to add it. Drag a line's tip to aim
+  it. Right-click anything to take it out. Nothing has to be drawn.
+- **Ink.** Draw every mark freehand, as described under "The seal" below.
+
+Both produce the same seal, and a seal made one way can be edited the other.
+
+## Levels
+
+The game starts in the **forest**: rolling ground, a clearing, about 300
+trees. F2 switches to the **training yard**, the flat test range with steps
+and a wall. The forest is built in code by `world/forest.gd`; the numbers at
+the top of that file set its size, hills and how much grows there.
+
+## The cast bar
+
+Casting takes time: 0.7 seconds for the cheapest seal, up to 2.6 for a costly
+one. A ring closes around the crosshair with one to three gems (beats) set in it.
+Press a key as the bar crosses a beat and the spell changes on its way out:
+
+| On a beat | Does |
+|---|---|
+| Left click or F again | Perfect: a quarter of the mana back, the rest of the cast takes half as long, and the spell is one size bigger |
+| Z X C V B N | Adds fire / frost / water / wind / lightning / earth. A second kind blends. |
+| E | Two more bolts (or one, if the spell did not fly) |
+| R | One size bigger |
+| G | No bolts: it goes off around you |
+
+The bar is a ring around the crosshair that draws itself like a seal, in the
+colour of what is being cast; the beats are gems set in it. You can walk
+while casting, but not run.
+
+Changes made on a beat are free, every beat hit fills the surge, and hitting
+every beat of a cast that has two or more casts the whole spell twice. Each
+beat takes one press, and a press off the beat wastes the next beat. Ignoring
+the beats costs nothing: the seal is cast as written. The numbers are at the top of `player/player.gd`.
+
+## Five stamped marks
+
+Besides the six behaviours there are five marks you stamp on (a row of
+buttons on the board; in a wave run each needs its scroll):
+
+| Stamp | Does |
+|---|---|
+| Fork | Where the bolt lands it splits into three smaller bolts that fly on |
+| Bounce | After landing it jumps to the next nearest creature, three times |
+| Trail | The bolt leaves its burst every few steps of its path |
+| Orbit | The spell goes off eight times, turning a full circle round you. With no line out, the bursts circle you and spare you |
+| Curse | It sticks to the nearest creature and goes off when that creature falls |
+
+Fork, Bounce and Trail need a line out. On the board, E loads example seals
+to take apart (sandbox). Four essence marks now make a fourth size, vast.
+
+## Surge
+
+A gold bar under the mana bar. It fills as you hurt things (more for
+finishing one off) and as you hit beats. When it is full, right click (or H)
+casts the chosen seal for nothing, whatever it costs. That is how a seal
+worth hundreds of mana gets cast in a wave run.
+
+## What stacking costs
+
+Repeats get cheaper as they pile up: doing something five times costs about
+3.3 times as much, and each level of nesting adds 5%. The numbers are
+`REPEAT_POWER` and `STRAIN_PER_LEVEL` in `sigil/runes.gd`.
+
+## Sound
+
+Every sound is made from noise and sine waves by `audio/make_sounds.py`
+(needs Python with numpy and scipy), so there are no files to license. To
+change a sound, edit its recipe there and run the script from inside the
+`audio` folder. `audio/sound.gd` plays them: `Sound.at(...)` for a sound at a
+place in the world, `Sound.ui(...)` for the board and chimes. A blend sounds
+like its two essences together.
+
+## Lessons
+
+A new mage gets nine lessons (top right of the screen), one idea each: a
+burst, a bolt, size, blending, a ward, a row, pulses, seeking, chaining.
+During a lesson the board shows the lesson's seal faintly to copy whenever its
+circle is empty (X empties it). A slot's own seal is always kept. A lesson is passed when a seal showing its idea is sealed.
+
+## How a seal works
+
+One circle. Inside it: what the spell is made of. Around it: how it behaves.
+
+| Inside | Does |
+|---|---|
+| Fire `^` | burns over time, throws things, leaves flames for a moment |
+| Frost `v` | chills (half speed) |
+| Water `~` | soaks, leaves a puddle |
+| Wind (a line that loops over) | shoves hard |
+| Lightning (a jagged bolt) | stuns and hurts |
+| Earth `M` | a stone pillar pushes up, lifting whatever stood there |
+
+More marks make a bigger burst (1 small, 2 wide, 3+ huge).
+
+## Blends
+
+Two different essences in one seal do not act one after the other. They
+become a new element. A seal blends two kinds at most; a third is left out.
+
+| | Fire | Frost | Water | Wind | Lightning |
+|---|---|---|---|---|---|
+| **Frost** | Rupture | | | | |
+| **Water** | Steam | Ice | | | |
+| **Wind** | Firestorm | Blizzard | Rain | | |
+| **Lightning** | Plasma | Hail | Storm pool | Thunderclap | |
+| **Earth** | Magma | Glacier | Mud | Boulder | Lodestone |
+
+| Blend | Does |
+|---|---|
+| Steam | a cloud that scalds whoever enters, then again every 2 s |
+| Firestorm | fire over 1.5x the area, with wind's shove |
+| Magma | a pool: burning, barely able to walk, 1 damage every 1.2 s |
+| Rupture | 2 damage and a hard blast, nothing left behind |
+| Plasma | 3 damage and a stun, in a small area |
+| Ice | everything frozen solid at once, ice underfoot |
+| Rain | a wide downpour that keeps everything in it wet |
+| Storm pool | soaks and shocks, then shocks again every 1.2 s |
+| Mud | a bog: whoever is in it can barely walk |
+| Blizzard | chills, then freezes whoever stays in it |
+| Hail | 2 damage and chilled |
+| Glacier | a tall pillar of ice that freezes what it lifts |
+| Thunderclap | a 3 s stun and a shove over 1.5x the area |
+| Boulder | a rock rolls the way the spell was heading: 2 damage to each creature it meets |
+| Lodestone | everything within 1.5x the area is dragged to the centre |
+
+The board names the blend as you draw it and counts the ones you have cast.
+
+| Around / in it | Means |
+|---|---|
+| A line across the circle's edge | it flies: one bolt per line, the way the line points (up = where you look) |
+| A line right through the circle | it spreads into a row of 5, laid the way the line runs |
+| A ring inside | it waits: a ward that goes off under whoever steps in (3 times) |
+| Dots | it repeats: one more pulse per dot |
+| A small loop (an eye) | it seeks the nearest creature |
+| Another slot's seal (keys 1 to 5 on the board) | it chains: that seal goes off from wherever this one does |
+
+No line out: it happens where you stand.
+
+## Reactions
+
+These are not shown in the game; they are there to be found.
+
+| This | meets this | and |
+|---|---|---|
+| Frost | something wet, or already chilled | it freezes solid |
+| Wind or earth | something frozen | it shatters (3 damage) |
+| Fire | something frozen | it thaws, left wet |
+| Fire | something wet | it only dries off |
+| Water or frost | something burning | the fire goes out |
+| Lightning | something wet | double damage, and it leaps to other wet creatures within 6 m |
+| Fire | a puddle | steam (scalds once) |
+| Frost | a puddle | ice (creatures slide on it) |
+| Frost | steam | back to a puddle |
+| Fire | ice | back to a puddle |
+| Lightning | a puddle, steam, rain or a storm pool | it strikes everyone standing in it |
+| Frost | rain | a blizzard |
+| Frost | mud or a storm pool | ice |
+| Fire | rain | steam |
+| Water or frost | magma | it goes out |
+| Wind | flames | the flames spread wider |
+| Wind | steam | blown away |
+| Water or frost | flames | put out |
+
+Reactions happen between casts (or between the seals of a chain). Inside one
+seal, two essences blend instead.
+
+## Where things are
+
+| File | What |
+|---|---|
+| `sigil/ink_reader.gd` | Strokes to marks to a recipe (what is drawn where). |
+| `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
+| `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
+| `sigil/inscription.gd` | The drawing board (UI only). |
+| `sigil/runes.gd` | The engine's spell tree and its cost rules. |
+| `sigil/spell_caster.gd` | Walks a spell tree: bolts, wards, rows, pulses, chains. |
+| `world/elements.gd` | The rulebook: every element and blend, and every reaction above. |
+| `world/zone.gd` | Ground patches (puddle, ice, flames, steam, magma, rain, storm pool, mud, blizzard), one table row each. |
+| `world/pillar.gd`, `boulder.gd`, `arc.gd` | Stone and ice pillars, rolling rocks, lightning streaks. |
+| `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired. |
+| `player/spellbook.gd` | The five slots, mana, found blends, saving. |
+| `ui/tutorial.gd` | The nine lessons. |
+| `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
+| `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
+| `ui/overlay.gd` | The menu, the cards and the end-of-run screen. |
+| `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
+| `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). |
+| `player/player.gd`, `creatures/skeleton.gd`, `ui/hud.gd` | Mage, targets, HUD. |
+| `characters/` | KayKit models (CC0, Kay Lousberg): the mage and four skeletons (Minion, Mage, Rogue, Warrior). |
+| `nature/` | Forest scenery: trees, bushes, grass and rocks from KayKit's Forest Nature Pack; the camp and old stones from Kenney's Nature Kit. Both CC0 (free for anything). `world/forest.gd` lists which models are used. |
+
+Players draw seals; the engine runs spell trees. `seal.gd` is the only place
+that converts one into the other.
+
+To change a blend: its entry in `INFO` and its branch in `infuse()`, both in
+`world/elements.gd`. To add a kind of ground patch: one row in `KINDS` in
+`world/zone.gd`.
+
+## Not built yet
+
+Sound. Enemies that fight back and a health bar for the mage. Ink or gems as
+a limited supply, backlash, per-world laws. The mage is not affected by
+puddles, ice or statuses, only by shoves.
+
+## Tests
+
+Headless checks, run from the project folder (they print PASS/FAIL lines):
+
+```
+godot --headless --path . -s tests/test_ink.gd      # ink reading, on simulated strokes
+godot --headless --path . -s tests/test_player.gd   # casting, reactions, all 15 blends, chains, the board, lessons, saving
+godot --headless --path . -s tests/test_forest.gd   # the forest level builds and spells work on slopes
+godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
+godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
+```
+
+## Rebuilding the playable versions
+
+```
+godot --headless --path . --export-release "Windows" "build/windows/Little Big Wizard.exe"
+godot --headless --path . --export-release "Web" export/web/index.html
+```
+
+## Tuning
+
+Select the Player node: movement and cast timing. `Player/Spellbook`: starting
+mana. `Player/SpellCaster`: timings and ranges. Rune costs and burst sizes are
+in `runes.gd`; forces, damage and durations are constants at the top of
+`world/elements.gd`, `creatures/status.gd` and `world/zone.gd`.

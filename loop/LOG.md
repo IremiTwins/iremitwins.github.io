@@ -1,0 +1,12 @@
+# Run log
+
+One row per run, newest at the bottom. `meter` is the weekly usage percentage at the
+start and end of the run. `live` is yes, no, pending, or `not live: <reason>`.
+
+Baseline (setup, 2026-11-28): quick suites 311 checks pass (ink 63, player 187,
+forest 16, waves 45). Standard forest picture (`bash loop/shot.sh name=forest
+mode=sandbox at=3.0`): draw_calls 815, primitives 369,236, objects 1,740.
+Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
+
+| run | date (UTC) | item | result | tests | draw_calls | PR | live | meter start > end |
+|---|---|---|---|---|---|---|---|---|

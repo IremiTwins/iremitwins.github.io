@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://creatures/skeleton.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://characters/skeleton/Skeleton_Minion.glb" id="2_model"]
+[ext_resource type="Script" path="res://creatures/status.gd" id="3_status"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.4
+height = 1.5
+
+[node name="Skeleton" type="CharacterBody3D" groups=["creature"]]
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("body_shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("2_model")]
+transform = Transform3D(-0.7, 0, 0, 0, 0.7, 0, 0, 0, -0.7, 0, 0, 0)
+
+[node name="Status" type="Node" parent="."]
+script = ExtResource("3_status")

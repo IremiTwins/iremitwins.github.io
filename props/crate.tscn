@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://props/crate.gd" id="1_crate"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.62, 0.42, 0.24, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("material")
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="Crate" type="RigidBody3D"]
+mass = 2.0
+script = ExtResource("1_crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")

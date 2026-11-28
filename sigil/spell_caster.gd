@@ -1,0 +1,350 @@
+class_name SpellCaster
+extends Node
+## Makes a spell happen in the 3D world.
+##
+## Give it a spell tree (see runes.gd) and it walks the tree: effect runes do
+## things (launch a bolt, lay a ward, pour an essence somewhere), value runes
+## answer questions (where is the mage looking? who tripped the ward?).
+## What an essence then does to the world is decided in world/elements.gd.
+##
+## A missing part of a spell (a hole) is not an error: that part fizzles in a
+## small grey puff and the rest of the spell carries on.
+
+const BOLT := preload("res://spells/bolt.tscn")
+const WARD := preload("res://spells/ward.tscn")
+const BURST := preload("res://spells/explosion.tscn")
+
+@export var gaze_range := 40.0       ## how far the mage can "look", in metres
+@export var push_force := 9.0        ## how hard Push shoves a creature
+@export var then_delay := 0.4        ## seconds between the two halves of Then
+@export var echo_delay := 0.12       ## seconds between Echo's repeats
+@export var pulse_delay := 0.7       ## seconds between Pulse's repeats
+@export var row_delay := 0.07        ## seconds between the bursts of a Row
+@export var chain_reach := 6.0       ## how far "ahead" a chained seal's bolts fly, in metres
+@export var seek_range := 9.0        ## how far Seek looks for a creature, in metres
+@export var bounce_range := 10.0     ## how far a bounce can jump, in metres
+@export var orbit_reach := 3.5       ## how far out from the mage an orbiting burst circles, in metres
+@export var orbit_delay := 0.5       ## seconds between an orbit's steps
+@export var curse_range := 4.0       ## how near its point a creature must be for a curse to stick
+
+## The mage. Set by the player script.
+var caster: Node3D
+## Where bolts start from (the staff hand). Set by the player script.
+var hand: Node3D
+
+
+## Casts a spell. `tree` is the spell's root node.
+func cast(tree) -> void:
+	# The direction the camera faces, flat along the ground. Everything in
+	# the spell that says "ahead", "left" or "right" is measured from this.
+	var aim := -get_viewport().get_camera_3d().global_basis.z
+	aim.y = 0.0
+	_run(tree, {"aim": aim.normalized() if aim.length() > 0.01 else Vector3.FORWARD}, 0.0)
+
+
+# --- Effects: runes that do something -----------------------------------------
+
+## Runs one effect node after `delay` seconds.
+## `env` holds what the surrounding spell has worked out so far:
+##   "aim"    the direction the mage was aiming when they cast
+##   "land"   where the bolt landed          "it"  who tripped the ward
+##   "turn"   how far Echo has swung the aim, in degrees (+ = right)
+##   "shift"  how far along its line a Row has moved the next burst
+func _run(node, env: Dictionary, delay: float) -> void:
+	if delay > 0.0:
+		await get_tree().create_timer(delay, false).timeout
+	if node == null:
+		_fizzle(env)
+		return
+	var kids: Array = node["k"]
+	match node["r"]:
+		"infuse":
+			var essence = _value(kids[0], env)
+			var area = _value(kids[1], env)
+			if essence == null or area == null:
+				_fizzle(env)
+			else:
+				var heading: Vector3 = env["aim"].rotated(Vector3.UP, -deg_to_rad(env.get("turn", 0.0)))
+				Elements.infuse(caster, essence, area["pos"], area["r"], heading, env.get("spare", false))
+		"bolt":
+			_launch(hand.global_position + Vector3.UP * 0.25, _value(kids[0], env), kids[1], env)
+		"dart":
+			var from = _value(kids[0], env)
+			_launch(from + Vector3.UP * 0.4 if from != null else null, _value(kids[1], env), kids[2], env, 0.05)
+		"trailbolt":
+			_launch(hand.global_position + Vector3.UP * 0.25, _value(kids[0], env), kids[1], env, 0.0, kids[2])
+		"traildart":
+			var start = _value(kids[0], env)
+			_launch(start + Vector3.UP * 0.4 if start != null else null, _value(kids[1], env), kids[2], env, 0.05, kids[3])
+		"bounce":
+			_bounce(kids[0], env, env.get("land"), [], Runes.BOUNCES)
+		"curse":
+			var near = _value(kids[0], env)
+			var victim = _creature_near(near, curse_range) if near != null else null
+			if victim == null:
+				_fizzle(env)
+			else:
+				_curse(victim, kids[1], env)
+		"orbit":
+			# The same thing again and again while the aim swings all the way round. The mage is spared.
+			var steps := Runes.repeats(node)
+			var around := _with(env, "spare", true)
+			for i in steps:
+				_run(kids[0], _with(around, "turn", env.get("turn", 0.0) + 360.0 * i / steps), i * orbit_delay)
+		"ward":
+			var area = _value(kids[0], env)
+			var floor_point = Elements.ground_below(caster, area["pos"]) if area != null else null
+			if floor_point == null:   # nowhere to draw it: no place given, or no ground there
+				_fizzle(env)
+			else:
+				var ward := WARD.instantiate()
+				ward.radius = area["r"]
+				ward.caster = caster
+				# Each time something enters, run that part, which may refer to Intruder.
+				ward.triggered.connect(func(intruder: Node3D): _run(kids[1], _with(env, "it", intruder), 0.0))
+				Elements.place(_world(), ward, floor_point)
+		"push":
+			var creature = _value(kids[0], env)
+			if creature == null:
+				_fizzle(env)
+			else:
+				_push(creature)
+		"both":
+			_run(kids[0], env, 0.0)
+			_run(kids[1], env, 0.0)
+		"then":
+			_run(kids[0], env, 0.0)
+			_run(kids[1], env, then_delay)
+		"echo":
+			var turns := Runes.echo_turns(node)
+			for i in turns.size():
+				_run(kids[0], _with(env, "turn", env.get("turn", 0.0) + turns[i]), i * echo_delay)
+		"pulse":
+			for i in Runes.repeats(node):
+				_run(kids[0], env, i * pulse_delay)
+		"row":
+			# A line of bursts centred on the spot, running at the row's angle from the aim.
+			var count := Runes.repeats(node)
+			var along: Vector3 = env["aim"].rotated(Vector3.UP, -deg_to_rad(node.get("angle", 0.0) + env.get("turn", 0.0)))
+			for i in count:
+				var shift: Vector3 = along * node.get("gap", 2.0) * (i - (count - 1) / 2.0)
+				_run(kids[0], _with(env, "shift", env.get("shift", Vector3.ZERO) + shift), i * row_delay)
+
+
+## Sends a bolt from one point to another. When it lands, runs `on_landing`.
+## `grace` is how long it passes through things at the start (a chained bolt starts inside whatever was just hit).
+## `behind`, if given, is run every few metres of the flight, as if the bolt had landed there.
+func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null) -> void:
+	if from == null or to == null:
+		_fizzle(env)
+		return
+	var bolt := BOLT.instantiate()
+	bolt.target = to
+	bolt.shooter = caster
+	bolt.grace = grace
+	var essence := Runes.first_essence(on_landing)
+	bolt.tint = Elements.INFO[essence]["color"] if essence != "" else Color(0.8, 0.8, 0.9)
+	bolt.landed.connect(func(where: Vector3): _run(on_landing, _with(env, "land", where), 0.0))
+	if behind != null:
+		bolt.trail_gap = 2.6
+		bolt.passed.connect(func(where: Vector3): _run(behind, _with(env, "land", where), 0.0))
+	Elements.place(_world(), bolt, from)
+	Sound.at(_world(), "cast_bolt", from, -3.0 if grace > 0.0 else 0.0)
+
+
+# --- Values: runes that answer a question --------------------------------------
+
+## Works out what a value node means right now.
+## Returns a Vector3 (point), a Node3D (creature), {"pos", "r"} (area),
+## a String (essence), or null if it can't be answered (a hole, or a creature that is gone).
+func _value(node, env: Dictionary):
+	if node == null:
+		return null
+	var kids: Array = node["k"]
+	match node["r"]:
+		"gaze":
+			return _turned(gaze_point(), env.get("turn", 0.0))
+		"here":
+			return env.get("land")
+		"ahead":
+			# Where a chained seal's bolt flies: a fixed way ahead of where it starts.
+			var from = _value(kids[0], env)
+			if from == null:
+				return null
+			return from + env["aim"].rotated(Vector3.UP, -deg_to_rad(env.get("turn", 0.0))) * chain_reach
+		"beside":
+			var middle = _value(kids[0], env)
+			if middle == null:
+				return null
+			return middle + env["aim"].rotated(Vector3.UP, -deg_to_rad(env.get("turn", 0.0))) * orbit_reach + Vector3.UP * 0.3
+		"spot":
+			var base = _value(kids[0], env)
+			return base + env.get("shift", Vector3.ZERO) if base != null else null
+		"seek":
+			var near = _value(kids[0], env)
+			return _nearest_creature_to(near) if near != null else null
+		"self":
+			return caster
+		"it":
+			var intruder = env.get("it")
+			return intruder if is_instance_valid(intruder) else null
+		"pos":
+			var creature = _value(kids[0], env)
+			return creature.global_position if creature != null else null
+		"orb", "dome", "vault", "expanse":
+			var point = _value(kids[0], env)
+			return {"pos": point, "r": Runes.R[node["r"]]["reach"]} if point != null else null
+	if Runes.R[node["r"]]["out"] == "Elem":
+		return node["r"]
+	return null
+
+
+## The point in the world the mage is looking at: whatever is under the crosshair.
+## The point floats a little off the surface, so a bolt reaches it instead of
+## grazing the ground just short of it.
+func gaze_point() -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	var screen_center := get_viewport().get_visible_rect().size / 2.0
+	var origin := camera.project_ray_origin(screen_center)
+	var direction := camera.project_ray_normal(screen_center)
+	# Start the ray near the mage, not at the camera, so things between the
+	# camera and the mage's back don't count.
+	var start := origin + direction * origin.distance_to(caster.global_position) * 0.8
+	var end := origin + direction * gaze_range
+	var query := PhysicsRayQueryParameters3D.create(start, end)
+	query.exclude = [caster.get_rid()]
+	var hit := caster.get_world_3d().direct_space_state.intersect_ray(query)
+	return hit["position"] + hit["normal"] * 0.3 if not hit.is_empty() else end
+
+
+## Swings a point around the mage by `degrees` (+ = to the mage's right), keeping its height.
+func _turned(point: Vector3, degrees: float) -> Vector3:
+	if degrees == 0.0:
+		return point
+	var offset := point - caster.global_position
+	var flat := Vector3(offset.x, 0.0, offset.z).rotated(Vector3.UP, -deg_to_rad(degrees))
+	return caster.global_position + flat + Vector3(0.0, offset.y, 0.0)
+
+
+## The position of the creature nearest to `point` (not the mage), or `point` itself if none is in range.
+func _nearest_creature_to(point: Vector3) -> Vector3:
+	var best := point
+	var best_distance := seek_range
+	for creature in get_tree().get_nodes_in_group("creature"):
+		var distance: float = creature.global_position.distance_to(point)
+		if creature != caster and distance < best_distance:
+			best_distance = distance
+			best = creature.global_position + Vector3.UP * 0.3
+	return best
+
+
+## The creature nearest to `point` within `reach` (not the mage, and not one in `skip`), or null.
+func _creature_near(point: Vector3, reach: float, skip: Array = []) -> Node3D:
+	var best: Node3D = null
+	var best_distance := reach
+	for creature in get_tree().get_nodes_in_group("creature"):
+		var distance: float = creature.global_position.distance_to(point)
+		if creature != caster and not creature in skip and distance < best_distance:
+			best_distance = distance
+			best = creature
+	return best
+
+
+## Jumps from `from` to the nearest creature not yet visited, does `effect` there, and goes again.
+func _bounce(effect, env: Dictionary, from, visited: Array, left: int) -> void:
+	if from == null or left <= 0:
+		return
+	if visited.is_empty():   # whoever the bolt itself just hit does not count as a jump
+		for creature in get_tree().get_nodes_in_group("creature"):
+			if creature.global_position.distance_to(from) < 1.3:
+				visited.append(creature)
+	var next := _creature_near(from, bounce_range, visited)
+	if next == null:
+		return
+	visited.append(next)
+	var bolt := BOLT.instantiate()
+	bolt.target = next.global_position + Vector3.UP * 0.6
+	bolt.shooter = caster
+	bolt.grace = 0.05
+	bolt.speed = 22.0
+	var essence := Runes.first_essence(effect)
+	bolt.tint = Elements.INFO[essence]["color"] if essence != "" else Color(0.8, 0.8, 0.9)
+	bolt.landed.connect(func(where: Vector3):
+		_run(effect, _with(env, "land", where), 0.0)
+		_bounce(effect, env, where, visited, left - 1))
+	Elements.place(_world(), bolt, from + Vector3.UP * 0.4)
+	Sound.at(_world(), "cast_bolt", from, -6.0, 1.3)
+
+
+## Marks a creature. When it falls, `effect` happens where it fell (Intruder = that creature).
+func _curse(victim: Node3D, effect, env: Dictionary) -> void:
+	if not victim.has_signal("fell"):
+		_fizzle(env)
+		return
+	# The mark: a dark ring turning over its head until it falls.
+	var mark := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.26
+	ring.outer_radius = 0.34
+	ring.rings = 12
+	ring.ring_segments = 6
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(0.72, 0.35, 0.95)
+	ring.material = material
+	mark.mesh = ring
+	mark.position.y = 2.25
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	victim.add_child(mark)
+	mark.create_tween().set_loops().tween_property(mark, "rotation:x", TAU, 2.0).from(0.0)
+	Sound.at(_world(), "frost", victim.global_position, -8.0, 0.6)
+	victim.fell.connect(func(_who):
+		if is_instance_valid(mark):
+			mark.queue_free()
+		_run(effect, _with(env, "it", victim), 0.0), CONNECT_ONE_SHOT)
+
+
+# --- Small effects -------------------------------------------------------------------
+
+## Shoves a creature. Others are shoved away from the mage; the mage is
+## shoved away from where they are looking.
+func _push(creature: Node3D) -> void:
+	var away: Vector3
+	if creature == caster:
+		away = caster.global_position + Vector3.UP - gaze_point()
+	else:
+		away = creature.global_position - caster.global_position
+		away.y = 0.0
+	if away.length() < 0.01:
+		away = Vector3.UP
+	creature.apply_push(away.normalized() * push_force + Vector3.UP * 2.5)
+	_puff(creature.global_position + Vector3.UP * 0.8, 0.7, Color(0.94, 0.48, 0.64))
+
+
+## The small grey puff of a spell part that had nothing to do.
+func _fizzle(env: Dictionary) -> void:
+	var where: Vector3 = env.get("land", hand.global_position + Vector3.UP * 0.3)
+	_puff(where, 0.35, Color(0.6, 0.62, 0.68))
+	Sound.at(_world(), "fizzle", where)
+
+
+func _puff(where: Vector3, radius: float, color: Color) -> void:
+	var puff := BURST.instantiate()
+	puff.radius = radius
+	puff.tint = color
+	puff.spark_tint = Color(color.r, color.g, color.b) * 0.9
+	Elements.place(_world(), puff, where)
+
+
+# --- Small helpers ---------------------------------------------------------------
+
+## A copy of `env` with one more thing known.
+func _with(env: Dictionary, key: String, value) -> Dictionary:
+	var copy := env.duplicate()
+	copy[key] = value
+	return copy
+
+
+## Spell effects are added to the level, not to the mage, so they stay put when the mage moves.
+func _world() -> Node:
+	return caster.get_parent()

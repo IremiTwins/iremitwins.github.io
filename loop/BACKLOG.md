@@ -1,0 +1,98 @@
+# Backlog
+
+Take the top item of **Now**. When Now is empty, move the next six items up from
+**Next**, keeping to the balance rule in `LOOP.md` (of any three in a row, at most one
+is new content). Tags: `ui` `looks` `feel` `content` `fix` `health`. An item is one
+run; split anything bigger. Add what you notice to Next; do not reorder Now except for
+Nika's playtest notes and breakage, which go first.
+
+Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and Kiger,
+and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
+
+## Now
+
+1. `ui` **Clear the HUD.** Four lines of control text sit permanently across the top
+   and a line of help sits inside the mana bar. Replace with: nothing by default, a
+   small "H: keys" hint, and a clean key sheet on hold or toggle. Keep the hint line
+   under the casting ring only while a cast is running.
+2. `looks` **Sky and air.** The sky is a flat gradient and distance has no depth.
+   Add a sky with soft clouds, depth fog tinted to the horizon, tonemapping and a
+   gentle colour grade in the WorldEnvironment. Check each setting works in
+   `gl_compatibility` by picture.
+3. `fix` `ui` **Board text that is cut off** ("...it happens wh" under the stamps) and a
+   full layout check of the board at 960x540. Nothing may clip or overlap at that size.
+4. `looks` **Fire and frost bursts.** Nika found the magic too simple. Rebuild these two
+   essences' effects: layered particles, a light that flares and fades, ground scorch
+   or rime that lingers, distinct silhouettes. One shared helper so the other four
+   follow the same pattern.
+5. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
+   knock, a death that falls apart instead of vanishing, health pips over anything
+   hurt. Screen shake as a constant, default small.
+6. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
+   the scene behind it, two mode cards with a picture each, and a settings panel
+   (volume, mouse sensitivity, full screen) that is saved.
+
+## Next
+
+### Looks
+- `looks` Water and wind effects, on the fire/frost pattern.
+- `looks` Lightning and earth effects, on the same pattern.
+- `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
+- `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
+- `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
+- `looks` The mage: cast poses that differ by essence, a glow on the casting hand, a short trail on dodge, cloth colours with some shading.
+- `looks` Life in the forest: fireflies or pollen in the air, light shafts, a few landmarks in the clearing (ruin, campfire, standing stones) so places are recognisable.
+- `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
+- `looks` The Bone King's entrance, slam warning ring and death, made into an event.
+- `looks` Bolts in flight: a head, a trail and a light per essence.
+- `looks` The casting ring and beats: clearer gems, a satisfying burst on a perfect, a visible "cast twice" moment.
+- `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
+
+### UI and UX
+- `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
+- `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
+- `ui` End of run screen: wave reached, best, kills by element, blends used, one button to go again.
+- `ui` Pause menu (Esc): resume, settings, key sheet, back to menu.
+- `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
+- `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
+- `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
+- `ui` Lessons: a calmer panel, a pointer at the thing to click, a small celebration on each pass.
+- `ui` Seal slots on the HUD: bigger, with cost and a ready state; mouse wheel change shown clearly.
+- `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
+- `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
+- `ui` First minute in Waves: a three-line intro the first time, never again.
+- `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
+
+### Feel and balance
+- `feel` Camera: smoother follow, no clipping into trees, a slight pull back when running, a kick on big casts.
+- `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
+- `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
+- `feel` The board pauses the fight in wave mode. Try slow motion instead behind a constant; default stays pause until Nika says.
+- `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
+- `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
+
+### Content
+- `content` More behaviour marks (Nika asked for non-elemental ones): candidates are delay, split-on-kill, return, pull-together, grow-over-distance. One per run, each with a lesson line and a test.
+- `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
+- `content` Dual cast (Kiger): hold two slots and release both.
+- `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
+- `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
+- `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
+- `content` A second boss on wave 10.
+- `content` Between runs: something kept (best wave, blends found, a cosmetic for the mage).
+- `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
+- `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
+
+### Health
+- `health` `sigil/inscription.gd` is 988 lines: split drawing, piece handling and layout.
+- `health` `player/player.gd` is 860 lines: split movement, casting timeline and animation.
+- `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
+- `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540.
+
+## Blocked
+
+(none)
+
+## Done
+
+(none yet)

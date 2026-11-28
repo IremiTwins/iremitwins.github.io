@@ -1,0 +1,68 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://spells/explosion.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="flash_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.15, 0.8)
+
+[sub_resource type="SphereMesh" id="flash_mesh"]
+material = SubResource("flash_material")
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="spark_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="spark_mesh"]
+material = SubResource("spark_material")
+radius = 0.12
+height = 0.24
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Curve" id="spark_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="spark_colors"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 0.9, 0.5, 1, 1, 0.4, 0.05, 0.9, 0.25, 0.05, 0, 0)
+
+[node name="Explosion" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+mesh = SubResource("flash_mesh")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 8.0
+omni_range = 10.0
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 48
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("spark_mesh")
+spread = 180.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 8.0
+damping_min = 2.0
+damping_max = 4.0
+scale_amount_min = 0.6
+scale_amount_max = 1.5
+scale_amount_curve = SubResource("spark_scale")
+color_ramp = SubResource("spark_colors")

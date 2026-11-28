@@ -1,0 +1,85 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://spells/bolt.gd" id="1_script"]
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.2
+
+[sub_resource type="StandardMaterial3D" id="core_material"]
+shading_mode = 0
+albedo_color = Color(1, 0.93, 0.6, 1)
+
+[sub_resource type="SphereMesh" id="core_mesh"]
+material = SubResource("core_material")
+radius = 0.17
+height = 0.34
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="glow_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.42, 0.05, 0.55)
+
+[sub_resource type="SphereMesh" id="glow_mesh"]
+material = SubResource("glow_material")
+radius = 0.32
+height = 0.64
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="trail_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="trail_mesh"]
+material = SubResource("trail_material")
+radius = 0.14
+height = 0.28
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Curve" id="trail_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="trail_colors"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.8, 0.3, 0.9, 1, 0.35, 0.05, 0.6, 0.3, 0.05, 0, 0)
+
+[node name="Bolt" type="Area3D"]
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+mesh = SubResource("core_mesh")
+cast_shadow = 0
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+mesh = SubResource("glow_mesh")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 3.0
+omni_range = 7.0
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 70
+lifetime = 0.6
+local_coords = false
+mesh = SubResource("trail_mesh")
+spread = 180.0
+gravity = Vector3(0, 1.5, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.8
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("trail_scale")
+color_ramp = SubResource("trail_colors")

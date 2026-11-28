@@ -1,0 +1,215 @@
+extends Control
+## The heads-up display: crosshair, mana bar, the spell slots (shown as their
+## drawn seals), creatures' health bars, the current lesson and the latest message. It only reads the player's state; it
+## changes nothing.
+
+const INK := Color(0.93, 0.94, 0.97)
+const MUTED := Color(0.75, 0.78, 0.84)
+const MANA := Color(0.42, 0.65, 0.95)
+const ICON := 56.0
+
+var _player: Node
+var _font: Font
+
+
+func _ready() -> void:
+	_font = ThemeDB.fallback_font
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _process(_delta: float) -> void:
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player")
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _player == null:
+		return
+	var book: Spellbook = _player.spellbook
+
+	_draw_health_bars()
+	_draw_lesson()
+	_draw_cast_bar()
+	_draw_surge(book)
+	_draw_run()
+
+	# Crosshair: where the mage is looking.
+	var center := size / 2.0
+	draw_arc(center, 5.0, 0.0, TAU, 24, Color(1, 1, 1, 0.85), 1.5, true)
+	draw_circle(center, 1.2, Color(1, 1, 1, 0.9))
+
+	# Mana bar, bottom left.
+	var bar := Rect2(20.0, size.y - 42.0, 240.0, 14.0)
+	draw_rect(bar, Color(0, 0, 0, 0.45))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.mana / book.mana_max, bar.size.y)), MANA)
+	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
+	var mana_text := "Mana: unlimited" if book.unlimited else "Mana %d / %d" % [int(book.mana), int(book.mana_max)]
+	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text + ("" if book.in_run() else "    ( - and = change it, 0 unlimited )"), 13, INK)
+
+	# Spell slots, above the mana bar: each seal as it was drawn.
+	var x := 20.0
+	var y: float = size.y - 58.0 - ICON - 18.0
+	for i in book.slots.size():
+		var slot: Dictionary = book.slots[i]
+		var active: bool = i == book.active
+		var box := Rect2(x, y, ICON, ICON)
+		draw_rect(box, Color(0.05, 0.06, 0.1, 0.75 if active else 0.45))
+		draw_rect(box, Color(1, 1, 1, 0.95 if active else 0.3), false, 2.0 if active else 1.0)
+		SealArt.draw(self, slot["marks"], slot["reading"], box.position, ICON / InkReader.CANVAS, 0.55, book.slots)
+		_text(box.position + Vector2(4.0, 13.0), str(i + 1), 12, INK if active else MUTED)
+		x += ICON + 8.0
+	var chosen := book.chosen()
+	var caption: String = chosen["name"]
+	if chosen["tree"] != null:
+		caption += "  (%d mana)" % chosen["cost"]
+		if not book.unlimited:
+			# A tick on the mana bar at the chosen seal's cost.
+			var tick_x: float = bar.position.x + bar.size.x * minf(chosen["cost"] / book.mana_max, 1.0)
+			draw_line(Vector2(tick_x, bar.position.y - 3.0), Vector2(tick_x, bar.end.y + 3.0), Color(1, 1, 1, 0.9), 2.0)
+	_text(Vector2(20.0, y + ICON + 16.0), caption, 15, INK)
+
+	# The latest message, fading out.
+	if _player.message_time > 0.0:
+		var alpha: float = clampf(_player.message_time, 0.0, 1.0)
+		var width: float = _font.get_string_size(_player.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		_text(Vector2((size.x - width) / 2.0, size.y * 0.72), _player.message, 18, Color(1.0, 0.9, 0.6, alpha))
+
+
+## A bar over every hurt creature. Drawn here, flat on the screen, so it
+## empties from right to left whichever way the camera faces.
+func _draw_health_bars() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	for creature in get_tree().get_nodes_in_group("creature"):
+		if not creature.has_method("health_fraction"):
+			continue
+		var fraction: float = creature.health_fraction()
+		var over: Vector3 = creature.bar_position()
+		if fraction >= 1.0 or camera.is_position_behind(over):
+			continue
+		# Smaller when further away, within limits.
+		var width := clampf(520.0 / camera.global_position.distance_to(over), 26.0, 90.0)
+		var bar := Rect2(camera.unproject_position(over) - Vector2(width / 2.0, 4.0), Vector2(width, 7.0))
+		draw_rect(bar.grow(1.5), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(bar.position, Vector2(width * fraction, bar.size.y)), creature.bar_color() if creature.has_method("bar_color") else Color(0.88, 0.22, 0.2))
+
+
+## The surge bar, under the mana bar, and the big words a good beat earns.
+func _draw_surge(book: Spellbook) -> void:
+	var bar := Rect2(20.0, size.y - 14.0, 240.0, 8.0)
+	var full: bool = book.surge >= 1.0
+	var glow := 0.75 + 0.25 * sin(Time.get_ticks_msec() / 130.0) if full else 1.0
+	draw_rect(bar, Color(0, 0, 0, 0.45))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.surge, bar.size.y)), Color(1.0, 0.78, 0.25, glow))
+	draw_rect(bar, Color(1, 1, 1, 0.4), false, 1.0)
+	_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), 12, Color(1.0, 0.85, 0.4) if full else MUTED)
+	var pop: Dictionary = _player.beat_pop
+	if pop["time"] > 0.0:
+		# It jumps up a little and fades.
+		var age: float = 1.0 - pop["time"]
+		var font_size := int(34.0 + 10.0 * maxf(0.25 - age, 0.0) * 4.0)
+		var width := _font.get_string_size(pop["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		_text(Vector2(size.x / 2.0 - width / 2.0, size.y * 0.5 - 96.0 - age * 26.0), pop["text"], font_size, Color(pop["color"], clampf(pop["time"] * 2.5, 0.0, 1.0)))
+
+
+## Under the crosshair while a spell is being cast: the bar filling, the beats
+## along it, and which keys do what on a beat.
+func _draw_cast_bar() -> void:
+	var cast: Dictionary = _player.cast_view()
+	if cast.is_empty():
+		return
+	# The cast is a seal drawing itself around the crosshair: a ring that
+	# closes clockwise from the top, in the colour of what is being cast.
+	# Beats are gems set in the ring. Press as the bright point crosses one.
+	var center := size / 2.0
+	var radius := 54.0
+	var top := -PI / 2.0
+	var color: Color = cast["color"]
+	var gold := Color(0.87, 0.64, 0.23)
+	var sweep: float = TAU * cast["progress"]
+	draw_arc(center, radius, 0.0, TAU, 72, Color(0, 0, 0, 0.45), 9.0, true)        # the groove the ring runs in
+	draw_arc(center, radius + 6.5, 0.0, TAU, 72, Color(gold, 0.55), 1.2, true)       # fine gold rims, like a drawn seal
+	draw_arc(center, radius - 6.5, 0.0, TAU, 72, Color(gold, 0.55), 1.2, true)
+	for tick in 24:                                                                  # small marks round the outside
+		var out := Vector2.from_angle(top + TAU * tick / 24.0)
+		draw_line(center + out * (radius + 8.0), center + out * (radius + (12.0 if tick % 6 == 0 else 10.0)), Color(gold, 0.5), 1.0, true)
+	if sweep > 0.01:
+		draw_arc(center, radius, top, top + sweep, maxi(int(sweep * 12.0), 4), Color(color, 0.95), 5.0, true)
+	for beat in cast["beats"]:
+		var at: float = top + TAU * beat["at"] / cast["length"]
+		var half: float = TAU * cast["window"] / cast["length"]
+		var open: bool = beat["state"] == "open"
+		var tone := Color(1.0, 0.85, 0.3) if open else Color(0.45, 0.95, 0.55) if beat["state"] == "hit" else Color(0.5, 0.5, 0.56)
+		# The stretch of ring where a press counts, and a diamond-shaped gem in the middle of it.
+		draw_arc(center, radius, at - half, at + half, 10, Color(tone, 0.55 if open else 0.8), 9.0, true)
+		var spot := center + Vector2.from_angle(at) * radius
+		var near: float = 1.0 - clampf(absf(cast["progress"] * cast["length"] - beat["at"]) / 0.35, 0.0, 1.0)
+		var gem := 7.0 + (4.0 * near if open else 0.0)   # it swells as the bright point comes up to it
+		var along := Vector2.from_angle(at)
+		var across := along.orthogonal()
+		draw_colored_polygon(PackedVector2Array([spot + along * gem, spot + across * gem * 0.7, spot - along * gem, spot - across * gem * 0.7]), tone)
+		draw_polyline(PackedVector2Array([spot + along * gem, spot + across * gem * 0.7, spot - along * gem, spot - across * gem * 0.7, spot + along * gem]), Color(0, 0, 0, 0.6), 1.2, true)
+		if beat["label"] != "":
+			var label_at := center + along * (radius + 26.0)
+			var label_width := _font.get_string_size(beat["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+			_text(label_at + Vector2(-label_width / 2.0 + along.x * label_width / 2.0, 5.0), beat["label"], 13, tone)
+	# The bright point drawing the ring.
+	var head := center + Vector2.from_angle(top + sweep) * radius
+	draw_circle(head, 7.0, Color(color, 0.35))
+	draw_circle(head, 4.0, Color.WHITE)
+	if cast["surging"]:
+		draw_arc(center, radius + 15.0, 0.0, TAU, 72, Color(1.0, 0.8, 0.3, 0.6 + 0.3 * sin(Time.get_ticks_msec() / 70.0)), 2.5, true)
+	var title: String = cast["name"]
+	_text(Vector2(center.x - _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0, center.y + radius + 38.0), title, 16, Color(0.6, 0.95, 0.65) if cast["changed"] else INK)
+	var keys := "On a gem (free):   click = perfect, bigger     Z fire  X frost  C water  V wind  B lightning  N earth     E more bolts   R bigger   G on yourself"
+	_text(Vector2(center.x - _font.get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0, center.y + radius + 57.0), keys, 12, MUTED)
+
+
+## In a wave run: the mage's health, the wave, and red at the edges when hit.
+func _draw_run() -> void:
+	if not _player.spellbook.in_run():
+		return
+	if _player.hurt_flash > 0.0:
+		var strength: float = _player.hurt_flash / 0.45
+		for edge in [Rect2(0, 0, size.x, 70), Rect2(0, size.y - 70, size.x, 70), Rect2(0, 0, 70, size.y), Rect2(size.x - 70, 0, 70, size.y)]:
+			draw_rect(edge, Color(0.9, 0.1, 0.1, 0.4 * strength))
+	var bar := Rect2(20.0, size.y - 58.0 - ICON - 18.0 - 30.0, 240.0, 14.0)
+	draw_rect(bar, Color(0, 0, 0, 0.45))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _player.health / float(_player.max_health), bar.size.y)), Color(0.85, 0.25, 0.25))
+	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
+	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], 13, INK)
+	var waves := get_tree().get_first_node_in_group("waves")
+	if waves != null:
+		var banner: String = waves.banner()
+		_text(Vector2(size.x - _font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x - 24.0, 40.0), banner, 24, INK)
+		# The Bone King's health, across the top.
+		if is_instance_valid(waves.boss) and waves.boss.health_fraction() > 0.0:
+			var long := Rect2(size.x / 2.0 - 230.0, 122.0, 460.0, 16.0)
+			draw_rect(long, Color(0, 0, 0, 0.55))
+			draw_rect(Rect2(long.position, Vector2(long.size.x * waves.boss.health_fraction(), long.size.y)), Color(0.95, 0.75, 0.25))
+			draw_rect(long, Color(1, 1, 1, 0.6), false, 1.5)
+			_text(Vector2(long.position.x, long.position.y - 6.0), "The Bone King", 16, INK)
+
+
+## Top right: the lesson the mage is on.
+func _draw_lesson() -> void:
+	var tutorial := get_tree().get_first_node_in_group("tutorial") as Tutorial
+	if tutorial == null or not tutorial.running():
+		return
+	var lesson := tutorial.current()
+	var width := 380.0
+	var box := Rect2(size.x - width - 16.0, 12.0, width, 104.0)
+	draw_rect(box, Color(0.05, 0.06, 0.1, 0.72))
+	draw_rect(box, Color(0.5, 0.82, 0.5, 0.8), false, 1.5)
+	var at := box.position + Vector2(12.0, 22.0)
+	_text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, Tutorial.LESSONS.size(), lesson["title"]], 16, Color(0.6, 0.9, 0.6))
+	draw_multiline_string(_font, at + Vector2(0, 20.0), tutorial.instruction(), HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3, INK)
+	_text(box.position + Vector2(12.0, box.size.y - 9.0), "Q: open the board (it shows the seal faintly)     T: put lessons away", 11, MUTED)
+
+
+## Text with a soft dark outline so it stays readable over the 3D world.
+func _text(at: Vector2, text: String, font_size: int, color: Color) -> void:
+	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0, 0, 0, 0.6 * color.a))
+	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

@@ -1,0 +1,78 @@
+extends SceneTree
+# Takes screenshots of the running game so a run can LOOK at what it changed.
+# Needs a display, so run it under xvfb (loop/shot.sh does that).
+#
+#   bash loop/shot.sh name=board mode=sandbox keys=1.0:Q at=2.0,3.0
+#
+#   name   file name stem; pictures land in loop/shots/<name>_<n>.png
+#   mode   sandbox | waves | menu   (menu = the opening screen)
+#   scene  scene to load (default res://forest.tscn)
+#   keys   timed presses, comma separated: <seconds>:<key>. Key names are
+#          Godot's (Q, F, F1, Tab, Space, Enter, 1...) plus LMB / RMB.
+#          hold a key with <seconds>:<key>:<hold seconds>, e.g. 0.5:W:2.0
+#   at     seconds at which to take a picture (default 2.0)
+#   size   WxH (default 1280x720)
+var opts := {"name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720"}
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		if kv.size() == 2: opts[kv[0]] = kv[1]
+	var wh: PackedStringArray = opts["size"].split("x")
+	root.size = Vector2i(int(wh[0]), int(wh[1]))
+	_run()
+
+func _run() -> void:
+	if opts["mode"] != "menu":
+		Game.mode = opts["mode"]
+	var scene: Node = load(opts["scene"]).instantiate()
+	root.add_child(scene)
+	var events: Array = []   # {t, kind: "down"|"up", key}
+	for part in String(opts["keys"]).split(",", false):
+		var b := part.split(":")
+		var t := float(b[0])
+		var hold := float(b[2]) if b.size() > 2 else 0.08
+		events.append({"t": t, "down": true, "key": b[1]})
+		events.append({"t": t + hold, "down": false, "key": b[1]})
+	var shots: Array = []
+	for s in String(opts["at"]).split(",", false): shots.append(float(s))
+	shots.sort()
+	var t := 0.0
+	var n := 0
+	var last := Time.get_ticks_msec()
+	while not shots.is_empty():
+		await process_frame
+		var now := Time.get_ticks_msec()
+		t += (now - last) / 1000.0
+		last = now
+		for e in events.duplicate():
+			if t >= e["t"]:
+				_send(e["key"], e["down"])
+				events.erase(e)
+		if t >= shots[0]:
+			shots.pop_front()
+			await RenderingServer.frame_post_draw
+			var img := root.get_texture().get_image()
+			DirAccess.make_dir_recursive_absolute("res://loop/shots")
+			var path := "res://loop/shots/%s_%d.png" % [opts["name"], n]
+			img.save_png(path)
+			print("SHOT ", path, " at ", "%.1f" % t, "s",
+				"  draw_calls=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				" primitives=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+				" objects=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
+			n += 1
+	quit(0)
+
+func _send(key: String, down: bool) -> void:
+	if key == "LMB" or key == "RMB":
+		var m := InputEventMouseButton.new()
+		m.button_index = MOUSE_BUTTON_LEFT if key == "LMB" else MOUSE_BUTTON_RIGHT
+		m.pressed = down
+		m.position = Vector2(root.size) / 2.0
+		Input.parse_input_event(m)
+		return
+	var k := InputEventKey.new()
+	k.keycode = OS.find_keycode_from_string(key)
+	k.physical_keycode = k.keycode
+	k.pressed = down
+	Input.parse_input_event(k)
