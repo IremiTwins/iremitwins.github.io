@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Health run (run 15): full tests and fuzz; shrink the largest file, `sigil/inscription.gd` (791 lines), along the side columns' drawing seam (`_draw_essences`, `_draw_behaviours` and their box helpers); README up to date; pictures of every screen (menu, settings, both modes, board in both modes, cards, end of run, lessons) and add what looks wrong to Next.
 - `ui` At 960x540, the frame on the site, the whole 1280x720 canvas is drawn at 0.75: the board's 12 px lines (stamp names, "Five more marks", "scroll not found") come out at 9 px and the HUD labels (Health, Mana, Surge, "K: keys") smaller still. Raise the smallest text sizes, or scale the UI less than the 3D view in small windows.
 - `looks` Lightning and earth effects, on the same pattern.
 - `ui` No lesson teaches the stamp row: add a tenth lesson ("Stamp a mark: Delay" or Orbit) so stamps are found without reading the board. Check `tests/test_board_layout.gd` and the "Lesson n of 9" texts.
@@ -42,6 +41,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
+- `ui` Wave HUD: "Wave 1 in 3" top right is white text on the bright sky with only an outline; give it the K hint's dark backing (`ui/hud.gd` `_box`).
+- `ui` Wave HUD: the "Health 10 / 10" label beside the red bar is about 8 px in the 960x540 frame; make it 13 px with the backing, or put the numbers inside the bar.
+- `ui` Cards between waves: the small line under each title ("a new word for your seals") is about 8 px at 960x540, and a boon card has none, so the three cards look uneven; give every card the same two lines at 13 px or more.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `ui` The lesson panel's bottom line ("Q: open the board... T: put lessons away") is 11 px, about 8 px in the 960x540 frame; raise it to 13 and check the panel still fits.
 - `ui` Mana and Surge labels beside their bars (13 and 12 px) use the outline only; check them over bright ground at 960x540 and give the bars' text the same backing as the K hint if they do not read.
@@ -85,7 +87,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Health
 - `health` `spells/explosion.gd` is 512 lines: split the six signatures from the shared layers before it passes 600.
-- `health` `sigil/inscription.gd` is 820 lines, the largest file since run 10 (pieces rules split out in run 5): next seam is the side columns' drawing (`_draw_essences`, `_draw_behaviours`, the box helpers).
+- `health` `sigil/inscription.gd` is 677 lines after run 15, still the largest game file: next seams are the ink-mode stroke handling (`_finish_stroke`, `_mark_near`, `_erase_at`, `_add_mark`) and the pieces-mode mouse (`_pieces_mouse`, `_line_near`, `_turn_grabbed`).
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
@@ -99,6 +101,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 15: `health` Health run. `sigil/inscription.gd` 791 to 677 lines: the side columns (essences, behaviours, their boxes, the PIECES and BEHAVIOURS tables) moved to `sigil/board_columns.gd`, drawn with the board's own text helpers so cut-off text is still caught. Same board pictures before and after. Full tests and fuzz clean (579). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and waves at 960x540); three things added to Next. README file list complete (every game script named).
 - Run 14: `content` Delay, the sixth stamp. A delayed seal waits `wait_delay` (0.8 s, `sigil/spell_caster.gd`) where it would go off, with a fuse ring in the essence's colour closing in on the spot (`spells/fuse.gd`), then goes off; with no line out it goes off where the mage stood ("held" in the caster's env). New rune `wait` (cost 1) and `Runes.find`. Scroll of the Delay for wave runs, hourglass picture, examples Fuse and Ripple mine. The board's stamp row moved to `sigil/stamp_row.gd` (picture over name, buttons narrow to fit; `inscription.gd` 820 to 791 lines). `loop/shot.sh` gains `cast=<s>:<example name>`. The "Everything" example leaves Delay out: with it the reading ran past three lines. Lesson for stamps not added (see Next). Test `tests/test_delay.gd`; full tests and fuzz clean.
 - Run 13: `ui` HUD text readable over the bright world (and the Next item on spoken lines, done in the same place). The top-left hint is a small K key cap and "keys" on a dark rounded backing; the mage's spoken lines sit on a soft dark subtitle backing that fades with them; every HUD string's outline is firmer (`OUTLINE_SIZE` 4 to 5, `OUTLINE_ALPHA` 0.6 to 0.75). All in `ui/hud.gd` (`BACKING`, `BACKING_PAD`, `HINT_SIZE`, `MESSAGE_SIZE`). Pictured at 1280x720 and 960x540. Test: `tests/test_hud.gd` 15 to 22 checks.
 - Run 12: `looks` Water and wind bursts. Water leaves soaked ground with splash spots thrown past the puddle it lays and a wet sheen that dries first (`MARKS` pattern 2, 1.7 times the reach, so the soak shows round the puddle, which covers the middle); wind leaves grass and dust swept flat in a spiral (pattern 3). Each flares its own light: water a short cool blue, wind a gusty pale green (`FLARES`). Two patterns in `spells/fx/ground_mark.gdshader`. Draw calls 809. Test: `tests/test_bursts.gd` 18 to 34 checks (every pattern drawn, no two essences share one).

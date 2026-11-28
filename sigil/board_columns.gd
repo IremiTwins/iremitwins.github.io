@@ -1,0 +1,127 @@
+class_name BoardColumns
+extends RefCounted
+## The board's two side columns, split out of sigil/inscription.gd: left, the six essences
+## (and what this seal is made of, and the blends found); right, under the map, the six
+## behaviours as examples (ink) or as pieces to click (pieces), then the stamp row
+## (sigil/stamp_row.gd). The board calls these with itself as `board`: they read its
+## state and draw with its colours and text helpers (_text, _para), which record any
+## text that would be cut off.
+
+## In pieces mode: the same six behaviours as things to click. [kind, headline, detail]
+const PIECES := [
+	["arrow", "Line out: it flies.", "Click to add a bolt. Drag its tip to aim."],
+	["row", "Line through: a row of 5.", "Click to add. Drag it to turn the row."],
+	["ward", "Ring inside: it waits.", "A ward, set off by whoever steps in."],
+	["dot", "Dot: once more.", "Each click adds a pulse."],
+	["eye", "Eye: it seeks.", "It finds the nearest creature."],
+	["token", "Chain a slot:", "Pick one, or press 1 to 5."],
+]
+
+## The "how it behaves" column: a tiny example seal, a headline and a line of detail for each mark.
+const BEHAVIOURS := [
+	[{"fire": 1, "arrows": [0.0]}, "A line out: it flies.", "Up is where you look. More lines, more bolts."],
+	[{"fire": 1, "rows": [90.0]}, "A line right through: a row.", "Laid the way the line runs."],
+	[{"fire": 1, "ward": true}, "A ring inside: it waits.", "A ward, set off by whoever steps in."],
+	[{"fire": 1, "dots": 2}, "Dots: again and again.", "One more pulse for each dot."],
+	[{"fire": 1, "eye": true}, "A small loop: it seeks.", "It finds the nearest creature."],
+	[{"fire": 1, "tokens": [0]}, "Keys 1 to 5: chain a slot.", "That seal goes off from where this one does."],
+]
+
+
+static func essence_box(board: Control, layout: Vector2, i: int) -> Rect2:
+	return Rect2(layout + Vector2(-4.0, 31.0 + i * 43.0), Vector2(board.LEFT_WIDTH - 4.0, 41.0))
+
+
+static func piece_box(board: Control, right: Vector2, i: int) -> Rect2:
+	return Rect2(right + Vector2(-4.0, 11.0 + i * 36.0), Vector2(board.RIGHT_WIDTH + 4.0, 35.0))
+
+
+static func token_box(board: Control, right: Vector2, i: int, slot: int) -> Rect2:
+	return Rect2(right + Vector2(board.RIGHT_WIDTH - (Spellbook.SLOT_COUNT - slot) * 32.0, 13.0 + i * 36.0), Vector2(29.0, 29.0))
+
+
+## Left of the board: the six essences.
+static func draw_essences(board: Control, at: Vector2) -> void:
+	board._text(at + Vector2(0, 16), "Inside: what it is made of", 16, board.INK)
+	var y := 30.0
+	var hover = board._palette_at(board._mouse)
+	for essence in Seal.ESSENCE_ORDER:
+		if board._mode == "pieces":
+			var box := essence_box(board, at, Seal.ESSENCE_ORDER.find(essence))
+			board.draw_rect(box, Color(1, 1, 1, 0.1 if hover.get("value") == essence else 0.04))
+			if board._recipe.get(essence, 0) > 0:
+				board.draw_rect(box, Color(Seal.COLORS[essence], 0.7), false, 1.5)
+				board._text(box.position + Vector2(box.size.x - 30.0, 26.0), "x%d" % board._recipe[essence], 15, Seal.COLORS[essence])
+		SealArt.glyph(board, essence, at + Vector2(18, y + 20), 26.0, Seal.COLORS[essence], 2.4)
+		var known = board._book.knows(essence)
+		if not known:
+			draw_locked(board, essence_box(board, at, Seal.ESSENCE_ORDER.find(essence)))
+		board._text(at + Vector2(46, y + 17), essence.capitalize(), 15, Color(Seal.COLORS[essence], 1.0 if known else 0.45), board.LEFT_WIDTH - 50.0)
+		board._text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"] if known else "scroll not found", 12, board.MUTED if known else board.LOCKED, board.LEFT_WIDTH - 50.0)
+		y += 43.0
+	y += 16.0
+	board._para(at + Vector2(0, y), "More marks: bigger (up to 4). Two different essences blend into a new element.", 12, board.MUTED, board.LEFT_WIDTH - 8.0, 3)
+	y += 56.0
+	# What this seal is made of right now.
+	var recipe = board._reading["recipe"]
+	var element: String = Seal.element_of(recipe) if recipe != null else ""
+	if element != "":
+		var info: Dictionary = Elements.INFO[element]
+		var parts := Elements.parts_of(element)
+		board._text(at + Vector2(0, y), "This seal: " + info["name"], 15, info["color"], board.LEFT_WIDTH - 8.0)
+		if not parts.is_empty():
+			board._text(at + Vector2(0, y + 16), "%s + %s" % [parts[0], parts[1]], 12, board.MUTED, board.LEFT_WIDTH - 8.0)
+		board._para(at + Vector2(0, y + (32 if not parts.is_empty() else 16)), info["note"], 12, board.INK, board.LEFT_WIDTH - 8.0, 2)
+	y += 66.0
+	var found: Array = board._book.notes["found"]
+	board._text(at + Vector2(0, y), "Blends found: %d of %d" % [found.size(), Elements.BLENDS.size()], 13, board.INK, board.LEFT_WIDTH - 8.0)
+	if not found.is_empty():
+		var names := ", ".join(found.map(func(blend): return Elements.INFO[blend]["name"].to_lower()))
+		board._para(at + Vector2(0, y + 15), names, 11, board.MUTED, board.LEFT_WIDTH - 8.0, 4)
+
+
+## Greys out something the mage has no scroll for yet (wave runs only). The row's
+## second line then says "scroll not found" instead of what it does.
+static func draw_locked(board: Control, box: Rect2) -> void:
+	board.draw_rect(box, Color(0.04, 0.05, 0.08, 0.78))
+
+
+## Right of the board, under the map: the marks that change how a seal behaves.
+static func draw_behaviours(board: Control, at: Vector2) -> void:
+	board._text(at + Vector2(0, 4), "Around it: how it behaves", 16, board.INK)
+	var y := 14.0
+	var hover = board._palette_at(board._mouse)
+	for i in BEHAVIOURS.size():
+		var example: Dictionary = board._examples[i]
+		var known = board._book.knows(PIECES[i][0])
+		if board._mode == "pieces" and known:
+			var kind: String = PIECES[i][0]
+			var have := 0
+			match kind:
+				"arrow": have = board._recipe["arrows"].size()
+				"row": have = board._recipe["rows"].size()
+				"dot": have = board._recipe["dots"]
+				"ward", "eye": have = 1 if board._recipe[kind] else 0
+			var box := piece_box(board, at, i)
+			if kind != "token":
+				board.draw_rect(box, Color(1, 1, 1, 0.1 if hover.get("kind") == kind else 0.04))
+				if have > 0:
+					board.draw_rect(box, Color(board.GOOD, 0.7), false, 1.5)
+					board._text(box.position + Vector2(box.size.x - 34.0, 23.0), "on" if kind in ["ward", "eye"] else "x%d" % have, 14, board.GOOD)
+			else:
+				for slot in Spellbook.SLOT_COUNT:
+					var slot_box := token_box(board, at, i, slot)
+					var mine = slot == board._slot
+					var held: int = board._recipe["tokens"].count(slot)
+					board.draw_rect(slot_box, Color(1, 1, 1, 0.03 if mine else 0.16 if hover == {"kind": "token", "value": slot} else 0.07))
+					board.draw_rect(slot_box, Color(board.GOOD, 0.8) if held > 0 else Color(board.EDGE, 0.5 if mine else 1.0), false, 1.5)
+					board._text(slot_box.position + Vector2(10.0, 20.0), str(slot + 1), 14, Color(board.MUTED, 0.4) if mine else board.INK)
+		SealArt.draw(board, example["marks"], example["reading"], at + Vector2(0, y - 2), 36.0 / InkReader.CANVAS, 0.55, board._book.slots)
+		if not known:
+			draw_locked(board, piece_box(board, at, i))
+		# Room for the text: up to the slot buttons on the chain row, else up to the "x2" count.
+		var room = board.RIGHT_WIDTH - 46.0 - (Spellbook.SLOT_COUNT * 32.0 + 4.0 if PIECES[i][0] == "token" and board._mode == "pieces" and known else 40.0)
+		board._text(at + Vector2(46, y + 14), PIECES[i][1] if board._mode == "pieces" else BEHAVIOURS[i][1], 14, board.INK if known else Color(board.INK, 0.45), room)
+		board._text(at + Vector2(46, y + 29), (PIECES[i][2] if board._mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", 12, board.MUTED if known else board.LOCKED, room)
+		y += 36.0
+	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book)

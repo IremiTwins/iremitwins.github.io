@@ -34,28 +34,12 @@ const MAP_HEIGHT := 178.0
 const BEHAVIOURS_TOP := MAP_HEIGHT + 26.0
 const LOCKED := Color(0.85, 0.7, 0.45)   ## "scroll not found"
 
-## In pieces mode: the same six behaviours as things to click. [kind, headline, detail]
-const PIECES := [
-	["arrow", "Line out: it flies.", "Click to add a bolt. Drag its tip to aim."],
-	["row", "Line through: a row of 5.", "Click to add. Drag it to turn the row."],
-	["ward", "Ring inside: it waits.", "A ward, set off by whoever steps in."],
-	["dot", "Dot: once more.", "Each click adds a pulse."],
-	["eye", "Eye: it seeks.", "It finds the nearest creature."],
-	["token", "Chain a slot:", "Pick one, or press 1 to 5."],
-]
 ## How much one seal may hold (MAX_MARKS, MAX_ARROWS...) is in sigil/seal_pieces.gd.
-## The stamped behaviour marks sit in a row of buttons under the six behaviours (sigil/stamp_row.gd).
+## The side columns (essences left, behaviours right) are drawn by sigil/board_columns.gd; the
+## stamped marks sit in a row of buttons under the behaviours (sigil/stamp_row.gd).
 const AIM_STEP := 15.0    ## dragged lines snap to this many degrees
 
-## The "how it behaves" column: a tiny example seal, a headline and a line of detail for each mark.
-const BEHAVIOURS := [
-	[{"fire": 1, "arrows": [0.0]}, "A line out: it flies.", "Up is where you look. More lines, more bolts."],
-	[{"fire": 1, "rows": [90.0]}, "A line right through: a row.", "Laid the way the line runs."],
-	[{"fire": 1, "ward": true}, "A ring inside: it waits.", "A ward, set off by whoever steps in."],
-	[{"fire": 1, "dots": 2}, "Dots: again and again.", "One more pulse for each dot."],
-	[{"fire": 1, "eye": true}, "A small loop: it seeks.", "It finds the nearest creature."],
-	[{"fire": 1, "tokens": [0]}, "Keys 1 to 5: chain a slot.", "That seal goes off from where this one does."],
-]
+
 
 var _book: Spellbook            ## the spellbook being edited
 var _slot := 0                  ## which of its slots
@@ -87,7 +71,7 @@ var clipped: Array = []         ## text cut off in the last frame drawn (see _te
 func _ready() -> void:
 	add_to_group("inscription")
 	_font = ThemeDB.fallback_font
-	for behaviour in BEHAVIOURS:
+	for behaviour in BoardColumns.BEHAVIOURS:
 		var marks := InkReader.ink_for(Seal.recipe(behaviour[0]))
 		_examples.append({"marks": marks, "reading": InkReader.read(marks)})
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -300,18 +284,18 @@ func _palette_at(screen: Vector2) -> Dictionary:
 		return {}
 	var layout := _layout_origin()
 	for i in Seal.ESSENCE_ORDER.size():
-		if _essence_box(layout, i).has_point(screen):
+		if BoardColumns.essence_box(self, layout, i).has_point(screen):
 			return {"kind": "essence", "value": Seal.ESSENCE_ORDER[i]}
 	var right := _board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP)
 	if _stamp_at(screen) != "":
 		return {"kind": "stamp", "value": _stamp_at(screen)}
-	for i in PIECES.size():
-		if PIECES[i][0] == "token":
+	for i in BoardColumns.PIECES.size():
+		if BoardColumns.PIECES[i][0] == "token":
 			for slot in Spellbook.SLOT_COUNT:
-				if _token_box(right, i, slot).has_point(screen):
+				if BoardColumns.token_box(self, right, i, slot).has_point(screen):
 					return {"kind": "token", "value": slot}
-		elif _piece_box(right, i).has_point(screen):
-			return {"kind": PIECES[i][0], "value": null}
+		elif BoardColumns.piece_box(self, right, i).has_point(screen):
+			return {"kind": BoardColumns.PIECES[i][0], "value": null}
 	return {}
 
 
@@ -357,18 +341,6 @@ func _load_example() -> void:
 	_adopt_recipe()
 	_status = "Example %d of %d, %s. %s  (E: next   Z: back to yours)" % [_example + 1, Seal.EXAMPLES.size(), example["name"], example["note"]]
 	Sound.ui(self, "ui_click", -4.0)
-
-
-func _essence_box(layout: Vector2, i: int) -> Rect2:
-	return Rect2(layout + Vector2(-4.0, 31.0 + i * 43.0), Vector2(LEFT_WIDTH - 4.0, 41.0))
-
-
-func _piece_box(right: Vector2, i: int) -> Rect2:
-	return Rect2(right + Vector2(-4.0, 11.0 + i * 36.0), Vector2(RIGHT_WIDTH + 4.0, 35.0))
-
-
-func _token_box(right: Vector2, i: int, slot: int) -> Rect2:
-	return Rect2(right + Vector2(RIGHT_WIDTH - (Spellbook.SLOT_COUNT - slot) * 32.0, 13.0 + i * 36.0), Vector2(29.0, 29.0))
 
 
 func _pieces_mouse(event: InputEventMouseButton) -> void:
@@ -636,7 +608,7 @@ func _draw() -> void:
 	_text(layout + Vector2(0, -8), ("Click or drag: add a piece    Right click: take one out    Tab: draw by hand instead" if _mode == "pieces"
 		else "Left mouse: draw    Right click: erase a mark    1-5: chain a slot    Tab: use pieces instead") + "    Z: undo    X: clear    E: examples    - = 0: mana    Enter or Q: seal    Esc: cancel", 13, MUTED, full_width)
 
-	_draw_essences(layout)
+	BoardColumns.draw_essences(self, layout)
 
 	draw_rect(Rect2(origin, Vector2(side, side)), PANEL)
 	draw_rect(Rect2(origin, Vector2(side, side)), EDGE, false, 1.5)
@@ -662,95 +634,9 @@ func _draw() -> void:
 
 	var right := origin + Vector2(side + GAP, 0)
 	SealMap.draw(self, _font, Rect2(right, Vector2(RIGHT_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())
-	_draw_behaviours(right + Vector2(0, BEHAVIOURS_TOP))
+	BoardColumns.draw_behaviours(self, right + Vector2(0, BEHAVIOURS_TOP))
 	_draw_reading(layout + Vector2(0, maxf(side, 500.0) + 34.0), full_width)
 
-
-## Left of the board: the six essences.
-func _draw_essences(at: Vector2) -> void:
-	_text(at + Vector2(0, 16), "Inside: what it is made of", 16, INK)
-	var y := 30.0
-	var hover := _palette_at(_mouse)
-	for essence in Seal.ESSENCE_ORDER:
-		if _mode == "pieces":
-			var box := _essence_box(at, Seal.ESSENCE_ORDER.find(essence))
-			draw_rect(box, Color(1, 1, 1, 0.1 if hover.get("value") == essence else 0.04))
-			if _recipe.get(essence, 0) > 0:
-				draw_rect(box, Color(Seal.COLORS[essence], 0.7), false, 1.5)
-				_text(box.position + Vector2(box.size.x - 30.0, 26.0), "x%d" % _recipe[essence], 15, Seal.COLORS[essence])
-		SealArt.glyph(self, essence, at + Vector2(18, y + 20), 26.0, Seal.COLORS[essence], 2.4)
-		var known := _book.knows(essence)
-		if not known:
-			_draw_locked(_essence_box(at, Seal.ESSENCE_ORDER.find(essence)))
-		_text(at + Vector2(46, y + 17), essence.capitalize(), 15, Color(Seal.COLORS[essence], 1.0 if known else 0.45), LEFT_WIDTH - 50.0)
-		_text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"] if known else "scroll not found", 12, MUTED if known else LOCKED, LEFT_WIDTH - 50.0)
-		y += 43.0
-	y += 16.0
-	_para(at + Vector2(0, y), "More marks: bigger (up to 4). Two different essences blend into a new element.", 12, MUTED, LEFT_WIDTH - 8.0, 3)
-	y += 56.0
-	# What this seal is made of right now.
-	var recipe = _reading["recipe"]
-	var element: String = Seal.element_of(recipe) if recipe != null else ""
-	if element != "":
-		var info: Dictionary = Elements.INFO[element]
-		var parts := Elements.parts_of(element)
-		_text(at + Vector2(0, y), "This seal: " + info["name"], 15, info["color"], LEFT_WIDTH - 8.0)
-		if not parts.is_empty():
-			_text(at + Vector2(0, y + 16), "%s + %s" % [parts[0], parts[1]], 12, MUTED, LEFT_WIDTH - 8.0)
-		_para(at + Vector2(0, y + (32 if not parts.is_empty() else 16)), info["note"], 12, INK, LEFT_WIDTH - 8.0, 2)
-	y += 66.0
-	var found: Array = _book.notes["found"]
-	_text(at + Vector2(0, y), "Blends found: %d of %d" % [found.size(), Elements.BLENDS.size()], 13, INK, LEFT_WIDTH - 8.0)
-	if not found.is_empty():
-		var names := ", ".join(found.map(func(blend): return Elements.INFO[blend]["name"].to_lower()))
-		_para(at + Vector2(0, y + 15), names, 11, MUTED, LEFT_WIDTH - 8.0, 4)
-
-
-## Greys out something the mage has no scroll for yet (wave runs only). The row's
-## second line then says "scroll not found" instead of what it does.
-func _draw_locked(box: Rect2) -> void:
-	draw_rect(box, Color(0.04, 0.05, 0.08, 0.78))
-
-
-## Right of the board, under the map: the marks that change how a seal behaves.
-func _draw_behaviours(at: Vector2) -> void:
-	_text(at + Vector2(0, 4), "Around it: how it behaves", 16, INK)
-	var y := 14.0
-	var hover := _palette_at(_mouse)
-	for i in BEHAVIOURS.size():
-		var example: Dictionary = _examples[i]
-		var known := _book.knows(PIECES[i][0])
-		if _mode == "pieces" and known:
-			var kind: String = PIECES[i][0]
-			var have := 0
-			match kind:
-				"arrow": have = _recipe["arrows"].size()
-				"row": have = _recipe["rows"].size()
-				"dot": have = _recipe["dots"]
-				"ward", "eye": have = 1 if _recipe[kind] else 0
-			var box := _piece_box(at, i)
-			if kind != "token":
-				draw_rect(box, Color(1, 1, 1, 0.1 if hover.get("kind") == kind else 0.04))
-				if have > 0:
-					draw_rect(box, Color(GOOD, 0.7), false, 1.5)
-					_text(box.position + Vector2(box.size.x - 34.0, 23.0), "on" if kind in ["ward", "eye"] else "x%d" % have, 14, GOOD)
-			else:
-				for slot in Spellbook.SLOT_COUNT:
-					var slot_box := _token_box(at, i, slot)
-					var mine := slot == _slot
-					var held: int = _recipe["tokens"].count(slot)
-					draw_rect(slot_box, Color(1, 1, 1, 0.03 if mine else 0.16 if hover == {"kind": "token", "value": slot} else 0.07))
-					draw_rect(slot_box, Color(GOOD, 0.8) if held > 0 else Color(EDGE, 0.5 if mine else 1.0), false, 1.5)
-					_text(slot_box.position + Vector2(10.0, 20.0), str(slot + 1), 14, Color(MUTED, 0.4) if mine else INK)
-		SealArt.draw(self, example["marks"], example["reading"], at + Vector2(0, y - 2), 36.0 / InkReader.CANVAS, 0.55, _book.slots)
-		if not known:
-			_draw_locked(_piece_box(at, i))
-		# Room for the text: up to the slot buttons on the chain row, else up to the "x2" count.
-		var room := RIGHT_WIDTH - 46.0 - (Spellbook.SLOT_COUNT * 32.0 + 4.0 if PIECES[i][0] == "token" and _mode == "pieces" and known else 40.0)
-		_text(at + Vector2(46, y + 14), PIECES[i][1] if _mode == "pieces" else BEHAVIOURS[i][1], 14, INK if known else Color(INK, 0.45), room)
-		_text(at + Vector2(46, y + 29), (PIECES[i][2] if _mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", 12, MUTED if known else LOCKED, room)
-		y += 36.0
-	StampRow.draw(self, at, RIGHT_WIDTH, _reading["recipe"], _mouse, _book)
 
 ## Under everything: what the seal will do, in words, its cost, and what is still missing.
 func _draw_reading(at: Vector2, width: float) -> void:

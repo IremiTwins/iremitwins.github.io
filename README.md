@@ -277,6 +277,7 @@ seal, two essences blend instead.
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
+| `sigil/board_columns.gd` | The board's side columns: the essences on the left, the six behaviours (examples in ink mode, pieces to click in pieces mode) on the right, and their boxes. |
 | `sigil/stamp_row.gd` | The board's row of stamp buttons (one per `Seal.TRAITS` entry, narrowing to fit) and the line beneath it. |
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
@@ -297,6 +298,8 @@ seal, two essences blend instead.
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
 | `spells/explosion.gd`, `spells/fx/` | What a burst looks like: flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime, water soaked ground with splashes, wind grass swept in a spiral; `fx/ground_mark.gdshader`) are one table row each. |
+| `spells/bolt.gd`, `ward.gd`, `seal_flash.gd`, `fuse.gd` | A bolt in flight, a ward on the ground, the seal glowing as it is cast, the Delay mark's closing ring. |
+| `creatures/hex.gd`, `props/crate.gd` | The hexer skeleton's slow bolt; a loose crate that comes back if thrown off the world. |
 | `player/player.gd` | The mage: moving, the camera, dodging, the timing of a cast and its beats, being hurt. |
 | `player/cast_change.gd` | What a key pressed on a beat does to the spell being cast (more bolts, bigger, an essence, on yourself). |
 | `player/mage_anim.gd` | The mage's animations: which one plays, the casting-while-walking copies, the model's setup. |

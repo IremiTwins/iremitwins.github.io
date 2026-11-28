@@ -492,7 +492,7 @@ func _initialize() -> void:
 	check("pieces: right click takes a piece out", board._recipe["fire"] == 0 and board._recipe["water"] == 1)
 	# Click a piece in the side column with the real mouse path.
 	var layout: Vector2 = board._layout_origin()
-	var frost_at: Vector2 = board._essence_box(layout, 1).get_center()
+	var frost_at: Vector2 = BoardColumns.essence_box(board, layout, 1).get_center()
 	board._input(_mouse_move(frost_at)); board._input(_mouse_button(frost_at, true)); board._input(_mouse_button(frost_at, false))
 	check("pieces: clicking an essence in the side column adds it (water + frost = ice)", board._recipe["frost"] == 1 and Seal.element_of(board._reading["recipe"]) == "ice")
 	board._input(_mouse_button(frost_at, true)); board._input(_mouse_button(Vector2(5, 5), false))
