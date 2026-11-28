@@ -13,19 +13,22 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
+- `ui` Wave HUD text over the sky: the wave counter top right and the health label get the K hint's dark backing; health at 14 px. (Two Next items: `ui` Wave HUD: "Wave 1 in 3" top right is white text on th...; `ui` Wave HUD: the "Health 10 / 10" label beside...)
+- `looks` Shatter has no look of its own: a shattered kill's burst is a plain smaller burst. Add bone shards flung from the fallen creature when it shatters, so the chain reads. Also give `loop/shot.sh` a way to cast at a creature (e.g. `castat=<s>:<name>:<n>`) to picture it.
+- `content` A behaviour stamp: Pull. Creatures in reach are drawn in toward the middle just before the burst goes off, so one burst catches a crowd. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
+- `health` Health run (run 25): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
+- `ui` Cards between waves: the small line under each title ("a new word for your seals") is about 8 px at 960x540, and a boon card has none, so the three cards look uneven; give every card the same two lines at 13 px or more.
+- `looks` The mage, first slice: a glow on the casting hand in the essence's colour while casting (later slices: a short trail on dodge, cast poses by essence, cloth shading).
 
 ## Next
 
 ### Looks
-- `looks` Shatter has no look of its own: a shattered kill's burst is a plain smaller burst. Add bone shards flung from the fallen creature when it shatters, so the chain reads. Also give `loop/shot.sh` a way to cast at a creature (e.g. `castat=<s>:<name>:<n>`) to picture it.
 - `looks` A blend shows only its first essence's mark (steam = fire's scorch). Give the fifteen blends a mark of their own where it reads better (steam: a wet, steaming patch; magma: glowing cracks), as `MARKS` rows keyed by blend, looked up before the essences.
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
-- `looks` The mage: cast poses that differ by essence, a glow on the casting hand, a short trail on dodge, cloth colours with some shading.
 - `looks` Life in the forest: fireflies or pollen in the air, light shafts, a few landmarks in the clearing (ruin, campfire, standing stones) so places are recognisable.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 - `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
@@ -42,9 +45,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Lessons: while a lesson wants a piece, give that piece (essence row, behaviour row or stamp button) a soft pulsing outline on the board, so "click Delay" points at Delay. (Part of the calmer-lessons item.)
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `ui` The cards' description text and the end-of-run lines are 12 to 13 px over a dark dim; at 960x540 they read small next to the 30 px headline. Raise the card body to 15 and check three long scroll texts still fit.
-- `ui` Wave HUD: "Wave 1 in 3" top right is white text on the bright sky with only an outline; give it the K hint's dark backing (`ui/hud.gd` `_box`).
-- `ui` Wave HUD: the "Health 10 / 10" label beside the red bar is about 8 px in the 960x540 frame; make it 13 px with the backing, or put the numbers inside the bar.
-- `ui` Cards between waves: the small line under each title ("a new word for your seals") is about 8 px at 960x540, and a boon card has none, so the three cards look uneven; give every card the same two lines at 13 px or more.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `ui` Mana and Surge labels beside their bars (13 and 12 px) use the outline only; check them over bright ground at 960x540 and give the bars' text the same backing as the K hint if they do not read.
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
@@ -101,6 +101,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 21: `looks` Title screen: grass within `CLEAR_NEAR` (3.2 m) of the title camera is hidden while the menu is up (`Title.clear_near`, shrinks those multimesh copies to nothing; picking a mode reloads the level, so play is unchanged). The blade at the bottom right is gone and the mage stands on clear ground. 2.2 m was tried first and missed the blade (it stood 2.8 m off). Headless, multimesh copies keep no positions, so the picture is the check. Draw calls 813.
 - Run 20: `health` Health run. `sigil/inscription.gd` 677 to 630 lines: finding the mark nearest a point is now `InkReader.nearest_mark` (it knows the marks' shapes), and the reading under the board (what it will do, cost, notes) moved to `BoardColumns.draw_reading`. Full tests and fuzz clean (626). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and board at 960x540): nothing new wrong beyond what Next already holds. README updated.
 - Run 19: `content` Shatter, the seventh stamp. Whatever the spell kills within `shatter_window` (1 s, `sigil/spell_caster.gd`) bursts again where it fell, one size smaller (`Seal._shrunk`), with no other stamps or chains; the copy shatters again while it can still get smaller (three marks go three deep). New rune `shatter` (cost 2). Scroll, picture (a dot with shards), example "Domino". The fuzz suite caught a chain-only seal giving an empty copy; such a seal does not shatter. Test `tests/test_shatter.gd`; full tests and fuzz clean. Not pictured in action: the Domino bolt lands far off in `loop/shot.sh` pictures (see Next).
 - Run 18: `ui` A tenth lesson, "Stamps: when and where": fire, then click Delay in the stamp row (any stamp passes; a mage who had finished the nine gets it). Also fixed run 16's slip: at 13 px the lesson panel's keys line ran past the panel's edge (live for runs 16 and 17); the panel is 400 wide (`LESSON_WIDTH`) and the line shorter (`LESSON_KEYS`). Tests: `tests/test_hud.gd` checks every lesson's title, instructions and the keys line fit; `tests/test_delay.gd` the stamp lesson; the pieces-mode lesson walk in `tests/test_player.gd` clicks stamps.
