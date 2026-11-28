@@ -34,3 +34,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 22 | 2026-11-28 | ui: Wave HUD readable (bar labels and wave counter on dark backings) | done | 629 pass | 815 | #40 | yes (deploy confirmed in run 23) | - |
 | 23 | 2026-11-28 | looks: Shatter's look (shards and a crack of light where a shattered kill fell); shot.sh castat= | done | 630 pass | 815 | #41 | yes (deploy confirmed in run 24) | - |
 | 24 | 2026-11-28 | content: Pull stamp (creatures dragged in before it goes off); stamp buttons in two rows | done | 652 pass full, fuzz clean (+pull 15) | 815 | #42 | yes (deploy pending) | - |
+| 25 | 2026-11-28 | health: Health run (`sigil/inscription.gd` 636 to 617: line finding to `InkReader`; every screen pictured; README) | done | 654 pass full, fuzz clean | 815 | - | no (nothing player-visible) | - |

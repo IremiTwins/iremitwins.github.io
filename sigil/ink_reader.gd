@@ -236,6 +236,30 @@ static func nearest_mark(marks: Array, p: Vector2, reach := 14.0) -> int:
 	return best
 
 
+## Mark number `upto` of `marks` is the how-many-th (from 0) mark with role `role`?
+static func line_index(marks: Array, roles: Dictionary, upto: int, role: String) -> int:
+	var count := 0
+	for i in upto:
+		if roles.get(marks[i]["id"], "") == role:
+			count += 1
+	return count
+
+
+## Which line out or row of `marks` is under `p` (canvas units), as {"list": "arrows" or
+## "rows", "i": its place in that list of the recipe}, or {} if none. `roles` is what
+## read() said each mark is. (The board drags it to turn it.)
+static func line_near(marks: Array, roles: Dictionary, p: Vector2) -> Dictionary:
+	var seen := {"arrow": 0, "row": 0}
+	for mark in marks:
+		var role: String = roles.get(mark["id"], "")
+		if not role in seen:
+			continue
+		if mark["k"] == "line" and Geometry2D.get_closest_point_to_segment(p, mark["a"], mark["b"]).distance_to(p) < 13.0:
+			return {"list": "arrows" if role == "arrow" else "rows", "i": seen[role]}
+		seen[role] += 1
+	return {}
+
+
 ## A chained seal: slot number `slot` (counting from 0) stamped at `at`.
 static func token(slot: int, at: Vector2) -> Dictionary:
 	return with_id({"k": "token", "slot": slot, "c": at})

@@ -235,8 +235,8 @@ func _remove_mark_at(p: Vector2) -> void:
 		"dot": _remove_piece("dot")
 		"stamp": _remove_piece("stamp", mark["name"])
 		"token": _remove_piece("token", mark["slot"])
-		"arrow": _remove_piece("arrow", null, _line_index(i, "arrow"))
-		"row": _remove_piece("row", null, _line_index(i, "row"))
+		"arrow": _remove_piece("arrow", null, InkReader.line_index(_marks, _reading["roles"], i, "arrow"))
+		"row": _remove_piece("row", null, InkReader.line_index(_marks, _reading["roles"], i, "row"))
 		"ring":
 			_status = "The circle stays. X clears everything in it."
 			queue_redraw()
@@ -245,25 +245,6 @@ func _remove_mark_at(p: Vector2) -> void:
 			_history.append(_marks.duplicate(true))
 			_status = "Taken out."
 			_relay()
-
-
-## The mark at `mark_index` is the how-many-th line with this role?
-func _line_index(mark_index: int, role: String) -> int:
-	var count := 0
-	for i in mark_index:
-		if _reading["roles"].get(_marks[i]["id"], "") == role:
-			count += 1
-	return count
-
-
-## The line out or row under `p`, as {"list", "i"}, or {} if there is none.
-func _line_near(p: Vector2) -> Dictionary:
-	for i in _marks.size():
-		var mark: Dictionary = _marks[i]
-		var role: String = _reading["roles"].get(mark["id"], "")
-		if mark["k"] == "line" and role in ["arrow", "row"] and Geometry2D.get_closest_point_to_segment(p, mark["a"], mark["b"]).distance_to(p) < 13.0:
-			return {"list": "arrows" if role == "arrow" else "rows", "i": _line_index(i, role)}
-	return {}
 
 
 ## Turns the line being dragged to follow the mouse.
@@ -353,7 +334,7 @@ func _pieces_mouse(event: InputEventMouseButton) -> void:
 		if not under.is_empty():
 			_carry = under
 		elif _on_canvas(p):
-			_grab = _line_near(p)
+			_grab = InkReader.line_near(_marks, _reading["roles"], p)
 			if not _grab.is_empty():
 				_history.append(_marks.duplicate(true))
 				if _recipe != _reading["recipe"]:

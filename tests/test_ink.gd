@@ -215,5 +215,18 @@ func _initialize() -> void:
 	check("more marks, bigger burst", Seal.burst_radius(all["big fire bolt"]) > Seal.burst_radius(all["fire bolt"]) and Seal.cost(all["big fire bolt"]) > Seal.cost(all["fire bolt"]))
 	check("three bolts cost more than one cast but less than three (stacking is cheap)", Seal.cost(all["three-way fan"]) < 3 * Seal.cost(all["fire bolt"]) and Seal.cost(all["three-way fan"]) > Seal.cost(all["fire bolt"]), "%d vs %d" % [Seal.cost(all["three-way fan"]), 3 * Seal.cost(all["fire bolt"])])
 
+	# Finding the line under the mouse (the board drags lines with it; run 25 moved it here).
+	var lined := InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [-30.0, 30.0], "rows": [90.0]}))
+	var read_lines := InkReader.read(lined)
+	var found_lines: Array = []
+	for n in lined.size():
+		var mark: Dictionary = lined[n]
+		var role: String = read_lines["roles"].get(mark["id"], "")
+		if mark["k"] == "line" and role in ["arrow", "row"]:
+			var at: Dictionary = InkReader.line_near(lined, read_lines["roles"], (mark["a"] + mark["b"]) / 2.0)
+			found_lines.append([at.get("list"), at.get("i"), InkReader.line_index(lined, read_lines["roles"], n, role)])
+	check("each line out and row is found under its middle, with its place in the recipe", found_lines.size() == 3 and found_lines.all(func(f): return f[1] == f[2]) and found_lines.filter(func(f): return f[0] == "arrows").size() == 2, str(found_lines))
+	check("...and nothing is found far from every line", InkReader.line_near(lined, read_lines["roles"], Vector2(-500, -500)).is_empty())
+
 	print("FAILURES: ", failures)
 	quit(failures)

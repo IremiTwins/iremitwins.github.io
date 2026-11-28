@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Health run (run 25): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
 - `ui` Cards between waves: the small line under each title ("a new word for your seals") is about 8 px at 960x540, and a boon card has none, so the three cards look uneven; give every card the same two lines at 13 px or more.
 - `looks` The mage, first slice: a glow on the casting hand in the essence's colour while casting (later slices: a short trail on dodge, cast poses by essence, cloth shading).
 
@@ -84,7 +83,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Health
 - `health` `spells/explosion.gd` is 512 lines: split the six signatures from the shared layers before it passes 600.
-- `health` `sigil/inscription.gd` is 630 lines after run 20, still the largest game file: next seams are the pieces-mode mouse and line turning (`_pieces_mouse`, `_line_near`, `_turn_grabbed`, `_line_index`) and the ink stamp toggle (`_toggle_stamp_ink`, which could live with `sigil/stamp_row.gd`).
+- `health` `sigil/inscription.gd` is 617 lines after run 25 (largest game file; `player/player.gd` 598 next): seams left are the ink stamp toggle (`_toggle_stamp_ink`, could live with `sigil/stamp_row.gd`) and the pieces-mode mouse (`_pieces_mouse`, `_turn_grabbed`).
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
@@ -98,6 +97,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 25: `health` Health run. `sigil/inscription.gd` 636 to 617: finding the line under the mouse and a line's place in the recipe are `InkReader.line_near` and `InkReader.line_index` (pure functions of the marks), with a new test in `tests/test_ink.gd`. Full tests and fuzz clean (654). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and board at 960x540): nothing new wrong. README file list complete.
 - Run 24: `content` Pull, the eighth stamp. Just before it goes off, creatures within `pull_reach` (2.5 times its reach) are dragged in to the middle (`pull_force`), a ring closing in, and it goes off `pull_delay` (0.35 s) later. New rune `pull` (cost 2); a chain-only seal does not pull. Scroll, picture (arrows in to a dot), example "Whirlpool". The stamp buttons became two rows of four, picture beside name (13 px); the reading under the board moved down to make room (`reading_top()` in `sigil/inscription.gd`). Test `tests/test_pull.gd`; full tests and fuzz clean.
 - Run 23: `looks` Shatter's look. A shattered kill throws shards in the essence's colour and a short crack of light where it fell, just before its smaller burst (`spells/shards.gd`, constants `COUNT`, `SPEED`, `LIFE`, `FLASH`, `SHARD`). `loop/shot.sh` gains `castat=<s>:<example>[:<n>]` (what a bolt seal does where it lands, on the n-th nearest creature). In pictures the shards are hard to tell from lightning's own glints (pale yellow on a pale scene); listed for Nika's judgment. Test: `tests/test_shatter.gd` checks the shards appear.
 - Run 22: `ui` Wave HUD readable. The Health, Mana and Surge labels and the wave counter top right sit on small dark rounded backings (`backed_text`, `label_rect`, `LABEL_PAD`, `BANNER_SIZE` in `ui/hud.gd`); the surge bar moved up 3 px so its label's backing stays on screen. (Also the Next item on the Mana and Surge labels.) Test: `tests/test_hud.gd` 27 to 29.
