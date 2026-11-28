@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Shatter has no look of its own: a shattered kill's burst is a plain smaller burst. Add bone shards flung from the fallen creature when it shatters, so the chain reads. Also give `loop/shot.sh` a way to cast at a creature (e.g. `castat=<s>:<name>:<n>`) to picture it.
 - `content` A behaviour stamp: Pull. Creatures in reach are drawn in toward the middle just before the burst goes off, so one burst catches a crowd. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
 - `health` Health run (run 25): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
 - `ui` Cards between waves: the small line under each title ("a new word for your seals") is about 8 px at 960x540, and a boon card has none, so the three cards look uneven; give every card the same two lines at 13 px or more.
@@ -22,6 +21,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ## Next
 
 ### Looks
+- `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
 - `looks` A blend shows only its first essence's mark (steam = fire's scorch). Give the fifteen blends a mark of their own where it reads better (steam: a wet, steaming patch; magma: glowing cracks), as `MARKS` rows keyed by blend, looked up before the essences.
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
@@ -99,6 +99,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 23: `looks` Shatter's look. A shattered kill throws shards in the essence's colour and a short crack of light where it fell, just before its smaller burst (`spells/shards.gd`, constants `COUNT`, `SPEED`, `LIFE`, `FLASH`, `SHARD`). `loop/shot.sh` gains `castat=<s>:<example>[:<n>]` (what a bolt seal does where it lands, on the n-th nearest creature). In pictures the shards are hard to tell from lightning's own glints (pale yellow on a pale scene); listed for Nika's judgment. Test: `tests/test_shatter.gd` checks the shards appear.
 - Run 22: `ui` Wave HUD readable. The Health, Mana and Surge labels and the wave counter top right sit on small dark rounded backings (`backed_text`, `label_rect`, `LABEL_PAD`, `BANNER_SIZE` in `ui/hud.gd`); the surge bar moved up 3 px so its label's backing stays on screen. (Also the Next item on the Mana and Surge labels.) Test: `tests/test_hud.gd` 27 to 29.
 - Run 21: `looks` Title screen: grass within `CLEAR_NEAR` (3.2 m) of the title camera is hidden while the menu is up (`Title.clear_near`, shrinks those multimesh copies to nothing; picking a mode reloads the level, so play is unchanged). The blade at the bottom right is gone and the mage stands on clear ground. 2.2 m was tried first and missed the blade (it stood 2.8 m off). Headless, multimesh copies keep no positions, so the picture is the check. Draw calls 813.
 - Run 20: `health` Health run. `sigil/inscription.gd` 677 to 630 lines: finding the mark nearest a point is now `InkReader.nearest_mark` (it knows the marks' shapes), and the reading under the board (what it will do, cost, notes) moved to `BoardColumns.draw_reading`. Full tests and fuzz clean (626). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and board at 960x540): nothing new wrong beyond what Next already holds. README updated.

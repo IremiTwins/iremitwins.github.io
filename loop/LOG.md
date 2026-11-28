@@ -31,4 +31,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 19 | 2026-11-28 | content: Shatter stamp (kills burst again, smaller, where they fell; cascades) | done | 626 pass full, fuzz clean (+shatter 21) | 813 | #38 | yes (deploy confirmed in run 20) | - |
 | 20 | 2026-11-28 | health: Health run (`sigil/inscription.gd` 677 to 630: mark search to `InkReader.nearest_mark`, reading to `BoardColumns.draw_reading`; every screen pictured; README) | done | 626 pass full, fuzz clean | 813 | - | no (nothing player-visible) | - |
 | 21 | 2026-11-28 | looks: Title screen clears the grass in front of its camera | done | 627 pass | 813 | #39 | yes (deploy confirmed in run 22) | - |
-| 22 | 2026-11-28 | ui: Wave HUD readable (bar labels and wave counter on dark backings) | done | 629 pass | 815 | #40 | yes (deploy pending) | - |
+| 22 | 2026-11-28 | ui: Wave HUD readable (bar labels and wave counter on dark backings) | done | 629 pass | 815 | #40 | yes (deploy confirmed in run 23) | - |
+| 23 | 2026-11-28 | looks: Shatter's look (shards and a crack of light where a shattered kill fell); shot.sh castat= | done | 630 pass | 815 | #41 | yes (deploy pending) | - |
