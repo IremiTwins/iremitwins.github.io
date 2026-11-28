@@ -22,7 +22,9 @@ extends SceneTree
 #          stands in front of the crosshair, so 3 or so keeps the burst in view)
 #   screen opens an overlay screen at a time: <seconds>:cards (the wave's three cards)
 #          or <seconds>:fallen (end of run), e.g. mode=waves screen=2.0:cards at=2.5
-var opts := {"name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": ""}
+#   hit    timed hits on creatures, comma separated: <seconds>:<damage>[:<n>], hurting the
+#          n-th nearest creature to the mage (0 = nearest, the default), e.g. hit=2.5:2,3.0:9
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -51,6 +53,10 @@ func _run() -> void:
 	for part in String(opts["screen"]).split(",", false):
 		var b := part.split(":")
 		screens.append({"t": float(b[0]), "which": b[1]})
+	var hits: Array = []   # {t, damage, n}
+	for part in String(opts["hit"]).split(",", false):
+		var b := part.split(":")
+		hits.append({"t": float(b[0]), "damage": int(b[1]), "n": int(b[2]) if b.size() > 2 else 0})
 	var shots: Array = []
 	for s in String(opts["at"]).split(",", false): shots.append(float(s))
 	shots.sort()
@@ -70,6 +76,10 @@ func _run() -> void:
 			if t >= b["t"]:
 				_burst(scene, b["element"], b["radius"])
 				bursts.erase(b)
+		for h in hits.duplicate():
+			if t >= h["t"]:
+				_hit(h["damage"], h["n"])
+				hits.erase(h)
 		for sc in screens.duplicate():
 			if t >= sc["t"]:
 				_screen(sc["which"])
@@ -99,6 +109,16 @@ func _burst(scene: Node, element: String, radius: float) -> void:
 	var center: Vector3 = (ground if ground != null else point) + Vector3.UP * 0.2
 	var world: Node = player.get_parent() if player != null else scene
 	Elements._show_burst(world, element, center, radius)
+
+## Hurts the n-th nearest creature to the mage, the way a spell would (through its Status).
+func _hit(damage: int, n: int) -> void:
+	var player: Node3D = root.get_tree().get_first_node_in_group("player")
+	var all: Array = root.get_tree().get_nodes_in_group("creature").filter(func(c): return c != player and c.get("status") != null)
+	all.sort_custom(func(a, b): return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
+	if n < all.size():
+		all[n].status.hurt(damage)
+	else:
+		print("ERROR shot: no creature number ", n)
 
 ## Opens one of the overlay screens the way a wave run would.
 func _screen(which: String) -> void:

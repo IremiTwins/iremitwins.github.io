@@ -56,6 +56,10 @@ const KEEP_NEAR := 8.0       ## hexers and callers back away when the mage is cl
 const KEEP_FAR := 13.0       ## ...and come closer when the mage is further than this
 const HEX_SPEED := 11.0      ## metres per second
 const BURST_RADIUS := 3.2
+const BONE_BURST := preload("res://creatures/bone_burst.gd")
+const KNOCK_DISTANCE := 0.2  ## how far a hit jolts the body back from the mage, in metres (looks only)
+const KNOCK_TIME := 0.18     ## seconds the jolt takes to settle
+const CRUMBLE_DELAY := 0.75  ## seconds after falling before it comes apart into bones
 
 @export var kind := "training"
 @export var hostile := false         ## true: it attacks and stays down when it falls
@@ -87,10 +91,13 @@ var _burst_done := false
 var _calls_left := 2  ## how many more times the Bone King raises help (at two thirds and one third health)
 var _ring: MeshInstance3D   ## the warning ring of a slam in progress
 var _weave := randf() * TAU
+var _visual_home: Vector3   ## where the body sits when nothing has jolted it
+var _knock: Tween
 
 
 func _ready() -> void:
 	_spawn_position = global_position
+	_visual_home = visual.position
 	var traits: Dictionary = KINDS[kind]
 	_traits = traits
 	if traits.has("model"):   # swap the plain skeleton for this kind's own model
@@ -349,6 +356,8 @@ func hurt(amount: int = 1) -> void:
 			return
 	_health_left -= amount
 	_show_damage(amount)
+	status.flash()
+	_jolt()
 	# Hurting things fills the mage's surge; finishing one off fills it more.
 	get_tree().call_group("player", "gain_surge", 0.03 * amount + (0.05 if _health_left <= 0 else 0.0))
 	Sound.at(get_parent(), "hit", global_position + Vector3.UP, -2.0, 1.0, 0.15)
@@ -377,6 +386,7 @@ func _fall() -> void:
 	_swing = -1.0
 	_clear_ring()
 	fell.emit(self)
+	get_tree().create_timer(CRUMBLE_DELAY, false).timeout.connect(_crumble)
 	if _traits.has("bursts") and not _burst_done:   # a fallen burster goes off a moment later
 		await get_tree().create_timer(0.45, false).timeout
 		burst()
@@ -394,10 +404,39 @@ func _respawn() -> void:
 	_health_left = health
 	_down = false
 	_stagger = 0.0
+	visual.visible = true
 	status.clear()
 	collision_layer = 1
 	add_to_group("creature")
 	anim.play("Idle", 0.2)
+
+
+## A hit jolts the body back from the mage and it settles again (looks only: the
+## skeleton itself does not move).
+func _jolt() -> void:
+	var target := get_tree().get_first_node_in_group("player") as Node3D
+	if target == null or _traits.get("heavy", false):
+		return
+	var away := global_position - target.global_position
+	away.y = 0.0
+	if away.length() < 0.01:
+		return
+	if _knock != null:
+		_knock.kill()
+	visual.position = _visual_home + global_basis.inverse() * (away.normalized() * KNOCK_DISTANCE)
+	_knock = create_tween()
+	_knock.tween_property(visual, "position", _visual_home, KNOCK_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+
+## Fallen: the body comes apart into bones that scatter and sink (bone_burst.gd).
+func _crumble() -> void:
+	if not _down or not is_inside_tree():
+		return
+	visual.visible = false
+	var bones := BONE_BURST.new()
+	bones.tint = _traits["tint"]
+	bones.size = scale.x
+	Elements.place(get_parent(), bones, global_position)
 
 
 ## A number that floats up from the skeleton and fades: how much that hit took.

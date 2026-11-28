@@ -1,0 +1,91 @@
+extends SceneTree
+# Checks that hits land visibly on a skeleton: the hit flash (creatures/status.gd), the
+# jolt, and the fall into scattered bones (creatures/bone_burst.gd).
+#   godot --headless --path . -s tests/test_hits.gd
+const Skeleton = preload("res://creatures/skeleton.gd")
+const BoneBurst = preload("res://creatures/bone_burst.gd")
+var failures := 0
+var player: Node3D
+func check(label: String, ok: bool, detail := "") -> void:
+	print(("PASS  " if ok else "FAIL  ") + label + ("" if ok else "  " + detail))
+	if not ok: failures += 1
+func frames(n: int) -> void:
+	for i in n: await physics_frame
+func overlays(s: Node) -> Array:
+	return s.status._meshes.map(func(m): return m.material_overlay)
+func bone_bursts() -> Array:
+	return player.get_parent().get_children().filter(func(c): return c.get_script() == BoneBurst)
+func nearest() -> Node3D:
+	var all: Array = get_nodes_in_group("creature").filter(func(c): return c != player)
+	all.sort_custom(func(a, b): return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
+	return all[0]
+
+func _initialize() -> void:
+	Spellbook.use_saves = false
+	Game.mode = "sandbox"
+	var scene: Node = load("res://forest.tscn").instantiate()
+	root.add_child(scene)
+	await frames(10)
+	player = get_first_node_in_group("player")
+	var s: Node3D = nearest()
+	check("a training skeleton is there to hit", s.get_script() == Skeleton)
+	check("the tunable feel numbers are named constants", Skeleton.KNOCK_DISTANCE > 0.0 and Skeleton.CRUMBLE_DELAY > 0.0
+		and Status.FLASH_TIME > 0.0 and Status.FLASH_COLOR.a > 0.0)
+
+	# The flash.
+	var home: Vector3 = s.visual.position
+	s.status.hurt(1)
+	await frames(1)
+	check("a hit flashes the skeleton", s.status.flashing())
+	check("...over every mesh of its model", overlays(s).all(func(o): return o == s.status._flash), str(overlays(s)))
+	check("...and jolts the body back from the mage",
+		s.visual.global_position.distance_to(player.global_position) > s.global_position.distance_to(player.global_position) + 0.02
+		or (s.visual.position - home).length() > 0.02, str(s.visual.position - home))
+	await create_timer(Status.FLASH_TIME + 0.15).timeout
+	check("the flash fades away by itself", not s.status.flashing())
+	check("...leaving no colour on a skeleton in no state", overlays(s).all(func(o): return o == null), str(overlays(s)))
+	await create_timer(Skeleton.KNOCK_TIME + 0.1).timeout
+	check("the body settles back where it was", (s.visual.position - home).length() < 0.01, str(s.visual.position - home))
+
+	# A flash over a state gives the state's tint back afterwards.
+	s.status.wet = 5.0
+	await frames(2)
+	check("a wet skeleton is tinted wet", overlays(s).all(func(o): return o == s.status._overlay))
+	s.status.hurt(1)
+	await frames(1)
+	check("...a hit flashes over the wet tint", overlays(s).all(func(o): return o == s.status._flash))
+	await create_timer(Status.FLASH_TIME + 0.15).timeout
+	check("...and the wet tint comes back after", overlays(s).all(func(o): return o == s.status._overlay))
+	s.status.clear()
+
+	# The fall.
+	s.respawn_delay = 3.5
+	var before := bone_bursts().size()
+	s.status.hurt(99)
+	await frames(2)
+	check("a fallen skeleton keeps its body while it falls", s.visual.visible and bone_bursts().size() == before)
+	await create_timer(Skeleton.CRUMBLE_DELAY + 0.1).timeout
+	check("...then comes apart: the body is gone", not s.visual.visible)
+	check("...and bones are scattered in its place", bone_bursts().size() == before + 1)
+	if bone_bursts().size() > before:
+		var bones: Node3D = bone_bursts()[-1]
+		check("...where it fell", bones.global_position.distance_to(s.global_position) < 0.5)
+		check("...drawn as one multimesh and a skull", bones._bones.multimesh.instance_count == BoneBurst.PIECES)
+		await create_timer(1.2).timeout
+		var lying: Array = bones._pieces.map(func(p): return p["pos"].y)
+		check("the bones come to rest on the ground", bones._pieces.all(func(p): return p["resting"]), str(lying))
+		check("...near where it fell, not flung away", bones._pieces.all(func(p): return Vector2(p["pos"].x, p["pos"].z).length() < 3.0))
+	await create_timer(BoneBurst.REST + BoneBurst.SINK_TIME + 1.0).timeout
+	check("the bones sink away and are cleared", bone_bursts().size() == before)
+	check("the training skeleton gets back up whole", s.visual.visible and s._health_left == s.health)
+
+	# Damage that armour stops does not flash.
+	var brute := s
+	brute.armour = 5
+	brute.status.hurt(1)
+	await frames(1)
+	check("a hit that bounces off armour does not flash", not brute.status.flashing())
+	brute.armour = 0
+
+	print("DONE failures=", failures)
+	quit(1 if failures > 0 else 0)

@@ -27,6 +27,8 @@ const FREEZE_TIME := 4.5
 const STUN_TIME := 1.3
 const SHATTER_DAMAGE := 3
 const SHATTER_FORCE := 5.0  ## a shove at least this strong breaks a frozen creature
+const FLASH_COLOR := Color(1.0, 0.32, 0.22, 0.75)   ## the colour a hit paints over the creature for a moment (alpha = how strong). Pale bones barely show white, so it is a hot red.
+const FLASH_TIME := 0.14    ## seconds the flash takes to fade
 
 const TINTS := {
 	"frozen": Color(0.7, 0.9, 1.0, 0.7),
@@ -54,6 +56,8 @@ var _burn_clock := 0.0
 var _overlay := StandardMaterial3D.new()
 var _meshes: Array = []
 var _shown := ""
+var _flash := StandardMaterial3D.new()
+var _flash_left := 0.0      ## seconds left of a hit flash
 
 
 ## Call once with the creature's model so the states can tint it.
@@ -61,6 +65,21 @@ func setup(model: Node) -> void:
 	_meshes = model.find_children("*", "MeshInstance3D", true, false)
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+
+## A hit: the creature flashes FLASH_COLOR for a moment, over whatever state it is in.
+func flash() -> void:
+	_flash_left = FLASH_TIME
+	_flash.albedo_color = FLASH_COLOR
+	for mesh in _meshes:
+		mesh.material_overlay = _flash
+
+
+## Whether a hit flash is showing right now.
+func flashing() -> bool:
+	return _flash_left > 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -72,6 +91,11 @@ func _physics_process(delta: float) -> void:
 		if _burn_clock >= BURN_TICK:
 			_burn_clock = 0.0
 			hurt(burn_damage)
+	if _flash_left > 0.0:
+		_flash_left = maxf(_flash_left - delta, 0.0)
+		_flash.albedo_color.a = FLASH_COLOR.a * _flash_left / FLASH_TIME
+		if _flash_left <= 0.0:
+			_shown = "-"   # put the state's tint (or none) back
 	_show(worst())
 
 
@@ -186,7 +210,7 @@ func jolt(strength: float) -> bool:
 
 
 func _show(state: String) -> void:
-	if state == _shown:
+	if state == _shown or _flash_left > 0.0:
 		return
 	_shown = state
 	if state != "":

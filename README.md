@@ -75,6 +75,13 @@ unlocked, mana is yours to set, and the lessons run here.
 Waves are laid out in `world/waves.gd`; the kinds are a table at the top of
 `creatures/skeleton.gd`.
 
+A hit shows: the damage floats up as a number, the skeleton flashes red and jolts
+back, and a health bar appears over it. A skeleton that falls collapses, then comes
+apart into bones that scatter, settle and sink away (a training skeleton gets back
+up whole). The feel numbers are constants: `FLASH_COLOR`, `FLASH_TIME` in
+`creatures/status.gd`; `KNOCK_DISTANCE`, `KNOCK_TIME`, `CRUMBLE_DELAY` in
+`creatures/skeleton.gd`; the bones' flight in `creatures/bone_burst.gd`.
+
 ## Two ways to make a seal
 
 Press Q to open the board. Tab switches between the two; the choice is saved.
@@ -263,7 +270,8 @@ seal, two essences blend instead.
 | `world/elements.gd` | The rulebook: every element and blend, and every reaction above. |
 | `world/zone.gd` | Ground patches (puddle, ice, flames, steam, magma, rain, storm pool, mud, blizzard), one table row each. |
 | `world/pillar.gd`, `boulder.gd`, `arc.gd` | Stone and ice pillars, rolling rocks, lightning streaks. |
-| `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired. |
+| `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
+| `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
 | `ui/tutorial.gd` | The nine lessons. |
 | `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
@@ -304,6 +312,7 @@ godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
 godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
 godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire scorch and frost rime marks lie on the ground, outlive the burst, are capped; light flares
+godot --headless --path . -s tests/test_hits.gd     # hits: the flash (and a state's tint coming back), the jolt, the fall into bones that settle and clear
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
 
