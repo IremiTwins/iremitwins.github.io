@@ -11,13 +11,15 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-1. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
-   the scene behind it, two mode cards with a picture each, and a settings panel
-   (volume, mouse sensitivity, full screen) that is saved.
+1. `ui` **Settings panel** (second slice of the title screen item): a Settings button on the
+   title screen opening a panel with volume, mouse sensitivity and full screen, saved
+   with the spellbook's notes (old saves must still load). Keep it in its own file.
 
 ## Next
 
 ### Looks
+- `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
+- `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` Water and wind effects, on the fire/frost pattern: one row each in `FLARES` and `MARKS` (`spells/explosion.gd`; e.g. water: a dark wet patch; wind: flattened grass streaks).
 - `looks` Lightning and earth effects, on the same pattern.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
@@ -91,6 +93,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 7: `ui` Title screen (first slice; settings split out to Now). The game opens on its name and a tagline over a shade on the left, the mage standing in the forest on the right (own camera, set on the ground, idling while the world is paused, a soft warm key light on the face), and two mode cards each with a picture of that mode (`ui/menu/*.jpg`, taken with the new `hud=0` option of `loop/shot.sh`). HUD hidden while it is up. Everything is a constant in `ui/title.gd`. Test `tests/test_title.gd`.
 - Run 6: `feel` Hits that land. Damage numbers and health bars were already there; added a red hit flash over any state's tint (`Status.flash()`, `FLASH_COLOR`, `FLASH_TIME`), a jolt back from the mage (looks only, `KNOCK_DISTANCE`), and a fall that comes apart into scattered bones with a dust puff that settle and sink (`creatures/bone_burst.gd`, one MultiMesh). White was tried first and did not read on pale bones. `loop/shot.sh` gains `hit=`. Test `tests/test_hits.gd`.
 - Run 5: `health` Health run. Pieces mode's rules (limits, what a click adds or takes out, the line the board says, the same in ink mode) split out of `sigil/inscription.gd` into `sigil/seal_pieces.gd` (927 to 820 lines); the essence and chain messages had two copies, now one. `loop/shot.sh` makes the window the asked `size=` from the start (it gave cropped pictures and lost key presses) and gains `screen=` for the cards and end-of-run screens. Pictures of every screen at 1280x720 and 960x540; two problems added to Next. README brought up to date. Test `tests/test_seal_pieces.gd`.
 - Run 4: `looks` Fire and frost bursts. Fireball drawn as flame colour, not added light (was a pale blob in daylight); flame tongues; scorch mark with cooling embers; frost mist, ice chips when the spikes sink, rime mark with glints; per-essence light flare. Shared tables `FLARES` and `MARKS` in `spells/explosion.gd`, mark shader `spells/fx/ground_mark.gdshader`. `loop/shot.sh` gains `fx=` and `side=`. Test `tests/test_bursts.gd`.
