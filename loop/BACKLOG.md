@@ -13,12 +13,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` A behaviour stamp: Shatter (split-on-kill): when the spell kills a creature, a smaller copy bursts out of it. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
 - `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
 
 ## Next
 
 ### Looks
+- `looks` Shatter has no look of its own: a shattered kill's burst is a plain smaller burst. Add bone shards flung from the fallen creature when it shatters, so the chain reads. Also give `loop/shot.sh` a way to cast at a creature (e.g. `castat=<s>:<name>:<n>`) to picture it.
 - `looks` A blend shows only its first essence's mark (steam = fire's scorch). Give the fifteen blends a mark of their own where it reads better (steam: a wet, steaming patch; magma: glowing cracks), as `MARKS` rows keyed by blend, looked up before the essences.
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
@@ -74,7 +74,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
-- `content` More behaviour marks (Nika asked for non-elemental ones): candidates are split-on-kill, return, pull-together, grow-over-distance (delay done in run 14). The stamp row narrows by itself (`sigil/stamp_row.gd`); past eight buttons the names will not fit, so plan a second row before the ninth. One per run, each with a lesson line and a test.
+- `content` More behaviour marks (Nika asked for non-elemental ones): candidates are return, pull-together, grow-over-distance (delay done in run 14, split-on-kill as Shatter in run 19). The stamp row narrows by itself (`sigil/stamp_row.gd`); past eight buttons the names will not fit, so plan a second row before the ninth. One per run, each with a lesson line and a test.
 - `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `content` Dual cast (Kiger): hold two slots and release both.
 - `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
@@ -101,6 +101,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 19: `content` Shatter, the seventh stamp. Whatever the spell kills within `shatter_window` (1 s, `sigil/spell_caster.gd`) bursts again where it fell, one size smaller (`Seal._shrunk`), with no other stamps or chains; the copy shatters again while it can still get smaller (three marks go three deep). New rune `shatter` (cost 2). Scroll, picture (a dot with shards), example "Domino". The fuzz suite caught a chain-only seal giving an empty copy; such a seal does not shatter. Test `tests/test_shatter.gd`; full tests and fuzz clean. Not pictured in action: the Domino bolt lands far off in `loop/shot.sh` pictures (see Next).
 - Run 18: `ui` A tenth lesson, "Stamps: when and where": fire, then click Delay in the stamp row (any stamp passes; a mage who had finished the nine gets it). Also fixed run 16's slip: at 13 px the lesson panel's keys line ran past the panel's edge (live for runs 16 and 17); the panel is 400 wide (`LESSON_WIDTH`) and the line shorter (`LESSON_KEYS`). Tests: `tests/test_hud.gd` checks every lesson's title, instructions and the keys line fit; `tests/test_delay.gd` the stamp lesson; the pieces-mode lesson walk in `tests/test_player.gd` clicks stamps.
 - Run 17: `looks` Lightning and earth bursts. Lightning leaves a burnt scar branching out from the strike, its lines glowing blue-white for a moment (`MARKS` pattern 4); earth leaves churned soil with cracks running out and clods round the rim (pattern 5). Lightning flares bright and jittery, earth a warm dusty glow (`FLARES`). Every essence now has a mark and a flare. Draw calls 813. Test: `tests/test_bursts.gd` 34 to 44.
 - Run 16: `ui` Smallest text raised. Nothing in the UI is drawn below 12 px in the 1280x720 canvas (9 px in the site's frame; was 8): HUD labels 14 (`LABEL_SIZE` in `ui/hud.gd`), slot numbers, surge, the lesson panel's last line and the ring's key line 13; the board's small text 13 (`SMALL` in `sigil/inscription.gd`), found blends 12, map labels 12; the cards' scroll line 14. The board still fits with no text cut off. (Also the Next item on the lesson panel's 11 px line.) Test: `tests/test_hud.gd` 22 to 25 (one scans every UI script for sizes under 12).
