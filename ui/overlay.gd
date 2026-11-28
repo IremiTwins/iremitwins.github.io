@@ -156,6 +156,9 @@ func _activate(id: String) -> void:
 	match id:
 		"back":
 			close_settings()
+		"sound":
+			Settings.toggle_sound()
+			Sound.ui(self, "ui_click", -6.0)   # heard only when it comes back on
 		"fullscreen":
 			Settings.toggle_fullscreen(get_tree())
 			Sound.ui(self, "ui_click", -6.0)

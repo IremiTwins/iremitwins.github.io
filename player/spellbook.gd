@@ -68,8 +68,9 @@ var surge := 0.0       ## beats are this many times easier to hit (boons raise i
 ##   "found"   the blends the mage has cast at least once
 ##   "lesson"  how far through the lessons they are      "lessons_hidden"  true if they put them away
 ##   "board"   how the mage makes seals: "pieces" (click and drag) or "ink" (drawn by hand)
-##   "muted"   true if the mage turned the sound off
-var notes := {"found": [], "lesson": 0, "lessons_hidden": false, "board": "pieces", "muted": false}
+## (Sound off was a note here, "muted"; it is a setting now, ui/settings.gd, which reads
+## an old save's note once.)
+var notes := {"found": [], "lesson": 0, "lessons_hidden": false, "board": "pieces"}
 
 
 func _ready() -> void:

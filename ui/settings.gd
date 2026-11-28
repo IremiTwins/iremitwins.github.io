@@ -1,13 +1,14 @@
 class_name Settings
 extends RefCounted
-## The settings: how loud the game is, how fast the mouse turns the camera, and full
-## screen. Opened from the title screen (the Settings button, or S); the overlay
+## The settings: how loud the game is, sound on or off (also M in play), how fast the
+## mouse turns the camera, and full screen. Opened from the title screen (the Settings button, or S); the overlay
 ## (ui/overlay.gd) shows the panel and passes it clicks and keys, this file holds the
 ## values, lays the panel out and draws it.
 ##
 ## The values live in their own small file, user://settings.cfg, not in the spellbook's
 ## save: a wave run never writes the spellbook, and settings must hold there too. Old
-## spellbook saves are untouched. Full screen is not kept: a browser only allows it
+## spellbook saves are untouched, except that sound off used to be a spellbook note: the
+## first time there is no settings file with it, that old note is read once (_old_mute). Full screen is not kept: a browser only allows it
 ## straight after a click, so it is whatever the window is now.
 
 const PATH := "user://settings.cfg"
@@ -19,12 +20,14 @@ const LOOK_MIN := 0.25
 const LOOK_MAX := 3.0
 const LOOK_STEP := 0.25
 
-const ROWS := ["volume", "look", "fullscreen", "back"]
-const LABELS := {"volume": "Volume", "look": "Mouse look speed", "fullscreen": "Full screen", "back": "Back"}
+const ROWS := ["volume", "sound", "look", "fullscreen", "back"]
+const LABELS := {"volume": "Volume", "sound": "Sound", "look": "Mouse look speed", "fullscreen": "Full screen", "back": "Back"}
+const KEYS := {"sound": "M"}               ## a key that does the same in play, shown small after the label
+const SWITCHES := ["sound", "fullscreen"]  ## rows that are an on/off switch, not a bar
 const HINT := "Up and Down choose, Left and Right change, Esc goes back. Or use the mouse."
 
 # Layout, in the 1280x720 canvas (the site's 960x540 frame shows it at 0.75).
-const PANEL := Rect2(64.0, 200.0, 624.0, 320.0)   ## where the two mode cards are on the title screen
+const PANEL := Rect2(64.0, 200.0, 624.0, 376.0)   ## where the two mode cards are on the title screen, a row taller
 const ROW_TOP := 74.0          ## first row's top, from the panel's top
 const ROW_HEIGHT := 56.0
 const LABEL_X := 28.0
@@ -45,6 +48,7 @@ const TRACK := Color(0.22, 0.25, 0.34)
 
 static var volume := VOLUME_DEFAULT
 static var look := LOOK_DEFAULT
+static var sound := true   ## false: every sound is off (M in play, or the Sound row)
 static var _loaded := false
 
 
@@ -58,7 +62,23 @@ static func load_once() -> void:
 		if cfg.load(PATH) == OK:
 			volume = clampf(float(cfg.get_value("settings", "volume", VOLUME_DEFAULT)), 0.0, 1.0)
 			look = clampf(float(cfg.get_value("settings", "look", LOOK_DEFAULT)), LOOK_MIN, LOOK_MAX)
+		if cfg.has_section_key("settings", "sound"):
+			sound = bool(cfg.get_value("settings", "sound", true))
+		else:
+			sound = not _old_mute()
+			save()   # from now on the choice lives here
 	apply_volume()
+
+
+## Sound off used to be the spellbook's note "muted". True if an old save says so.
+static func _old_mute() -> bool:
+	if not FileAccess.file_exists(Spellbook.SAVE_PATH):
+		return false
+	var file := FileAccess.open(Spellbook.SAVE_PATH, FileAccess.READ)
+	var saved = file.get_var() if file != null else null
+	if not saved is Dictionary or not saved.get("notes") is Dictionary:
+		return false
+	return saved["notes"].get("muted") == true
 
 
 static func save() -> void:
@@ -67,11 +87,22 @@ static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("settings", "volume", volume)
 	cfg.set_value("settings", "look", look)
+	cfg.set_value("settings", "sound", sound)
 	cfg.save(PATH)
 
 
+## Puts the volume and sound on/off into effect.
 static func apply_volume() -> void:
 	AudioServer.set_bus_volume_linear(0, volume)
+	AudioServer.set_bus_mute(0, not sound)
+
+
+## Sound on or off, saved. Returns the new state.
+static func toggle_sound() -> bool:
+	sound = not sound
+	apply_volume()
+	save()
+	return sound
 
 
 ## Sets a value (clamped to its range), saves and puts it into effect.
@@ -96,10 +127,18 @@ static func step(tree: SceneTree, id: String, direction: int) -> bool:
 			var before := look
 			set_value(id, look + direction * LOOK_STEP)
 			return look != before
+		"sound":
+			toggle_sound()
+			return true
 		"fullscreen":
 			toggle_fullscreen(tree)
 			return true
 	return false
+
+
+## Whether a switch row is on.
+static func is_on(tree: SceneTree, id: String) -> bool:
+	return sound if id == "sound" else is_fullscreen(tree)
 
 
 static func is_fullscreen(tree: SceneTree) -> bool:
@@ -133,8 +172,8 @@ static func value_text(tree: SceneTree, id: String) -> String:
 			return "%d%%" % roundi(volume * 100.0)
 		"look":
 			return "%.2fx" % look
-		"fullscreen":
-			return "On" if is_fullscreen(tree) else "Off"
+		"sound", "fullscreen":
+			return "On" if is_on(tree, id) else "Off"
 	return ""
 
 
@@ -147,11 +186,11 @@ static func row_rect(i: int) -> Rect2:
 	return Rect2(PANEL.position.x + 12.0, PANEL.position.y + ROW_TOP + i * ROW_HEIGHT, PANEL.size.x - 24.0, ROW_HEIGHT - 6.0)
 
 
-## The bar (volume, look) or the switch (full screen) on a row.
+## The bar (volume, look) or the switch (sound, full screen) on a row.
 static func bar_rect(i: int) -> Rect2:
 	var row := row_rect(i)
 	var y := row.position.y + row.size.y / 2.0
-	if ROWS[i] == "fullscreen":
+	if ROWS[i] in SWITCHES:
 		return Rect2(PANEL.position.x + CONTROL_X, y - 14.0, 64.0, 28.0)
 	return Rect2(PANEL.position.x + CONTROL_X, y - BAR_HEIGHT / 2.0, BAR_WIDTH, BAR_HEIGHT)
 
@@ -206,10 +245,13 @@ static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected:
 			c.draw_rect(row, Color(1, 1, 1, 0.05))
 			c.draw_rect(Rect2(row.position, Vector2(3.0, row.size.y)), GOLD)
 		c.draw_string(font, Vector2(PANEL.position.x + LABEL_X, text_y), LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, GOLD if lit else INK)
+		if KEYS.has(id):
+			var after := font.get_string_size(LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
+			c.draw_string(font, Vector2(PANEL.position.x + LABEL_X + after + 12.0, text_y), KEYS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 3, MUTED)
 		var bar := bar_rect(i)
 		var value := value_text(tree, id)
-		if id == "fullscreen":
-			var on := is_fullscreen(tree)
+		if id in SWITCHES:
+			var on := is_on(tree, id)
 			c.draw_rect(bar, GOLD if on else TRACK)
 			var knob := Vector2(bar.end.x - 14.0 if on else bar.position.x + 14.0, bar.get_center().y)
 			c.draw_circle(knob, 10.0, INK if on else MUTED)

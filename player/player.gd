@@ -127,7 +127,6 @@ func _ready() -> void:
 	if board != null:
 		board.sealed.connect(_on_inscription_sealed)
 	_spawn_position = global_position
-	AudioServer.set_bus_mute(0, spellbook.notes["muted"])
 	health = max_health
 	var tutorial := _tutorial()
 	if tutorial != null:
@@ -198,9 +197,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Game.mode = "sandbox" if in_forest else ""   # the yard is always a sandbox; the forest asks
 		get_tree().change_scene_to_file("res://main.tscn" if in_forest else "res://forest.tscn")
 	elif event.is_action_pressed("mute"):
-		spellbook.set_note("muted", not spellbook.notes["muted"])
-		AudioServer.set_bus_mute(0, spellbook.notes["muted"])
-		say("Sound off. M turns it back on." if spellbook.notes["muted"] else "Sound on.")
+		say("Sound on." if Settings.toggle_sound() else "Sound off. M turns it back on.")
 	elif event.is_action_pressed("fullscreen"):
 		var window := get_window()
 		window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN

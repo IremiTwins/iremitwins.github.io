@@ -25,7 +25,7 @@ The Windows exe in Nika's Battlestation folder is a snapshot from 2026-11-11.
 | F11 | full screen |
 | F1 | the title screen: waves or sandbox |
 | F2 | forest / training yard |
-| M | sound on / off |
+| M | sound on / off (also a row in Settings; kept between visits) |
 | K | key sheet on / off (the screen shows only "K: keys" until then) |
 | Tab (on the board) | pieces / ink |
 
@@ -41,10 +41,12 @@ time. Its words, layout and the camera behind it are named numbers at the top of
 `ui/title.gd`; the card pictures are `ui/menu/*.jpg`, taken with `loop/shot.sh ... hud=0`.
 
 The **Settings** button under the cards (or S) opens a panel in their place: volume,
-mouse look speed (0.25x to 3x) and full screen. Arrow keys or the mouse; Esc or Back
-returns. Volume and look speed are kept in `user://settings.cfg`, apart from the
+sound on/off (the same switch as M in play), mouse look speed (0.25x to 3x) and full
+screen. Arrow keys or the mouse; Esc or Back returns. Volume, sound on/off and look
+speed are kept in `user://settings.cfg`, apart from the
 spellbook's save, so they hold in wave runs too; full screen is not kept (a browser
-only allows it straight after a click). Ranges and steps are named numbers at the top
+only allows it straight after a click). Sound off used to be a spellbook note; an old
+save's note is read once and carried over. Ranges and steps are named numbers at the top
 of `ui/settings.gd`.
 
 **Sandbox** is the game as it was: nothing fights back, every word is
@@ -331,7 +333,7 @@ godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: li
 godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire scorch and frost rime marks lie on the ground, outlive the burst, are capped; light flares
 godot --headless --path . -s tests/test_hits.gd     # hits: the flash (and a state's tint coming back), the jolt, the fall into bones that settle and clear
 godot --headless --path . -s tests/test_title.gd    # the title screen: the mage framed on the ground in the right half, HUD hidden, cards and text fit
-godot --headless --path . -s tests/test_settings.gd # settings: opened by click or S, rows fit, keys and mouse change values in range, kept between sessions
+godot --headless --path . -s tests/test_settings.gd # settings: opened by click or S, rows fit, keys and mouse change values in range, sound on/off and M are one switch, kept between sessions, old mute note carried over
 godot --headless --path . -s tests/test_cast_change.gd # what a beat does to a spell, without a mage; the key and animation tables
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
