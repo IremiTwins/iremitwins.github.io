@@ -53,6 +53,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` First minute in Waves: a three-line intro the first time, never again.
 - `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
+- `fix` Cards screen (1280x720): the mage's spoken line ("Skeletons are coming...") shows through the dim and sits right on the card hint "1, 2 or 3, or click." Hide the spoken line while an overlay screen is open. (Seen in run 5's pictures: `bash loop/shot.sh name=cards mode=waves screen=2.0:cards at=2.6`.)
+- `ui` At 960x540, the frame on the site, the whole 1280x720 canvas is drawn at 0.75: the board's 12 px lines (stamp names, "Five more marks", "scroll not found") come out at 9 px and the HUD labels (Health, Mana, Surge, "K: keys") smaller still. Raise the smallest text sizes, or scale the UI less than the 3D view in small windows.
 - `ui` "K: keys" top left is small light text with no outline; it is hard to read against the bright sky and the pale hillside. Give HUD corner text a dark outline or backing.
 
 ### Feel and balance
@@ -77,7 +79,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Health
 - `health` `spells/explosion.gd` is 512 lines: split the six signatures from the shared layers before it passes 600.
-- `health` `sigil/inscription.gd` is 988 lines: split drawing, piece handling and layout.
+- `health` `sigil/inscription.gd` is 820 lines (pieces rules split out in run 5): next seam is the side columns' drawing (`_draw_essences`, `_draw_behaviours`, the box helpers).
 - `health` `player/player.gd` is 860 lines: split movement, casting timeline and animation.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
@@ -90,6 +92,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 5: `health` Health run. Pieces mode's rules (limits, what a click adds or takes out, the line the board says, the same in ink mode) split out of `sigil/inscription.gd` into `sigil/seal_pieces.gd` (927 to 820 lines); the essence and chain messages had two copies, now one. `loop/shot.sh` makes the window the asked `size=` from the start (it gave cropped pictures and lost key presses) and gains `screen=` for the cards and end-of-run screens. Pictures of every screen at 1280x720 and 960x540; two problems added to Next. README brought up to date. Test `tests/test_seal_pieces.gd`.
 - Run 4: `looks` Fire and frost bursts. Fireball drawn as flame colour, not added light (was a pale blob in daylight); flame tongues; scorch mark with cooling embers; frost mist, ice chips when the spikes sink, rime mark with glints; per-essence light flare. Shared tables `FLARES` and `MARKS` in `spells/explosion.gd`, mark shader `spells/fx/ground_mark.gdshader`. `loop/shot.sh` gains `fx=` and `side=`. Test `tests/test_bursts.gd`.
 - Run 3: `fix` `ui` Board text no longer cut off. Stamp hint and stamp hover texts wrap to two lines; locked pieces say "scroll not found" in place of their description (no overlap with the slot buttons); map 18 px shorter to make room. Every board string with a width is checked (`clipped`). Map split out to `sigil/seal_map.gd` (`inscription.gd` 988 to 927 lines). Test `tests/test_board_layout.gd`.
 - Run 2: `looks` Sky and air. Sky shader with soft still clouds and sun glow (`world/sky.gdshader`), fog in the horizon colour, filmic tonemap, cool-shadow/warm-highlight grade; all settings in `world/atmosphere.gd`. Height fog tried and left at 0 (it washed out the near ground). Test `tests/test_atmosphere.gd`.

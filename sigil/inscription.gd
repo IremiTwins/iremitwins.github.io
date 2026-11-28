@@ -43,17 +43,11 @@ const PIECES := [
 	["eye", "Eye: it seeks.", "It finds the nearest creature."],
 	["token", "Chain a slot:", "Pick one, or press 1 to 5."],
 ]
-const MAX_MARKS := 4      ## essence marks in one seal (pieces mode): small, wide, huge, vast
-const MAX_ARROWS := 12
-const MAX_ROWS := 3
-const MAX_DOTS := 6
-const MAX_TOKENS := 3
+## How much one seal may hold (MAX_MARKS, MAX_ARROWS...) is in sigil/seal_pieces.gd.
 ## The stamped behaviour marks sit in a row of buttons under the six behaviours.
 const STAMP_TOP := 232.0
 const STAMP_WIDTH := 77.0
 const AIM_STEP := 15.0    ## dragged lines snap to this many degrees
-## Where a new line out points: straight ahead first, then fanning out.
-const ARROW_ANGLES := [0.0, -30.0, 30.0, -60.0, 60.0, -90.0, 90.0, 180.0, -120.0, 120.0, -150.0, 150.0]
 
 ## The "how it behaves" column: a tiny example seal, a headline and a line of detail for each mark.
 const BEHAVIOURS := [
@@ -209,6 +203,7 @@ func _word_name(word: String) -> String:
 
 
 ## Adds one piece to the seal. `at` is where it was dropped on the canvas (null if it was only clicked).
+## What a piece may add is decided by SealPieces; this only checks scrolls and updates the board.
 func _add_piece(kind: String, value = null, at = null) -> void:
 	var word: String = value if kind in ["essence", "stamp"] else kind
 	if not _book.knows(word):
@@ -217,62 +212,8 @@ func _add_piece(kind: String, value = null, at = null) -> void:
 		queue_redraw()
 		return
 	var before := _recipe.duplicate(true)
-	match kind:
-		"essence":
-			var kinds := Seal.essences_of(_recipe)
-			if not value in kinds and kinds.size() >= 2:
-				_status = "A seal blends two essences at most. Right-click one in the circle to take it out."
-			elif Seal.essence_count(_recipe) >= MAX_MARKS:
-				_status = "%d marks is as much as one seal holds." % MAX_MARKS
-			else:
-				_recipe[value] += 1
-				var element := Seal.element_of(_recipe)
-				var parts := Elements.parts_of(element)
-				_status = ("%s: %s." % [value.capitalize(), Elements.INFO[element]["note"]] if parts.is_empty()
-					else "%s and %s blend into %s: %s." % [parts[0].capitalize(), parts[1], Elements.INFO[element]["name"].to_lower(), Elements.INFO[element]["note"]])
-		"arrow":
-			if _recipe["arrows"].size() >= MAX_ARROWS:
-				_status = "%d lines out is the most a seal takes." % MAX_ARROWS
-			else:
-				var angle := 0.0
-				if at != null and at.distance_to(_seal_center()) > 40.0:
-					angle = _angle_at(at)
-				else:
-					for candidate in ARROW_ANGLES:
-						if not _recipe["arrows"].has(candidate):
-							angle = candidate
-							break
-				_recipe["arrows"].append(angle)
-				_status = "A line out: the spell flies that way. Drag its tip to aim. Up is where you look."
-		"row":
-			if _recipe["rows"].size() >= MAX_ROWS:
-				_status = "%d rows is the most a seal takes." % MAX_ROWS
-			else:
-				_recipe["rows"].append([90.0, 0.0, 45.0][_recipe["rows"].size()])
-				_status = "A line right through: five bursts in a row along it. Drag it to turn the row."
-		"ward":
-			_recipe["ward"] = not _recipe["ward"]
-			_status = "A ring inside: the spell waits on the ground." if _recipe["ward"] else "Ward taken out."
-		"stamp":
-			_recipe[value] = not _recipe[value]
-			_status = "%s: %s" % [Seal.TRAITS[value]["title"], Seal.TRAITS[value]["text"]] if _recipe[value] else "%s taken out." % Seal.TRAITS[value]["title"]
-		"eye":
-			_recipe["eye"] = not _recipe["eye"]
-			_status = "An eye: the spell seeks the nearest creature." if _recipe["eye"] else "Eye taken out."
-		"dot":
-			if _recipe["dots"] >= MAX_DOTS:
-				_status = "%d dots is the most a seal takes." % MAX_DOTS
-			else:
-				_recipe["dots"] += 1
-				_status = "A dot: one more pulse."
-		"token":
-			if value == _slot:
-				_status = "A seal cannot hold itself. Chain one of the other slots."
-			elif _recipe["tokens"].size() >= MAX_TOKENS:
-				_status = "Three chained seals is the most one seal takes."
-			else:
-				_recipe["tokens"].append(value)
-				_status = "Slot %d's seal is chained in: it goes off from wherever this one does." % (value + 1)
+	var aim = _angle_at(at) if kind == "arrow" and at != null and at.distance_to(_seal_center()) > 40.0 else null
+	_status = SealPieces.add(_recipe, kind, value, aim, _slot)
 	if _recipe == before:
 		Sound.ui(self, "ui_error", -8.0)
 		queue_redraw()
@@ -284,27 +225,7 @@ func _add_piece(kind: String, value = null, at = null) -> void:
 
 ## Takes one piece of a kind out of the seal (the last one added).
 func _remove_piece(kind: String, value = null, index := -1) -> void:
-	var before := _recipe.duplicate(true)
-	match kind:
-		"essence":
-			_recipe[value] = maxi(_recipe[value] - 1, 0)
-		"arrow", "row":
-			var list: Array = _recipe["arrows" if kind == "arrow" else "rows"]
-			if not list.is_empty():
-				list.remove_at(index if index >= 0 and index < list.size() else list.size() - 1)
-		"ward", "eye":
-			_recipe[kind] = false
-		"stamp":
-			_recipe[value] = false
-		"dot":
-			_recipe["dots"] = maxi(_recipe["dots"] - 1, 0)
-		"token":
-			var tokens: Array = _recipe["tokens"]
-			if value != null and tokens.has(value):
-				tokens.remove_at(tokens.rfind(value))
-			elif value == null and not tokens.is_empty():
-				tokens.pop_back()
-	if _recipe == before:
+	if not SealPieces.remove(_recipe, kind, value, index):
 		_status = "There is none of that in the seal."
 		queue_redraw()
 		return
@@ -663,35 +584,7 @@ func _add_mark(mark: Dictionary) -> void:
 	_marks.append(mark)
 	_reread()
 	# Say what the mark became, in terms of what it now means in the seal.
-	match _reading["roles"][mark["id"]]:
-		"ring":
-			_status = "The loop closes into the seal's circle."
-		"ward":
-			_status = "A ring inside the circle: the spell will wait on the ground."
-		"eye":
-			_status = "A small loop, an eye: the spell will seek the nearest creature."
-		"essence":
-			var recipe: Dictionary = _reading["recipe"]
-			var element := Seal.element_of(recipe)
-			var parts := Elements.parts_of(element)
-			if parts.is_empty():
-				_status = "%s: %s." % [mark["rune"].capitalize(), Elements.INFO[element]["note"]]
-			else:
-				_status = "%s and %s blend into %s: %s." % [parts[0].capitalize(), parts[1], Elements.INFO[element]["name"].to_lower(), Elements.INFO[element]["note"]]
-		"arrow":
-			_status = "A line out of the circle: the spell will fly that way."
-		"row":
-			_status = "A line right through the circle: the spell spreads into a row along it."
-		"dot":
-			_status = "A dot: one more pulse."
-		"token":
-			_status = "Slot %d's seal is chained in: it goes off from wherever this one does." % (mark["slot"] + 1)
-		"head":
-			_status = "That's the arrow's head."
-		"smudge":
-			_status = "That stroke doesn't look like anything. Right-click it to erase."
-		_:
-			_status = "That mark has no meaning where it is yet."
+	_status = SealPieces.ink_note(_reading["roles"][mark["id"]], mark, _reading["recipe"])
 
 
 ## The mark nearest to `p` (canvas units) if one is close enough, else -1.

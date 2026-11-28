@@ -256,6 +256,7 @@ seal, two essences blend instead.
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
+| `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
 | `sigil/spell_caster.gd` | Walks a spell tree: bolts, wards, rows, pulses, chains. |
@@ -284,9 +285,10 @@ To change a blend: its entry in `INFO` and its branch in `infuse()`, both in
 
 ## Not built yet
 
-Sound. Enemies that fight back and a health bar for the mage. Ink or gems as
-a limited supply, backlash, per-world laws. The mage is not affected by
-puddles, ice or statuses, only by shoves.
+Music. Ink or gems as a limited supply, backlash, per-world laws. The mage is
+not affected by their own spells, puddles, ice or statuses, only by blows and
+shoves. A title screen, a pause menu and settings. What is planned is in
+`loop/BACKLOG.md`.
 
 ## Tests
 
@@ -300,6 +302,7 @@ godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
+godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
 godot --headless --path . -s tests/test_bursts.gd   # burst looks: fire scorch and frost rime marks lie on the ground, outlive the burst, are capped; light flares
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```

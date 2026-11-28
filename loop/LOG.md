@@ -14,3 +14,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 2 | 2026-11-28 | looks: Sky and air (cloud sky, horizon fog, filmic, grade) | done | 331 pass (+atmosphere 9) | 809 | #24 | yes | - |
 | 3 | 2026-11-28 | fix/ui: Board text cut off (wrap, locked rows, map split) | done | 349 pass (+board_layout 18) | 809 | #25 | yes (deploy pending) | - |
 | 4 | 2026-11-28 | looks: Fire and frost bursts (flame-coloured ball, scorch/rime marks, flare, mist, shards) | done | 367 pass (+bursts 18) | 809 | #26 | yes | - |
+| 5 | 2026-11-28 | health: Health run (pieces rules split to `sigil/seal_pieces.gd`, inscription.gd 927 to 820; shot.sh size= fixed, screen= added; every screen pictured; README) | done | 384 pass full, fuzz clean (+seal_pieces 18) | 809 | - | no (nothing player-visible) | - |

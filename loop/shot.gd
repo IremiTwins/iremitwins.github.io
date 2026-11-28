@@ -10,21 +10,25 @@ extends SceneTree
 #   keys   timed presses, comma separated: <seconds>:<key>. Key names are
 #          Godot's (Q, F, F1, Tab, Space, Enter, 1...) plus LMB / RMB.
 #          hold a key with <seconds>:<key>:<hold seconds>, e.g. 0.5:W:2.0
+#          Presses before about 2 s can land before the scene is ready and be lost
+#          (more so at small sizes, which load faster); 2.5 is safe.
 #   at     seconds at which to take a picture (default 2.0)
-#   size   WxH (default 1280x720)
+#   size   WxH (default 1280x720). loop/shot.sh makes the window this size; the game's
+#          canvas is 1280x720 scaled to fit, as in the frame on the site (960x540)
 #   fx     timed bursts, comma separated: <seconds>:<element>[:<radius>], set off on
 #          the ground 8 m in front of the camera, e.g. fx=1.0:fire,1.0:frost:2.5
 #   ahead  how far in front of the camera fx bursts go, in metres (default 8)
 #   side   how far to the right of the crosshair they go, in metres (default 0; the mage
 #          stands in front of the crosshair, so 3 or so keeps the burst in view)
-var opts := {"name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0"}
+#   screen opens an overlay screen at a time: <seconds>:cards (the wave's three cards)
+#          or <seconds>:fallen (end of run), e.g. mode=waves screen=2.0:cards at=2.5
+var opts := {"name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2: opts[kv[0]] = kv[1]
-	var wh: PackedStringArray = opts["size"].split("x")
-	root.size = Vector2i(int(wh[0]), int(wh[1]))
+	# The window size itself comes from --resolution (loop/shot.sh reads size= for it).
 	_run()
 
 func _run() -> void:
@@ -43,6 +47,10 @@ func _run() -> void:
 	for part in String(opts["fx"]).split(",", false):
 		var b := part.split(":")
 		bursts.append({"t": float(b[0]), "element": b[1], "radius": float(b[2]) if b.size() > 2 else 3.0})
+	var screens: Array = []   # {t, which}
+	for part in String(opts["screen"]).split(",", false):
+		var b := part.split(":")
+		screens.append({"t": float(b[0]), "which": b[1]})
 	var shots: Array = []
 	for s in String(opts["at"]).split(",", false): shots.append(float(s))
 	shots.sort()
@@ -62,6 +70,10 @@ func _run() -> void:
 			if t >= b["t"]:
 				_burst(scene, b["element"], b["radius"])
 				bursts.erase(b)
+		for sc in screens.duplicate():
+			if t >= sc["t"]:
+				_screen(sc["which"])
+				screens.erase(sc)
 		if t >= shots[0]:
 			shots.pop_front()
 			await RenderingServer.frame_post_draw
@@ -87,6 +99,20 @@ func _burst(scene: Node, element: String, radius: float) -> void:
 	var center: Vector3 = (ground if ground != null else point) + Vector3.UP * 0.2
 	var world: Node = player.get_parent() if player != null else scene
 	Elements._show_burst(world, element, center, radius)
+
+## Opens one of the overlay screens the way a wave run would.
+func _screen(which: String) -> void:
+	var overlay: Node = root.get_tree().get_first_node_in_group("overlay")
+	var waves: Node = root.get_tree().get_first_node_in_group("waves")
+	if overlay == null:
+		print("ERROR shot: no overlay in this scene")
+		return
+	if which == "cards" and waves != null:
+		overlay.offer_cards(waves.cards())
+	elif which == "fallen":
+		overlay.show_fallen(3, 4)
+	else:
+		print("ERROR shot: unknown screen ", which)
 
 func _send(key: String, down: bool) -> void:
 	if key == "LMB" or key == "RMB":
