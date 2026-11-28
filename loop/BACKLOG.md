@@ -11,9 +11,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-1. `ui` **Settings panel** (second slice of the title screen item): a Settings button on the
-   title screen opening a panel with volume, mouse sensitivity and full screen, saved
-   with the spellbook's notes (old saves must still load). Keep it in its own file.
+(empty: refill from Next)
 
 ## Next
 
@@ -39,6 +37,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
+- `fix` Mute (M) is a spellbook note, so a wave run neither reads nor keeps it (a run never loads the spellbook's save), and it lives apart from the new volume setting. Move it into `ui/settings.gd` (read the old note once so old saves keep their choice) and show it as a row on the settings panel.
+- `ui` Settings in game: the pause menu item should open the same panel (`Settings.draw_panel`); until then settings are only on the title screen (F1).
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
 - `ui` End of run screen: wave reached, best, kills by element, blends used, one button to go again.
@@ -93,6 +93,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 8: `ui` Settings panel. A Settings button under the title screen's cards (or S) opens a panel in their place: volume (0 to 100%, reaches the sound at once), mouse look speed (0.25x to 3x, scales `mouse_sensitivity`) and full screen; arrow keys or the mouse, bars click and drag; Esc or Back returns. Kept in `user://settings.cfg`, not the spellbook's notes as first planned: a wave run never loads or writes the spellbook, so settings there would have been lost; old saves untouched. Full screen not kept (browsers allow it only after a click). `ui/settings.gd`; title drawing split into backdrop and cards. Test `tests/test_settings.gd` (the camera turn cannot be checked headless: the mouse cannot be captured there).
 - Run 7: `ui` Title screen (first slice; settings split out to Now). The game opens on its name and a tagline over a shade on the left, the mage standing in the forest on the right (own camera, set on the ground, idling while the world is paused, a soft warm key light on the face), and two mode cards each with a picture of that mode (`ui/menu/*.jpg`, taken with the new `hud=0` option of `loop/shot.sh`). HUD hidden while it is up. Everything is a constant in `ui/title.gd`. Test `tests/test_title.gd`.
 - Run 6: `feel` Hits that land. Damage numbers and health bars were already there; added a red hit flash over any state's tint (`Status.flash()`, `FLASH_COLOR`, `FLASH_TIME`), a jolt back from the mage (looks only, `KNOCK_DISTANCE`), and a fall that comes apart into scattered bones with a dust puff that settle and sink (`creatures/bone_burst.gd`, one MultiMesh). White was tried first and did not read on pale bones. `loop/shot.sh` gains `hit=`. Test `tests/test_hits.gd`.
 - Run 5: `health` Health run. Pieces mode's rules (limits, what a click adds or takes out, the line the board says, the same in ink mode) split out of `sigil/inscription.gd` into `sigil/seal_pieces.gd` (927 to 820 lines); the essence and chain messages had two copies, now one. `loop/shot.sh` makes the window the asked `size=` from the start (it gave cropped pictures and lost key presses) and gains `screen=` for the cards and end-of-run screens. Pictures of every screen at 1280x720 and 960x540; two problems added to Next. README brought up to date. Test `tests/test_seal_pieces.gd`.
