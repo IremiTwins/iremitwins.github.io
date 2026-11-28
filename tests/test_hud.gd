@@ -44,6 +44,18 @@ func _initialize() -> void:
 			var word: float = hud._font.get_string_size(hud.SHEET_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.HINT_SIZE).x
 			check("...with room for the word beside the cap", hud.key_cap_rect().end.x + 8.0 + word <= hint.end.x)
 			check("HUD text has a firm dark outline", hud.OUTLINE_SIZE >= 5 and hud.OUTLINE_ALPHA >= 0.7)
+			# Small text, run 16: nothing in the HUD, the board or the screens below 12 px in the
+			# 1280x720 canvas (9 px in the site's 960x540 frame); labels 14, the board 13.
+			check("HUD labels are 14 px, the smallest HUD text 13", hud.LABEL_SIZE >= 14)
+			check("the board's small text is 13 px", Inscription_SMALL() >= 13)
+			var tiny := RegEx.create_from_string("(_text\\(|_para\\(|draw_string\\(|draw_multiline_string\\().*, (8|9|10|11)(,|\\))")
+			var offenders: Array = []
+			for script_path in ["res://ui/hud.gd", "res://ui/overlay.gd", "res://ui/title.gd", "res://ui/settings.gd", "res://sigil/inscription.gd", "res://sigil/board_columns.gd", "res://sigil/stamp_row.gd", "res://sigil/seal_map.gd"]:
+				var lines := FileAccess.get_file_as_string(script_path).split("\n")
+				for n in lines.size():
+					if tiny.search(lines[n]) != null:
+						offenders.append("%s:%d" % [script_path.get_file(), n + 1])
+			check("no text drawn smaller than 12 px anywhere in the UI", offenders.is_empty(), str(offenders))
 			var said := "Unlimited mana: seals cost nothing."
 			var line: Rect2 = hud.message_rect(said)
 			var text_w: float = hud._font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.MESSAGE_SIZE).x
@@ -74,3 +86,6 @@ func _initialize() -> void:
 	await frames(5)
 	print("FAILURES: ", failures)
 	quit(failures)
+
+func Inscription_SMALL() -> int:
+	return load("res://sigil/inscription.gd").SMALL

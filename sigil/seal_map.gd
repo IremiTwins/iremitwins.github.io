@@ -31,9 +31,9 @@ static func draw(item: CanvasItem, font: Font, box: Rect2, recipe, slot: int, re
 	# Key, in the corner so it never sits under the spell.
 	var key := box.position + Vector2(box.size.x - 118.0, 18.0)
 	item.draw_colored_polygon(PackedVector2Array([key + Vector2(0, -8), key + Vector2(5, 2), key + Vector2(-5, 2)]), YOU)
-	_text(item, font, key + Vector2(10, 1), "you", 11, MUTED)
+	_text(item, font, key + Vector2(10, 1), "you", 12, MUTED)
 	item.draw_arc(key + Vector2(0, 13), 4.0, 0.0, TAU, 16, Color(1, 1, 1, 0.8), 1.4, true)
-	_text(item, font, key + Vector2(10, 17), "where you look", 11, MUTED)
+	_text(item, font, key + Vector2(10, 17), "where you look", 12, MUTED)
 
 
 ## One seal's effect, starting at `from` and facing `facing`. `reach` is how far a line
@@ -75,7 +75,7 @@ static func _spell(item: CanvasItem, font: Font, recipe: Dictionary, from: Vecto
 		for slot in recipe["tokens"]:
 			var other = recipes[slot] if slot < recipes.size() else null
 			if slot in chain or chain.size() >= Seal.MAX_CHAIN_DEPTH or not Seal.is_complete(other):
-				_text(item, font, where + Vector2(8, 12), "slot %d fizzles" % (slot + 1), 11, WARN)
+				_text(item, font, where + Vector2(8, 12), "slot %d fizzles" % (slot + 1), 12, WARN)
 			else:
 				_spell(item, font, other, where, heading, CHAIN_REACH, chain + [slot], recipes)
 

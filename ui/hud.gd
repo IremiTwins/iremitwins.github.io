@@ -19,6 +19,10 @@ const OUTLINE_ALPHA := 0.75
 const BACKING := Color(0.03, 0.04, 0.07, 0.6)
 const BACKING_PAD := Vector2(14.0, 7.0)
 const MESSAGE_SIZE := 18
+## The HUD's labels (mana, health) are this size; slot numbers, surge, the lesson panel's
+## last line and the key line under the casting ring are one smaller. The site's frame shows
+## the HUD at 0.75, so 14 comes out near 10.5 px there.
+const LABEL_SIZE := 14
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
 ## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
 ## (a test checks every action the game sets up is on the sheet, so it stays true).
@@ -96,7 +100,7 @@ func _draw() -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.mana / book.mana_max, bar.size.y)), MANA)
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
 	var mana_text := "Mana: unlimited" if book.unlimited else "Mana %d / %d" % [int(book.mana), int(book.mana_max)]
-	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text, 13, INK)
+	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text, LABEL_SIZE, INK)
 
 	# Spell slots, above the mana bar: each seal as it was drawn.
 	var x := 20.0
@@ -108,7 +112,7 @@ func _draw() -> void:
 		draw_rect(box, Color(0.05, 0.06, 0.1, 0.75 if active else 0.45))
 		draw_rect(box, Color(1, 1, 1, 0.95 if active else 0.3), false, 2.0 if active else 1.0)
 		SealArt.draw(self, slot["marks"], slot["reading"], box.position, ICON / InkReader.CANVAS, 0.55, book.slots)
-		_text(box.position + Vector2(4.0, 13.0), str(i + 1), 12, INK if active else MUTED)
+		_text(box.position + Vector2(4.0, 14.0), str(i + 1), LABEL_SIZE - 1, INK if active else MUTED)
 		x += ICON + 8.0
 	var chosen := book.chosen()
 	var caption: String = chosen["name"]
@@ -193,7 +197,7 @@ func _draw_surge(book: Spellbook) -> void:
 	draw_rect(bar, Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.surge, bar.size.y)), Color(1.0, 0.78, 0.25, glow))
 	draw_rect(bar, Color(1, 1, 1, 0.4), false, 1.0)
-	_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), 12, Color(1.0, 0.85, 0.4) if full else MUTED)
+	_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), LABEL_SIZE - 1, Color(1.0, 0.85, 0.4) if full else MUTED)
 	var pop: Dictionary = _player.beat_pop
 	if pop["time"] > 0.0:
 		# It jumps up a little and fades.
@@ -253,7 +257,7 @@ func _draw_cast_bar() -> void:
 	var title: String = cast["name"]
 	_text(Vector2(center.x - _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0, center.y + radius + 38.0), title, 16, Color(0.6, 0.95, 0.65) if cast["changed"] else INK)
 	var keys := "On a gem (free):   click = perfect, bigger     Z fire  X frost  C water  V wind  B lightning  N earth     E more bolts   R bigger   G on yourself"
-	_text(Vector2(center.x - _font.get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0, center.y + radius + 57.0), keys, 12, MUTED)
+	_text(Vector2(center.x - _font.get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 1).x / 2.0, center.y + radius + 57.0), keys, LABEL_SIZE - 1, MUTED)
 
 
 ## In a wave run: the mage's health, the wave, and red at the edges when hit.
@@ -268,7 +272,7 @@ func _draw_run() -> void:
 	draw_rect(bar, Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _player.health / float(_player.max_health), bar.size.y)), Color(0.85, 0.25, 0.25))
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
-	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], 13, INK)
+	_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], LABEL_SIZE, INK)
 	var waves := get_tree().get_first_node_in_group("waves")
 	if waves != null:
 		var banner: String = waves.banner()
@@ -295,7 +299,7 @@ func _draw_lesson() -> void:
 	var at := box.position + Vector2(12.0, 22.0)
 	_text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, Tutorial.LESSONS.size(), lesson["title"]], 16, Color(0.6, 0.9, 0.6))
 	draw_multiline_string(_font, at + Vector2(0, 20.0), tutorial.instruction(), HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3, INK)
-	_text(box.position + Vector2(12.0, box.size.y - 9.0), "Q: open the board (it shows the seal faintly)     T: put lessons away", 11, MUTED)
+	_text(box.position + Vector2(12.0, box.size.y - 9.0), "Q: open the board (it shows the seal faintly)     T: put lessons away", LABEL_SIZE - 1, MUTED)
 
 
 ## The K hint's backing, top left.

@@ -53,6 +53,6 @@ static func draw(board: Control, right: Vector2, column: float, recipe, mouse: V
 		if not book.knows(names[i]):
 			board.draw_rect(b, Color(0.04, 0.05, 0.08, 0.8))
 	if hovered != "":
-		board._para(beneath(right), ("No scroll for this yet. " if not book.knows(hovered) else "") + Seal.TRAITS[hovered]["text"], 12, board.INK, column, 2)
+		board._para(beneath(right), ("No scroll for this yet. " if not book.knows(hovered) else "") + Seal.TRAITS[hovered]["text"], board.SMALL, board.INK, column, 2)
 	else:
-		board._para(beneath(right), HINT, 12, board.MUTED, column, 2)
+		board._para(beneath(right), HINT, board.SMALL, board.MUTED, column, 2)

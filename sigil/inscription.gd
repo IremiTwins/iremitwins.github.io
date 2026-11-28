@@ -33,6 +33,9 @@ const GAP := 20.0
 const MAP_HEIGHT := 178.0
 const BEHAVIOURS_TOP := MAP_HEIGHT + 26.0
 const LOCKED := Color(0.85, 0.7, 0.45)   ## "scroll not found"
+## The board's two smallest text sizes. The site's frame (960x540) shows the board at 0.75,
+## so 13 comes out near 10 px there; nothing on the board is smaller than SMALL - 1.
+const SMALL := 13
 
 ## How much one seal may hold (MAX_MARKS, MAX_ARROWS...) is in sigil/seal_pieces.gd.
 ## The side columns (essences left, behaviours right) are drawn by sigil/board_columns.gd; the
@@ -630,7 +633,7 @@ func _draw() -> void:
 			_text(origin + Vector2(side / 2.0 - 92.0, side - 14.0), "Trace the faint seal, circle first", 14, MUTED)
 		else:
 			_text(origin + Vector2(side / 2.0 - 78.0, side / 2.0), "Draw a circle to begin", 16, MUTED)
-	_text(origin + Vector2(side / 2.0 - 56.0, 17.0), "up = where you look", 12, Color(MUTED, 0.7))
+	_text(origin + Vector2(side / 2.0 - 60.0, 17.0), "up = where you look", SMALL, Color(MUTED, 0.7))
 
 	var right := origin + Vector2(side + GAP, 0)
 	SealMap.draw(self, _font, Rect2(right, Vector2(RIGHT_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())

@@ -209,7 +209,7 @@ func _draw() -> void:
 		draw_string(_font, box.position + Vector2(18, 36), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MUTED)
 		draw_string(_font, box.position + Vector2(18, 78), card["title"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 24, edge)
 		if card.get("scroll", false):
-			draw_string(_font, box.position + Vector2(18, 100), "a new word for your seals", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
+			draw_string(_font, box.position + Vector2(18, 100), "a new word for your seals", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, MUTED)
 		draw_multiline_string(_font, box.position + Vector2(18, 128), card["text"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 15, 6, INK)
 	_centred(size.y / 2.0 + 160.0, _detail, 15, MUTED)
 

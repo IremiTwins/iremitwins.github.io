@@ -57,10 +57,10 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 		if not known:
 			draw_locked(board, essence_box(board, at, Seal.ESSENCE_ORDER.find(essence)))
 		board._text(at + Vector2(46, y + 17), essence.capitalize(), 15, Color(Seal.COLORS[essence], 1.0 if known else 0.45), board.LEFT_WIDTH - 50.0)
-		board._text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"] if known else "scroll not found", 12, board.MUTED if known else board.LOCKED, board.LEFT_WIDTH - 50.0)
+		board._text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"] if known else "scroll not found", board.SMALL, board.MUTED if known else board.LOCKED, board.LEFT_WIDTH - 50.0)
 		y += 43.0
 	y += 16.0
-	board._para(at + Vector2(0, y), "More marks: bigger (up to 4). Two different essences blend into a new element.", 12, board.MUTED, board.LEFT_WIDTH - 8.0, 3)
+	board._para(at + Vector2(0, y), "More marks: bigger (up to 4). Two different essences blend into a new element.", board.SMALL, board.MUTED, board.LEFT_WIDTH - 8.0, 3)
 	y += 56.0
 	# What this seal is made of right now.
 	var recipe = board._reading["recipe"]
@@ -70,14 +70,14 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 		var parts := Elements.parts_of(element)
 		board._text(at + Vector2(0, y), "This seal: " + info["name"], 15, info["color"], board.LEFT_WIDTH - 8.0)
 		if not parts.is_empty():
-			board._text(at + Vector2(0, y + 16), "%s + %s" % [parts[0], parts[1]], 12, board.MUTED, board.LEFT_WIDTH - 8.0)
-		board._para(at + Vector2(0, y + (32 if not parts.is_empty() else 16)), info["note"], 12, board.INK, board.LEFT_WIDTH - 8.0, 2)
+			board._text(at + Vector2(0, y + 16), "%s + %s" % [parts[0], parts[1]], board.SMALL, board.MUTED, board.LEFT_WIDTH - 8.0)
+		board._para(at + Vector2(0, y + (32 if not parts.is_empty() else 16)), info["note"], board.SMALL, board.INK, board.LEFT_WIDTH - 8.0, 2)
 	y += 66.0
 	var found: Array = board._book.notes["found"]
 	board._text(at + Vector2(0, y), "Blends found: %d of %d" % [found.size(), Elements.BLENDS.size()], 13, board.INK, board.LEFT_WIDTH - 8.0)
 	if not found.is_empty():
 		var names := ", ".join(found.map(func(blend): return Elements.INFO[blend]["name"].to_lower()))
-		board._para(at + Vector2(0, y + 15), names, 11, board.MUTED, board.LEFT_WIDTH - 8.0, 4)
+		board._para(at + Vector2(0, y + 15), names, board.SMALL - 1, board.MUTED, board.LEFT_WIDTH - 8.0, 4)
 
 
 ## Greys out something the mage has no scroll for yet (wave runs only). The row's
@@ -122,6 +122,6 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 		# Room for the text: up to the slot buttons on the chain row, else up to the "x2" count.
 		var room = board.RIGHT_WIDTH - 46.0 - (Spellbook.SLOT_COUNT * 32.0 + 4.0 if PIECES[i][0] == "token" and board._mode == "pieces" and known else 40.0)
 		board._text(at + Vector2(46, y + 14), PIECES[i][1] if board._mode == "pieces" else BEHAVIOURS[i][1], 14, board.INK if known else Color(board.INK, 0.45), room)
-		board._text(at + Vector2(46, y + 29), (PIECES[i][2] if board._mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", 12, board.MUTED if known else board.LOCKED, room)
+		board._text(at + Vector2(46, y + 29), (PIECES[i][2] if board._mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", board.SMALL, board.MUTED if known else board.LOCKED, room)
 		y += 36.0
 	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book)
