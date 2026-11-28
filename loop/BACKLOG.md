@@ -11,20 +11,16 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-1. `looks` **Sky and air.** The sky is a flat gradient and distance has no depth.
-   Add a sky with soft clouds, depth fog tinted to the horizon, tonemapping and a
-   gentle colour grade in the WorldEnvironment. Check each setting works in
-   `gl_compatibility` by picture.
-2. `fix` `ui` **Board text that is cut off** ("...it happens wh" under the stamps) and a
+1. `fix` `ui` **Board text that is cut off** ("...it happens wh" under the stamps) and a
    full layout check of the board at 960x540. Nothing may clip or overlap at that size.
-3. `looks` **Fire and frost bursts.** Nika found the magic too simple. Rebuild these two
+2. `looks` **Fire and frost bursts.** Nika found the magic too simple. Rebuild these two
    essences' effects: layered particles, a light that flares and fades, ground scorch
    or rime that lingers, distinct silhouettes. One shared helper so the other four
    follow the same pattern.
-4. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
+3. `feel` **Hits that land.** Damage numbers, a white flash on the skeleton, a short
    knock, a death that falls apart instead of vanishing, health pips over anything
    hurt. Screen shake as a constant, default small.
-5. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
+4. `ui` **Title screen and mode menu.** A real opening: the game's name, the mage in
    the scene behind it, two mode cards with a picture each, and a settings panel
    (volume, mouse sensitivity, full screen) that is saved.
 
@@ -38,6 +34,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 - `looks` The mage: cast poses that differ by essence, a glow on the casting hand, a short trail on dodge, cloth colours with some shading.
 - `looks` Life in the forest: fireflies or pollen in the air, light shafts, a few landmarks in the clearing (ruin, campfire, standing stones) so places are recognisable.
+- `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 - `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
 - `looks` Bolts in flight: a head, a trail and a light per essence.
@@ -59,6 +56,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` First minute in Waves: a three-line intro the first time, never again.
 - `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
+- `ui` "K: keys" top left is small light text with no outline; it is hard to read against the bright sky and the pale hillside. Give HUD corner text a dark outline or backing.
 
 ### Feel and balance
 - `feel` Camera: smoother follow, no clipping into trees, a slight pull back when running, a kick on big casts.
@@ -92,4 +90,5 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 2: `looks` Sky and air. Sky shader with soft still clouds and sun glow (`world/sky.gdshader`), fog in the horizon colour, filmic tonemap, cool-shadow/warm-highlight grade; all settings in `world/atmosphere.gd`. Height fog tried and left at 0 (it washed out the near ground). Test `tests/test_atmosphere.gd`.
 - Run 1: `ui` Clear the HUD. Control text gone; "K: keys" hint, K key sheet (H was taken by surge cast, so K). Test `tests/test_hud.gd`.

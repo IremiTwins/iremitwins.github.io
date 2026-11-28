@@ -265,6 +265,7 @@ seal, two essences blend instead.
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
 | `ui/tutorial.gd` | The nine lessons. |
 | `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
+| `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
 | `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
 | `ui/overlay.gd` | The menu, the cards and the end-of-run screen. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
@@ -296,6 +297,7 @@ godot --headless --path . -s tests/test_player.gd   # casting, reactions, all 15
 godot --headless --path . -s tests/test_forest.gd   # the forest level builds and spells work on slopes
 godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540
+godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
 
