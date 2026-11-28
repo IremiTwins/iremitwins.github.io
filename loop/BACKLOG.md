@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Lightning and earth effects, on the same pattern.
 - `ui` No lesson teaches the stamp row: add a tenth lesson ("Stamp a mark: Delay" or Orbit) so stamps are found without reading the board. Check `tests/test_board_layout.gd` and the "Lesson n of 9" texts.
 - `content` A behaviour stamp: Shatter (split-on-kill): when the spell kills a creature, a smaller copy bursts out of it. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
 - `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
@@ -21,6 +20,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ## Next
 
 ### Looks
+- `looks` A blend shows only its first essence's mark (steam = fire's scorch). Give the fifteen blends a mark of their own where it reads better (steam: a wet, steaming patch; magma: glowing cracks), as `MARKS` rows keyed by blend, looked up before the essences.
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
@@ -100,6 +100,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 17: `looks` Lightning and earth bursts. Lightning leaves a burnt scar branching out from the strike, its lines glowing blue-white for a moment (`MARKS` pattern 4); earth leaves churned soil with cracks running out and clods round the rim (pattern 5). Lightning flares bright and jittery, earth a warm dusty glow (`FLARES`). Every essence now has a mark and a flare. Draw calls 813. Test: `tests/test_bursts.gd` 34 to 44.
 - Run 16: `ui` Smallest text raised. Nothing in the UI is drawn below 12 px in the 1280x720 canvas (9 px in the site's frame; was 8): HUD labels 14 (`LABEL_SIZE` in `ui/hud.gd`), slot numbers, surge, the lesson panel's last line and the ring's key line 13; the board's small text 13 (`SMALL` in `sigil/inscription.gd`), found blends 12, map labels 12; the cards' scroll line 14. The board still fits with no text cut off. (Also the Next item on the lesson panel's 11 px line.) Test: `tests/test_hud.gd` 22 to 25 (one scans every UI script for sizes under 12).
 - Run 15: `health` Health run. `sigil/inscription.gd` 791 to 677 lines: the side columns (essences, behaviours, their boxes, the PIECES and BEHAVIOURS tables) moved to `sigil/board_columns.gd`, drawn with the board's own text helpers so cut-off text is still caught. Same board pictures before and after. Full tests and fuzz clean (579). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and waves at 960x540); three things added to Next. README file list complete (every game script named).
 - Run 14: `content` Delay, the sixth stamp. A delayed seal waits `wait_delay` (0.8 s, `sigil/spell_caster.gd`) where it would go off, with a fuse ring in the essence's colour closing in on the spot (`spells/fuse.gd`), then goes off; with no line out it goes off where the mage stood ("held" in the caster's env). New rune `wait` (cost 1) and `Runes.find`. Scroll of the Delay for wave runs, hourglass picture, examples Fuse and Ripple mine. The board's stamp row moved to `sigil/stamp_row.gd` (picture over name, buttons narrow to fit; `inscription.gd` 820 to 791 lines). `loop/shot.sh` gains `cast=<s>:<example name>`. The "Everything" example leaves Delay out: with it the reading ran past three lines. Lesson for stamps not added (see Next). Test `tests/test_delay.gd`; full tests and fuzz clean.
