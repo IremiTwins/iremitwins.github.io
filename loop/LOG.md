@@ -28,5 +28,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 16 | 2026-11-28 | ui: No UI text below 12 px (HUD labels 14, board small text 13, card line 14; a test holds the floor) | done | 582 pass | 813 | #35 | yes (deploy confirmed in run 17) | - |
 | 17 | 2026-11-28 | looks: Lightning and earth bursts (branching burnt scar with a blue glow; cracked, churned ground; own flares) | done | 592 pass (bursts 34 to 44) | 813 | #36 | yes (deploy confirmed in run 18) | - |
 | 18 | 2026-11-28 | ui: Tenth lesson teaches the stamp row (Delay); fix: lesson panel's keys line clipped since run 16 | done | 600 pass | 813 | #37 | yes (deploy confirmed in run 19) | - |
-| 19 | 2026-11-28 | content: Shatter stamp (kills burst again, smaller, where they fell; cascades) | done | 626 pass full, fuzz clean (+shatter 21) | 813 | #38 | yes (deploy pending) | - |
+| 19 | 2026-11-28 | content: Shatter stamp (kills burst again, smaller, where they fell; cascades) | done | 626 pass full, fuzz clean (+shatter 21) | 813 | #38 | yes (deploy confirmed in run 20) | - |
 | 20 | 2026-11-28 | health: Health run (`sigil/inscription.gd` 677 to 630: mark search to `InkReader.nearest_mark`, reading to `BoardColumns.draw_reading`; every screen pictured; README) | done | 626 pass full, fuzz clean | 813 | - | no (nothing player-visible) | - |
