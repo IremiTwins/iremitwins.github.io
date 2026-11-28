@@ -28,9 +28,11 @@ extends SceneTree
 #          say=2.0:Skeletons are coming screen=2.2:cards
 #   cast   the mage casts an example seal (Seal.EXAMPLES, by name) at a time, straight
 #          through the spell caster, no board or mana: <seconds>:<name>, e.g. cast=3.0:Fuse
+#   castat as cast, but what the seal does where its bolt lands happens on the n-th nearest
+#          creature (0 = nearest): <seconds>:<name>[:<n>], e.g. hit=3.0:5 castat=3.2:Domino:0
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": ""}
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -67,6 +69,9 @@ func _run() -> void:
 	for part in String(opts["cast"]).split(",", false):
 		var b := part.split(":", true, 1)
 		casts.append({"t": float(b[0]), "name": b[1]})
+	for part in String(opts["castat"]).split(",", false):
+		var b := part.split(":")
+		casts.append({"t": float(b[0]), "name": b[1], "at": int(b[2]) if b.size() > 2 else 0})
 	var says: Array = []   # {t, text}
 	for part in String(opts["say"]).split(",", false):
 		var b := part.split(":", true, 1)
@@ -101,7 +106,13 @@ func _run() -> void:
 				if found.is_empty() or caster == null:
 					print("ERROR shot: no example seal called ", c["name"])
 				else:
-					caster.spell_caster.cast(Seal.to_tree(Seal.recipe(found[0]["seal"].duplicate(true))))
+					var tree = Seal.to_tree(Seal.recipe(found[0]["seal"].duplicate(true)))
+					if c.has("at") and tree["r"] == "bolt":
+						var target = _nth_creature(c["at"])
+						if target != null:
+							caster.spell_caster._run(tree["k"][1], {"aim": Vector3.FORWARD, "land": target.global_position + Vector3.UP * 0.3}, 0.0)
+					else:
+						caster.spell_caster.cast(tree)
 				casts.erase(c)
 		for sy in says.duplicate():
 			if t >= sy["t"]:
@@ -142,6 +153,13 @@ func _burst(scene: Node, element: String, radius: float) -> void:
 	var center: Vector3 = (ground if ground != null else point) + Vector3.UP * 0.2
 	var world: Node = player.get_parent() if player != null else scene
 	Elements._show_burst(world, element, center, radius)
+
+## The n-th nearest creature to the mage (0 = nearest), or null.
+func _nth_creature(n: int) -> Node3D:
+	var player: Node3D = root.get_tree().get_first_node_in_group("player")
+	var all: Array = root.get_tree().get_nodes_in_group("creature").filter(func(c): return c != player)
+	all.sort_custom(func(a, b): return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
+	return all[n] if n < all.size() else null
 
 ## Hurts the n-th nearest creature to the mage, the way a spell would (through its Status).
 func _hit(damage: int, n: int) -> void:

@@ -11,9 +11,12 @@ func check(label: String, ok: bool, detail := "") -> void:
 func frames(n: int) -> void:
 	for i in n: await physics_frame
 var made: Array = []   # every burst set off since the forest opened, in order
+var made_shards: Array = []
 func _on_child(node: Node) -> void:
 	if node.get_script() == Burst:
 		made.append(node)
+	if node.get_script() == preload("res://spells/shards.gd"):
+		made_shards.append(node)
 
 ## How many shatters deep a spell goes (following each copy).
 func depth(node) -> int:
@@ -61,6 +64,7 @@ func _initialize() -> void:
 		caster._run(spell, {"aim": Vector3.FORWARD, "land": victim.global_position}, 0.0)
 		await create_timer(0.6, false).timeout
 		check("the spell fells the creature", fell_at[0] != null)
+		check("...and shards fly out of it (the shatter's look)", made_shards.size() >= 1)
 		check("...and a second burst goes off", made.size() >= start + 2, "%d then %d" % [start, made.size()])
 		if fell_at[0] != null and made.size() >= start + 2:
 			var one: Node3D = made[start]

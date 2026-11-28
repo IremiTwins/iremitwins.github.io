@@ -14,6 +14,7 @@ const BOLT := preload("res://spells/bolt.tscn")
 const WARD := preload("res://spells/ward.tscn")
 const BURST := preload("res://spells/explosion.tscn")
 const FUSE := preload("res://spells/fuse.gd")
+const SHARDS := preload("res://spells/shards.gd")
 
 @export var gaze_range := 40.0       ## how far the mage can "look", in metres
 @export var push_force := 9.0        ## how hard Push shoves a creature
@@ -371,6 +372,9 @@ func _in_reach(node, env: Dictionary) -> Array:
 func _watch_fall(victim: Node3D, effect, env: Dictionary) -> void:
 	var on_fall := func(_who):
 		if is_instance_valid(victim):
+			var shards := SHARDS.new()
+			shards.color = Seal.COLORS.get(Runes.first_essence(effect), Seal.COLORS["stamp"])
+			Elements.place(_world(), shards, victim.global_position)
 			_run(effect, _with(env, "land", victim.global_position + Vector3.UP * 0.3), 0.0)
 	victim.fell.connect(on_fall, CONNECT_ONE_SHOT)
 	await get_tree().create_timer(shatter_window, false).timeout
