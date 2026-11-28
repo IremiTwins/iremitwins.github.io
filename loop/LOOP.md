@@ -19,14 +19,20 @@ One run = one backlog item, finished, tested, looked at, and live.
 | What to work on | `loop/BACKLOG.md` |
 | Run history (one line per run) | `loop/LOG.md` |
 | Lock, counters, last meter reading | `loop/state.json` |
-| Nika's playtest notes (he writes, the loop reads) | on his PC: `~/mnt/Battlestation/NikaVault/Claude/Little Big Wizard/Little Big Wizard – Playtest Notes.md` |
-| Report for Nika (the loop writes) | on his PC: `~/mnt/Battlestation/NikaVault/Claude/Little Big Wizard/Little Big Wizard – Loop Report.md` |
+| Nika's playtest notes (he writes, the loop reads) | on his PC: `~/mnt/Little Big Wizard/Little Big Wizard – Playtest Notes.md` |
+| Report for Nika (the loop writes) | on his PC: `~/mnt/Little Big Wizard/Little Big Wizard – Loop Report.md` |
 | Game reference (controls, every mark, tables) | `README.md` at the root. Keep it true. |
 
 The PC is reached with the `mcp__remote-devices__` tools (load them with ToolSearch).
-`device_bash` is a shell on the PC with the Battlestation folder at `~/mnt/Battlestation`.
-Read `NikaVault/CLAUDE.md` once before writing in the vault, and write only in
-`NikaVault/Claude/Little Big Wizard/`.
+`device_bash` is a shell on the PC. Exactly one folder of the PC is attached to this
+task: the game's folder in Nika's Obsidian vault (`NikaVault/Claude/Little Big Wizard/`),
+mounted at `~/mnt/Little Big Wizard/` (`ls ~/mnt/` shows it). Do not ask for any other
+folder. If the folder is missing, treat it like a meter that cannot be read (step 1).
+
+Rules for notes in that folder (from the vault's own rules): keep the properties block
+at the top of each note; no dates in file names; do not create, rename, move or delete
+notes, only edit the two named above; keep each to one screen, tables and short lines,
+no paragraphs; a table is never indented under a list item; no secrets.
 
 ## Every run, in this order
 
@@ -162,8 +168,8 @@ undo a run, press Revert on its pull request.
 
 ## The report note (on the PC, in the vault)
 
-File: `NikaVault/Claude/Little Big Wizard/Little Big Wizard – Loop Report.md`. Keep the
-properties block that is already there. Body, top to bottom, tables at the top level:
+File: `~/mnt/Little Big Wizard/Little Big Wizard – Loop Report.md`. Update its `summary` property to match the status line; keep the other
+properties as they are. Body, top to bottom, tables at the top level:
 
 1. `Status:` running or stopped, runs so far, weekly meter at last reading, when it resets.
 2. **Play these first**: up to three things from recent runs, with what to do to see them.
