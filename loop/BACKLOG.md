@@ -13,13 +13,13 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Water and wind effects, on the fire/frost pattern: one row each in `FLARES` and `MARKS` (`spells/explosion.gd`; e.g. water: a dark wet patch; wind: flattened grass streaks).
 - `ui` "K: keys" top left is small light text with no outline; it is hard to read against the bright sky and the pale hillside. Give HUD corner text a dark outline or backing.
 - `content` A behaviour mark: delay (a burst that waits a beat before going off). First of the behaviour marks in Next; lesson line and test.
 
 ## Next
 
 ### Looks
+- `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
 - `looks` Title screen: a tall grass blade stands close in front of the title camera (bottom right). Push the camera's near grass away (hide grass within a metre or two of the camera) or pick a camera spot clear of it.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` Lightning and earth effects, on the same pattern.
@@ -96,6 +96,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 12: `looks` Water and wind bursts. Water leaves soaked ground with splash spots thrown past the puddle it lays and a wet sheen that dries first (`MARKS` pattern 2, 1.7 times the reach, so the soak shows round the puddle, which covers the middle); wind leaves grass and dust swept flat in a spiral (pattern 3). Each flares its own light: water a short cool blue, wind a gusty pale green (`FLARES`). Two patterns in `spells/fx/ground_mark.gdshader`. Draw calls 809. Test: `tests/test_bursts.gd` 18 to 34 checks (every pattern drawn, no two essences share one).
 - Run 11: `fix` Sound on/off is a setting. Mute (M) was a spellbook note, so a wave run neither read nor kept it. It now lives in `ui/settings.gd` (`Settings.sound`, kept in `user://settings.cfg`), shows as a Sound row (a switch, "M" beside the label) under Volume on the panel, and M in play is the same switch. The first time there is no `sound` in the settings file, an old save's "muted" note is read once (`_old_mute`). The note is gone from the spellbook. Panel one row taller (`PANEL` height 376). Test: `tests/test_settings.gd` 44 to 69 checks.
 - Run 10: `health` Health run. `player/player.gd` 860 to about 600 lines, split along three seams: `player/mage_anim.gd` (which animation plays, the casting-while-walking copies, the model setup; the cast speeds are one table, `CAST_SPEED`), `player/cast_change.gd` (what a beat does to the spell, now testable without a mage; `MAX_LIVE_MARKS`, `MAX_LIVE_BOLTS`, `BOLT_SPREAD`) and `player/player_keys.gd` (every key). Nothing a player can see changed: same pictures of a cast before and after, draw calls 809. Full tests and fuzz clean; every screen pictured at 1280x720 and the menu and sandbox at 960x540; README file list brought up to date. Test `tests/test_cast_change.gd`.
 - Run 9: `fix` Cards screen overlap. The cards and end-of-run screens now hide the HUD while they are up (as the board does) and show it again on a pick, so the spoken line cannot sit on the cards' hint; one place, `ui/overlay.gd`. (In this run's own pictures the HUD did not show under the dim at all, but with the screen lifted while paused it was there with the line: renderer timing, not a fix.) `loop/shot.sh` gains `say=`. Test: 4 checks in `tests/test_hud.gd`, which fail without the change.
