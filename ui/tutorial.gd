@@ -1,6 +1,6 @@
 class_name Tutorial
 extends Node
-## The lessons: nine small steps that teach the seal language by having the
+## The lessons: ten small steps that teach the seal language by having the
 ## mage draw each idea once. A lesson is passed the moment a seal that shows
 ## its idea is sealed on the board.
 ##
@@ -58,6 +58,11 @@ const LESSONS := [
 		"place": "Water, a line out, then pick another slot's number next to \"Chain a slot\".",
 		"why": "That slot's seal goes off from wherever this one does. Chains can run three deep.",
 		"seal": {"water": 1, "arrows": [0.0], "tokens": [0]}},
+	{"title": "Stamps: when and where",
+		"do": "Circle and fire, then click Delay in the row of stamps under the behaviours (they are clicked on, not drawn).",
+		"place": "Fire, then click Delay in the row of stamps under the behaviours.",
+		"why": "Stamps change when or where a spell happens. Delay holds it a beat: cast it, step back, watch the ring close.",
+		"seal": {"fire": 1, "delay": true}},
 ]
 
 var book: Spellbook
@@ -113,6 +118,7 @@ static func passes(lesson: int, recipe) -> bool:
 		6: return marks > 0 and recipe["dots"] > 0
 		7: return marks > 0 and recipe["eye"]
 		8: return not recipe["tokens"].is_empty()
+		9: return marks > 0 and Seal.TRAITS.keys().any(func(stamp): return recipe[stamp])
 	return false
 
 

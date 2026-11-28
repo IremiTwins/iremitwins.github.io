@@ -32,6 +32,12 @@ func _initialize() -> void:
 	check("a delayed bolt flies at once and waits where it lands", bolt["r"] == "bolt" and bolt["k"][1]["r"] == "wait")
 	check("Runes.find finds the burst inside a wait", Runes.find(tree, "infuse") != null and Runes.find(tree, "bounce") == null)
 
+	# The last lesson teaches the stamps, with Delay.
+	var final_lesson := Tutorial.LESSONS.size() - 1
+	check("the last lesson teaches a stamp: Delay", Seal.recipe(Tutorial.LESSONS[final_lesson]["seal"])["delay"] and Tutorial.LESSONS[final_lesson]["place"].contains("Delay"))
+	check("...any stamp passes it", Tutorial.passes(final_lesson, Seal.recipe({"frost": 1, "orbit": true})))
+	check("...a seal with no stamp does not", not Tutorial.passes(final_lesson, Seal.recipe({"frost": 1, "arrows": [0.0]})))
+
 	# In the forest.
 	Game.mode = "sandbox"
 	var scene: Node = load("res://forest.tscn").instantiate()

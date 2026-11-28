@@ -56,6 +56,19 @@ func _initialize() -> void:
 					if tiny.search(lines[n]) != null:
 						offenders.append("%s:%d" % [script_path.get_file(), n + 1])
 			check("no text drawn smaller than 12 px anywhere in the UI", offenders.is_empty(), str(offenders))
+			# The lesson panel: every lesson's title, instructions and the keys line fit inside it.
+			var room: float = hud.LESSON_WIDTH - 24.0
+			check("the lesson panel's keys line fits", hud._font.get_string_size(hud.LESSON_KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE - 1).x <= room)
+			var too_long: Array = []
+			for i in Tutorial.LESSONS.size():
+				var title := "Lesson %d of %d: %s" % [i + 1, Tutorial.LESSONS.size(), Tutorial.LESSONS[i]["title"]]
+				if hud._font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > room:
+					too_long.append(title)
+				for key in ["place", "do"]:
+					var said: String = Tutorial.LESSONS[i][key]
+					if hud._font.get_multiline_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, room, 13).y > hud._font.get_multiline_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, room, 13, 3).y + 1.0:
+						too_long.append(said)
+			check("every lesson's title and instructions fit the panel", too_long.is_empty(), str(too_long))
 			var said := "Unlimited mana: seals cost nothing."
 			var line: Rect2 = hud.message_rect(said)
 			var text_w: float = hud._font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.MESSAGE_SIZE).x

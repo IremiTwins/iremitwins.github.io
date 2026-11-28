@@ -519,6 +519,8 @@ func _initialize() -> void:
 		if want["ward"]: board._add_piece("ward")
 		if want["eye"]: board._add_piece("eye")
 		for slot in want["tokens"]: board._add_piece("token", slot)
+		for stamp in Seal.TRAITS:
+			if want[stamp]: board._add_piece("stamp", stamp)
 		board._input(_key(KEY_ENTER)); await process_frame
 		check("pieces: lesson %d can be passed by clicking" % (i + 1), tutorial.index() == i + 1, tutorial.instruction() if not tutorial.finished() else "")
 	book.notes["lessons_hidden"] = true

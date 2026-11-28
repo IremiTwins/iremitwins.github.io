@@ -177,8 +177,9 @@ like its two essences together.
 
 ## Lessons
 
-A new mage gets nine lessons (top right of the screen), one idea each: a
-burst, a bolt, size, blending, a ward, a row, pulses, seeking, chaining.
+A new mage gets ten lessons (top right of the screen), one idea each: a
+burst, a bolt, size, blending, a ward, a row, pulses, seeking, chaining, and
+a stamp (Delay; any stamp passes it). A mage who had finished the nine gets the tenth.
 During a lesson the board shows the lesson's seal faintly to copy whenever its
 circle is empty (X empties it). A slot's own seal is always kept. A lesson is passed when a seal showing its idea is sealed.
 
@@ -289,7 +290,7 @@ seal, two essences blend instead.
 | `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
 | `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
-| `ui/tutorial.gd` | The nine lessons. |
+| `ui/tutorial.gd` | The ten lessons. |
 | `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
 | `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |

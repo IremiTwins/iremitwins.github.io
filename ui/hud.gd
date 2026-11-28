@@ -23,6 +23,8 @@ const MESSAGE_SIZE := 18
 ## last line and the key line under the casting ring are one smaller. The site's frame shows
 ## the HUD at 0.75, so 14 comes out near 10.5 px there.
 const LABEL_SIZE := 14
+const LESSON_WIDTH := 400.0   ## the lesson panel, top right
+const LESSON_KEYS := "Q: open the board (the seal shows faintly)    T: hide lessons"
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
 ## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
 ## (a test checks every action the game sets up is on the sheet, so it stays true).
@@ -292,14 +294,14 @@ func _draw_lesson() -> void:
 	if tutorial == null or not tutorial.running():
 		return
 	var lesson := tutorial.current()
-	var width := 380.0
+	var width := LESSON_WIDTH
 	var box := Rect2(size.x - width - 16.0, 12.0, width, 104.0)
 	draw_rect(box, Color(0.05, 0.06, 0.1, 0.72))
 	draw_rect(box, Color(0.5, 0.82, 0.5, 0.8), false, 1.5)
 	var at := box.position + Vector2(12.0, 22.0)
 	_text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, Tutorial.LESSONS.size(), lesson["title"]], 16, Color(0.6, 0.9, 0.6))
 	draw_multiline_string(_font, at + Vector2(0, 20.0), tutorial.instruction(), HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3, INK)
-	_text(box.position + Vector2(12.0, box.size.y - 9.0), "Q: open the board (it shows the seal faintly)     T: put lessons away", LABEL_SIZE - 1, MUTED)
+	_text(box.position + Vector2(12.0, box.size.y - 9.0), LESSON_KEYS, LABEL_SIZE - 1, MUTED)
 
 
 ## The K hint's backing, top left.
