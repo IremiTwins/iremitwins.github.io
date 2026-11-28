@@ -2,8 +2,8 @@
   "status": "running",
   "run_count": 8,
   "lock": {
-    "started_at": null
+    "started_at": "2026-11-28T19:01:41Z"
   },
-  "last_notice": "pc_unreachable",
+  "last_notice": null,
   "stopped_at": null
 }
