@@ -299,7 +299,7 @@ seal, two essences blend instead.
 | `player/cast_change.gd` | What a key pressed on a beat does to the spell being cast (more bolts, bigger, an essence, on yourself). |
 | `player/mage_anim.gd` | The mage's animations: which one plays, the casting-while-walking copies, the model's setup. |
 | `player/player_keys.gd` | Every key, made in code. |
-| `creatures/skeleton.gd`, `ui/hud.gd` | Targets, HUD. |
+| `creatures/skeleton.gd`, `ui/hud.gd` | Targets, HUD. HUD text has a dark outline (`OUTLINE_SIZE`, `OUTLINE_ALPHA`); the K hint and the spoken lines sit on dark rounded backings (`BACKING`, `BACKING_PAD`). |
 | `characters/` | KayKit models (CC0, Kay Lousberg): the mage and four skeletons (Minion, Mage, Rogue, Warrior). |
 | `nature/` | Forest scenery: trees, bushes, grass and rocks from KayKit's Forest Nature Pack; the camp and old stones from Kenney's Nature Kit. Both CC0 (free for anything). `world/forest.gd` lists which models are used. |
 

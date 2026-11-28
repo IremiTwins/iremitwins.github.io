@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` "K: keys" top left is small light text with no outline; it is hard to read against the bright sky and the pale hillside. Give HUD corner text a dark outline or backing.
 - `content` A behaviour mark: delay (a burst that waits a beat before going off). First of the behaviour marks in Next; lesson line and test.
 
 ## Next
@@ -40,6 +39,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
+- `ui` The lesson panel's bottom line ("Q: open the board... T: put lessons away") is 11 px, about 8 px in the 960x540 frame; raise it to 13 and check the panel still fits.
+- `ui` Mana and Surge labels beside their bars (13 and 12 px) use the outline only; check them over bright ground at 960x540 and give the bars' text the same backing as the K hint if they do not read.
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `ui` Settings in game: the pause menu item should open the same panel (`Settings.draw_panel`); until then settings are only on the title screen (F1).
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
@@ -85,7 +86,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
-- `ui` The mage's spoken lines are small yellow text with no backing, drawn at 72% height over bright ground; give them a soft dark backing like a subtitle.
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 - `health` Under load (tests running beside it) `loop/shot.sh` drops key presses at 2.5 s; 4.0 s was safe. Say so at the top of `loop/shot.gd`.
 - `ui` Board: in a wave run the six "scroll not found" rows dominate the right column. Consider one line ("Find scrolls in waves to unlock these") over a dimmed block instead.
@@ -96,6 +96,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 13: `ui` HUD text readable over the bright world (and the Next item on spoken lines, done in the same place). The top-left hint is a small K key cap and "keys" on a dark rounded backing; the mage's spoken lines sit on a soft dark subtitle backing that fades with them; every HUD string's outline is firmer (`OUTLINE_SIZE` 4 to 5, `OUTLINE_ALPHA` 0.6 to 0.75). All in `ui/hud.gd` (`BACKING`, `BACKING_PAD`, `HINT_SIZE`, `MESSAGE_SIZE`). Pictured at 1280x720 and 960x540. Test: `tests/test_hud.gd` 15 to 22 checks.
 - Run 12: `looks` Water and wind bursts. Water leaves soaked ground with splash spots thrown past the puddle it lays and a wet sheen that dries first (`MARKS` pattern 2, 1.7 times the reach, so the soak shows round the puddle, which covers the middle); wind leaves grass and dust swept flat in a spiral (pattern 3). Each flares its own light: water a short cool blue, wind a gusty pale green (`FLARES`). Two patterns in `spells/fx/ground_mark.gdshader`. Draw calls 809. Test: `tests/test_bursts.gd` 18 to 34 checks (every pattern drawn, no two essences share one).
 - Run 11: `fix` Sound on/off is a setting. Mute (M) was a spellbook note, so a wave run neither read nor kept it. It now lives in `ui/settings.gd` (`Settings.sound`, kept in `user://settings.cfg`), shows as a Sound row (a switch, "M" beside the label) under Volume on the panel, and M in play is the same switch. The first time there is no `sound` in the settings file, an old save's "muted" note is read once (`_old_mute`). The note is gone from the spellbook. Panel one row taller (`PANEL` height 376). Test: `tests/test_settings.gd` 44 to 69 checks.
 - Run 10: `health` Health run. `player/player.gd` 860 to about 600 lines, split along three seams: `player/mage_anim.gd` (which animation plays, the casting-while-walking copies, the model setup; the cast speeds are one table, `CAST_SPEED`), `player/cast_change.gd` (what a beat does to the spell, now testable without a mage; `MAX_LIVE_MARKS`, `MAX_LIVE_BOLTS`, `BOLT_SPREAD`) and `player/player_keys.gd` (every key). Nothing a player can see changed: same pictures of a cast before and after, draw calls 809. Full tests and fuzz clean; every screen pictured at 1280x720 and the menu and sandbox at 960x540; README file list brought up to date. Test `tests/test_cast_change.gd`.

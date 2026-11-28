@@ -21,4 +21,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 9 | 2026-11-28 | fix: Cards screen overlap (cards and end-of-run screens hide the HUD; shot.sh say=) | done | 473 pass (+hud 4) | 809 | #30 | yes | - |
 | 10 | 2026-11-28 | health: Health run (`player/player.gd` 860 to 601: animations to `mage_anim.gd`, beat changes to `cast_change.gd`, keys to `player_keys.gd`; every screen pictured; README) | done | 494 pass full, fuzz clean (+cast_change 21) | 809 | - | no (nothing player-visible) | - |
 | 11 | 2026-11-28 | fix: Sound on/off moves into Settings (a row on the panel, same switch as M, kept in wave runs; old mute note carried over once) | done | 520 pass (settings 44 to 69) | 809 | #31 | yes (deploy confirmed in run 12) | - |
-| 12 | 2026-11-28 | looks: Water and wind bursts (soaked ground with splashes, grass swept in a spiral, own light flares) | done | 536 pass (bursts 18 to 34) | 809 | #32 | yes (deploy pending) | - |
+| 12 | 2026-11-28 | looks: Water and wind bursts (soaked ground with splashes, grass swept in a spiral, own light flares) | done | 536 pass (bursts 18 to 34) | 809 | #32 | yes (deploy confirmed in run 13) | - |
+| 13 | 2026-11-28 | ui: Readable HUD text (K hint as a key cap on a backing, spoken lines on a subtitle backing, firmer outline) | done | 543 pass (hud 15 to 22) | 813 | #33 | yes (deploy pending) | - |
