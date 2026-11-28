@@ -8,7 +8,18 @@ const MUTED := Color(0.75, 0.78, 0.84)
 const MANA := Color(0.42, 0.65, 0.95)
 const ICON := 56.0
 const SHEET_KEY := KEY_K   ## shows and hides the key sheet
-const SHEET_HINT := "K: keys"
+const SHEET_HINT := "keys"   ## the word beside the K key cap, top left, while the sheet is shut
+const HINT_AT := Vector2(12.0, 10.0)   ## top left corner of the hint's backing
+const HINT_SIZE := 15
+## Text over the world: every HUD string gets a dark outline this thick, and this solid.
+const OUTLINE_SIZE := 5
+const OUTLINE_ALPHA := 0.75
+## Dark rounded backings behind text that sits over bright sky and ground (the K hint and
+## the mage's spoken lines, like subtitles). How dark they are, and how much room round the text.
+const BACKING := Color(0.03, 0.04, 0.07, 0.6)
+const BACKING_PAD := Vector2(14.0, 7.0)
+const MESSAGE_SIZE := 18
+const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
 ## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
 ## (a test checks every action the game sets up is on the sheet, so it stays true).
 const SHEET := [
@@ -40,11 +51,15 @@ const SHEET_ROW := 19.0           ## line height on the sheet
 var showing_keys := false   ## the key sheet is open
 var _player: Node
 var _font: Font
+var _backing := StyleBoxFlat.new()
 
 
 func _ready() -> void:
 	Settings.load_once()   # every level has a HUD, so the saved volume is in effect from the start
 	_font = ThemeDB.fallback_font
+	_backing.bg_color = BACKING
+	_backing.set_corner_radius_all(8)
+	_backing.anti_aliasing = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -108,8 +123,9 @@ func _draw() -> void:
 	# The latest message, fading out.
 	if _player.message_time > 0.0:
 		var alpha: float = clampf(_player.message_time, 0.0, 1.0)
-		var width: float = _font.get_string_size(_player.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		_text(Vector2((size.x - width) / 2.0, size.y * 0.72), _player.message, 18, Color(1.0, 0.9, 0.6, alpha))
+		var line := message_rect(_player.message)
+		_box(line, alpha)
+		_text(line.position + Vector2(BACKING_PAD.x, BACKING_PAD.y + MESSAGE_SIZE * 0.95), _player.message, MESSAGE_SIZE, Color(MESSAGE_COLOR, alpha))
 
 	_draw_keys()
 
@@ -117,7 +133,14 @@ func _draw() -> void:
 ## Top left: a small hint, or the key sheet over everything else while it is open.
 func _draw_keys() -> void:
 	if not showing_keys:
-		_text(Vector2(16.0, 26.0), SHEET_HINT, 14, Color(INK, 0.8))
+		var hint := hint_rect()
+		_box(hint)
+		var cap := key_cap_rect()
+		draw_rect(cap, Color(1, 1, 1, 0.12))
+		draw_rect(cap, Color(INK, 0.85), false, 1.5)
+		var k_width := _font.get_string_size("K", HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE - 1).x
+		draw_string(_font, Vector2(cap.get_center().x - k_width / 2.0, cap.end.y - 5.0), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE - 1, INK)
+		_text(Vector2(cap.end.x + 8.0, cap.end.y - 5.0), SHEET_HINT, HINT_SIZE, INK)
 		return
 	var box := sheet_rect()
 	draw_rect(box, Color(0.04, 0.05, 0.09, 0.86))
@@ -275,7 +298,31 @@ func _draw_lesson() -> void:
 	_text(box.position + Vector2(12.0, box.size.y - 9.0), "Q: open the board (it shows the seal faintly)     T: put lessons away", 11, MUTED)
 
 
+## The K hint's backing, top left.
+func hint_rect() -> Rect2:
+	var word := _font.get_string_size(SHEET_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE).x
+	return Rect2(HINT_AT, Vector2(10.0 + 22.0 + 8.0 + word + 12.0, 34.0))
+
+
+## The little key cap with K on it, inside the hint.
+func key_cap_rect() -> Rect2:
+	return Rect2(HINT_AT + Vector2(10.0, 6.0), Vector2(22.0, 22.0))
+
+
+## The backing of a spoken line, centred, at 72% of the height.
+func message_rect(message: String) -> Rect2:
+	var width := _font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, MESSAGE_SIZE).x
+	var box_size := Vector2(width, MESSAGE_SIZE * 1.25) + BACKING_PAD * 2.0
+	return Rect2(Vector2((size.x - box_size.x) / 2.0, size.y * 0.72 - MESSAGE_SIZE - BACKING_PAD.y), box_size)
+
+
+## A soft dark rounded backing, fading with `alpha`.
+func _box(box: Rect2, alpha := 1.0) -> void:
+	_backing.bg_color = Color(BACKING, BACKING.a * alpha)
+	draw_style_box(_backing, box)
+
+
 ## Text with a soft dark outline so it stays readable over the 3D world.
 func _text(at: Vector2, text: String, font_size: int, color: Color) -> void:
-	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0, 0, 0, 0.6 * color.a))
+	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, OUTLINE_SIZE, Color(0, 0, 0, OUTLINE_ALPHA * color.a))
 	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

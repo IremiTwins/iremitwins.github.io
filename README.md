@@ -26,7 +26,7 @@ The Windows exe in Nika's Battlestation folder is a snapshot from 2026-11-11.
 | F1 | the title screen: waves or sandbox |
 | F2 | forest / training yard |
 | M | sound on / off (also a row in Settings; kept between visits) |
-| K | key sheet on / off (the screen shows only "K: keys" until then) |
+| K | key sheet on / off (until then the top left shows only a small K key and "keys" on a dark backing) |
 | Tab (on the board) | pieces / ink |
 
 On the board: Z undoes, X clears, 1 to 5 chains another slot, Enter or Q

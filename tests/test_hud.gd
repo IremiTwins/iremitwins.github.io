@@ -37,6 +37,19 @@ func _initialize() -> void:
 			check("...and the sheet names no key the game does not have", unknown.is_empty(), str(unknown))
 			var box: Rect2 = hud.sheet_rect()
 			check("the key sheet fits on the smallest screen (960x540)", Rect2(0, 0, 960, 540).encloses(box), str(box))
+			# Text over the bright world has a backing (run 13).
+			var hint: Rect2 = hud.hint_rect()
+			check("the K hint has a backing in the top left corner", hint.position.x < 20.0 and hint.position.y < 20.0 and hint.size.x > 40.0)
+			check("...the K key cap sits inside it", hint.encloses(hud.key_cap_rect()))
+			var word: float = hud._font.get_string_size(hud.SHEET_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.HINT_SIZE).x
+			check("...with room for the word beside the cap", hud.key_cap_rect().end.x + 8.0 + word <= hint.end.x)
+			check("HUD text has a firm dark outline", hud.OUTLINE_SIZE >= 5 and hud.OUTLINE_ALPHA >= 0.7)
+			var said := "Unlimited mana: seals cost nothing."
+			var line: Rect2 = hud.message_rect(said)
+			var text_w: float = hud._font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.MESSAGE_SIZE).x
+			check("a spoken line sits on a backing wider than its words", line.size.x > text_w + 10.0)
+			check("...centred", absf(line.get_center().x - hud.size.x / 2.0) < 1.0, str(line))
+			check("...clear of the seal slots at the bottom", line.end.y < hud.size.y - 58.0 - hud.ICON - 18.0, str(line))
 		scene.queue_free()
 		await frames(5)
 	# A screen that asks for a choice hides the HUD: its spoken line sat on the cards' hint.
