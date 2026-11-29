@@ -40,4 +40,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 28 | 2026-11-29 | content: Return stamp (bolt flies back, bursts smaller in front of the mage) | done | 680 pass full, fuzz clean (+return 18) | 815 | #45 | yes (deploy confirmed in run 29) | - |
 | 29 | 2026-11-29 | ui: Pause screen when the mouse is let go (go on, settings, menu) | done | 704 pass (+pause 16) | 815 | #46 | yes (deploy confirmed in run 30) | - |
 | 30 | 2026-11-29 | health: Health run (`sigil/inscription.gd` 617 to 597: stamp toggling to `InkReader`, one scroll refusal, header and hint to `BoardColumns`; every screen pictured; README) | done | 707 pass full, fuzz clean | 815 | - | no (nothing player-visible beyond the hint centring) | - |
-| 31 | 2026-11-29 | looks: Bolts drawn as colour in their essence (no white wash); shot.sh slow=, loop/bolt_shot.gd | done | 710 pass | 815 | #47 | yes (deploy pending) | - |
+| 31 | 2026-11-29 | looks: Bolts drawn as colour in their essence (no white wash); shot.sh slow=, loop/bolt_shot.gd | done | 710 pass | 815 | #47 | yes (deploy confirmed in run 32) | - |
+| 32 | 2026-11-29 | ui: Lessons point at what to click (pulsing outline on wanted pieces) | done | 730 pass | 815 | #48 | yes (deploy pending) | - |
