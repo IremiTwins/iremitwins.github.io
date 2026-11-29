@@ -7,6 +7,7 @@ extends RefCounted
 
 var _body: Node
 var _ring: MeshInstance3D   ## the warning ring of a slam in progress
+const SLAM_RING := preload("res://creatures/slam_ring.gdshader")
 
 
 func _init(body: Node) -> void:
@@ -81,25 +82,23 @@ func _flash_fuse() -> void:
 	tween.tween_property(b.visual, "scale", Vector3.ONE, 0.1)
 
 
-## A red ring on the ground that fills in as the slam comes: everything inside it is about to be hit.
+## The slam's warning on the ground (creatures/slam_ring.gdshader): a solid edge at its reach,
+## cracks glowing brighter and a fill spreading out to the edge as the slam comes.
 func _show_ring(reach: float) -> void:
 	var b := _body
 	clear_ring()
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(1.0, 0.2, 0.1, 0.12)
-	var disc := CylinderMesh.new()
-	disc.top_radius = reach / b.scale.x   # the skeleton is scaled up, and the ring with it
-	disc.bottom_radius = disc.top_radius
-	disc.height = 0.02
-	disc.material = material
+	var material := ShaderMaterial.new()
+	material.shader = SLAM_RING
+	material.set_shader_parameter("seed", randf() * 10.0)
+	var square := PlaneMesh.new()
+	square.size = Vector2.ONE * reach * 2.0 / b.scale.x   # the skeleton is scaled up, and the ring with it
+	square.material = material
 	_ring = MeshInstance3D.new()
-	_ring.mesh = disc
+	_ring.mesh = square
 	_ring.position.y = 0.06
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	b.add_child(_ring)
-	b.create_tween().tween_property(material, "albedo_color:a", 0.6, b.attack_windup)
+	b.create_tween().tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.0, 1.0, b.attack_windup)
 
 
 func clear_ring() -> void:
