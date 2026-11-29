@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `feel` Camera: smoother follow, no clipping into trees, a slight pull back when running, a kick on big casts.
 
 ## Next
 
@@ -33,6 +32,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
+- `feel` Camera, second slice: a smoother follow (the pivot eases after the mage instead of being fixed to it), behind a constant, default gentle; check it still aims true (the crosshair is where bolts fly).
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
@@ -63,6 +63,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 108: `feel` Camera, first slice. Tree trunks were on layer 1 only, so the camera's spring arm (layer 16) passed into trees: the `Trunks` body is on 1 and 16 now, like rocks and props. Running widens the view by `RUN_FOV` (6 degrees, eased by `FOV_EASE`) and it settles back after. A seal costing `CameraShake.BIG_CAST` (25 mana) or more kicks the camera as it leaves (`big_cast`, 0.08, scaled by the screen shake setting). Smoother follow split to Next. Test: `tests/test_camera.gd` (6).
 - Run 107: `ui` The board's reading (what the seal will do, its cost, notes) sat about 90 px under the board, below the right column (it ran full width). Now `Inscription.reading_place` puts it `READING_GAP` (30 px) under the board, as wide as the left column and the board, when the description fits in `READING_LINES` (3) there; longer ones go full width below the right column as before. Pictured the board at both sizes and two examples. Test: `tests/test_board_layout.gd` (+4, both sizes: a short reading sits under the board; the longest go full width; every example still ends on screen).
 - Run 106: `content` A shield skeleton (`shield` in `creatures/skeleton.gd` KINDS, `guard`), in wave runs from wave 4 (`Waves.lineup`, up to 14%): the plain body holding KayKit's large round shield (fetched from the same CC0 pack, `characters/skeleton/Skeleton_Shield_Large_A.gltf`, noted in `SOURCE.txt`) in front at chest height (first try on the hand bone lay flat at the hip). The rule is `creatures/shield.gd`: a spell landing in front, within `GUARD_ARC` (70 degrees) of its facing and more than `ON_TOP` (0.9 m) away, is blocked in `Elements.infuse` (no harm, no states; a clang, a spark and "blocked"); behind, beside or on top gets through; lightning is never blocked; a shove still moves it and drops its guard while it staggers. `loop/kind_shot.gd` pictures any kind up close. Test: `tests/test_shield.gd` (10).
 - Run 105: `health` Health run. `sigil/ink_reader.gd` 464 to 400: the board's mark-editing helpers (`nearest_mark`, `line_index`, `line_near`, `toggle_stamp`) moved to `sigil/ink_marks.gd` (`InkMarks`); 11 calls in the board and `tests/test_ink.gd` updated. `token` and `stamp` stay (mark makers `ink_for` uses too). Full tests and fuzz clean (1174, 34 suites). Every screen pictured (menu, settings, grimoire's reactions page, sandbox, a cast and its ring, waves with intro, board in pieces, ink and waves, cards, end of run, pause, key sheet, menu, ring and board at 960x540): nothing new wrong. README: the new file.
