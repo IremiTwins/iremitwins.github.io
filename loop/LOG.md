@@ -52,4 +52,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 40 | 2026-11-29 | health: Health run (`player/player.gd` 589 to 564: dodge to `player/mage_dodge.gd`; every screen pictured; README) | done | 772 pass full, fuzz clean | 816 | - | no (nothing player-visible) | - |
 | 41 | 2026-11-29 | ui: Volume row dims and says muted while the sound is off; fix: two tests flaky since run 38 | done | 775 pass | 816 | #55 | yes (deploy confirmed in run 42) | - |
 | 42 | 2026-11-29 | content: Aura stamp (Gio's buffs: boons by essence, no line out) | done | 807 pass full, fuzz clean (+aura 23) | 816 | #56 | yes (deploy confirmed in run 43) | - |
-| 43 | 2026-11-29 | ui: First-run intro in Waves (three lines, longer first pause, never again) | done | 810 pass | 816 | #57 | yes (deploy pending) | - |
+| 43 | 2026-11-29 | ui: First-run intro in Waves (three lines, longer first pause, never again) | done | 810 pass | 816 | #57 | yes (deploy confirmed in run 44) | - |
+| 44 | 2026-11-29 | looks: Ember, frost and burster skeletons look their own | done | 814 pass | 816 | #58 | yes (deploy pending) | - |
