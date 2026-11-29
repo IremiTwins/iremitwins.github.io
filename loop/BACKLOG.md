@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
 
 ## Next
@@ -73,6 +72,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 74: `health` The HUD records text that does not fit its box (`clipped`, cleared each frame; `_text` takes a width, as the board's does), used for the lesson panel's title, keys line and three-line instruction. `tests/test_hud.gd` walks all ten lessons through the panel in both scenes and fails on anything cut (checked: it fails with the panel at half width).
 - Run 73: `looks` Delay's fuse: a faint disc in the essence's colour shows the whole area that will burst for the full wait (`AREA_ALPHA`), and the closing ring's band is wider (`RING_WIDTH` 0.14, was 0.09) and stands taller (`RING_HEIGHT`), in `spells/fuse.gd`. Pictured with "Fuse" on a skeleton about 8 m off: before, a faint thin line; after, a clear tinted area with a ring. Test: `tests/test_delay.gd` (+1).
 - Run 72: `content` The furthest wave ever reached is kept between visits: `world/records.gd` (`Records`, its own `user://records.cfg`, off when tests turn saves off), set from `world/waves.gd`'s `start_wave`. The title's Waves card shows `BEST_FORMAT` ("best: wave N") in gold once a run has been played; the end-of-run screen adds "Best ever: wave N", and "A new best!" means the best ever. First slice of "something kept between runs". Test: `tests/test_records.gd` (7).
 - Run 71: `ui` Lessons: the panel's edge is quiet (`LESSON_EDGE`, was a bright green border) and its title a softer green (`LESSON_TITLE`); passing a lesson flares a gold edge out from the panel and lights the new title gold for `LESSON_PASS_TIME` (1 s), one rule `HUD.lesson_passed`. No new pointer: the board already outlines what the lesson wants. `loop/shot.gd`: LMB/RMB press where `mouse=` put the pointer, so a picture can click board pieces. Note: the picture machine keeps a sandbox save (`~/.local/share/First 3D Game/spellbook.save`); a picture that passes a lesson or changes a slot changes it, and deleting that file puts it back to the defaults. Test: `tests/test_hud.gd` (+1 per HUD).

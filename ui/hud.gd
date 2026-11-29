@@ -83,6 +83,7 @@ var _player: Node
 var _ring_bursts := RingBursts.new()
 var _shown_slot := -1                     ## the slot chosen last frame
 var _switch_age := SLOT_SWITCH_TIME       ## seconds since the chosen slot changed
+var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
 var _lesson_seen := -1        ## the lesson the panel showed last frame (-1 = none yet)
 var _lesson_flash := 0.0      ## seconds of a passed lesson's flare left
 var _font: Font
@@ -120,6 +121,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	clipped.clear()
 	if _player == null:
 		return
 	var book: Spellbook = _player.spellbook
@@ -415,9 +417,12 @@ func _draw_lesson() -> void:
 		draw_rect(box.grow(2.0 + 10.0 * t), Color(LESSON_PASS, 1.0 - t), false, 3.0 * (1.0 - t) + 1.0)
 	var at := box.position + Vector2(12.0, 22.0)
 	var title_colour := LESSON_TITLE.lerp(LESSON_PASS, 1.0 - t) if _lesson_flash > 0.0 else LESSON_TITLE
-	_text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, Tutorial.LESSONS.size(), lesson["title"]], 16, title_colour)
-	draw_multiline_string(_font, at + Vector2(0, 20.0), tutorial.instruction(), HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3, INK)
-	_text(box.position + Vector2(12.0, box.size.y - 9.0), LESSON_KEYS, LABEL_SIZE - 1, MUTED)
+	_text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, Tutorial.LESSONS.size(), lesson["title"]], 16, title_colour, width - 24.0)
+	var instruction := tutorial.instruction()
+	if _font.get_multiline_string_size(instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13).y > _font.get_multiline_string_size(instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3).y + 1.0:
+		clipped.append(instruction)   # more than its three lines
+	draw_multiline_string(_font, at + Vector2(0, 20.0), instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3, INK)
+	_text(box.position + Vector2(12.0, box.size.y - 9.0), LESSON_KEYS, LABEL_SIZE - 1, MUTED, width - 24.0)
 
 
 ## Whether the lesson shown moved on to a later one (a pass), from `seen` last frame to `now`.
@@ -471,6 +476,9 @@ func _box(box: Rect2, alpha := 1.0) -> void:
 
 
 ## Text with a soft dark outline so it stays readable over the 3D world.
-func _text(at: Vector2, text: String, font_size: int, color: Color) -> void:
+## Outlined text. With a width, text that would not fit is noted in `clipped`.
+func _text(at: Vector2, text: String, font_size: int, color: Color, max_width := -1.0) -> void:
+	if max_width > 0.0 and _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > max_width:
+		clipped.append(text)
 	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, OUTLINE_SIZE, Color(0, 0, 0, OUTLINE_ALPHA * color.a))
 	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

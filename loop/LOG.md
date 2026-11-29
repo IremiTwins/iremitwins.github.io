@@ -83,3 +83,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 71 | 2026-11-29 | ui: Calmer lesson panel; a gold flare when a lesson is passed | done | all quick pass (+hud 2) | 826 | #78 | yes (deploy confirmed in run 72) | - |
 | 72 | 2026-11-29 | content: The best wave is kept between visits (Waves card, end screen) | done | all quick pass (+records 7) | 826 | #79 | yes (deploy confirmed in run 73) | - |
 | 73 | 2026-11-29 | looks: Delay's fuse shows the whole area, and a wider, taller ring | done | all quick pass (+delay 1) | 826 | #80 | yes (deploy pending) | - |
+| 74 | 2026-11-29 | health: HUD records clipped text; every lesson checked against its panel | done | all quick pass (+hud 2) | 826 | - | no (nothing player-visible) | - |

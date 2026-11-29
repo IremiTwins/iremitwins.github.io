@@ -22,6 +22,20 @@ func _initialize() -> void:
 		var labels := scene.find_children("*", "Label", true, false).filter(func(l): return l.text.contains("WASD"))
 		check(path.get_file() + ": no lines of controls across the top of the screen", labels.is_empty())
 		check(path.get_file() + ": the key sheet is shut at the start", not hud.showing_keys)
+		# Run 74: every lesson's title, instruction (three lines at most) and keys fit the panel,
+		# before and after its seal is drawn (sandbox, where lessons run).
+		var tutorial = scene.find_children("*", "", true, false).filter(func(n): return n is Tutorial)
+		if not tutorial.is_empty():
+			var lesson_cut: Array = []
+			var book: Spellbook = tutorial[0].book
+			for i in Tutorial.LESSONS.size():
+				book.set_note("lesson", i)
+				book.set_note("lessons_hidden", false)
+				await process_frame
+				await process_frame
+				lesson_cut += hud.clipped
+			book.set_note("lesson", 0)
+			check(path.get_file() + ": every lesson fits its panel", lesson_cut.is_empty(), str(lesson_cut))
 		# Run 71: passing a lesson flares the panel gold (moving on to a later lesson); the first
 		# lesson shown, or the same one, does not.
 		check(path.get_file() + ": a lesson passed flares the panel, and only then", hud.lesson_passed(0, 1) and not hud.lesson_passed(-1, 0)
