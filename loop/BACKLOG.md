@@ -13,6 +13,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `ui` Wave HUD: health as a proper bar with notches per point and a flash when it drops, and the Bone King's bar styled like the title's panels (dark backing, gold edge, its name in the gold of the title).
+- `health` Health run (run 115): full tests, every screen pictured, README. Largest game files after run 110: `sigil/seal.gd` 452, `world/forest.gd` 432, `sigil/inscription.gd` 425, `creatures/skeleton.gd` 415, `sigil/spell_caster.gd` 415. `seal.gd`'s seam: the example seals (`EXAMPLES`) and the names and descriptions of seals (`short_name`, `describe`) apart from the recipe rules.
+- `ui` Board, first slice of tooltips: hovering a piece or stamp shows its full words in a small panel by the mouse (now only the short line under each), and the cost line says what one size bigger would cost.
+- `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
+- `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 
 ## Next
 
@@ -22,9 +27,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
-- `ui` Wave HUD, later slices: health as hearts or a proper bar; the boss bar styled like the title's panels.
+- `ui` Board, later slices: a clear "sealed" confirmation and drag feedback.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
-- `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
@@ -33,7 +37,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Feel and balance
 - `feel` Late waves have more plain skeletons since run 109 (awkward kinds capped at 85% of a wave; before, from about wave 8, there were none and the last kinds never came). Listed for Nika: easier or harder now?
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
-- `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
 - `feel` The board pauses the fight in wave mode. Try slow motion instead behind a constant; default stays pause until Nika says.
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
@@ -48,10 +51,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 110: `sigil/seal.gd` 452, `world/forest.gd` 432, `sigil/inscription.gd` 425, `creatures/skeleton.gd` 415, `sigil/spell_caster.gd` 415. `seal.gd`'s seam: the example seals (`EXAMPLES`) and the names and descriptions of seals (`short_name`, `describe`) apart from the recipe rules.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
-- `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
