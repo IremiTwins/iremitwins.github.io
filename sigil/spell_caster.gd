@@ -34,6 +34,7 @@ const SHARDS := preload("res://spells/shards.gd")
 @export var pull_force := 7.0        ## how hard a Pull drags them in
 @export var pull_delay := 0.35       ## seconds between the pull and the spell going off
 @export var return_short := 3.0      ## how far in front of the mage a returning bolt stops and bursts, in metres
+@export var trail_clear := 1.0       ## Trail: metres past its own burst's reach the bolt flies before it drops the first one
 @export var grow_start := 5.0        ## Grow: a bolt that flew less than this many metres lands at its usual size
 @export var grow_per_metre := 0.05   ## Grow: how much wider its burst is for each metre flown past that
 @export var grow_most := 2.0         ## Grow: the most a burst can grow (2 = twice as wide)
@@ -186,6 +187,16 @@ func grow_scale(flown: float) -> float:
 	return clampf(1.0 + (flown - grow_start) * grow_per_metre, 1.0, grow_most)
 
 
+## How far a trail's burst reaches (metres), from its size rune and element, so the first
+## drop can wait until it is clear of the mage. 0 if it has no burst.
+func trail_reach(behind) -> float:
+	var infuse = Runes.find(behind, "infuse")
+	if infuse == null or infuse["k"][1] == null or not Runes.R.has(infuse["k"][1]["r"]) or not Runes.R[infuse["k"][1]["r"]].has("reach"):
+		return 0.0
+	var element: String = infuse["k"][0]["r"] if infuse["k"][0] != null else "fire"
+	return Elements.reach_of(element, Runes.R[infuse["k"][1]["r"]]["reach"])
+
+
 ## Sends a bolt from one point to another. When it lands, runs `on_landing`.
 ## `grace` is how long it passes through things at the start (a chained bolt starts inside whatever was just hit).
 ## `behind`, if given, is run every few metres of the flight, as if the bolt had landed there.
@@ -202,6 +213,7 @@ func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null)
 	bolt.landed.connect(func(where: Vector3): _run(on_landing, _with(_with(env, "land", where), "flown", from.distance_to(where)), 0.0))
 	if behind != null:
 		bolt.trail_gap = 2.6
+		bolt.trail_start = trail_reach(behind) + trail_clear
 		bolt.passed.connect(func(where: Vector3): _run(behind, _with(env, "land", where), 0.0))
 	Elements.place(_world(), bolt, from)
 	Sound.at(_world(), "cast_bolt", from, -3.0 if grace > 0.0 else 0.0)

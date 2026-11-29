@@ -26,6 +26,9 @@ var grace := 0.0               ## for this long after it starts, whatever it is 
                                ## for good (so a bolt that starts inside a creature can leave it)
 
 var trail_gap := 0.0           ## if above 0, `passed` is sent every this many metres of flight
+var trail_start := 0.0         ## ...but not before it has flown this far (so the first drop is clear of the mage)
+var _flown := 0.0
+var _drops := 0
 
 var _since_trail := 0.0
 var _hit := false
@@ -89,10 +92,14 @@ func _physics_process(delta: float) -> void:
 		_land()
 	else:
 		global_position += to_target.normalized() * step
+		_flown += step
 		if trail_gap > 0.0:
 			_since_trail += step
-			if _since_trail >= trail_gap and to_target.length() > trail_gap * 0.6:   # not right on top of the landing
+			# The first drop once it is a gap out and clear of the mage, then one every gap.
+			var due := _flown >= maxf(trail_start, trail_gap) if _drops == 0 else _since_trail >= trail_gap
+			if due and to_target.length() > trail_gap * 0.6:   # not right on top of the landing
 				_since_trail = 0.0
+				_drops += 1
 				passed.emit(global_position)
 
 
