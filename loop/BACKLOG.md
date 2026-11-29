@@ -13,7 +13,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
+- `fix` Board: with the biggest example (E to "Everything"), the reading takes three lines and the example's note under the cost sits at the very bottom of the 1280x720 screen, half cut off (pictured in run 56; it was so before). The layout test checks widths, not the bottom edge: add a check that the reading's last line ends above the screen's bottom, then make room (shorter description for big seals, or the note beside the cost).
+- `ui` Casting ring: the small label beside a hit gem ("perfect, bigger", green) sits on the mage's hat with no outline or backing and says what the big pop above already says (pictured in run 55 with `loop/ring_shot.gd`). Give it the HUD's outline, or drop it on a hit and keep it only for misses ("early", "late").
+- `content` More behaviour marks: one spare button is left (three rows of four). Candidates: split-on-kill, a seal that leaves its burst as a lingering ring, a bolt that slows creatures it passes. Past twelve, the board needs another plan (a fourth row would push the reading down).
+- `looks` Grow's stamp picture (three rings, growing) reads like a chain link at the size it has inside the circle; picture it at both sizes and try rings spaced further apart, or rings with a line through them.
+- `ui` Wave HUD: slots 3 to 5 start as plain empty boxes (pictured in run 55); show they are empty and how to fill them (a faint dash, or "Q" on the chosen empty slot).
+- `ui` Board map ("from above"): a Grow seal's burst is drawn at its usual size; add a faint dashed ring at `grow_most` so the board shows it can get bigger.
 
 ## Next
 
@@ -32,11 +37,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
-- `ui` Board map ("from above"): a Grow seal's burst is drawn at its usual size; add a faint dashed ring at `grow_most` so the board shows it can get bigger.
-- `looks` Grow's stamp picture (three rings, growing) reads like a chain link at the size it has inside the circle; picture it at both sizes and try rings spaced further apart, or rings with a line through them.
-- `fix` Board: with the biggest example (E to "Everything"), the reading takes three lines and the example's note under the cost sits at the very bottom of the 1280x720 screen, half cut off (pictured in run 56; it was so before). The layout test checks widths, not the bottom edge: add a check that the reading's last line ends above the screen's bottom, then make room (shorter description for big seals, or the note beside the cost).
-- `ui` Casting ring: the small label beside a hit gem ("perfect, bigger", green) sits on the mage's hat with no outline or backing and says what the big pop above already says (pictured in run 55 with `loop/ring_shot.gd`). Give it the HUD's outline, or drop it on a hit and keep it only for misses ("early", "late").
-- `ui` Wave HUD: slots 3 to 5 start as plain empty boxes (pictured in run 55); show they are empty and how to fill them (a faint dash, or "Q" on the chosen empty slot).
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
@@ -61,7 +61,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
-- `content` More behaviour marks: one spare button is left (three rows of four). Candidates: split-on-kill, a seal that leaves its burst as a lingering ring, a bolt that slows creatures it passes. Past twelve, the board needs another plan (a fourth row would push the reading down).
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
 - `content` A second boss on wave 10.
@@ -82,6 +81,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 61: `looks` Shatter's shards read against the burst: `DARK_SHARE` (0.4) of them are dark (`DARK`, obsidian flakes), the rest keep the essence's full colour (no longer washed toward white), and they are a little bigger (`SHARD`), in `spells/shards.gd`. Pictured before and after with "Domino" on a skeleton: before, no shard could be told apart; after, dark flakes and yellow shards fly out clearly. No fire example added (not needed to judge it). Test: `tests/test_shatter.gd` (+1).
 - Run 60: `health` Health run. `world/forest.gd` 516 to 431: the mushroom and flower shapes and the helpers that merge simple shapes into one low-poly mesh moved to `world/forest_meshes.gd` (`ForestMeshes`, static); the forest picture's draw calls and primitives are unchanged (826, 366,618). Full tests and fuzz clean (921). Every screen pictured (menu, settings, waves, key sheet, cards, end of run, pause, board in sandbox and waves, ink board at 960x540, the forest): nothing new wrong. README: the new file, card hover, the picture scripts' new options.
 - Run 59: `ui` `loop/shot.gd` takes `mouse=<seconds>:<x>:<y>` (in the 1280x720 canvas at any window size). Title card and Settings hovers pictured: they work. The between-waves cards were the weak one: scroll cards are always gold-edged, so a hovered scroll card differed only by a lighter fill. Now the card under the mouse rises by `Title.HOVER_LIFT` (one home for that number), its edge and number light up, and resting edges are quieter (`EDGE_RESTING` 0.65 in `ui/overlay.gd`); also on the pause and end-of-run cards. Test: `tests/test_hud.gd` (+1).
 - Run 58: `looks` Casting ring, second slice: gems bigger (`GEM_SIZE` 9, was 7); the next open gem swells by `GEM_SWELL` (6, was 4) within `GEM_NEAR` (0.35 s) of its beat, gets a light outline and a glow (`GEM_HALO`), and its press window lights up; gems after it wait quieter (`GEM_LATER` 0.6). No key letter in the gem (too small to read; the keys line under the ring says it). `loop/ring_shot.gd` now also takes `<name>_<beat>_a.png` just before each beat. Test: `tests/test_hud.gd` (+2 per HUD).
