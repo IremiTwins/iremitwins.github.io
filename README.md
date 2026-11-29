@@ -137,7 +137,8 @@ Press a key as the bar crosses a beat and the spell changes on its way out:
 | G | No bolts: it goes off around you |
 
 The bar is a ring around the crosshair that draws itself like a seal, in the
-colour of what is being cast; the beats are gems set in it. You can walk
+colour of what is being cast; the beats are gems set in it. Two lines under it
+name the beat keys (`RING_KEYS` in `ui/hud.gd`). You can walk
 while casting, but not run.
 
 Changes made on a beat are free, every beat hit fills the surge, and hitting
