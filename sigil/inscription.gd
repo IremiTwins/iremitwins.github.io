@@ -32,7 +32,7 @@ const GAP := 20.0
 ## Right column: the map's height, and where the behaviours start below its top.
 const MAP_HEIGHT := 178.0
 const BEHAVIOURS_TOP := MAP_HEIGHT + 26.0
-const LOCKED := Color(0.85, 0.7, 0.45)   ## "scroll not found"
+const LOCKED := Color(0.85, 0.7, 0.45)   ## the note that dimmed pieces are scrolls to find
 ## The board's two smallest text sizes. The site's frame (960x540) shows the board at 0.75,
 ## so 13 comes out near 10 px there; nothing on the board is smaller than SMALL - 1.
 const SMALL := 13

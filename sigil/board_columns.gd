@@ -32,6 +32,12 @@ const BEHAVIOURS := [
 ## The left column's line under the essences, and the space between its blocks.
 const LEFT_HINT := "More marks make it bigger, up to four. Two different essences blend into a new element."
 const LEFT_GAP := 14.0
+## Said once per column in a wave run, instead of "scroll not found" under every locked row.
+const LOCKED_NOTE := "Dimmed: find them in waves."
+## The right column's header, beside which LOCKED_NOTE sits in a wave run.
+const BEHAVIOURS_HEADER := "Around it: how it behaves"
+## How far down a locked row's name drops, so it sits in the middle of its row (no second line).
+const LOCKED_DROP := 8.0
 
 ## How the lesson points at what to click (pieces mode, while a lesson is not yet passed):
 ## a pulsing outline in this colour, this thick, beating this fast (times a second).
@@ -106,11 +112,14 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 		var known = board._book.knows(essence)
 		if not known:
 			draw_locked(board, essence_box(board, at, Seal.ESSENCE_ORDER.find(essence)))
-		board._text(at + Vector2(46, y + 17), essence.capitalize(), 15, Color(Seal.COLORS[essence], 1.0 if known else 0.45), board.LEFT_WIDTH - 50.0)
-		board._text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"] if known else "scroll not found", board.SMALL, board.MUTED if known else board.LOCKED, board.LEFT_WIDTH - 50.0)
+		board._text(at + Vector2(46, y + 17 + (0.0 if known else LOCKED_DROP)), essence.capitalize(), 15, Color(Seal.COLORS[essence], 1.0 if known else 0.45), board.LEFT_WIDTH - 50.0)
+		if known:
+			board._text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"], board.SMALL, board.MUTED, board.LEFT_WIDTH - 50.0)
 		y += 43.0
 	y += 16.0
 	var width: float = board.LEFT_WIDTH - 8.0
+	if not Seal.ESSENCE_ORDER.all(func(e): return board._book.knows(e)):
+		y += _para_height(board, at + Vector2(0, y), LOCKED_NOTE, board.SMALL, board.LOCKED, width, 2) + 2.0
 	y += _para_height(board, at + Vector2(0, y), LEFT_HINT, board.SMALL, board.MUTED, width, 3) + LEFT_GAP
 	# What this seal is made of right now.
 	var recipe = board._reading["recipe"]
@@ -137,15 +146,20 @@ static func _para_height(board: Control, at: Vector2, text: String, size: int, c
 	return board._font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, size, lines).y
 
 
-## Greys out something the mage has no scroll for yet (wave runs only). The row's
-## second line then says "scroll not found" instead of what it does.
+## Greys out something the mage has no scroll for yet (wave runs only). The row then shows
+## only its dimmed name; LOCKED_NOTE says once per column why.
 static func draw_locked(board: Control, box: Rect2) -> void:
 	board.draw_rect(box, Color(0.04, 0.05, 0.08, 0.78))
 
 
 ## Right of the board, under the map: the marks that change how a seal behaves.
 static func draw_behaviours(board: Control, at: Vector2) -> void:
-	board._text(at + Vector2(0, 4), "Around it: how it behaves", 16, board.INK)
+	board._text(at + Vector2(0, 4), BEHAVIOURS_HEADER, 16, board.INK)
+	if not PIECES.all(func(piece): return board._book.knows(piece[0])):
+		var note_width: float = board._font.get_string_size(LOCKED_NOTE, HORIZONTAL_ALIGNMENT_LEFT, -1, board.SMALL).x
+		# The header's own width is the room the note has; past that it would run into it.
+		var room_left: float = board.RIGHT_WIDTH - board._font.get_string_size(BEHAVIOURS_HEADER + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		board._text(at + Vector2(board.RIGHT_WIDTH - note_width, 4), LOCKED_NOTE, board.SMALL, board.LOCKED, room_left)
 	var y := 14.0
 	var hover = BoardMouse.palette_at(board, board._mouse)
 	var wants := wanted(board)
@@ -180,8 +194,10 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 			draw_locked(board, piece_box(board, at, i))
 		# Room for the text: up to the slot buttons on the chain row, else up to the "x2" count.
 		var room = board.RIGHT_WIDTH - 46.0 - (Spellbook.SLOT_COUNT * 32.0 + 4.0 if PIECES[i][0] == "token" and board._mode == "pieces" and known else 40.0)
-		board._text(at + Vector2(46, y + 14), PIECES[i][1] if board._mode == "pieces" else BEHAVIOURS[i][1], 14, board.INK if known else Color(board.INK, 0.45), room)
-		board._text(at + Vector2(46, y + 29), (PIECES[i][2] if board._mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", board.SMALL, board.MUTED if known else board.LOCKED, room)
+		var headline: String = PIECES[i][1] if board._mode == "pieces" else BEHAVIOURS[i][1]
+		board._text(at + Vector2(46, y + 14 + (0.0 if known else LOCKED_DROP)), headline if known else headline.trim_suffix(":"), 14, board.INK if known else Color(board.INK, 0.45), room)
+		if known:
+			board._text(at + Vector2(46, y + 29), PIECES[i][2] if board._mode == "pieces" else BEHAVIOURS[i][2], board.SMALL, board.MUTED, room)
 		y += 36.0
 	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book)
 	for k in Seal.TRAITS.size():

@@ -40,6 +40,13 @@ func _initialize() -> void:
 			var where := "%s, %s" % [mode, board_mode]
 			check(where + ": the board opens and draws with nothing cut off", (await redraw()).is_empty(), str(board.clipped))
 			var total: float = board.LEFT_WIDTH + board.GAP + board._board_side() + board.GAP + board.RIGHT_WIDTH
+			if mode == "waves":
+				# Run 54: locked rows show only their dimmed name; the column says why once,
+				# beside its header, with room between them.
+				var f: Font = board._font
+				var beside: float = f.get_string_size(BoardColumns.BEHAVIOURS_HEADER + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + f.get_string_size(BoardColumns.LOCKED_NOTE, HORIZONTAL_ALIGNMENT_LEFT, -1, board.SMALL).x
+				check(where + ": the locked note fits beside the behaviours header", beside <= board.RIGHT_WIDTH, "%.0f > %.0f" % [beside, board.RIGHT_WIDTH])
+				check(where + ": some pieces are locked, so the note shows", not BoardColumns.PIECES.all(func(piece): return p.spellbook.knows(piece[0])))
 			check(where + ": the three columns fit across the screen", board._layout_origin().x + total <= board.size.x, "%.0f > %.0f" % [board._layout_origin().x + total, board.size.x])
 			# Each stamp's hover text.
 			var cut: Array = []
