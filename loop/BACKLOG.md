@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` The key sheet (K) and the title's footer do not mention S and G on the title screen; say so on the footer line if it fits (`tests/test_screens.gd`).
 - `ui` Grimoire, second slice: the reactions found so far (a spell on a patch: fire on a puddle makes steam, frost on rain a blizzard), as a second page or a row under the blends; needs reactions kept in `world/records.gd` as blends are.
 - `health` Health run (run 100): full tests, shrink the largest file, every screen pictured, README.
 
@@ -68,6 +67,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 99: `ui` The K key sheet's F1 line now says what the title has: "back to the menu (there: S settings, G grimoire)". The title's footer was left as it is: its two buttons already show S and G. Pictured at both sizes. Test: `tests/test_hud.gd` (+1).
 - Run 98: `looks` The Bone King's slam warning (was a faint red disc whose tint rose) is drawn by `creatures/slam_ring.gdshader` on a square exactly the slam's reach: a bright pulsing edge (inside is hit), cracks glowing out from the King, and a gold front spreading from it that reaches the edge as the slam lands (`progress` over the wind-up). What the slam does is unchanged. `loop/king_shot.gd` pictures the wind-up from where it happens in play (the first picture, 9 m off on a slope, saw it edge-on). Test: `tests/test_king.gd` (+4).
 - Run 97: `looks` The Bone King's rise and fall are events (`creatures/king_events.gd`, called from `world/waves.gd`): rising, a gold burst of rock and dust (earth's look) and a cracked mark, a 24 m column of gold light where it came up (`COLUMN_*`; first try, 14 m and faint, was lost at 19 m) and big gold words (the mage's `beat_pop`); falling, a bigger gold burst (boulder's look), the column, a camera kick and its own words. Pictures only: nothing is hurt. `loop/king_shot.gd` pictures both. Slam ring split to the next slice. Test: `tests/test_king.gd` (11).
 - Run 96: `ui` The casting ring sat over the mage's purple hat and its groove and gems got lost there. A soft dark band now lies under the ring (`RING_SHADE` 0.3, `RING_SHADE_WIDTH` 30 px, with a fainter edge), leaving the middle, where you aim, clear; the ring kept its place round the crosshair. The ring's recorded part grows to match. Pictured before and after at both sizes. Test: `tests/test_hud.gd` (+1 each scene).
