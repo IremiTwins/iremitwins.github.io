@@ -13,7 +13,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Life in the forest: fireflies or pollen in the air, light shafts, a few landmarks in the clearing (ruin, campfire, standing stones) so places are recognisable.
+- `health` Health run (run 40): full tests and fuzz; shrink the largest file (`sigil/inscription.gd` 597, `player/player.gd` 589); README; pictures of every screen; add what looks wrong to Next.
+- `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
+- `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
+- `ui` First minute in Waves: a three-line intro the first time, never again.
+- `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
+- `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ## Next
 
@@ -25,7 +30,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
-- `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 - `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
@@ -34,13 +38,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 
 - `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
-- `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
-- `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
 - `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
@@ -50,7 +52,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Seal slots on the HUD: bigger, with cost and a ready state; mouse wheel change shown clearly.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
-- `ui` First minute in Waves: a three-line intro the first time, never again.
 - `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
@@ -65,7 +66,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Content
 - `content` Fragments: say on the HUD which slot a fragment will go into (the chosen one) when the mage is near one, so taking it is a choice (switch slot first).
 - `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Nine stamps now (delay 14, shatter 19, pull 24, return 28); a tenth fits the two rows of five. Past ten, plan a third row or a scrolling row first.
-- `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `content` Dual cast (Kiger): hold two slots and release both.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
@@ -88,6 +88,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 39: `looks` Life in the forest. Pollen in the air, the camp with its fire and the ring of old stones were already there (before the loop), so this run added the missing piece: shafts of sunlight through the trees round the clearing (`world/light_shafts.gd`, `light_shafts.gdshader`), slanted along the sun, soft at both ends, shimmering; one draw call (816). First try drew grey slabs: `INSTANCE_ID` in the fragment shader does not compile in this renderer (the material fell back to the default); now passed through a varying, and `tests/test_atmosphere.gd` guards it. Added light also came out grey; drawn as see-through colour instead.
 - Run 38: `content` Seal fragments (Gio). In a wave run a fallen skeleton leaves one at `DROP_CHANCE` (15%): a crystal in the colour of an essence the mage knows, with a halo and a ring on the ground. Walking into it adds that mark to the chosen seal for the run through the board's own rule (`SealPieces.add`), so it grows or blends; a seal that cannot take it gives `MANA_INSTEAD` (15) mana. Fades after `LIFETIME` (14 s). `world/fragment.gd`, dropped by `Waves.drop_fragment`. First pictures showed them too small and pale at 4 m; now 0.4 m with halo and ring. Test `tests/test_fragment.gd`.
 - Run 37: `looks` A fallen skeleton's headgear (brute's helmet, hexer's and caller's hat, stalker's hood: the model parts named in `PROPS`, `creatures/skeleton.gd`) is handed to its bone burst, starts where it was worn, tumbles off with the bones, lands tilted on the ground and sinks with them (`creatures/bone_burst.gd`). Pictured with the new `loop/fall_shot.gd` (three kinds fall at once in a wave run). Test: `tests/test_hits.gd` 21 to 25.
 - Run 36: `ui` Board's left column spaced by what it holds: the line under the essences is reworded (`LEFT_HINT`, no lone last word) and each block below it starts after the one above (`LEFT_GAP`, `_para_height` in `sigil/board_columns.gd`), so there is no wide gap above "Blends found" and a blend's two-line note no longer crowds it. `fix` The pause screen's Settings card is built from `Settings.LABELS` (it had missed screen shake). Test: `tests/test_pause.gd` checks the card names every setting.
