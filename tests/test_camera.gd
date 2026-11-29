@@ -35,6 +35,20 @@ func _initialize() -> void:
 		p._process(1.0 / 60.0)
 	check("running widens the view a little", wide > p.BASE_FOV + p.RUN_FOV * 0.6 and wide <= p.BASE_FOV + p.RUN_FOV + 0.01, str(wide))
 	check("...and it settles back after", absf(p.camera.fov - p.BASE_FOV) < 0.3, str(p.camera.fov))
+	# Run 112: the camera's height eases after the mage's (a jump lifts it a little late), never
+	# more than FOLLOW_MOST behind, and settles back on them; sideways it is fixed.
+	var rest: float = p.camera_pivot.position.y
+	p.global_position.y += 1.0
+	p._process(1.0 / 60.0)
+	var lagging: float = p.camera_pivot.global_position.y - p.global_position.y
+	check("after the mage rises, the camera follows a moment late", lagging < rest - 0.05 and lagging >= rest - p.FOLLOW_MOST - 0.01, "%.2f (rest %.2f)" % [lagging, rest])
+	for i in 90:
+		p._process(1.0 / 60.0)
+	check("...and settles back on them", absf(p.camera_pivot.position.y - rest) < 0.02, str(p.camera_pivot.position.y))
+	check("...the camera's sideways place never moves", is_zero_approx(p.camera_pivot.position.x) and is_zero_approx(p.camera_pivot.position.z))
+	p.global_position.y -= 1.0
+	for i in 90:
+		p._process(1.0 / 60.0)
 	# A big seal leaving kicks the camera; a small one does not.
 	var book: Spellbook = p.spellbook
 	book.unlimited = true
