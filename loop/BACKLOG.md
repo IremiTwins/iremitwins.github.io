@@ -13,7 +13,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6; `player/player.gd` was split in run 10 (now about 600 lines), so the shake could move to its own small file with the camera.
+- `ui` End of run screen: wave reached, best, kills by element, blends used, one button to go again.
+- `looks` A fallen skeleton's bones are plain sticks and a ball; let the brute's helmet, the hexer's hat and the stalker's hood drop among them (the props are separate meshes in the KayKit models).
+- `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
+- `health` Health run (run 35): full tests and fuzz; shrink the largest file (`spells/explosion.gd` 524, `world/forest.gd` 513 are next after the board and the mage); README; pictures of every screen; add what looks wrong to Next.
+- `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
+- `looks` Life in the forest: fireflies or pollen in the air, light shafts, a few landmarks in the clearing (ruin, campfire, standing stones) so places are recognisable.
 
 ## Next
 
@@ -27,12 +32,10 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
-- `looks` Life in the forest: fireflies or pollen in the air, light shafts, a few landmarks in the clearing (ruin, campfire, standing stones) so places are recognisable.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 - `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
 - `looks` The casting ring and beats: clearer gems, a satisfying burst on a perfect, a visible "cast twice" moment.
-- `looks` A fallen skeleton's bones are plain sticks and a ball; let the brute's helmet, the hexer's hat and the stalker's hood drop among them (the props are separate meshes in the KayKit models).
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 
 - `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
@@ -44,7 +47,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
-- `ui` End of run screen: wave reached, best, kills by element, blends used, one button to go again.
 - `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
@@ -68,7 +70,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Nine stamps now (delay 14, shatter 19, pull 24, return 28); a tenth fits the two rows of five. Past ten, plan a third row or a scrolling row first.
 - `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `content` Dual cast (Kiger): hold two slots and release both.
-- `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
 - `content` A second boss on wave 10.
@@ -81,7 +82,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `health` `player/player.gd` is 599 lines, now the largest game file (`sigil/inscription.gd` 597 after run 30): next seam is the dodge and movement (`_physics_process` movement, `_dodge*`) into `player/mage_move.gd`.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
-- `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 - `health` Under load (tests running beside it) `loop/shot.sh` drops key presses at 2.5 s; 4.0 s was safe. Say so at the top of `loop/shot.gd`.
 - `ui` Board: in a wave run the six "scroll not found" rows dominate the right column. Consider one line ("Find scrolls in waves to unlock these") over a dimmed block instead.
@@ -92,6 +92,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 33: `feel` Screen shake. Every shake is a row in `player/camera_shake.gd` (`KICKS`: beat, hurt, surge, big_hit; bursts by `BURST_PER_METRE`, `BURST_MOST`, `BURST_FADE`; `SETTLE`), all scaled by a new Screen shake row in Settings (off to 100%, default 100% so the feel is unchanged; kept with the other settings). New: a spell's hit of `BIG_HIT` (3) or more gives a small kick (`landed_hit`, called by skeletons). The mage also had two lights per cast (an old `_glow_hand` and run 27's glow); the old one is gone and the glow's light took its strength (`LIGHT` 3.0, `LIGHT_RANGE` 4.5). `player/player.gd` 599 to 588. Settings panel a row taller. Test: `tests/test_settings.gd` 69 to 83.
 - Run 32: `ui` Lessons point at what to click. In pieces mode, while a lesson is not passed, every essence, behaviour and stamp the lesson's seal has that the board's seal lacks gets a pulsing green outline (`BoardColumns.wanted`, `point_at`; `POINT_COLOR`, `POINT_WIDTH`, `POINT_RATE`); the board redraws each frame while it pulses. Pictured for lessons 5 (Frost, Ring inside) and 10 (Fire, Delay). Test: the pieces lesson walk in `tests/test_player.gd` checks each lesson points at something and at nothing once done. Ink mode unchanged (its ghost seal already shows what to draw).
 - Run 31: `looks` Bolts in flight. The bolt already had a head, glow, tail, trail and light per essence, but all as added light, which washed to a white blob over the bright ground (pictured). Now drawn as colour: head the essence's colour lightened, glow and streak see-through colour, the trail fading in that colour (`DAYLIGHT_GLOW`, `TAIL_ALPHA`, `LIGHT_ENERGY` in `spells/bolt.gd`). Pictures: `loop/shot.sh` gains `slow=` (Engine.time_scale), and `loop/bolt_shot.gd` fires a fire, frost and lightning bolt in slow motion and captures each as it leaves the staff (shot.sh frames came too late); the head is half behind the mage's hat at that moment, so the mid-flight look is still unpictured. Test: `tests/test_bursts.gd` checks the bolt's materials.
 - Run 30: `health` Health run. `sigil/inscription.gd` 617 to 597 (under 600): ink stamping is `InkReader.toggle_stamp` (tested in `tests/test_ink.gd`), the three "scroll not found" refusals are one `_refuse_unknown` (names from `SealPieces.word_name`), and the header and the empty-board hint moved to `BoardColumns` (the hint is now centred under the circle). Full tests and fuzz clean (707). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, pause, board at 960x540): nothing new wrong. README updated.
