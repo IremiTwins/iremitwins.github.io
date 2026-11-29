@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 
 ## Next
@@ -59,6 +58,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
+- `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
+- `ui` `tests/test_screens.gd` leaves out the title and settings screens (`Title.draw` and `Settings.draw_panel` are static and record nothing). Record their parts too and add them to the test.
 - `health` Largest game files after run 80: `sigil/inscription.gd` 480, `player/player.gd` 479, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `ui/hud.gd` 445. Next seam: the board's key handling (`_input`, about 65 lines) as its own file.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -71,6 +72,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 82: `health` `fix` HUD and overlay screens checked for overlaps. The HUD (`parts`, `_part`, `text_rect` in `ui/hud.gd`; the lesson panel too) and the overlay (`parts`, `clipped` in `ui/overlay.gd`) record each part they draw; `tests/test_screens.gd` checks the sandbox HUD (lesson, spoken line, a cast), the wave HUD (intro, health, fragment note, Bone King), every scroll and boon card, the end of a run with every blend in its tally, and the pause screen, at 1280x720 and 960x540: all on screen, no two parts crossing. It found three, fixed: a spoken line covered the casting ring's key lines (`MESSAGE_AT` 0.75, was 0.72); the Mana and Surge labels' backings touched (Mana label 2 px up); long scroll titles (Bounce, Shatter, Scatter, Return) ran under the card's picture (`PICTURE_Y` 34, `TITLE_Y` 82, `KIND_Y` 104 in `ui/overlay.gd`; `CardArt.rect`). `loop/ring_shot.gd` takes a spoken line as a third argument. Pictured before and after at both sizes. Test: `tests/test_screens.gd` (50).
 - Run 81: `looks` Warmer sun and softer shadows: the sun's colour, energy, shadow blur and opacity are set from `world/atmosphere.gd` (`SUN_COLOR`, `SUN_ENERGY`, `SUN_SHADOW_BLUR` 1.6, `SUN_SHADOW_OPACITY` 0.92; `Atmosphere.light_sun`), not the scene file. Draw calls unchanged. Rim light split off to Next. Test: `tests/test_atmosphere.gd` (+1).
 - Run 80: `health` Health run. `ui/hud.gd` 484 to 445: the lesson panel (its constants, the pass flare and its rule `lesson_passed`) moved to `ui/hud_lesson.gd` (`HudLesson`, made by the HUD, drawn with the HUD's fonts and text helpers so clipped text is still recorded). Full tests and fuzz clean (967). Every screen pictured, a lesson pass included: nothing new wrong. README: the new file.
 - Run 79: `content` Blends cast in wave runs are kept between visits (`Records.blends`, `Records.cast_blends`, called from `Spellbook.discover` in a run; only real blends, each once), and the Waves card shows `BLENDS_FORMAT` ("blends: N of 15") under the best wave. Test: `tests/test_records.gd` (+3).
