@@ -71,4 +71,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 59 | 2026-11-29 | ui: Picture script moves the mouse; title hover pictured; cards between waves rise and light up under the mouse | done | all quick pass (+hud 1) | 826 | #70 | yes (deploy confirmed in run 60) | - |
 | 60 | 2026-11-29 | health: Health run (`world/forest.gd` 516 to 431: shapes to `world/forest_meshes.gd`; every screen pictured; README) | done | 921 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 61 | 2026-11-29 | looks: Shatter's shards: some dark, the rest full colour, a little bigger | done | all quick pass (+shatter 1) | 826 | #71 | yes (deploy confirmed in run 62) | - |
-| 62 | 2026-11-29 | fix: Board reading stays on screen with the biggest seal; map title on top; layout test checks the bottom | done | all quick pass (+board_layout 2) | 826 | #72 | yes (deploy pending) | - |
+| 62 | 2026-11-29 | fix: Board reading stays on screen with the biggest seal; map title on top; layout test checks the bottom | done | all quick pass (+board_layout 2) | 826 | #72 | yes (deploy confirmed in run 63) | - |
+| 63 | 2026-11-29 | ui: A hit gem has no small label beside it; misses still say why | done | all quick pass (+hud 2) | 826 | #73 | yes (deploy pending) | - |
