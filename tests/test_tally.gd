@@ -24,11 +24,25 @@ func _initialize() -> void:
 	waves.count_cast(Seal.to_tree(Seal.recipe({"fire": 1, "water": 1})))
 	check("casts are counted", waves.tally["cast"] == 3)
 	check("...and each blend once", waves.tally["blends"] == ["steam"], str(waves.tally["blends"]))
-	var sk := Node.new()
+	var sk := Node3D.new()   # stands in for a skeleton: a fall may drop a fragment where it was
+	root.add_child(sk)
 	waves.alive.append(sk)
 	waves._on_skeleton_fell(sk)
 	sk.free()
 	check("a fallen skeleton is counted", waves.tally["felled"] == 1)
+	# A fall may leave a fragment; force one so that path is always run here.
+	var sk2 := Node3D.new()
+	root.add_child(sk2)
+	waves.alive.append(sk2)
+	var world: Node = waves.get_parent()
+	var count_fragments := func() -> int: return world.get_children().filter(func(c): return c is Fragment).size()
+	var before_f: int = count_fragments.call()
+	for t in 40:   # at the drop chance, some of 40 falls leave one
+		waves.alive.append(sk2)
+		waves._on_skeleton_fell(sk2)
+	sk2.free()
+	waves.tally["felled"] = 1
+	check("falls in a run sometimes leave fragments, without error", count_fragments.call() > before_f)
 	var lines: Array = waves.tally_lines()
 	check("the tally says all three", lines.size() == 2 and lines[0].contains("1") and lines[0].contains("3") and lines[1].contains("steam"), str(lines))
 	Game.best_wave = 2

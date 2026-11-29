@@ -63,7 +63,7 @@ func _initialize() -> void:
 		if Settings.KEYS.has(id):
 			label_w += 12.0 + font.get_string_size(Settings.KEYS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE - 3).x
 		check("'%s' label ends before its control" % id, Settings.LABEL_X + label_w + 12.0 < Settings.CONTROL_X, "%.0f" % label_w)
-		var widest := font.get_string_size("3.00x" if id == "look" else "100%", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE).x
+		var widest := font.get_string_size("3.00x" if id == "look" else "muted" if id == "volume" else "100%", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE).x
 		check("'%s' value fits in the panel" % id, Settings.bar_rect(i).end.x + 22.0 + widest < panel.end.x)
 	var hint_w := font.get_string_size(Settings.HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.HINT_SIZE).x
 	check("the hint sits below the panel", Settings.hint_y() - Settings.HINT_SIZE > panel.end.y and Settings.hint_y() < view.size.y)
@@ -153,6 +153,10 @@ func _initialize() -> void:
 	var shaker := CameraShake.new()
 	shaker.kick("hurt")
 	shaker.burst(4.0, 1.0)
+	Settings.sound = false
+	check("while the sound is off the volume row is dimmed", Settings.dimmed("volume") and not Settings.dimmed("look"))
+	Settings.sound = true
+	check("...and not once it is back on", not Settings.dimmed("volume"))
 	check("with it off, nothing shakes", shaker.amount == 0.0)
 	check("...and the panel says Off", Settings.value_text(self, "shake") == "Off")
 	Settings.set_value("shake", 0.5)

@@ -21,6 +21,7 @@ func load_forest(mode: String) -> void:
 	scene = load("res://forest.tscn").instantiate()
 	root.add_child(scene)
 	p = scene.get_node("Player"); waves = scene.get_node("Waves"); overlay = scene.get_node("Overlay/Screen")
+	waves.drop_chance = 0.0   # seal fragments change the seals; they have their own test (test_fragment.gd)
 	await process_frame; await process_frame
 func KINDS_HEALTH(kind: String) -> int:
 	return Waves.Skeleton_KINDS()[kind]["health"]

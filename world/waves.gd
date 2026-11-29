@@ -36,6 +36,7 @@ var _met: Array = []           ## the kinds the mage has been told about
 ## What this run came to, for the end-of-run screen: skeletons felled, seals cast, and the
 ## blends cast at least once (in the order first cast).
 var tally := {"felled": 0, "cast": 0, "blends": []}
+var drop_chance := Fragment.DROP_CHANCE   ## the share of falls that leave a seal fragment (tests set 0)
 var _rng := RandomNumberGenerator.new()
 
 @onready var mage: Node3D = get_tree().get_first_node_in_group("player")
@@ -173,7 +174,7 @@ static func Skeleton_KINDS() -> Dictionary:
 func _on_skeleton_fell(skeleton: Node) -> void:
 	alive.erase(skeleton)
 	tally["felled"] += 1
-	if _rng.randf() < Fragment.DROP_CHANCE:
+	if _rng.randf() < drop_chance:
 		drop_fragment(skeleton.global_position)
 	if state != "fighting" or not alive.is_empty():
 		return

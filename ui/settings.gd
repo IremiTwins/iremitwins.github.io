@@ -48,6 +48,7 @@ const GOLD := Title.GOLD
 const EDGE := Title.EDGE
 const CARD := Title.CARD
 const TRACK := Color(0.22, 0.25, 0.34)
+const QUIET := 0.4   ## how bright the volume row is while the sound is off (it does nothing then)
 
 static var volume := VOLUME_DEFAULT
 static var look := LOOK_DEFAULT
@@ -146,6 +147,11 @@ static func step(tree: SceneTree, id: String, direction: int) -> bool:
 			toggle_fullscreen(tree)
 			return true
 	return false
+
+
+## Whether a row is shown dimmed because it does nothing just now (volume, while the sound is off).
+static func dimmed(id: String) -> bool:
+	return id == "volume" and not sound
 
 
 ## Whether a switch row is on.
@@ -261,6 +267,7 @@ static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected:
 			c.draw_rect(row, Color(1, 1, 1, 0.05))
 			c.draw_rect(Rect2(row.position, Vector2(3.0, row.size.y)), GOLD)
 		c.draw_string(font, Vector2(PANEL.position.x + LABEL_X, text_y), LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, GOLD if lit else INK)
+		var quiet := dimmed(id)
 		if KEYS.has(id):
 			var after := font.get_string_size(LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
 			c.draw_string(font, Vector2(PANEL.position.x + LABEL_X + after + 12.0, text_y), KEYS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 3, MUTED)
@@ -273,11 +280,12 @@ static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected:
 			c.draw_circle(knob, 10.0, INK if on else MUTED)
 		else:
 			var t := fraction(id)
-			c.draw_rect(bar, TRACK)
-			c.draw_rect(Rect2(bar.position, Vector2(bar.size.x * t, bar.size.y)), GOLD if lit else EDGE)
+			var fade := QUIET if quiet else 1.0
+			c.draw_rect(bar, Color(TRACK, fade))
+			c.draw_rect(Rect2(bar.position, Vector2(bar.size.x * t, bar.size.y)), Color(GOLD if lit else EDGE, fade))
 			var knob := Vector2(bar.position.x + bar.size.x * t, bar.get_center().y)
-			c.draw_circle(knob, 11.0 if lit else 9.0, INK)
-		c.draw_string(font, Vector2(bar.end.x + 22.0, text_y), value, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, INK if lit else MUTED)
+			c.draw_circle(knob, 11.0 if lit else 9.0, Color(INK, fade))
+		c.draw_string(font, Vector2(bar.end.x + 22.0, text_y), "muted" if quiet else value, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, MUTED if quiet else INK if lit else MUTED)
 	c.draw_string(font, Vector2(Title.LEFT + 2.0, hint_y()), HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, MUTED)
 
 
