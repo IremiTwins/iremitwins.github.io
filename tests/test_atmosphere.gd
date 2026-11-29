@@ -34,6 +34,18 @@ func _initialize() -> void:
 	var we := scene.get_node("WorldEnvironment") as WorldEnvironment
 	check("the forest scene uses the atmosphere script", we.get_script() == Atmosphere)
 	check("...and its environment is built at start", we.environment != null and we.environment.sky != null)
+	# Shafts of sunlight (run 39): one multimesh of crossed cards, slanted the way the sun shines.
+	var shafts: Array = scene.find_children("*", "LightShafts", true, false)
+	check("the forest has shafts of sunlight", shafts.size() == 1 and shafts[0].multimesh.instance_count == LightShafts.COUNT * 2)
+	if shafts.size() == 1:
+		var down: Vector3 = shafts[0].sun_direction.normalized()
+		var one := LightShafts.card_basis(down, 0)
+		var two := LightShafts.card_basis(down, 1)
+		check("...slanted along the sunlight", one.y.normalized().dot(-down) > 0.99 and two.y.normalized().dot(-down) > 0.99)
+		check("...as two cards at right angles", absf(one.x.dot(two.x)) < 0.01)
+	var shaft_code: String = load("res://world/light_shafts.gdshader").code
+	var fragment_part := shaft_code.substr(shaft_code.find("void fragment"))
+	check("...and their shader keeps INSTANCE_ID out of the fragment (it fails to compile there in the web renderer)", not fragment_part.contains("INSTANCE_ID"))
 	scene.queue_free()
 	await frames(5)
 	print("FAILURES: ", failures)

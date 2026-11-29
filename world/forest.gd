@@ -58,6 +58,9 @@ func _ready() -> void:
 	for petal in [Color(0.95, 0.9, 0.4), Color(0.9, 0.5, 0.75), Color(0.95, 0.95, 1.0)]:
 		_scatter("flower", FLOWERS / 3, _flower_mesh(petal), 0.7, 1.3, 3.0, 50.0)
 	_add_motes.call_deferred()
+	var shafts := LightShafts.new()   # sunlight through the trees (world/light_shafts.gd)
+	add_child(shafts)
+	shafts.build(self)
 	Sound.loop(self, "ambient_forest", -13.0)
 
 

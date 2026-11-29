@@ -306,6 +306,7 @@ seal, two essences blend instead.
 | `player/camera_shake.gd` | Every camera shake, one row each (`KICKS`: beat, hurt, surge, big hit; bursts by size and distance), all scaled by the Screen shake setting. |
 | `ui/tutorial.gd` | The ten lessons. |
 | `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
+| `world/light_shafts.gd`, `light_shafts.gdshader` | Shafts of sunlight through the trees round the clearing, slanted with the sun, shimmering; one draw call (`COUNT`, `STRENGTH`). |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
 | `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
 | `ui/overlay.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. The HUD is hidden while one is up. |
