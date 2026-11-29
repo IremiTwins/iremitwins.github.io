@@ -773,7 +773,7 @@ func _initialize() -> void:
 	var from: Vector3 = p.global_position
 	Input.action_press("move_forward"); await frames(20)
 	Input.action_press("run"); await frames(4); Input.action_release("run"); await frames(2)
-	var dodging: bool = p._dodge_left > 0.0 and anim.current_animation == "Dodge_Forward"
+	var dodging: bool = p.dodging.left > 0.0 and anim.current_animation == "Dodge_Forward"
 	var quick: float = Vector2(p.velocity.x, p.velocity.z).length()
 	check("a tap of Shift is a dodge: a quick hop the way the mage is going", dodging and quick > p.run_speed, "%s %.1f" % [anim.current_animation, quick])
 	check("...and nothing hurts the mage during it", p._grace > 0.0)
@@ -786,7 +786,7 @@ func _initialize() -> void:
 	var hop: Vector3 = p.global_position - from
 	check("...away from where the mage faces, still facing it", hop.length() > 1.0 and hop.normalized().dot(p.visual.global_basis.z) > 0.8 and absf(angle_difference(facing, p.visual.rotation.y)) < 0.3, "%.2f" % hop.length())
 	Input.action_press("run"); await frames(40)
-	check("holding Shift is still running, not a dodge", p._dodge_left <= 0.0)
+	check("holding Shift is still running, not a dodge", p.dodging.left <= 0.0)
 	Input.action_release("run"); await frames(60)
 	p.global_position = Vector3(100, 0, 100)
 	await frames(240)

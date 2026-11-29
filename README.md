@@ -302,6 +302,7 @@ seal, two essences blend instead.
 | `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
 | `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
+| `player/mage_dodge.gd` | The dodge: a tap of Shift, a quick hop (`TAP`, `SPEED`, `SECONDS`, `REST`). |
 | `player/hand_glow.gd` | The glow at the staff while casting, and the cast's one light: the colour of what is cast, growing as the cast fills, a flare as it goes (`SIZE`, `GROWTH`, `LIGHT`, `FLARE`, `LIFT`). |
 | `player/camera_shake.gd` | Every camera shake, one row each (`KICKS`: beat, hurt, surge, big hit; bursts by size and distance), all scaled by the Screen shake setting. |
 | `ui/tutorial.gd` | The ten lessons. |

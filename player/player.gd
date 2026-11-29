@@ -61,10 +61,7 @@ const HURT_GRACE := 0.7   ## seconds after being hit during which nothing else c
 @export var max_pitch_degrees := 25.0   ## how far the camera can look up
 
 const SEAL_FLASH := preload("res://spells/seal_flash.tscn")
-const DODGE_TAP := 0.2         ## Shift let go within this many seconds is a dodge, not a run
-const DODGE_SPEED := 9.0       ## metres per second at the start of a dodge
-const DODGE_SECONDS := 0.32    ## how long a dodge carries the mage (nothing can hurt the mage meanwhile)
-const DODGE_REST := 0.9        ## seconds before the next dodge
+## The dodge's numbers are at the top of player/mage_dodge.gd.
 
 # --- Node references --------------------------------------------------------
 @onready var visual: Node3D = $Visual
@@ -91,11 +88,7 @@ var _cooldown := 0.0
 var _aim_direction := Vector3.FORWARD
 var health := 10
 var dead := false
-var _shift_held := -1.0    ## seconds Shift has been down (-1 = it is up)
-var _dodge_left := 0.0     ## seconds of the dodge in progress left
-var _dodge_rest := 0.0     ## seconds until the mage may dodge again
-var _dodge_way := Vector3.ZERO
-var _dodge_way_is_back := false   ## the dodge in progress is a hop backwards (the mage keeps facing forwards)
+var dodging := MageDodge.new(self)   ## the dodge (player/mage_dodge.gd)
 var _air_time := 0.0
 var hurt_flash := 0.0      ## seconds of red at the edge of the screen left (the HUD draws it)
 var _grace := 0.0          ## seconds left during which the mage cannot be hit again
@@ -242,9 +235,9 @@ func _physics_process(delta: float) -> void:
 	var speed := run_speed if Input.is_action_pressed("run") and may_run else walk_speed
 	var accel := acceleration if is_on_floor() else air_acceleration
 	var wanted := direction * speed
-	_update_dodge(delta, direction)
-	if _dodge_left > 0.0:   # mid-dodge: carried along, slowing to a run by the end
-		wanted = _dodge_way * lerpf(run_speed, DODGE_SPEED, _dodge_left / DODGE_SECONDS)
+	dodging.update(delta, direction)
+	if dodging.left > 0.0:   # mid-dodge: carried along, slowing to a run by the end
+		wanted = dodging.way * dodging.speed(run_speed)
 		accel = 200.0
 	velocity.x = move_toward(velocity.x, wanted.x, accel * delta)
 	velocity.z = move_toward(velocity.z, wanted.z, accel * delta)
@@ -254,12 +247,12 @@ func _physics_process(delta: float) -> void:
 	_step_sounds(delta, falling_speed)
 
 	# Landing: a short crouch after a real fall (hardly any after a hop while running).
-	if is_on_floor() and _air_time > 0.3 and not _casting and _dodge_left <= 0.0:
+	if is_on_floor() and _air_time > 0.3 and not _casting and dodging.left <= 0.0:
 		_anim.play_once("Jump_Land", 0.3 if direction == Vector3.ZERO else 0.12, 1.7)
 	_air_time = 0.0 if is_on_floor() else _air_time + delta
 
 	# Turn the body: towards the target while casting, otherwise towards travel.
-	var face := _aim_direction if _casting else (-_dodge_way if _dodge_way_is_back else _dodge_way) if _dodge_left > 0.0 else direction
+	var face := _aim_direction if _casting else dodging.facing() if dodging.left > 0.0 else direction
 	if face.length() > 0.01:
 		var target_yaw := atan2(-face.x, -face.z)
 		var turn := turn_speed * (2.0 if _casting else 1.0)
@@ -554,36 +547,18 @@ func say(text: String, seconds := 4.0) -> void:
 
 # --- Dodge -------------------------------------------------------------------
 
-## The dodge: tap Shift (holding it is running). A quick hop the way the mage is moving,
-## or backwards when standing still. Nothing can hurt the mage until it ends.
-func _update_dodge(delta: float, direction: Vector3) -> void:
-	_dodge_left = maxf(_dodge_left - delta, 0.0)
-	_dodge_rest = maxf(_dodge_rest - delta, 0.0)
-	if Input.is_action_pressed("run"):
-		_shift_held = maxf(_shift_held, 0.0) + delta
-		return
-	var tapped := _shift_held >= 0.0 and _shift_held <= DODGE_TAP
-	_shift_held = -1.0
-	if tapped:
-		dodge(direction)
+## The dodge (player/mage_dodge.gd) asks whether the mage may dodge now...
+func may_dodge() -> bool:
+	return not _casting and not dead and is_on_floor()
+
+
+## ...and tells the mage when one starts: no harm until it ends, and the hop itself.
+func dodged(backwards: bool) -> void:
+	_grace = maxf(_grace, MageDodge.SECONDS)
+	_anim.play_once("Dodge_Backward" if backwards else "Dodge_Forward", MageDodge.SECONDS, 1.25)
+	Sound.at(get_parent(), "jump", global_position, -8.0, 1.4)
 
 
 ## Starts a dodge along `direction` (backwards if it is zero). False if the mage cannot dodge right now.
 func dodge(direction: Vector3) -> bool:
-	if _casting or dead or not is_on_floor() or _dodge_rest > 0.0:
-		return false
-	var backwards := direction.length() < 0.1
-	_dodge_way = visual.global_basis.z if backwards else direction.normalized()
-	_dodge_way.y = 0.0
-	_dodge_left = DODGE_SECONDS
-	_dodge_rest = DODGE_REST
-	_grace = maxf(_grace, DODGE_SECONDS)
-	if backwards:
-		_dodge_way = _dodge_way.normalized()
-		_anim.play_once("Dodge_Backward", DODGE_SECONDS, 1.25)
-		_dodge_way_is_back = true
-	else:
-		_anim.play_once("Dodge_Forward", DODGE_SECONDS, 1.25)
-		_dodge_way_is_back = false
-	Sound.at(get_parent(), "jump", global_position, -8.0, 1.4)
-	return true
+	return dodging.start(direction)

@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Health run (run 40): full tests and fuzz; shrink the largest file (`sigil/inscription.gd` 597, `player/player.gd` 589); README; pictures of every screen; add what looks wrong to Next.
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `ui` First minute in Waves: a three-line intro the first time, never again.
@@ -75,7 +74,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` `player/player.gd` is 599 lines, now the largest game file (`sigil/inscription.gd` 597 after run 30): next seam is the dodge and movement (`_physics_process` movement, `_dodge*`) into `player/mage_move.gd`.
+- `health` `sigil/inscription.gd` (597) is the largest game file again; `player/player.gd` 564 after run 40. Next seam in the board: the pieces-mode mouse (`_pieces_mouse`, `_turn_grabbed`).
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -88,6 +87,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 40: `health` Health run. `player/player.gd` 589 to 564: the dodge (tap Shift, its timers, its numbers `TAP`, `SPEED`, `SECONDS`, `REST`) moved to `player/mage_dodge.gd`; the mage keeps only `may_dodge` and `dodged` (grace, animation, sound). Full tests and fuzz clean (772). Every screen pictured: nothing new wrong. README updated.
 - Run 39: `looks` Life in the forest. Pollen in the air, the camp with its fire and the ring of old stones were already there (before the loop), so this run added the missing piece: shafts of sunlight through the trees round the clearing (`world/light_shafts.gd`, `light_shafts.gdshader`), slanted along the sun, soft at both ends, shimmering; one draw call (816). First try drew grey slabs: `INSTANCE_ID` in the fragment shader does not compile in this renderer (the material fell back to the default); now passed through a varying, and `tests/test_atmosphere.gd` guards it. Added light also came out grey; drawn as see-through colour instead.
 - Run 38: `content` Seal fragments (Gio). In a wave run a fallen skeleton leaves one at `DROP_CHANCE` (15%): a crystal in the colour of an essence the mage knows, with a halo and a ring on the ground. Walking into it adds that mark to the chosen seal for the run through the board's own rule (`SealPieces.add`), so it grows or blends; a seal that cannot take it gives `MANA_INSTEAD` (15) mana. Fades after `LIFETIME` (14 s). `world/fragment.gd`, dropped by `Waves.drop_fragment`. First pictures showed them too small and pale at 4 m; now 0.4 m with halo and ring. Test `tests/test_fragment.gd`.
 - Run 37: `looks` A fallen skeleton's headgear (brute's helmet, hexer's and caller's hat, stalker's hood: the model parts named in `PROPS`, `creatures/skeleton.gd`) is handed to its bone burst, starts where it was worn, tumbles off with the bones, lands tilted on the ground and sinks with them (`creatures/bone_burst.gd`). Pictured with the new `loop/fall_shot.gd` (three kinds fall at once in a wave run). Test: `tests/test_hits.gd` 21 to 25.
