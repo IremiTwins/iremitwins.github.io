@@ -89,6 +89,7 @@ var _aim_direction := Vector3.FORWARD
 var health := 10
 var dead := false
 var dodging := MageDodge.new(self)   ## the dodge (player/mage_dodge.gd)
+var aura := MageAura.new()           ## boons the mage is wrapped in (player/mage_aura.gd)
 var _air_time := 0.0
 var hurt_flash := 0.0      ## seconds of red at the edge of the screen left (the HUD draws it)
 var _grace := 0.0          ## seconds left during which the mage cannot be hit again
@@ -117,6 +118,7 @@ func _ready() -> void:
 	spell_caster.caster = self
 	spell_caster.hand = staff_hand
 	staff_hand.add_child(HandGlow.new(self))
+	add_child(aura)
 	var board := get_tree().get_first_node_in_group("inscription")
 	if board != null:
 		board.sealed.connect(_on_inscription_sealed)
@@ -232,7 +234,7 @@ func _physics_process(delta: float) -> void:
 	# Speed up / slow down smoothly towards the wanted velocity.
 	# While casting the mage can walk but not run (unless a boon says otherwise).
 	var may_run: bool = not _casting or spellbook.run_while_casting
-	var speed := run_speed if Input.is_action_pressed("run") and may_run else walk_speed
+	var speed: float = (run_speed if Input.is_action_pressed("run") and may_run else walk_speed) * aura.speed()
 	var accel := acceleration if is_on_floor() else air_acceleration
 	var wanted := direction * speed
 	dodging.update(delta, direction)
@@ -480,6 +482,7 @@ func _show_seal() -> void:
 func hurt(amount: int, _from: Node = null) -> void:
 	if not spellbook.in_run() or dead or _grace > 0.0 or amount <= 0:
 		return
+	amount = aura.guarded(amount)
 	health = maxi(health - amount, 0)
 	_grace = HURT_GRACE
 	if not _casting and health > 0:
@@ -546,6 +549,13 @@ func say(text: String, seconds := 4.0) -> void:
 
 
 # --- Dodge -------------------------------------------------------------------
+
+## A seal with the Aura stamp wraps the mage in `element` for a while (player/mage_aura.gd).
+func wrap_in(element: String, marks: int) -> void:
+	aura.add(element, marks)
+	var parts := Elements.parts_of(element)
+	say("Aura: %s." % (" and ".join(parts) if not parts.is_empty() else element))
+
 
 ## The dodge (player/mage_dodge.gd) asks whether the mage may dodge now...
 func may_dodge() -> bool:

@@ -56,6 +56,7 @@ const WORDS := {
 	"trail": {"title": "Scroll of the Trail", "text": "A bolt leaves its burst all along its path."},
 	"orbit": {"title": "Scroll of the Orbit", "text": "A spell goes off eight times, all the way round you."},
 	"curse": {"title": "Scroll of the Curse", "text": "A spell sticks to a creature and goes off when it falls."},
+	"aura": {"title": "Scroll of the Aura", "text": "A seal with no line out wraps you in its essence for a while."},
 	"return": {"title": "Scroll of the Return", "text": "A bolt comes back toward you and bursts again on the way."},
 	"pull": {"title": "Scroll of the Pull", "text": "A spell drags the creatures around it in before it goes off."},
 	"shatter": {"title": "Scroll of the Shatter", "text": "Whatever a spell kills bursts again, smaller, where it fell."},

@@ -145,9 +145,9 @@ beat takes one press, and a press off the beat wastes the next beat. Ignoring
 the beats costs nothing: the seal is cast as written. The timing numbers are at the top of `player/player.gd`;
 the limits of a change (most marks, most bolts) at the top of `player/cast_change.gd`.
 
-## Nine stamped marks
+## Ten stamped marks
 
-Besides the six behaviours there are nine marks you stamp on (a row of
+Besides the six behaviours there are ten marks you stamp on (a row of
 buttons on the board; in a wave run each needs its scroll):
 
 | Stamp | Does |
@@ -157,6 +157,7 @@ buttons on the board; in a wave run each needs its scroll):
 | Trail | The bolt leaves its burst every few steps of its path |
 | Orbit | The spell goes off eight times, turning a full circle round you. With no line out, the bursts circle you and spare you |
 | Curse | It sticks to the nearest creature and goes off when that creature falls |
+| Aura | With no line out it wraps the mage in its essence for a while (6 s plus 2 per mark) instead of bursting: wind speeds you, earth halves hits, water heals, fire, frost and lightning burst round you (sparing you); a blend gives both boons. `player/mage_aura.gd` (Gio's idea) |
 | Return | After it lands, the bolt flies back and bursts again, one size smaller, `return_short` (3 m) in front of the mage. Needs a line out |
 | Pull | Just before it goes off, creatures within `pull_reach` (2.5 times its reach) are dragged in to the middle (`pull_force`), a ring closing in; it goes off `pull_delay` (0.35 s) later. All three in `sigil/spell_caster.gd` |
 | Shatter | Whatever it kills (within `shatter_window`, 1 s) bursts again where it fell, one size smaller; that burst shatters again while it can still get smaller, so a three-mark seal goes three deep |
@@ -303,6 +304,7 @@ seal, two essences blend instead.
 | `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
 | `player/mage_dodge.gd` | The dodge: a tap of Shift, a quick hop (`TAP`, `SPEED`, `SECONDS`, `REST`). |
+| `player/mage_aura.gd` | Boons from the Aura stamp: one per essence, a ring round the mage's feet while it lasts (`BASE_TIME`, `PULSE`, `SPEED_UP`, `GUARD`, `HEAL`). |
 | `player/hand_glow.gd` | The glow at the staff while casting, and the cast's one light: the colour of what is cast, growing as the cast fills, a flare as it goes (`SIZE`, `GROWTH`, `LIGHT`, `FLARE`, `LIFT`). |
 | `player/camera_shake.gd` | Every camera shake, one row each (`KICKS`: beat, hurt, surge, big hit; bursts by size and distance), all scaled by the Screen shake setting. |
 | `ui/tutorial.gd` | The ten lessons. |
@@ -351,6 +353,7 @@ godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540, hidden under the cards and end screens
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_hand_glow.gd   # the casting glow: hidden, then in the cast's colour, growing, gone after
+godot --headless --path . -s tests/test_aura.gd        # the Aura stamp: boons by essence, a blend gives both, it wears off
 godot --headless --path . -s tests/test_fragment.gd    # seal fragments: dropped, a mark added (or a blend), mana when full, fade
 godot --headless --path . -s tests/test_tally.gd       # the end of a run: felled, cast and blends counted, a new best, Enter goes again
 godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc

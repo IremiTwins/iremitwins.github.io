@@ -142,6 +142,12 @@ func _run(node, env: Dictionary, delay: float) -> void:
 				var floor_point = Elements.ground_below(caster, area["pos"])
 				Elements.place(_world(), ring, floor_point if floor_point != null else area["pos"])
 			_run(kids[0], env, pull_delay if area != null else 0.0)
+		"aura":
+			var element = _value(kids[0], env)
+			if element == null or not caster.has_method("wrap_in"):
+				_fizzle(env)
+			else:
+				caster.wrap_in(element, node.get("n", 1))
 		"wait":
 			# Held back a beat where it will go off, with a fuse showing where and when.
 			var held := env if env.has("held") else _with(env, "held", caster.global_position)

@@ -16,7 +16,7 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and nine stamped marks (TRAITS below):
+##   and ten stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
@@ -26,6 +26,7 @@ extends RefCounted
 ##     shatter   whatever it KILLS bursts again, smaller, where it fell
 ##     pull      it DRAGS the creatures around it in to the middle just before it goes off
 ##     return    the bolt COMES BACK toward the mage and bursts again, smaller, in front of them
+##     aura      with no line out it WRAPS the mage in its essence for a while (a boon)
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -60,6 +61,7 @@ const TRAITS := {
 	"trail": {"title": "Trail", "text": "The bolt leaves its burst all along its path, not only at the end. Needs a line out."},
 	"orbit": {"title": "Orbit", "text": "The spell goes off eight times, turning a full circle around you."},
 	"curse": {"title": "Curse", "text": "It sticks to the nearest creature and goes off when that creature falls."},
+	"aura": {"title": "Aura", "text": "With no line out, it wraps you in its essence for a while: a boon, not a burst."},
 	"return": {"title": "Return", "text": "After it lands, the bolt flies back and bursts again, smaller, in front of you. Needs a line out."},
 	"pull": {"title": "Pull", "text": "Just before it goes off, creatures around it are dragged in to the middle. One burst, a whole crowd."},
 	"shatter": {"title": "Shatter", "text": "Whatever it kills bursts again where it fell, one size smaller, and that can kill again."},
@@ -158,6 +160,11 @@ static func to_tree(recipe, slots: Array = [], anchor = null, chain: Array = [])
 		target = Runes.make("seek", [target])
 
 	var spell
+	if recipe["aura"] and arrows.is_empty() and not recipe["ward"] and not chained and essence_count(recipe) > 0:
+		# No line out: a boon on the mage instead of a burst (player/mage_aura.gd).
+		spell = Runes.make("aura", [Runes.make(element_of(recipe))])
+		spell["n"] = essence_count(recipe)
+		return spell
 	if recipe["ward"]:
 		var where = target if not arrows.is_empty() else (Runes.make("seek", [at]) if recipe["eye"] else at)
 		spell = Runes.make("ward", [Runes.make(WARD_AREA, [where]),
@@ -283,6 +290,7 @@ const EXAMPLES := [
 	{"name": "Thunder garden", "note": "A seeking ward that sets off rows of lightning, over and over.", "seal": {"lightning": 4, "ward": true, "eye": true, "rows": [90.0], "dots": 4, "arrows": [0.0]}},
 	{"name": "Fuse", "note": "Delay with a line out: the bolt lands, a ring closes in, then it bursts. Lure them onto it.", "seal": {"fire": 2, "arrows": [0.0], "delay": true}},
 	{"name": "Ripple mine", "note": "Delay with no line out and dots: step away before it goes, then it pulses where you stood.", "seal": {"water": 1, "lightning": 1, "delay": true, "dots": 2}},
+	{"name": "Second wind", "note": "Aura with no line out: wind and earth wrap you, fast and hard to hurt, for a while.", "seal": {"wind": 1, "earth": 1, "aura": true}},
 	{"name": "Boomerang", "note": "Return: out and back. It bursts where it lands, then again in front of you on the way home.", "seal": {"frost": 2, "arrows": [0.0], "return": true}},
 	{"name": "Whirlpool", "note": "Pull: the crowd is dragged in, then a wide burst of water catches them all.", "seal": {"water": 2, "arrows": [0.0], "pull": true}},
 	{"name": "Domino", "note": "Shatter on a huge bolt: each kill bursts again, smaller, and those kills burst too.", "seal": {"lightning": 3, "arrows": [0.0], "shatter": true}},
@@ -382,12 +390,23 @@ static func describe(recipe) -> String:
 		text += " Delayed: each burst waits a beat first."
 	if recipe["orbit"]:
 		text += " All of this happens %d times over, turning a full circle around you." % Runes.ORBIT_STEPS
+	if recipe["aura"] and arrows.is_empty() and not recipe["ward"] and essence_count(recipe) > 0:
+		return "It wraps you in %s for %d seconds instead of bursting: %s." % [element_word(recipe), int(MageAura.BASE_TIME + MageAura.TIME_PER_MARK * essence_count(recipe)), _aura_words(recipe)]
 	if recipe["return"] and flies:
 		text += " Then it flies back toward you and bursts again, smaller."
+	if recipe["aura"] and not arrows.is_empty():
+		text += " (Aura works only with no line out.)"
 	var idle: Array = ["fork", "bounce", "trail", "return"].filter(func(stamp): return recipe[stamp] and not flies)
 	if not idle.is_empty():
 		text += " (%s needs a line out, with no ring, to do anything.)" % _capital(_list(idle))
 	return text
+
+
+## What an aura of this seal's essences does, in a few words.
+static func _aura_words(recipe: Dictionary) -> String:
+	var words := {"fire": "fire bursts around you", "frost": "frost bursts around you", "lightning": "lightning bursts around you",
+		"water": "it heals you", "wind": "you move faster", "earth": "hits on you are halved"}
+	return " and ".join(essences_of(recipe).map(func(e): return words[e]))
 
 
 ## A short name for a spell slot, e.g. "Fire bolt", "3 water and lightning bolts", "Frost ward".

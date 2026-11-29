@@ -79,6 +79,8 @@ const R := {
 	"shatter": {"out": "Effect", "ins": ["Effect", "Effect"], "c": 2, "l": "Shatter", "bind": {1: "land"}, "slots": ["doing", "where each one it fells falls"]},
 	# Draw the creatures around where the input will happen in toward it, then do it.
 	"pull": {"out": "Effect", "ins": ["Effect"], "c": 2, "l": "Pull", "slots": ["then"]},
+	# The mage is wrapped in an element for a while (player/mage_aura.gd). The node carries "n": the marks.
+	"aura": {"out": "Effect", "ins": ["Elem"], "c": 10, "l": "Aura", "slots": ["of"]},
 	# Hold the input back a beat (spell_caster's wait_delay), then do it.
 	"wait": {"out": "Effect", "ins": ["Effect"], "c": 1, "l": "Wait", "slots": ["then"]},
 	"both": {"out": "Effect", "ins": ["Effect", "Effect"], "c": 0, "l": "Both", "slots": ["", "and"]},
