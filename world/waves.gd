@@ -99,6 +99,7 @@ func start_wave() -> void:
 	if wave % BOSS_EVERY == 0:   # the Bone King, with half the usual crowd
 		kinds = kinds.slice(0, kinds.size() / 2)
 		boss = _spawn("king")
+		KingEvents.rise(get_parent(), boss.global_position, mage)   # an event, not just one more skeleton (creatures/king_events.gd)
 	for kind in kinds:
 		_spawn(kind)
 
@@ -188,6 +189,8 @@ static func Skeleton_KINDS() -> Dictionary:
 func _on_skeleton_fell(skeleton: Node) -> void:
 	alive.erase(skeleton)
 	tally["felled"] += 1
+	if skeleton == boss:
+		KingEvents.fall(get_parent(), skeleton.global_position, mage)
 	if _rng.randf() < drop_chance:
 		drop_fragment(skeleton.global_position)
 	if state != "fighting" or not alive.is_empty():
