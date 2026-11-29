@@ -511,6 +511,8 @@ func _initialize() -> void:
 		p.open_inscription(); await process_frame
 		board._input(_key(KEY_X))
 		var want: Dictionary = tutorial.example(p.spellbook.active)
+		var pointed: Array = BoardColumns.wanted(board)
+		check("pieces: lesson %d points at what to click" % (i + 1), not pointed.is_empty() and pointed.all(func(piece): return piece["kind"] in ["essence", "arrow", "row", "dot", "ward", "eye", "token", "stamp"]), str(pointed))
 		for essence in Elements.ESSENCES:
 			for n in want[essence]: board._add_piece("essence", essence)
 		for n in want["arrows"].size(): board._add_piece("arrow")
@@ -521,6 +523,7 @@ func _initialize() -> void:
 		for slot in want["tokens"]: board._add_piece("token", slot)
 		for stamp in Seal.TRAITS:
 			if want[stamp]: board._add_piece("stamp", stamp)
+		check("pieces: lesson %d points at nothing once its seal is in place" % (i + 1), BoardColumns.wanted(board).is_empty(), str(BoardColumns.wanted(board)))
 		board._input(_key(KEY_ENTER)); await process_frame
 		check("pieces: lesson %d can be passed by clicking" % (i + 1), tutorial.index() == i + 1, tutorial.instruction() if not tutorial.finished() else "")
 	book.notes["lessons_hidden"] = true

@@ -186,7 +186,7 @@ A new mage gets ten lessons (top right of the screen), one idea each: a
 burst, a bolt, size, blending, a ward, a row, pulses, seeking, chaining, and
 a stamp (Delay; any stamp passes it). A mage who had finished the nine gets the tenth.
 During a lesson the board shows the lesson's seal faintly to copy whenever its
-circle is empty (X empties it). A slot's own seal is always kept. A lesson is passed when a seal showing its idea is sealed.
+circle is empty (X empties it). With pieces, what the lesson still wants (an essence, a behaviour, a stamp) has a pulsing green outline (`wanted`, `point_at` in `sigil/board_columns.gd`). A slot's own seal is always kept. A lesson is passed when a seal showing its idea is sealed.
 
 ## How a seal works
 

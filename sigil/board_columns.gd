@@ -29,6 +29,49 @@ const BEHAVIOURS := [
 ]
 
 
+## How the lesson points at what to click (pieces mode, while a lesson is not yet passed):
+## a pulsing outline in this colour, this thick, beating this fast (times a second).
+const POINT_COLOR := Color(0.5, 0.95, 0.55)
+const POINT_WIDTH := 2.5
+const POINT_RATE := 1.6
+
+
+## The pieces the running lesson still wants that the seal does not have yet, as
+## [{"kind", "value"}] in the board's own terms (essence/value, arrow, row, dot, ward, eye,
+## token, stamp/value). Empty in ink mode, with no lesson, or once it is passed.
+static func wanted(board: Control) -> Array:
+	if board._mode != "pieces" or board._lesson < 0 or board._lesson_passed() or board._tutorial == null:
+		return []
+	var want: Dictionary = board._tutorial.example(board._slot)
+	var have: Dictionary = board._recipe
+	var out: Array = []
+	for essence in Seal.ESSENCE_ORDER:
+		if want[essence] > have.get(essence, 0):
+			out.append({"kind": "essence", "value": essence})
+	for pair in [["arrow", "arrows"], ["row", "rows"]]:
+		if want[pair[1]].size() > have[pair[1]].size():
+			out.append({"kind": pair[0], "value": null})
+	if want["dots"] > have["dots"]:
+		out.append({"kind": "dot", "value": null})
+	for kind in ["ward", "eye"]:
+		if want[kind] and not have[kind]:
+			out.append({"kind": kind, "value": null})
+	if want["tokens"].size() > have["tokens"].size():
+		out.append({"kind": "token", "value": null})
+	for stamp in Seal.TRAITS:
+		if want[stamp] and not have[stamp]:
+			out.append({"kind": "stamp", "value": stamp})
+	return out
+
+
+## A pulsing outline round `box` if `piece` is one the lesson wants.
+static func point_at(board: Control, box: Rect2, piece: Dictionary, wants: Array) -> void:
+	if not wants.has(piece):
+		return
+	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU * POINT_RATE)
+	board.draw_rect(box.grow(2.0 + beat * 2.0), Color(POINT_COLOR, 0.45 + 0.55 * beat), false, POINT_WIDTH)
+
+
 static func essence_box(board: Control, layout: Vector2, i: int) -> Rect2:
 	return Rect2(layout + Vector2(-4.0, 31.0 + i * 43.0), Vector2(board.LEFT_WIDTH - 4.0, 41.0))
 
@@ -46,7 +89,9 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 	board._text(at + Vector2(0, 16), "Inside: what it is made of", 16, board.INK)
 	var y := 30.0
 	var hover = board._palette_at(board._mouse)
+	var wants := wanted(board)
 	for essence in Seal.ESSENCE_ORDER:
+		point_at(board, essence_box(board, at, Seal.ESSENCE_ORDER.find(essence)), {"kind": "essence", "value": essence}, wants)
 		if board._mode == "pieces":
 			var box := essence_box(board, at, Seal.ESSENCE_ORDER.find(essence))
 			board.draw_rect(box, Color(1, 1, 1, 0.1 if hover.get("value") == essence else 0.04))
@@ -92,11 +137,13 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 	board._text(at + Vector2(0, 4), "Around it: how it behaves", 16, board.INK)
 	var y := 14.0
 	var hover = board._palette_at(board._mouse)
+	var wants := wanted(board)
 	for i in BEHAVIOURS.size():
 		var example: Dictionary = board._examples[i]
 		var known = board._book.knows(PIECES[i][0])
 		if board._mode == "pieces" and known:
 			var kind: String = PIECES[i][0]
+			point_at(board, piece_box(board, at, i), {"kind": kind, "value": null}, wants)
 			var have := 0
 			match kind:
 				"arrow": have = board._recipe["arrows"].size()
@@ -126,6 +173,8 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 		board._text(at + Vector2(46, y + 29), (PIECES[i][2] if board._mode == "pieces" else BEHAVIOURS[i][2]) if known else "scroll not found", board.SMALL, board.MUTED if known else board.LOCKED, room)
 		y += 36.0
 	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book)
+	for k in Seal.TRAITS.size():
+		point_at(board, StampRow.box(at, k, board.RIGHT_WIDTH), {"kind": "stamp", "value": Seal.TRAITS.keys()[k]}, wants)
 
 
 ## Under everything: what the seal will do, in words, its cost, and what is still missing.

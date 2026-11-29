@@ -479,6 +479,8 @@ func _process(delta: float) -> void:
 	if visible and _settle_time > 0.0:
 		_settle_time -= delta
 		queue_redraw()
+	elif visible and _mode == "pieces" and _lesson >= 0 and not _lesson_passed():
+		queue_redraw()   # the pieces the lesson wants pulse
 
 
 func _remember() -> void:
