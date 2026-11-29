@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 
 ## Next
@@ -28,6 +27,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
+- `ui` Grimoire, second slice: the reactions found so far (a spell on a patch: fire on a puddle makes steam, frost on rain a blizzard), as a second page or a row under the blends; needs reactions kept in `world/records.gd` as blends are.
+- `ui` The key sheet (K) and the title's footer do not mention S and G on the title screen; say so on the footer line if it fits (`tests/test_screens.gd`).
 - `ui` The casting ring sits over the mage's hat (the crosshair is just above the mage), so the ring and its gems are read against the purple hat, not the scene (pictured in run 90). Try the ring a little higher (`RING_RADIUS` and the centre in `ui/hud_ring.gd`) or a faint dark disc behind it; check the key lines and spoken line still clear (`tests/test_screens.gd`).
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
@@ -70,6 +71,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 93: `ui` `content` A grimoire on the title screen (`ui/grimoire.gd`, button beside Settings, or G): the fifteen blends as a 5 by 3 page where the cards are; each tile shows its recipe as the board's essence marks; a blend ever cast in a wave run (`Records.blends`) is named on its colour, the rest show "?" with dimmed marks; under the mouse a line says what it does, or what to cast to find it. G, Esc or Back return. The site's description mentions it. Pictured at both sizes with seven found and a tile hovered. Tests: `tests/test_grimoire.gd` (16), `tests/test_screens.gd` (+6).
 - Run 92: `feel` Shader warm-up: dropped, see Blocked (no stall measurable under software rendering, so no way to show it helps).
 - Run 91: `looks` `ui` The web build has its own loading page (`web/shell.html`, the Web preset's `html/custom_html_shell`), replacing Godot's grey screen and logo: the title screen's dark backdrop, the name in gold, the tagline, a seal with a fire mark whose gold ring fills as the files load (turns while the size is unknown), "Loading 63% of 47 MB", then "Starting the forest", and a tip every 4.5 s (`TIPS`, six, from the game's own text). It fades out when the game starts. The engine's boot screen after it is dark with no logo (`application/boot_splash/bg_color`, `show_image` false), for the desktop build too. `loop/web_loading_shot.py` serves the build slowly and pictures the page at both sizes. Test: `tests/test_web_shell.gd` (12).
 - Run 90: `health` Health run. `ui/hud.gd` 476 to 380: the casting ring (its constants `RING_*` and `GEM_*`, the gems and notes, the cast's name, the key lines, `beat_note`, and the ring's bursts) moved to `ui/hud_ring.gd` (`HudRing`, drawn with the HUD's fonts and text helpers, like `HudLesson`). The first pictures had no HUD at all: a new `class_name` is unknown until the project is imported again, so `loop/import_if_needed.sh` now does that from `loop/test.sh` and `loop/shot.sh` when a class script has changed. `loop/shot.gd` says `cast=` shows no ring. Full tests and fuzz clean (1073). Every screen pictured (menu, settings, sandbox with lesson, a cast with the ring at both sizes, waves with intro, board pieces/ink/waves, cards, end of run, pause, key sheet, menu and board at 960x540): one new thing, the ring over the mage's hat (to Next). README: the new file and the import step.
