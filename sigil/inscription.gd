@@ -41,6 +41,8 @@ const SMALL := 13
 ## The side columns (essences left, behaviours right) are drawn by sigil/board_columns.gd; the
 ## stamped marks sit in a row of buttons under the behaviours (sigil/stamp_row.gd).
 const AIM_STEP := 15.0    ## dragged lines snap to this many degrees
+const READING_GAP := 30.0  ## from the board's bottom to the reading under it
+const READING_LINES := 3   ## a description longer than this under the board goes full width, lower down
 
 
 
@@ -249,6 +251,19 @@ func reading_top() -> float:
 	return maxf(maxf(_board_side(), 500.0) + 34.0, BEHAVIOURS_TOP + StampRow.beneath(Vector2.ZERO).y + 13.0 * 2.6 + 12.0)
 
 
+## Where the reading goes, as a Rect2 (its top left and width; the height is not used): just
+## under the board, as wide as the left column and the board, when the seal's description
+## fits in READING_LINES there; otherwise the full width, below the right column too.
+func reading_place(layout: Vector2, full_width: float) -> Rect2:
+	var narrow := LEFT_WIDTH + GAP + _board_side()
+	var recipe = _reading["recipe"]
+	if Seal.is_complete(recipe):
+		var lines := _font.get_multiline_string_size(Seal.describe(recipe), HORIZONTAL_ALIGNMENT_LEFT, narrow, 16).y / _font.get_height(16)
+		if lines > READING_LINES + 0.5:
+			return Rect2(layout + Vector2(0, reading_top()), Vector2(full_width, 0))
+	return Rect2(layout + Vector2(0, _board_side() + READING_GAP), Vector2(narrow, 0))
+
+
 func _board_side() -> float:
 	return clampf(size.y - 250.0, 300.0, 440.0)
 
@@ -390,7 +405,8 @@ func _draw() -> void:
 	var right := origin + Vector2(side + GAP, 0)
 	SealMap.draw(self, _font, Rect2(right, Vector2(RIGHT_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())
 	BoardColumns.draw_behaviours(self, right + Vector2(0, BEHAVIOURS_TOP))
-	BoardColumns.draw_reading(self, layout + Vector2(0, reading_top()), full_width)
+	var place := reading_place(layout, full_width)
+	BoardColumns.draw_reading(self, place.position, place.size.x)
 
 
 ## One line of text. With a width, text that would not fit is noted in `clipped`

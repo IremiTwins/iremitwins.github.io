@@ -83,6 +83,23 @@ func _initialize() -> void:
 				check(where + ": every example seal's note and reading fits", cut.is_empty(), str(cut))
 				# Run 62: and ends above the bottom of the screen (the biggest one ran off it).
 				check(where + ": every example's reading ends on screen", low.is_empty(), str(low))
+				# Run 107: a short reading sits just under the board, beside the right column; one that
+				# runs past READING_LINES there goes full width, below the right column.
+				var layout: Vector2 = board._layout_origin()
+				var full: float = board.LEFT_WIDTH + board.GAP + board._board_side() + board.GAP + board.RIGHT_WIDTH
+				board._marks = InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
+				board._reread()
+				var short: Rect2 = board.reading_place(layout, full)
+				check(where + ": a short reading sits just under the board, no wider than the board's right edge", is_equal_approx(short.position.y, layout.y + board._board_side() + board.READING_GAP)
+					and short.size.x < full - board.RIGHT_WIDTH)
+				var widest := Rect2()
+				for ex in Seal.EXAMPLES:
+					board._marks = InkReader.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
+					board._reread()
+					var place: Rect2 = board.reading_place(layout, full)
+					if place.size.x > widest.size.x:
+						widest = place
+				check(where + ": the longest readings go full width, below the right column", is_equal_approx(widest.size.x, full) and is_equal_approx(widest.position.y, layout.y + board.reading_top()))
 			board._input(_key(KEY_ESCAPE))
 			await frames(2)
 		scene.queue_free()
