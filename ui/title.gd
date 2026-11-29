@@ -20,6 +20,7 @@ const LEFT := 64.0             ## left edge of the name and the cards
 const NAME_Y := 128.0          ## baseline of the name
 const NAME_SIZE := 64
 const TAGLINE_SIZE := 20
+const TAGLINE_GAP := 40.0     ## from the name's baseline down to the tagline's (clear of the name's descenders)
 const CARD_TOP := 200.0
 const CARD_WIDTH := 300.0
 const CARD_GAP := 24.0
@@ -139,8 +140,16 @@ static func clear_near(tree: SceneTree, point: Vector3) -> int:
 	return hidden
 
 
-static func draw(c: CanvasItem, size: Vector2, mouse: Vector2) -> void:
-	draw_backdrop(c, size)
+## Where text drawn with its baseline at `at` lies, for the parts list.
+static func text_box(at: Vector2, text: String, font_size: int) -> Rect2:
+	var width := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return Rect2(at.x, at.y - font_size * 0.95, width, font_size * 1.25)
+
+
+## Draws the title screen. `parts` gets [name, Rect2] for each thing drawn and `clipped` any
+## text too big for its place (the overlay passes its own lists; tests/test_screens.gd reads them).
+static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clipped := []) -> void:
+	draw_backdrop(c, size, parts)
 	var font := ThemeDB.fallback_font
 	# The cards.
 	for i in CARDS.size():
@@ -151,8 +160,10 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2) -> void:
 		box.position += lift
 		c.draw_rect(Rect2(box.position + Vector2(0, 8), box.size), Color(0, 0, 0, 0.35))   # shadow
 		c.draw_rect(box, CARD)
+		parts.append([entry["title"] + " card", box])
 		var picture: Texture2D = entry["picture"]
 		var pic := Rect2(box.position, Vector2(box.size.x, PICTURE_HEIGHT))
+		parts.append([entry["title"] + " picture", pic])
 		if picture != null:
 			c.draw_texture_rect(picture, pic, false, Color.WHITE if hover else Color(0.86, 0.86, 0.86))
 		c.draw_line(pic.position + Vector2(0, pic.size.y), pic.end, GOLD if hover else EDGE, 2.0)
@@ -164,23 +175,31 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2) -> void:
 		var dw := font.get_string_size(digit, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		c.draw_string(font, disc + Vector2(-dw / 2.0, 6.5), digit, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
 		c.draw_string(font, Vector2(box.position.x + 18.0, pic.end.y + 40.0), entry["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, GOLD if hover else INK)
+		parts.append([entry["title"] + " title", text_box(Vector2(box.position.x + 18.0, pic.end.y + 40.0), entry["title"], TITLE_SIZE)])
 		if i == 0 and Records.best() > 0:   # the Waves card: the furthest wave ever reached
 			var record := BEST_FORMAT % Records.best()
 			var rw := font.get_string_size(record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE).x
 			c.draw_string(font, Vector2(box.end.x - 18.0 - rw, pic.end.y + 30.0), record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE, GOLD)
+			parts.append(["best wave", text_box(Vector2(box.end.x - 18.0 - rw, pic.end.y + 30.0), record, BEST_SIZE)])
 			var found := BLENDS_FORMAT % [Records.blends.size(), Elements.BLENDS.size()]
 			var fw := font.get_string_size(found, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE - 2).x
 			c.draw_string(font, Vector2(box.end.x - 18.0 - fw, pic.end.y + 47.0), found, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE - 2, MUTED)
+			parts.append(["blends found", text_box(Vector2(box.end.x - 18.0 - fw, pic.end.y + 47.0), found, BEST_SIZE - 2)])
 		var text := text_rect(i)
 		c.draw_multiline_string(font, text.position + lift + Vector2(0, TEXT_SIZE), entry["text"], HORIZONTAL_ALIGNMENT_LEFT, text.size.x, TEXT_SIZE, -1, MUTED)
+		var tall := text_height(font, entry["text"])
+		parts.append([entry["title"] + " text", Rect2(text.position + lift, Vector2(text.size.x, tall))])
+		if tall > text.size.y:
+			clipped.append(entry["title"] + " text")
 		c.draw_rect(box, GOLD if hover else EDGE, false, 3.0 if hover else 1.5)
 	c.draw_string(font, Vector2(LEFT + 2.0, footer_y()), FOOTER, HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_SIZE, MUTED)
-	Settings.draw_button(c, mouse)
+	parts.append(["footer", text_box(Vector2(LEFT + 2.0, footer_y()), FOOTER, FOOTER_SIZE)])
+	Settings.draw_button(c, mouse, parts)
 
 
 ## The shade over the left and the name: everything but the cards (the settings panel
 ## is drawn over this too).
-static func draw_backdrop(c: CanvasItem, size: Vector2) -> void:
+static func draw_backdrop(c: CanvasItem, size: Vector2, parts := []) -> void:
 	var font := ThemeDB.fallback_font
 	# Shade the left, where the words are, and leave the mage in the light.
 	var mid := LEFT * 2.0 + CARD_WIDTH * 2.0 + CARD_GAP
@@ -195,4 +214,6 @@ static func draw_backdrop(c: CanvasItem, size: Vector2) -> void:
 	# The name.
 	c.draw_string_outline(font, Vector2(LEFT, NAME_Y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, 12, Color(0.12, 0.06, 0.02, 0.9))
 	c.draw_string(font, Vector2(LEFT, NAME_Y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, GOLD)
-	c.draw_string(font, Vector2(LEFT + 2.0, NAME_Y + 38.0), TAGLINE, HORIZONTAL_ALIGNMENT_LEFT, -1, TAGLINE_SIZE, MUTED)
+	c.draw_string(font, Vector2(LEFT + 2.0, NAME_Y + TAGLINE_GAP), TAGLINE, HORIZONTAL_ALIGNMENT_LEFT, -1, TAGLINE_SIZE, MUTED)
+	parts.append(["name", text_box(Vector2(LEFT, NAME_Y), NAME, NAME_SIZE)])
+	parts.append(["tagline", text_box(Vector2(LEFT + 2.0, NAME_Y + TAGLINE_GAP), TAGLINE, TAGLINE_SIZE)])

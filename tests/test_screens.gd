@@ -3,8 +3,10 @@ extends SceneTree
 # parts overlap, at the full size and in the site's 960x540 frame: the HUD in the sandbox
 # (lesson, spoken line, a cast under way) and in a wave run (intro, health, fragment note,
 # the Bone King), the cards between waves (every scroll and boon), the end of a run with the
-# longest tally, and the pause screen. A part inside another (a card's title in its card) is
-# fine; two that cross are not. Parts are what ui/hud.gd and ui/overlay.gd record as they draw.
+# longest tally, the pause screen, the title screen (with a best wave) and the settings panel
+# (from the title and from a pause). A part inside another (a card's title in its card) is
+# fine; two that cross are not. Parts are what ui/hud.gd and ui/overlay.gd (with ui/title.gd and
+# ui/settings.gd) record as they draw.
 #   godot --headless --path . -s tests/test_screens.gd
 var failures := 0
 const CANVAS := Rect2(0, 0, 1280, 720)
@@ -46,6 +48,33 @@ func _initialize() -> void:
 		root.size = window
 		await frames(2)   # the window takes the new size on the next frame
 		var at := " (%dx%d)" % [window.x, window.y]
+		# The title screen, with a best wave and blends found shown on the Waves card, and the
+		# settings panel opened from it.
+		Game.mode = ""
+		Records.best_wave = 15
+		Records.blends = Elements.BLENDS.values().slice(0, 14)
+		var menu: Node = load("res://forest.tscn").instantiate()
+		root.add_child(menu)
+		await frames(30)
+		var front = menu.get_node("Overlay/Screen")
+		front.queue_redraw()
+		await frames(2)
+		check("title screen is up" + at, front.screen == "menu", front.screen)
+		for part in ["name", "tagline", "Waves card", "Sandbox card", "Waves text", "best wave", "blends found", "footer", "settings button"]:
+			check("title screen draws its " + part + at, part in names(front.parts), str(names(front.parts)))
+		check("title screen: nothing overlaps, all on screen, the cards' text fits" + at, problems(front.parts).is_empty() and front.clipped.is_empty(), str(problems(front.parts) + front.clipped))
+		front.open_settings()
+		await frames(2)
+		check("settings from the title draws the panel, every row and the hint" + at, "settings panel" in names(front.parts) and "back row" in names(front.parts) and "settings hint" in names(front.parts)
+			and Settings.ROWS.all(func(id): return (id + " row") in names(front.parts)), str(names(front.parts)))
+		check("settings from the title: nothing overlaps, all on screen" + at, problems(front.parts).is_empty(), str(problems(front.parts)))
+		front.close_settings()
+		Records.best_wave = 0
+		Records.blends = []
+		menu.queue_free()
+		paused = false   # the title screen pauses the world behind it
+		await frames(5)
+
 		# The HUD in the sandbox: a lesson, the longest spoken line, a cast under way.
 		Game.mode = "sandbox"
 		var scene: Node = load("res://forest.tscn").instantiate()
@@ -127,6 +156,11 @@ func _initialize() -> void:
 		overlay.queue_redraw()
 		await frames(2)
 		check("pause screen: nothing overlaps, all on screen" + at, problems(overlay.parts).is_empty() and overlay.clipped.is_empty(), str(problems(overlay.parts) + overlay.clipped))
+		overlay.open_settings()
+		await frames(2)
+		check("settings from a pause: nothing overlaps, all on screen" + at, "settings panel" in names(overlay.parts) and problems(overlay.parts).is_empty(), str(problems(overlay.parts)))
+		overlay.close_settings()
+		await frames(2)
 		overlay.pick(0)
 		paused = false
 		run.queue_free()

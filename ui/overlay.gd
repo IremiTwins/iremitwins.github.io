@@ -43,7 +43,7 @@ var _row := 0               ## the settings row chosen with the keys
 var _dragging := ""         ## the settings bar being dragged, if any
 var _settings_from := "menu"   ## the screen settings goes back to
 var _had_mouse := false     ## the game held the mouse last frame
-var parts: Array = []       ## what the last frame drew on the cards, end and pause screens, [name, Rect2] (tests/test_screens.gd)
+var parts: Array = []       ## what the last frame drew on any screen (title, settings, cards, end, pause), [name, Rect2] (tests/test_screens.gd)
 var clipped: Array = []     ## text on those screens too wide for its place
 
 
@@ -257,20 +257,20 @@ func pick(i: int) -> void:
 
 
 func _draw() -> void:
+	parts.clear()
+	clipped.clear()
 	if screen == "":
 		return
 	if screen == "menu":
-		Title.draw(self, size, _mouse)
+		Title.draw(self, size, _mouse, parts, clipped)
 		return
 	if screen == "settings":
 		if _settings_from == "menu":
-			Title.draw_backdrop(self, size)
+			Title.draw_backdrop(self, size, parts)
 		else:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
-		Settings.draw_panel(self, get_tree(), _mouse, _row)
+		Settings.draw_panel(self, get_tree(), _mouse, _row, parts)
 		return
-	parts.clear()
-	clipped.clear()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
 	_centred(size.y / 2.0 - 160.0 - LINE_GAP * _lines.size(), _headline, 30, INK)
 	for n in _lines.size():

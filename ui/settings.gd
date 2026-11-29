@@ -248,8 +248,9 @@ static func hint_y() -> float:
 # --- Drawing -------------------------------------------------------------------------
 
 ## The Settings button under the title screen's cards.
-static func draw_button(c: CanvasItem, mouse: Vector2) -> void:
+static func draw_button(c: CanvasItem, mouse: Vector2, parts := []) -> void:
 	var box := button_rect()
+	parts.append(["settings button", box])
 	var hover := box.has_point(mouse)
 	c.draw_rect(box, Color(CARD, 0.85))
 	c.draw_rect(box, GOLD if hover else EDGE, false, 3.0 if hover else 1.5)
@@ -259,34 +260,41 @@ static func draw_button(c: CanvasItem, mouse: Vector2) -> void:
 	c.draw_string(font, box.position + Vector2(box.size.x - 26.0, 29.0), "S", HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 3, MUTED)
 
 
-## The panel, where the title screen's cards were.
-static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected: int) -> void:
+## The panel, where the title screen's cards were. `parts` gets what it draws, as Title.draw.
+static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected: int, parts := []) -> void:
 	var font := ThemeDB.fallback_font
 	c.draw_rect(Rect2(PANEL.position + Vector2(0, 8), PANEL.size), Color(0, 0, 0, 0.35))   # shadow
 	c.draw_rect(PANEL, CARD)
 	c.draw_rect(PANEL, EDGE, false, 1.5)
 	c.draw_string(font, PANEL.position + Vector2(LABEL_X, 48.0), "Settings", HORIZONTAL_ALIGNMENT_LEFT, -1, HEADING_SIZE, GOLD)
+	parts.append(["settings panel", PANEL])
+	parts.append(["settings heading", Title.text_box(PANEL.position + Vector2(LABEL_X, 48.0), "Settings", HEADING_SIZE)])
 	for i in ROWS.size():
 		var id: String = ROWS[i]
 		var row := row_rect(i)
 		var lit := i == selected or row.has_point(mouse)
 		var text_y := row.position.y + row.size.y / 2.0 + LABEL_SIZE * 0.36
+		parts.append([id + " row", row])
 		if id == "back":
 			c.draw_rect(row, Color(0.12, 0.14, 0.21) if lit else Color(0.09, 0.1, 0.16))
 			c.draw_rect(row, GOLD if lit else EDGE, false, 3.0 if lit else 1.5)
 			var w := font.get_string_size(LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
 			c.draw_string(font, Vector2(row.get_center().x - w / 2.0, text_y), LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, GOLD if lit else INK)
+			parts.append([id + " label", Title.text_box(Vector2(row.get_center().x - w / 2.0, text_y), LABELS[id], LABEL_SIZE)])
 			continue
 		if lit:
 			c.draw_rect(row, Color(1, 1, 1, 0.05))
 			c.draw_rect(Rect2(row.position, Vector2(3.0, row.size.y)), GOLD)
 		c.draw_string(font, Vector2(PANEL.position.x + LABEL_X, text_y), LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, GOLD if lit else INK)
+		parts.append([id + " label", Title.text_box(Vector2(PANEL.position.x + LABEL_X, text_y), LABELS[id], LABEL_SIZE)])
 		var quiet := dimmed(id)
 		if KEYS.has(id):
 			var after := font.get_string_size(LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
 			c.draw_string(font, Vector2(PANEL.position.x + LABEL_X + after + 12.0, text_y), KEYS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 3, MUTED)
+			parts.append([id + " key", Title.text_box(Vector2(PANEL.position.x + LABEL_X + after + 12.0, text_y), KEYS[id], LABEL_SIZE - 3)])
 		var bar := bar_rect(i)
 		var value := value_text(tree, id)
+		parts.append([id + " control", bar])
 		if id in SWITCHES:
 			var on := is_on(tree, id)
 			c.draw_rect(bar, GOLD if on else TRACK)
@@ -300,7 +308,9 @@ static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected:
 			var knob := Vector2(bar.position.x + bar.size.x * t, bar.get_center().y)
 			c.draw_circle(knob, 11.0 if lit else 9.0, Color(INK, fade))
 		c.draw_string(font, Vector2(bar.end.x + 22.0, text_y), "muted" if quiet else value, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, MUTED if quiet else INK if lit else MUTED)
+		parts.append([id + " value", Title.text_box(Vector2(bar.end.x + 22.0, text_y), "muted" if quiet else value, LABEL_SIZE)])
 	c.draw_string(font, Vector2(Title.LEFT + 2.0, hint_y()), HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, MUTED)
+	parts.append(["settings hint", Title.text_box(Vector2(Title.LEFT + 2.0, hint_y()), HINT, HINT_SIZE)])
 
 
 ## A small cog: a ring with six teeth.
