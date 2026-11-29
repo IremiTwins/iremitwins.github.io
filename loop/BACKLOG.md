@@ -13,6 +13,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `ui` `tests/test_screens.gd` leaves out the title and settings screens (`Title.draw` and `Settings.draw_panel` are static and record nothing). Record their parts too and add them to the test.
+- `health` Health run (run 90): full tests, every screen pictured, README. Largest game files after run 85: `player/player.gd` 479, `ui/hud.gd` 476, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `world/forest.gd` 431. Next seam: the HUD's casting ring (`_draw_cast_bar`, `_draw_ring_keys`, `beat_note`, about 80 lines) as `ui/hud_ring.gd`, like `ui/hud_lesson.gd`.
+- `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
+- `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
+- `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
+- `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 
 ## Next
 
@@ -20,10 +26,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Looks
 - `looks` Rim light on characters so they read against the trees: not as a second light (an extra pass per object in the browser renderer); try a rim term in the characters' material (a shader overlay on the KayKit models), and picture skeletons against dark trees.
 - `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
-- `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
-- `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 
 
 
@@ -32,7 +36,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
-- `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
@@ -45,7 +48,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
 - `feel` The board pauses the fight in wave mode. Try slow motion instead behind a constant; default stays pause until Nika says.
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
-- `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
@@ -58,8 +60,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Health
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
-- `ui` `tests/test_screens.gd` leaves out the title and settings screens (`Title.draw` and `Settings.draw_panel` are static and record nothing). Record their parts too and add them to the test.
-- `health` Largest game files after run 85: `player/player.gd` 479, `ui/hud.gd` 476, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `world/forest.gd` 431. Next seam: the HUD's casting ring (`_draw_cast_bar`, `_draw_ring_keys`, `beat_note`, about 80 lines) as `ui/hud_ring.gd`, like `ui/hud_lesson.gd`.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 - `health` Under load (tests running beside it) `loop/shot.sh` drops key presses at 2.5 s; 4.0 s was safe. Say so at the top of `loop/shot.gd`.
