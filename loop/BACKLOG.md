@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ## Next
 
@@ -84,6 +83,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 45: `health` Health run with one fix. `fix` Ground patches (puddle, flames, ice, magma...) more than about 10 m off sank into the ground or vanished (pictured at 6, 10 and 16 m); they now draw with `world/patch.gdshader`, lifted toward the camera like the burst marks, and all three distances show. Health: the board's mark-to-piece lookup is `SealPieces.piece_of` (tested in `tests/test_seal_pieces.gd`; `sigil/inscription.gd` 599 to 592); full tests and fuzz clean (818); every screen pictured, nothing new wrong; README names every script and shader.
 - Run 44: `looks` Ember, frost and burster skeletons look their own (`creatures/kind_fx.gd`): embers trail rising sparks and their bones glow like coals (emission on their own materials, `GLOW`), frost skeletons shed flakes and glow cold, a burster's green core throbs and shows through its ribs (drawn over its bones). One particle node or one small mesh each; no lights. First pictures showed them too faint; made bigger, brighter and glowing. `loop/fall_shot.gd` takes kinds and pictures them standing. Test: `tests/test_hits.gd`.
 - Run 43: `ui` First minute in Waves. The very first wave run shows three lines (`INTRO` in `world/waves.gd`) on dark backings in the upper middle, with `INTRO_BREAK` (11 s) before wave 1 instead of 4; never again: `Settings.first_time("waves_intro")` keeps a `seen` list in the settings file, which wave runs do keep. The usual "Skeletons are coming" line shows on later runs. Tests: `tests/test_tally.gd` (shown once, fits); `tests/test_waves.gd` marks it seen so its timings hold.
 - Run 42: `content` Aura, the tenth stamp (Gio's buffs). With no line out a seal wraps the mage in its essence for `BASE_TIME` + `TIME_PER_MARK` per mark: wind `SPEED_UP` 1.35, earth halves hits (`GUARD`), water heals `HEAL` per `PULSE`, fire/frost/lightning burst round the mage every `PULSE` (sparing them); a blend gives both; a ring per essence at the mage's feet (`player/mage_aura.gd`). New rune `aura` (cost 10, so it costs more than the burst it replaces). With a line out it does nothing and the board says so. Scroll, picture, example "Second wind". Tests: `tests/test_aura.gd`; `tests/test_ink.gd` checks Aura on a burst. Full tests and fuzz clean.
