@@ -23,9 +23,9 @@ func _initialize():
 		print("SHOT could not cast")
 		quit(1)
 		return
-	print("SHOT beats: %d, cast %.2f s" % [p._beats.size(), p._cast_length])
-	for b in p._beats.size():
-		while p._cast_time < p._beats[b]["at"]:
+	print("SHOT beats: %d, cast %.2f s" % [p.beats.list.size(), p._cast_length])
+	for b in p.beats.list.size():
+		while p._cast_time < p.beats.list[b]["at"]:
 			await process_frame
 		p._beat_press("perfect")
 		var hit_at: float = p._cast_time
@@ -35,6 +35,6 @@ func _initialize():
 			await RenderingServer.frame_post_draw
 			var path := "res://loop/shots/%s_%d_%d.png" % [tag, b, n]
 			root.get_texture().get_image().save_png(path)
-			print("SHOT %s  beat %s" % [path, p._beats[b]["state"]])
+			print("SHOT %s  beat %s" % [path, p.beats.list[b]["state"]])
 	Engine.time_scale = 1.0
 	quit()

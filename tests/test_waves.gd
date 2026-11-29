@@ -192,9 +192,9 @@ func _initialize() -> void:
 	p.cast_seconds_min = 0.7
 	p._cooldown = 0.0; p._casting = false; book.mana = book.mana_max
 	p.try_cast(); await physics_frame
-	while p._cast_time < p._beats[0]["at"]: await physics_frame
+	while p._cast_time < p.beats.list[0]["at"]: await physics_frame
 	p._beat_press("essence", "water")
-	check("...and an unknown essence is refused on a beat", p._beats[0]["state"] == "missed" and p._cast_recipe["water"] == 0)
+	check("...and an unknown essence is refused on a beat", p.beats.list[0]["state"] == "missed" and p._cast_recipe["water"] == 0)
 	await frames(120)
 	var mana_before: float = book.mana_max
 	p._unhandled_input(_key(KEY_EQUAL))

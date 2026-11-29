@@ -41,7 +41,7 @@ signal died
 @export_group("Casting")
 ## Casting takes time, and the more a seal costs the longer it takes. While
 ## the cast bar fills, beats pass along it. A key pressed on a beat changes
-## the spell that is about to leave (see _beat_press).
+## the spell that is about to leave (see player/mage_beats.gd).
 @export var cast_seconds_min := 0.7        ## the quickest any seal casts
 @export var cast_seconds_per_mana := 0.02  ## extra seconds for each point of mana the seal costs
 @export var cast_seconds_max := 2.6        ## the slowest
@@ -95,11 +95,10 @@ var hurt_flash := 0.0      ## seconds of red at the edge of the screen left (the
 var _grace := 0.0          ## seconds left during which the mage cannot be hit again
 var _cast_length := 0.7    ## seconds from starting this cast to the spell leaving
 var _gestured := false     ## has the casting gesture started yet?
-var _beats: Array = []     ## the beats of this cast: {"at": seconds, "state": "open" | "hit" | "missed", "label": text}
+var beats := MageBeats.new(self)   ## the beats of a cast and what a press on one does (player/mage_beats.gd)
 var _cast_recipe = null    ## what is being cast, including anything added on a beat
 var _cast_cost := 0        ## what it costs as it stands
 var _cast_changed := false
-var _flawless := false     ## every beat of this cast was hit: it is cast twice
 var _surging := false      ## this cast is paid for by the surge
 var beat_pop := {"text": "", "color": Color.WHITE, "time": 0.0}   ## big words for a moment (the HUD draws them)
 var _spell_in_hand = null  ## the spell being cast right now
@@ -290,15 +289,11 @@ func try_cast(with_surge := false) -> bool:
 	_cast_cost = spellbook.chosen()["cost"]
 	_cast_recipe = spellbook.chosen()["reading"]["recipe"].duplicate(true)
 	_cast_changed = false
-	_flawless = false
 	_surging = with_surge
 	if with_surge:
 		_pop("SURGE!", Color(1.0, 0.8, 0.3))
 	_cast_length = clampf(cast_seconds_min + _cast_cost * cast_seconds_per_mana, cast_seconds_min, cast_seconds_max) * spellbook.cast_haste
-	# Longer casts have more beats: more chances to change the spell on its way out.
-	_beats = []
-	for share in ([0.55] if _cast_length < 1.0 else [0.4, 0.75] if _cast_length < 1.8 else [0.3, 0.55, 0.8]):
-		_beats.append({"at": _cast_length * share, "state": "open", "label": ""})
+	beats.start(_cast_length)
 	_cooldown = _cast_length + cast_recovery
 	# Turn to face where the camera is facing.
 	var forward := -camera_pivot.global_basis.z
@@ -308,49 +303,11 @@ func try_cast(with_surge := false) -> bool:
 	return true
 
 
-# --- Beats: changing the spell while it is being cast -------------------------------------
+# --- Beats: changing the spell while it is being cast (player/mage_beats.gd) ------------
 
-## A key pressed during a cast. If it lands on a beat, the spell changes:
-##   "perfect"  (the cast button again) some mana back, and the rest of the cast goes twice as fast
-##   "essence"  one more mark of that essence: bigger, or a blend if it is a second kind
-##   "more"     two more bolts (or, for a spell that does not fly, one bolt: it flies)
-##   "bigger"   one more mark of what it already holds
-##   "self"     no bolts: it goes off around the mage
-## Each beat takes one press. A press off the beat wastes the next beat, so
-## mashing does not work. Doing nothing costs nothing.
+## A key pressed during a cast: on a beat, it changes the spell (MageBeats.press).
 func _beat_press(kind: String, value = null) -> void:
-	if not _casting or _fired:
-		return
-	var beat: Dictionary = {}
-	for candidate in _beats:
-		if candidate["state"] == "open":
-			beat = candidate
-			break
-	if beat.is_empty():
-		return
-	if absf(_cast_time - beat["at"]) > beat_window * spellbook.beat_ease:
-		beat["state"] = "missed"
-		beat["label"] = "early" if _cast_time < beat["at"] else "late"
-		Sound.ui(self, "ui_error", -10.0)
-		return
-	var result := _change_cast(kind, value)
-	beat["state"] = "hit" if result[0] else "missed"
-	beat["label"] = result[1]
-	if not result[0]:
-		Sound.ui(self, "ui_error", -10.0)
-		return
-	# A beat that lands is worth something every time: the change is free, the
-	# surge fills, and the screen says so. Each one in a row rings higher.
-	var hits := _beats.filter(func(b): return b["state"] == "hit").size()
-	gain_surge(beat_surge)
-	shaker.kick("beat")
-	Sound.ui(self, "ui_seal", -3.0, 1.1 + 0.25 * hits)
-	_pop(result[1].to_upper() + "!", Color(1.0, 0.88, 0.4))
-	# Every beat of a cast with two or more: the whole spell is cast a second time, for nothing.
-	if _beats.size() >= 2 and hits == _beats.size():
-		_flawless = true
-		_pop("FLAWLESS!  CAST TWICE", Color(0.6, 1.0, 0.7))
-		Sound.ui(self, "chime_lesson", -3.0, 1.3)
+	beats.press(kind, value)
 
 
 ## Big words in the middle of the screen for a moment (the HUD draws them).
@@ -367,39 +324,12 @@ func gain_surge(amount: float) -> void:
 		Sound.ui(self, "chime_blend", -5.0, 0.8)
 
 
-## Applies one change to the spell being cast. Returns [did it work, a word or two for the cast bar].
-func _change_cast(kind: String, value) -> Array:
-	if kind == "perfect":
-		if not spellbook.unlimited and not _surging:
-			spellbook.mana = minf(spellbook.mana + _cast_cost * perfect_refund, spellbook.mana_max)
-		# The spell is also one size bigger, if it can be.
-		var bigger := CastChange.grown(_cast_recipe)
-		var grown: bool = bigger != _cast_recipe
-		if grown:
-			_cast_recipe = bigger
-			_cast_changed = true
-		# Everything still to come happens in half the time.
-		for beat in _beats:
-			if beat["at"] > _cast_time:
-				beat["at"] = _cast_time + (beat["at"] - _cast_time) * 0.5
-		_cast_length = _cast_time + (_cast_length - _cast_time) * 0.5
-		_cooldown = (_cast_length - _cast_time) + cast_recovery
-		return [true, "perfect, bigger" if grown else "perfect"]
-	var result := CastChange.apply(_cast_recipe, kind, value, spellbook)
-	if not result[0]:
-		return [false, result[1]]
-	# A change made on a beat costs nothing: hitting the beat is the price.
-	_cast_recipe = result[2]
-	_cast_changed = true
-	return [true, result[1]]
-
-
 ## What the HUD needs to draw the cast bar, or {} when nothing is being cast.
 func cast_view() -> Dictionary:
 	if not _casting or _fired:
 		return {}
 	return {"progress": clampf(_cast_time / _cast_length, 0.0, 1.0), "length": _cast_length, "window": beat_window * spellbook.beat_ease,
-		"beats": _beats, "name": Seal.short_name(_cast_recipe), "changed": _cast_changed,
+		"beats": beats.list, "name": Seal.short_name(_cast_recipe), "changed": _cast_changed,
 		"color": Elements.INFO[Seal.element_of(_cast_recipe)]["color"] if Seal.element_of(_cast_recipe) != "" else Color(0.85, 0.87, 0.95),
 		"surging": _surging}
 
@@ -408,9 +338,7 @@ func _update_cast(delta: float) -> void:
 	if not _casting:
 		return
 	_cast_time += delta
-	for beat in _beats:   # a beat nobody pressed for simply goes by
-		if beat["state"] == "open" and _cast_time > beat["at"] + beat_window * spellbook.beat_ease:
-			beat["state"] = "missed"
+	beats.pass_by(_cast_time)
 	if not _gestured and _cast_time >= _cast_length - cast_release_time:
 		_gestured = true
 		_anim.play_gesture(_cast_recipe)   # a throw for a bolt, both arms raised for a burst, a weave for a ward
@@ -420,7 +348,7 @@ func _update_cast(delta: float) -> void:
 			_spell_in_hand = Seal.to_tree(_cast_recipe, spellbook.recipes(), null, [_slot_in_hand])
 		_show_seal()
 		spell_caster.cast(_spell_in_hand)
-		if _flawless:   # every beat was hit: once more, a moment later
+		if beats.flawless:   # every beat was hit: once more, a moment later
 			var again = _spell_in_hand
 			get_tree().create_timer(0.4, false).timeout.connect(func(): spell_caster.cast(again))
 		if _surging:

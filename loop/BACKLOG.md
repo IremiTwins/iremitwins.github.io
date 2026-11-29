@@ -35,6 +35,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
+- `ui` Casting ring: the small label beside a hit gem ("perfect, bigger", green) sits on the mage's hat with no outline or backing and says what the big pop above already says (pictured in run 55 with `loop/ring_shot.gd`). Give it the HUD's outline, or drop it on a hit and keep it only for misses ("early", "late").
+- `ui` Wave HUD: slots 3 to 5 start as plain empty boxes (pictured in run 55); show they are empty and how to fill them (a faint dash, or "Q" on the chosen empty slot).
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
@@ -67,7 +69,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 50: `player/player.gd` 574, `world/forest.gd` 516, `creatures/skeleton.gd` 492, `sigil/inscription.gd` 479. Next seam in the mage: the beats (`_beat_press`, `_change_cast`, `cast_view`, the beat list) as `player/mage_beats.gd`.
+- `health` Largest game files after run 55: `world/forest.gd` 516, `player/player.gd` 502, `creatures/skeleton.gd` 492, `sigil/inscription.gd` 479. Next seam: in the forest, whatever builds one kind of scenery (find the longest builder and give it a file).
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -79,6 +81,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 55: `health` Health run. `player/player.gd` 574 to 502: the beats of a cast moved to `player/mage_beats.gd` (`MageBeats`: the beat list, `press`, `change`, `pass_by`; how many beats a cast gets is now a table, `BEATS_BY_LENGTH`). The tuning numbers stay on the mage in the Inspector; `_beat_press` stays as a one-line call so keys, tests and `loop/ring_shot.gd` are unchanged (tests now read `p.beats.list`). Full tests and fuzz clean (883). Every screen pictured (menu, settings, sandbox, waves, key sheet, cards, end of run, pause, board pieces and ink, waves at 960x540, casting ring): two things added to Next (the ring's small hit label, empty wave slots). README: the new file, the board's locked note, the wet marks' tide line.
 - Run 54: `ui` Board in a wave run: locked rows no longer each say "scroll not found" in gold (nine lines at the start). They show only their dimmed name, centred in the row (`LOCKED_DROP`), and each column says once `LOCKED_NOTE` ("Dimmed: find them in waves."): right-aligned beside the behaviours header (`BEHAVIOURS_HEADER`), above the hint on the left. A locked "Chain a slot:" drops its colon. Sandbox unchanged. Pictured pieces and ink, 1280x720 and 960x540. Test: `tests/test_board_layout.gd` (+2: the note fits beside the header; it shows in waves).
 - Run 53: `looks` Wet ground marks read in sun. Pictured in sun, steam's and storm pool's marks were a faint smudge (the dark part sat where the soft edge faded out). Pattern 2 in `spells/fx/ground_mark.gdshader` now has a darker, crisp tide line following the ragged edge (`WET_TIDE`, `WET_TIDE_WIDTH`), a wetter middle (`WET_INNER` 0.65, was 0.5) and bigger, more frequent drops past the edge (`WET_DROP_SHARE`, `WET_DROP_SIZE`). Applies to water, steam, mud and storm pool. Pictured at 1280x720 and 960x540. Test: `tests/test_bursts.gd` (+2).
 - Run 51: `ui` Seal slots: 64 px (`ICON`, was 56), each with its cost in the bottom right corner; while there is not enough mana the cost is red (`SHORT`) and the seal dimmed; choosing another (1 to 5, wheel) flares it for `SLOT_SWITCH_TIME` (0.35 s). Slot layout is one rule (`slots_top`, `slot_box` in `ui/hud.gd`), used by the slots, the health bar and the fragment note. The flare is too short for `loop/shot.sh` to catch; checked by test. (Sandbox mana max kept in the user dir: pictures pressed - and = to test this; put back to 60.) Test: `tests/test_hud.gd` (slots fit, flare comes and goes).

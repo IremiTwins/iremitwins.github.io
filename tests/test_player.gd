@@ -536,7 +536,7 @@ func _initialize() -> void:
 	p.spellbook.active = 0
 	inscribe({"fire": 1, "arrows": [0.0]})
 	await start_cast()
-	check("a cheap seal casts quickly and has one beat", is_equal_approx(p._cast_length, 0.7 + 8 * 0.02) and p._beats.size() == 1 and not p.cast_view().is_empty(), "%.2f" % p._cast_length)
+	check("a cheap seal casts quickly and has one beat", is_equal_approx(p._cast_length, 0.7 + 8 * 0.02) and p.beats.list.size() == 1 and not p.cast_view().is_empty(), "%.2f" % p._cast_length)
 	await frames(30)
 	check("the spell has not left yet half-way along the bar", of_script("bolt.gd").is_empty() and p._casting)
 	await frames(40)
@@ -544,7 +544,7 @@ func _initialize() -> void:
 	inscribe({"earth": 3, "rows": [90.0, 0.0], "dots": 4, "arrows": [-30.0, 0.0, 30.0], "ward": true})
 	book.mana_max = 2000.0
 	await start_cast()
-	check("a costly seal takes longer and has three beats", is_equal_approx(p._cast_length, 2.6) and p._beats.size() == 3, "%.2f cost %d" % [p._cast_length, book.slots[0]["cost"]])
+	check("a costly seal takes longer and has three beats", is_equal_approx(p._cast_length, 2.6) and p.beats.list.size() == 3, "%.2f cost %d" % [p._cast_length, book.slots[0]["cost"]])
 	await frames(260); await reset_stage()
 	book.mana_max = 60.0
 
@@ -553,7 +553,7 @@ func _initialize() -> void:
 	var mana_then: float = book.mana
 	var length_then: float = p._cast_length
 	p._beat_press("perfect")
-	check("the cast button on the beat: mana back, a faster cast, one size bigger, and it is shown", is_equal_approx(book.mana - mana_then, 2.0) and p._cast_length < length_then - 0.1 and p._beats[0]["state"] == "hit"
+	check("the cast button on the beat: mana back, a faster cast, one size bigger, and it is shown", is_equal_approx(book.mana - mana_then, 2.0) and p._cast_length < length_then - 0.1 and p.beats.list[0]["state"] == "hit"
 		and p._cast_recipe["fire"] == 2 and p.beat_pop["text"] == "PERFECT, BIGGER!" and p.beat_pop["time"] > 0.5, "mana +%.1f, %.2f -> %.2f" % [book.mana - mana_then, length_then, p._cast_length])
 	await frames(120); await reset_stage()
 
@@ -567,7 +567,7 @@ func _initialize() -> void:
 
 	await start_cast()
 	p._beat_press("essence", "water")   # far too early
-	check("a press off the beat wastes the beat and changes nothing", p._beats[0]["state"] == "missed" and p._beats[0]["label"] == "early" and p.cast_view()["name"] == "Fire bolt")
+	check("a press off the beat wastes the beat and changes nothing", p.beats.list[0]["state"] == "missed" and p.beats.list[0]["label"] == "early" and p.cast_view()["name"] == "Fire bolt")
 	await until_beat(0)
 	p._beat_press("essence", "water")
 	check("...so mashing does not work", p.cast_view()["name"] == "Fire bolt")
@@ -577,7 +577,7 @@ func _initialize() -> void:
 
 	await start_cast(); await until_beat(0)
 	p._beat_press("more")
-	check("E on the beat: two more bolts", p._cast_recipe["arrows"].size() == 3 and p._beats[0]["label"] == "3 bolts")
+	check("E on the beat: two more bolts", p._cast_recipe["arrows"].size() == 3 and p.beats.list[0]["label"] == "3 bolts")
 	bursts = await watch_bursts(140)
 	check("...which all fly", bursts.size() == 3, str(bursts))
 	await reset_stage()
@@ -596,7 +596,7 @@ func _initialize() -> void:
 	inscribe({"fire": 1, "water": 1, "arrows": [0.0]})
 	await start_cast(); await until_beat(0)
 	p._beat_press("essence", "earth")
-	check("a third kind of essence is refused on a beat too", p._beats[0]["state"] == "missed" and p._cast_recipe["earth"] == 0)
+	check("a third kind of essence is refused on a beat too", p.beats.list[0]["state"] == "missed" and p._cast_recipe["earth"] == 0)
 	await frames(140); await reset_stage()
 
 	inscribe({"fire": 1, "arrows": [0.0]})
@@ -660,11 +660,11 @@ func _initialize() -> void:
 	inscribe({"fire": 1, "dots": 3, "rows": [90.0], "arrows": [0.0]})
 	book.mana_max = 600.0
 	await start_cast()
-	check("this seal has more than one beat", p._beats.size() >= 2, "%d (%.2f s, cost %d)" % [p._beats.size(), p._cast_length, book.slots[0]["cost"]])
-	for i in p._beats.size():
+	check("this seal has more than one beat", p.beats.list.size() >= 2, "%d (%.2f s, cost %d)" % [p.beats.list.size(), p._cast_length, book.slots[0]["cost"]])
+	for i in p.beats.list.size():
 		await until_beat(i)
 		p._beat_press(["bigger", "more", "bigger"][i])
-	check("hitting every beat is flawless", p._flawless and p.beat_pop["text"].begins_with("FLAWLESS"))
+	check("hitting every beat is flawless", p.beats.flawless and p.beat_pop["text"].begins_with("FLAWLESS"))
 	var landings := await watch_bursts(200)
 	check("...and the whole spell is cast twice", landings.size() >= 2 * 3 * 5, str(landings.size()))
 	await frames(260); await reset_stage()
@@ -825,5 +825,5 @@ func start_cast() -> void:
 	p.try_cast()
 	await physics_frame
 func until_beat(i: int) -> void:
-	while p._cast_time < p._beats[i]["at"]:
+	while p._cast_time < p.beats.list[i]["at"]:
 		await physics_frame

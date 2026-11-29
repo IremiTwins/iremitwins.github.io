@@ -147,7 +147,8 @@ while casting, but not run.
 Changes made on a beat are free, every beat hit fills the surge, and hitting
 every beat of a cast that has two or more casts the whole spell twice. Each
 beat takes one press, and a press off the beat wastes the next beat. Ignoring
-the beats costs nothing: the seal is cast as written. The timing numbers are at the top of `player/player.gd`;
+the beats costs nothing: the seal is cast as written. The timing numbers are at the top of `player/player.gd`
+(how many beats a cast of a given length gets: `BEATS_BY_LENGTH` in `player/mage_beats.gd`);
 the limits of a change (most marks, most bolts) at the top of `player/cast_change.gd`.
 
 ## Ten stamped marks
@@ -297,7 +298,7 @@ seal, two essences blend instead.
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
 | `sigil/board_mouse.gd` | Pieces mode on the board: what a click, a drag or a right click does (pick a piece up and drop it in, turn a line, take a piece out) and which side-column piece is under the mouse. |
-| `sigil/board_columns.gd` | The board's drawing around the circle: the header (slot, lesson, keys), the essences on the left, the six behaviours on the right, their boxes, the hint on an empty board, and the reading under it (what the seal will do, cost, notes). |
+| `sigil/board_columns.gd` | The board's drawing around the circle: the header (slot, lesson, keys), the essences on the left, the six behaviours on the right, their boxes (in a wave run a locked one shows only its dimmed name, and each column says once `LOCKED_NOTE`), the hint on an empty board, and the reading under it (what the seal will do, cost, notes). |
 | `sigil/stamp_row.gd` | The board's stamp buttons (one per `Seal.TRAITS` entry, in two rows, narrowing to fit; `title_room`) and the line beneath them. |
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
@@ -309,6 +310,7 @@ seal, two essences blend instead.
 | `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
 | `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
+| `player/mage_beats.gd` | The beats of a cast: how many a cast gets (`BEATS_BY_LENGTH`), a beat nobody pressed for going by, and what a press on one does (the change, the surge, a flawless cast twice). |
 | `player/mage_dodge.gd` | The dodge: a tap of Shift, a quick hop (`TAP`, `SPEED`, `SECONDS`, `REST`). |
 | `player/mage_aura.gd` | Boons from the Aura stamp: one per essence, a ring round the mage's feet while it lasts (`BASE_TIME`, `PULSE`, `SPEED_UP`, `GUARD`, `HEAL`). |
 | `player/hand_glow.gd` | The glow at the staff while casting, and the cast's one light: the colour of what is cast, growing as the cast fills, a flare as it goes (`SIZE`, `GROWTH`, `LIGHT`, `FLARE`, `LIFT`). |
@@ -323,10 +325,10 @@ seal, two essences blend instead.
 | `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
-| `spells/explosion.gd`, `spells/burst_layers.gd`, `spells/fx/` | What a burst looks like (`explosion.gd`: the six signatures; `burst_layers.gd`: the tables and shared layers): flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime, water soaked ground with splashes, wind grass swept in a spiral, lightning a branching burnt scar, earth cracked churned ground; `fx/ground_mark.gdshader`) are one table row each. Eleven blends have a mark row of their own, used before their essences' (steam and mud wet ground, magma and lodestone cracks that glow, firestorm, blizzard and thunderclap swept spirals, plasma a pink scar, rupture lilac cracks, storm pool a charged sheen, glacier rime); ice, rain, hail and boulder use their first essence's. The shaders in `spells/fx/`: `fireball.gdshader`, `ring.gdshader`, `whirl.gdshader`, `ground_mark.gdshader`. |
+| `spells/explosion.gd`, `spells/burst_layers.gd`, `spells/fx/` | What a burst looks like (`explosion.gd`: the six signatures; `burst_layers.gd`: the tables and shared layers): flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime, water soaked ground with a darker tide line at its edge and splashes past it (`WET_` numbers at the top of the shader), wind grass swept in a spiral, lightning a branching burnt scar, earth cracked churned ground; `fx/ground_mark.gdshader`) are one table row each. Eleven blends have a mark row of their own, used before their essences' (steam and mud wet ground, magma and lodestone cracks that glow, firestorm, blizzard and thunderclap swept spirals, plasma a pink scar, rupture lilac cracks, storm pool a charged sheen, glacier rime); ice, rain, hail and boulder use their first essence's. The shaders in `spells/fx/`: `fireball.gdshader`, `ring.gdshader`, `whirl.gdshader`, `ground_mark.gdshader`. |
 | `spells/bolt.gd`, `ward.gd`, `seal_flash.gd`, `fuse.gd`, `shards.gd` | A bolt in flight (head, glow, tail and trail in its essence's colour, drawn as colour so it reads in daylight: `DAYLIGHT_GLOW`, `TAIL_ALPHA`, `LIGHT_ENERGY`), a ward on the ground, the seal glowing as it is cast, the Delay mark's closing ring, the Shatter mark's shards. |
 | `creatures/hex.gd`, `props/crate.gd` | The hexer skeleton's slow bolt; a loose crate that comes back if thrown off the world. |
-| `player/player.gd` | The mage: moving, the camera, dodging, the timing of a cast and its beats, being hurt. |
+| `player/player.gd` | The mage: moving, the camera, the timing of a cast (its beats are `player/mage_beats.gd`, the dodge `player/mage_dodge.gd`), being hurt. |
 | `player/cast_change.gd` | What a key pressed on a beat does to the spell being cast (more bolts, bigger, an essence, on yourself). |
 | `player/mage_anim.gd` | The mage's animations: which one plays, the casting-while-walking copies, the model's setup. |
 | `player/player_keys.gd` | Every key, made in code. |
