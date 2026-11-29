@@ -71,6 +71,7 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
   (embers need water, lightning, earth or frost; brutes need lightning or
   frost), so a run cannot get stuck. "immune" or "blocked" shows over a
   skeleton when a hit does nothing.
+- When the last skeleton of a wave falls, big gold words (`CLEARED_WORDS`) and a chime mark it; the cards come up `CLEARED_PAUSE` (1 s) later.
 - Each wave is bigger and a little faster, and every four waves all
   skeletons gain 1 health. Nothing in a run is saved, and a run never
   touches your sandbox seals.
@@ -402,7 +403,7 @@ godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbl
 
 Pictures (under xvfb; see the top of each script): `loop/shot.sh` (any screen at set
 times, with keys, mouse moves, bursts, casts and fragments), `loop/bolt_shot.gd` (bolts just after they
-leave the staff), `loop/fall_shot.gd` (skeletons falling), `loop/king_shot.gd` (the Bone King rising and falling), `loop/ring_shot.gd` (the casting
+leave the staff), `loop/fall_shot.gd` (skeletons falling), `loop/king_shot.gd` (the Bone King rising and falling), `loop/clear_shot.gd` (the end of a wave), `loop/kind_shot.gd` (any kind of skeleton up close), `loop/ring_shot.gd` (the casting
 ring as the bright point nears each beat, and just after it is hit dead on; a third argument is a spoken line said as the cast starts). `loop/test.sh` and `loop/shot.sh` first import the project again if a script naming a class has changed (`loop/import_if_needed.sh`): a new `class_name` is unknown until then.
 
 ## Rebuilding the playable versions

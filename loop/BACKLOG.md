@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Wave HUD, first slice: a clear "wave cleared" beat (big words and a chime as the last skeleton falls, before the cards) and the wave counter's "n left" easier to read.
 - `feel` Camera, second slice: a smoother follow (the pivot eases after the mage instead of being fixed to it), behind a constant, default gentle; check it still aims true (the crosshair is where bolts fly).
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 
@@ -64,6 +63,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 111: `ui` A "wave cleared" moment: when a wave's last skeleton falls, big gold words ("Wave 3 cleared", `Waves.CLEARED_WORDS`, through the mage's `beat_pop`) and a chime, and the cards come up `CLEARED_PAUSE` (1 s) later instead of at once. The counter's "n left" was already clear ("Wave 1 cleared" there too), so left as is. `loop/clear_shot.gd` pictures it. Test: `tests/test_waves.gd` (+1).
 - Run 110: `health` Health run. `world/elements.gd` 456 to 373: the patch section (the reaction table, now `Patches.CHANGES`; applying it, `reactions()`, laying a patch, finding the patches a spell lands on, `MAX_ZONES`) moved to `world/patches.gd` (`Patches`); callers in the grimoire, `loop/shot.gd` and tests updated. Full tests and fuzz clean (1201, 37 suites). Every screen pictured (menu, settings, grimoire, sandbox, a cast and its ring, waves with intro, board in both modes, cards, end of run, pause, key sheet, menu, ring and board at 960x540) and patches laid by spells: nothing new wrong. README: the new file.
 - Run 109: `content` `fix` A wraith (`wraith` in KINDS: the skeleton mage, pale blue, `ranged`, `hover`), in wave runs from wave 5: it floats `SkeletonHover.HEIGHT` (2.4 m) over the ground, bobbing (`creatures/hover.gd`, in place of gravity until it falls, then it drops), trailing pale wisps (a `KindFx` row). A spell going off more than `BELOW` (0.6 m) below its feet misses it (`Elements.infuse` leaves it out of the bodies); a bolt flying into it, or a burst up beside it, hits. Found while testing it: `Waves.lineup` tries each awkward kind's chance in turn, and from about wave 8 they added up to more than 1, so the kinds tried last (wraith, partly shield) and plain skeletons never came. Now they share at most `AWKWARD_MOST` (85%), scaled down alike. Test: `tests/test_wraith.gd` (7).
 - Run 108: `feel` Camera, first slice. Tree trunks were on layer 1 only, so the camera's spring arm (layer 16) passed into trees: the `Trunks` body is on 1 and 16 now, like rocks and props. Running widens the view by `RUN_FOV` (6 degrees, eased by `FOV_EASE`) and it settles back after. A seal costing `CameraShake.BIG_CAST` (25 mana) or more kicks the camera as it leaves (`big_cast`, 0.08, scaled by the screen shake setting). Smoother follow split to Next. Test: `tests/test_camera.gd` (6).

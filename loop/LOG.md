@@ -120,3 +120,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 108 | 2026-11-29 | feel: The camera stops at tree trunks, widens a little while running, kicks when a big seal leaves | done | all quick pass (+camera 6) | 826 | #103 | yes (deploy confirmed in run 109) | - |
 | 109 | 2026-11-29 | content/fix: A floating wraith (from wave 5); late waves no longer crowd out the kinds tried last | done | all quick pass (+wraith 7) | 826 | #104 | yes (deploy confirmed in run 110) | - |
 | 110 | 2026-11-29 | health: Health run (`world/elements.gd` 456 to 373: patches and reactions to `world/patches.gd`; every screen pictured; README) | done | 1201 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
+| 111 | 2026-11-29 | ui: A "wave cleared" moment (big words and a chime) before the cards | done | all quick pass (+waves 1) | 826 | #105 | yes (deploy pending) | - |
