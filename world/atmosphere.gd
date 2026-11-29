@@ -19,6 +19,11 @@ const FOG_HEIGHT_DENSITY := 0.0                # how thick that ground haze gets
 
 # Light and colour
 const AMBIENT := Color(0.58, 0.68, 0.78)       # fill light in shadow
+# The sun (the scene's DirectionalLight3D, set here so the look is in one place).
+const SUN_COLOR := Color(1.0, 0.86, 0.64)       # warm afternoon sun
+const SUN_ENERGY := 1.35
+const SUN_SHADOW_BLUR := 1.6                   # softer shadow edges (1 = the engine's default)
+const SUN_SHADOW_OPACITY := 0.92               # shadows a touch lighter, so the cool fill shows in them
 const AMBIENT_ENERGY := 0.7
 const TONEMAP := Environment.TONE_MAPPER_FILMIC # softens highlights instead of clipping them
 const EXPOSURE := 1.0                          # overall brightness after tonemapping
@@ -37,6 +42,16 @@ const GRADE := [
 
 func _ready() -> void:
 	environment = build()
+	for sun in get_parent().find_children("*", "DirectionalLight3D", false, false):
+		light_sun(sun)
+
+
+## Gives a sun the warm colour and soft shadows above.
+static func light_sun(sun: DirectionalLight3D) -> void:
+	sun.light_color = SUN_COLOR
+	sun.light_energy = SUN_ENERGY
+	sun.shadow_blur = SUN_SHADOW_BLUR
+	sun.shadow_opacity = SUN_SHADOW_OPACITY
 
 static func build() -> Environment:
 	var mat := ShaderMaterial.new()

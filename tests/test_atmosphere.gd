@@ -46,6 +46,9 @@ func _initialize() -> void:
 	var shaft_code: String = load("res://world/light_shafts.gdshader").code
 	var fragment_part := shaft_code.substr(shaft_code.find("void fragment"))
 	check("...and their shader keeps INSTANCE_ID out of the fragment (it fails to compile there in the web renderer)", not fragment_part.contains("INSTANCE_ID"))
+	# Run 81: the forest's sun takes its warm colour and soft shadows from the atmosphere.
+	var sun := scene.get_node("Sun") as DirectionalLight3D
+	check("the sun is warm and its shadows soft", sun.light_color == Atmosphere.SUN_COLOR and sun.shadow_blur > 1.0 and sun.shadow_enabled)
 	scene.queue_free()
 	await frames(5)
 	print("FAILURES: ", failures)
