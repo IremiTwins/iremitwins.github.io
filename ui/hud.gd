@@ -321,10 +321,11 @@ func _draw_cast_bar() -> void:
 		var diamond := PackedVector2Array([spot + along * gem, spot + across * gem * 0.7, spot - along * gem, spot - across * gem * 0.7, spot + along * gem])
 		draw_colored_polygon(diamond.slice(0, 4), Color(tone, solid))
 		draw_polyline(diamond, Color(1, 1, 0.92, 0.5 + 0.5 * near) if is_next else Color(0, 0, 0, 0.6), 1.6 if is_next else 1.2, true)
-		if beat["label"] != "":
+		var note := beat_note(beat)
+		if note != "":
 			var label_at := center + along * (radius + 26.0)
-			var label_width := _font.get_string_size(beat["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			_text(label_at + Vector2(-label_width / 2.0 + along.x * label_width / 2.0, 5.0), beat["label"], 13, tone)
+			var label_width := _font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+			_text(label_at + Vector2(-label_width / 2.0 + along.x * label_width / 2.0, 5.0), note, 13, tone)
 	_ring_bursts.draw(self, center, radius)
 	# The bright point drawing the ring.
 	var head := center + Vector2.from_angle(top + sweep) * radius
@@ -335,6 +336,12 @@ func _draw_cast_bar() -> void:
 	var title: String = cast["name"]
 	_text(Vector2(center.x - _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0, center.y + radius + 38.0), title, 16, Color(0.6, 0.95, 0.65) if cast["changed"] else INK)
 	_draw_ring_keys(Vector2(center.x, center.y + radius + 62.0))
+
+
+## The words beside a beat's gem: a miss says why ("early", "late", "no scroll for water");
+## a hit says nothing there, since the big words above the ring already say what it did.
+static func beat_note(beat: Dictionary) -> String:
+	return "" if beat["state"] == "hit" else String(beat["label"])
 
 
 ## RING_KEYS, centred under `top_middle`, the two lines on one dark backing.

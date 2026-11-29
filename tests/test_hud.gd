@@ -22,6 +22,9 @@ func _initialize() -> void:
 		var labels := scene.find_children("*", "Label", true, false).filter(func(l): return l.text.contains("WASD"))
 		check(path.get_file() + ": no lines of controls across the top of the screen", labels.is_empty())
 		check(path.get_file() + ": the key sheet is shut at the start", not hud.showing_keys)
+		# Run 63: a hit gem has no small label (the big words say it); a miss says why.
+		check(path.get_file() + ": a hit gem has no label beside it, a miss says why", hud.beat_note({"state": "hit", "label": "perfect"}) == ""
+			and hud.beat_note({"state": "missed", "label": "early"}) == "early" and hud.beat_note({"state": "open", "label": ""}) == "")
 		# Run 58: the gems on the casting ring are bigger, the next one swells and glows as the
 		# bright point comes, and fits inside the ring's groove side to side.
 		check(path.get_file() + ": the ring's gems are big enough to see and the next one swells", hud.GEM_SIZE >= 8.0 and hud.GEM_SWELL > 0.0 and hud.GEM_LATER < 1.0)
