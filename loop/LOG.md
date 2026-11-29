@@ -66,4 +66,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 54 | 2026-11-29 | ui: Board in a wave run says once per column that dimmed pieces are found in waves (no "scroll not found" on every row) | done | all quick pass (+board_layout 2) | 826 | #66 | yes (deploy confirmed in run 55) | - |
 | 55 | 2026-11-29 | health: Health run (`player/player.gd` 574 to 502: beats to `player/mage_beats.gd`; every screen pictured; README) | done | 883 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 56 | 2026-11-29 | ui: Stamps in three rows of wider buttons (room for two more); map 34 px shorter | done | all quick pass (+board_layout 4) | 826 | #67 | yes (deploy confirmed in run 57) | - |
-| 57 | 2026-11-29 | content: Grow, the eleventh stamp (bigger burst the further the bolt flew) | done | 916 pass full, fuzz clean (+grow 16) | 826 | #68 | yes (deploy pending) | - |
+| 57 | 2026-11-29 | content: Grow, the eleventh stamp (bigger burst the further the bolt flew) | done | 916 pass full, fuzz clean (+grow 16) | 826 | #68 | yes (deploy confirmed in run 58) | - |
+| 58 | 2026-11-29 | looks: Casting ring gems bigger; the next one swells, glows and lights its window | done | all quick pass (+hud 4) | 826 | #69 | yes (deploy pending) | - |
