@@ -66,6 +66,14 @@ const BLEND_LOOKS := {
 	"firestorm": {"layers": [["wind", {"tint": Color(1.0, 0.42, 0.06, 0.9), "solid": true, "dust": Color(1.0, 0.7, 0.25, 0.95), "dust_end": Color(0.95, 0.2, 0.0, 0.0)}], ["embers", {"count": 30, "spread": 80.0, "speed": 4.0}]],
 		"flare": {"peak": 1.3, "end": Color(1.0, 0.35, 0.05), "time": 0.7, "flicker": 0.3}},
 	# Molten rock: a low ball of lava with a dark crust, glowing clods flung up, dark smoke rolling out.
+	# Heat and cold tearing apart: lilac ice bursting out and shattering at once, and a hard double shockwave.
+	"rupture": {"layers": [["frost", {"ice": Color(0.93, 0.82, 1.0, 0.9), "ice_glow": Color(0.7, 0.45, 0.95), "mist": Color(0.95, 0.85, 1.0, 0.5), "shatter_at": 0.25}], ["shockwave", {"color": Color(0.95, 0.8, 1.0, 0.95), "rings": 2, "reach": 1.8}]],
+		"flare": {"peak": 2.0, "end": Color(0.8, 0.6, 1.0), "time": 0.45, "flicker": 0.1}, "sparks": Color(0.95, 0.8, 1.0)},
+	# A small, searing strike: pink lightning onto a white-hot core.
+	"plasma": {"layers": [["lightning", {"bolt": Color(1.0, 0.55, 0.95), "width": 0.22, "glints": Color(1.0, 0.7, 0.95)}], ["fire", {"hot": Color(1.0, 0.95, 1.0), "cool": Color(0.95, 0.25, 0.85), "size": 0.45, "rise": 0.1}]],
+		"flare": {"peak": 2.2, "end": Color(1.0, 0.4, 0.9), "time": 0.4, "flicker": 0.5}, "sparks": Color(1.0, 0.6, 0.95)},
+	# One great stroke and a wide shockwave of air rolling out (no whirlwind).
+	"thunderclap": {"layers": [["lightning", {"strokes": 1, "width": 0.32, "crackles": 0}], ["shockwave", {"color": Color(1.0, 0.95, 0.6, 0.9), "rings": 3, "reach": 2.3}]]},
 	"magma": {"layers": [["fire", {"hot": Color(1.0, 0.62, 0.12), "cool": Color(0.3, 0.04, 0.01), "size": 0.8, "rise": 0.1}], ["earth", {"stone": Color(0.55, 0.16, 0.04), "stone_glow": Color(1.0, 0.35, 0.04), "dust": Color(0.22, 0.17, 0.15, 0.85)}]]},
 }
 const MARK_FADE := 1.5      ## seconds a mark takes to fade out at the end

@@ -6,14 +6,14 @@ const LIFE := 0.22
 var from := Vector3.ZERO   ## set both before adding to the scene
 var to := Vector3.ZERO
 var width := 0.07          ## how thick the streak is, in metres
+var color := Color(1.0, 0.97, 0.7)   ## the streak's colour (lightning's pale yellow; plasma's pink)
 var jitter := 0.18         ## how far it strays from a straight line, as a share of its length
 
 
 func _ready() -> void:
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color(1.0, 0.95, 0.55)
-	glow.albedo_color = Color(1.0, 0.97, 0.7)
+	glow.albedo_color = color
 	var segments := clampi(int(from.distance_to(to) / 1.2), 6, 14)   # a long bolt gets more kinks
 	var points: Array = [from]
 	for i in range(1, segments):

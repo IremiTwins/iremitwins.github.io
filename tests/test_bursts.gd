@@ -177,6 +177,18 @@ func _initialize() -> void:
 	await frames(2)
 	var lava_ball: Array = lava.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.material_override is ShaderMaterial and m.material_override.shader == Burst.FIREBALL)
 	check("magma's ball has a dark crust, not fire's bright orange", lava_ball.size() == 1 and lava_ball[0].material_override.get_shader_parameter("cool").get_luminance() < 0.15)
+	# Run 84: rupture, plasma and thunderclap.
+	check("rupture is ice tearing out with a shockwave, no fireball", Burst.layers("rupture", ["fire", "frost"]).map(func(l): return l[0]) == ["frost", "shockwave"])
+	check("thunderclap is one stroke and a shockwave, no whirlwind", Burst.layers("thunderclap", ["lightning", "wind"]).map(func(l): return l[0]) == ["lightning", "shockwave"]
+		and Burst.BLEND_LOOKS["thunderclap"]["layers"][0][1]["strokes"] == 1)
+	var before_arcs: Array = player.get_parent().get_children().filter(func(c): return c.get_script() == Burst.ARC)
+	burst("plasma")
+	await frames(2)
+	var pink: Array = player.get_parent().get_children().filter(func(c): return c.get_script() == Burst.ARC and not c in before_arcs)
+	check("plasma's lightning is pink", not pink.is_empty() and pink.all(func(a): return a.color == Burst.BLEND_LOOKS["plasma"]["layers"][0][1]["bolt"]), str(pink.size()))
+	var plain := Burst.ARC.new()
+	check("plain lightning keeps its pale yellow", plain.color.r > 0.95 and plain.color.b < 0.8)
+	plain.free()
 	clear_marks()
 
 	scene.queue_free()
