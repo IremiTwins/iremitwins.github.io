@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+	The web build's page: the game's own loading screen instead of Godot's. Used by the Web
+	export preset (html/custom_html_shell). Godot fills in the $GODOT_ words when it exports.
+	The look follows the title screen (ui/title.gd): dark, the name in gold, a seal that
+	draws itself as the game loads, and a tip that changes every TIP_SECONDS.
+-->
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+:root {
+	--shade: #05070d;
+	--deep: #0d1322;
+	--ink: #f2f2f7;
+	--muted: #c7ccdb;
+	--gold: #ffd166;
+	--edge: rgba(140, 191, 255, 0.55);
+	--fire: #ff8a3d;
+}
+
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: var(--ink);
+	background-color: var(--shade);
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 0;
+	visibility: hidden;
+	background: radial-gradient(ellipse at 50% 42%, var(--deep) 0%, var(--shade) 70%);
+	font-family: 'Segoe UI', 'Noto Sans', 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+	transition: opacity 0.35s ease-out;
+}
+
+#status.leaving {
+	opacity: 0;
+}
+
+#seal {
+	width: min(26vh, 26vw);
+	height: min(26vh, 26vw);
+	margin-bottom: 3.2vh;
+	overflow: visible;
+}
+
+#seal .track {
+	fill: none;
+	stroke: rgba(0, 0, 0, 0.55);
+	stroke-width: 9;
+}
+
+#seal .rim {
+	fill: none;
+	stroke: rgba(222, 163, 59, 0.55);
+	stroke-width: 1.2;
+}
+
+#seal .ticks line {
+	stroke: rgba(222, 163, 59, 0.5);
+	stroke-width: 1;
+}
+
+#seal .arc {
+	fill: none;
+	stroke: var(--gold);
+	stroke-width: 5;
+	stroke-linecap: round;
+	transform: rotate(-90deg);
+	transform-origin: 60px 60px;
+	transition: stroke-dashoffset 0.25s linear;
+	filter: drop-shadow(0 0 3px rgba(255, 209, 102, 0.6));
+}
+
+#seal.waiting .arc {
+	animation: spin 1.4s linear infinite;
+}
+
+#seal .mark {
+	fill: none;
+	stroke: var(--fire);
+	stroke-width: 6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	filter: drop-shadow(0 0 4px rgba(255, 138, 61, 0.7));
+	animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes spin {
+	from { transform: rotate(-90deg); }
+	to { transform: rotate(270deg); }
+}
+
+@keyframes breathe {
+	0%, 100% { opacity: 0.75; }
+	50% { opacity: 1; }
+}
+
+#name {
+	margin: 0;
+	font-size: clamp(30px, 7.5vh, 64px);
+	font-weight: 700;
+	color: var(--gold);
+	letter-spacing: 0.01em;
+	text-shadow: 0 0 2px rgba(31, 15, 5, 0.9), 0 3px 0 rgba(31, 15, 5, 0.9), 0 0 18px rgba(0, 0, 0, 0.6);
+}
+
+#tagline {
+	margin: 0.6vh 0 0;
+	font-size: clamp(14px, 2.6vh, 20px);
+	color: var(--muted);
+}
+
+#percent {
+	margin: 4vh 0 0;
+	font-size: clamp(13px, 2.3vh, 17px);
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+	min-height: 1.4em;
+}
+
+#tip {
+	margin: 1.2vh 2rem 0;
+	max-width: 46rem;
+	min-height: 2.8em;
+	font-size: clamp(13px, 2.3vh, 17px);
+	line-height: 1.4;
+	text-align: center;
+	color: var(--ink);
+	transition: opacity 0.4s ease;
+}
+
+#tip b {
+	color: var(--gold);
+	font-weight: 600;
+}
+
+#tip.fading {
+	opacity: 0;
+}
+
+#status-notice {
+	display: none;
+	margin: 3vh 2rem 0;
+	max-width: 40rem;
+	padding: 1rem 1.2rem;
+	border: 1px solid #c0504d;
+	border-radius: 0.5rem;
+	background: rgba(91, 30, 36, 0.85);
+	color: #f0e0e0;
+	line-height: 1.4;
+	text-align: center;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<svg id="seal" class="waiting" viewBox="0 0 120 120" aria-hidden="true">
+				<circle class="track" cx="60" cy="60" r="50"></circle>
+				<circle class="rim" cx="60" cy="60" r="56.5"></circle>
+				<circle class="rim" cx="60" cy="60" r="43.5"></circle>
+				<g class="ticks" id="ticks"></g>
+				<circle class="arc" id="arc" cx="60" cy="60" r="50"></circle>
+				<polyline class="mark" points="46,72 60,44 74,72"></polyline>
+			</svg>
+			<h1 id="name">$GODOT_PROJECT_NAME</h1>
+			<p id="tagline">Spells are seals you draw. Stack them as big as you dare.</p>
+			<p id="percent">Loading</p>
+			<p id="tip"></p>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+// Tips shown while it loads, one at a time. Keep them true to the game (README.md).
+const TIPS = [
+	'<b>Left click</b> casts the chosen seal. <b>Q</b> opens the board to change it.',
+	'Two different essences in one seal blend into something new: <b>fire and water make steam</b>.',
+	'Click as the bright point crosses a gem on the casting ring: a <b>perfect</b> beat gives mana back.',
+	'More marks make a seal bigger, up to four. <b>K</b> shows every key.',
+	'Fifteen blends to find. <b>Earth and frost</b> raise a tower of ice.',
+	'In <b>Waves</b>, clear a wave, then choose a scroll or a boon. How far can you get?',
+];
+const TIP_SECONDS = 4.5;
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusNotice = document.getElementById('status-notice');
+	const seal = document.getElementById('seal');
+	const arc = document.getElementById('arc');
+	const percent = document.getElementById('percent');
+	const tip = document.getElementById('tip');
+	const LENGTH = 2 * Math.PI * 50;
+
+	// The small marks round the outside of the seal, as on the casting ring.
+	const ticks = document.getElementById('ticks');
+	for (let i = 0; i < 24; i++) {
+		const a = -Math.PI / 2 + (2 * Math.PI * i) / 24;
+		const inner = 58, outer = i % 6 === 0 ? 62 : 60;
+		const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+		line.setAttribute('x1', 60 + Math.cos(a) * inner);
+		line.setAttribute('y1', 60 + Math.sin(a) * inner);
+		line.setAttribute('x2', 60 + Math.cos(a) * outer);
+		line.setAttribute('y2', 60 + Math.sin(a) * outer);
+		ticks.appendChild(line);
+	}
+	arc.style.strokeDasharray = LENGTH;
+	arc.style.strokeDashoffset = LENGTH * 0.75;   // a quarter ring turns while the size is unknown
+
+	let tipIndex = Math.floor(Math.random() * TIPS.length);
+	tip.innerHTML = TIPS[tipIndex];
+	const tipTimer = setInterval(() => {
+		tip.classList.add('fading');
+		setTimeout(() => {
+			tipIndex = (tipIndex + 1) % TIPS.length;
+			tip.innerHTML = TIPS[tipIndex];
+			tip.classList.remove('fading');
+		}, 400);
+	}, TIP_SECONDS * 1000);
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			initializing = false;
+			clearInterval(tipTimer);
+			statusOverlay.classList.add('leaving');
+			setTimeout(() => statusOverlay.remove(), 400);
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setProgress(current, total) {
+		if (current > 0 && total > 0) {
+			const t = Math.min(current / total, 1);
+			seal.classList.remove('waiting');
+			arc.style.strokeDashoffset = LENGTH * (1 - t);
+			percent.textContent = t >= 1 ? 'Starting the forest' : 'Loading ' + Math.floor(t * 100) + '% of ' + (total / 1048576).toFixed(0) + ' MB';
+		} else {
+			seal.classList.add('waiting');
+			percent.textContent = 'Loading';
+		}
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		percent.textContent = '';
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'This browser is missing something the game needs to run:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': setProgress,
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>

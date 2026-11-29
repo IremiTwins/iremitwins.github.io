@@ -11,6 +11,8 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="First 3D Game"
 run/main_scene="res://forest.tscn"
 config/features=PackedStringArray("4.5")
+boot_splash/bg_color=Color(0.0196, 0.0275, 0.051, 1)
+boot_splash/show_image=false
 
 [display]
 
