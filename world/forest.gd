@@ -39,7 +39,6 @@ var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
 var _taken: Array = []       ## [Vector2 place, radius] of every tree and rock, so they do not overlap
 var _models := {}            ## model files already opened, by path
-var _fire_light: OmniLight3D
 
 
 func _ready() -> void:
@@ -56,7 +55,7 @@ func _ready() -> void:
 	_scatter_models("Grass", GRASS_MODELS, GRASS, 0.7, 1.3, 0.0, 52.0, 0.25)
 	for petal in [Color(0.95, 0.9, 0.4), Color(0.9, 0.5, 0.75), Color(0.95, 0.95, 1.0)]:
 		_scatter("flower", FLOWERS / 3, ForestMeshes.flower(petal), 0.7, 1.3, 3.0, 50.0)
-	_add_motes.call_deferred()
+	Ambience.motes.call_deferred(get_tree())   # pollen round the mage (world/ambience.gd)
 	var shafts := LightShafts.new()   # sunlight through the trees (world/light_shafts.gd)
 	add_child(shafts)
 	shafts.build(self)
@@ -230,7 +229,7 @@ func _add_props() -> void:
 	_prop(props, "campfire_stones", CAMP, 2.6, 0.0, false)
 	_prop(props, "campfire_logs", CAMP, 2.6, 0.0, false)
 	_taken.append([CAMP, 5.0])
-	_add_fire(on_ground(CAMP.x, CAMP.y))
+	Ambience.campfire(self, on_ground(CAMP.x, CAMP.y))
 	# The old stones.
 	for i in 7:
 		var around := RUIN + Vector2.from_angle(i * TAU / 7.0) * 6.0
@@ -262,94 +261,6 @@ func _prop(body: StaticBody3D, model: String, at: Vector2, size: float, turn: fl
 	collider.shape = shape
 	collider.transform = Transform3D(Basis(Vector3.UP, turn), prop.position + Basis(Vector3.UP, turn) * (box.get_center() * size))
 	body.add_child(collider)
-
-
-## A campfire: a few licks of flame and a warm light that flickers.
-func _add_fire(at: Vector3) -> void:
-	var flames := CPUParticles3D.new()
-	flames.amount = 18
-	flames.lifetime = 0.8
-	flames.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	flames.emission_sphere_radius = 0.22
-	flames.direction = Vector3.UP
-	flames.spread = 12.0
-	flames.gravity = Vector3(0, 1.5, 0)
-	flames.initial_velocity_min = 0.6
-	flames.initial_velocity_max = 1.2
-	flames.scale_amount_min = 0.5
-	flames.scale_amount_max = 1.0
-	var shrink := Curve.new()
-	shrink.add_point(Vector2(0, 1))
-	shrink.add_point(Vector2(1, 0))
-	flames.scale_amount_curve = shrink
-	var lick := SphereMesh.new()
-	lick.radius = 0.16
-	lick.height = 0.42
-	lick.radial_segments = 5
-	lick.rings = 3
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.vertex_color_use_as_albedo = true
-	lick.material = material
-	flames.mesh = lick
-	var heat := Gradient.new()
-	heat.set_color(0, Color(1.0, 0.85, 0.4, 0.9))
-	heat.set_color(1, Color(1.0, 0.25, 0.05, 0.0))
-	flames.color_ramp = heat
-	flames.position = at + Vector3.UP * 0.25
-	add_child(flames)
-	_fire_light = OmniLight3D.new()
-	_fire_light.light_color = Color(1.0, 0.6, 0.3)
-	_fire_light.omni_range = 9.0
-	_fire_light.position = at + Vector3.UP * 0.9
-	add_child(_fire_light)
-
-
-func _process(_delta: float) -> void:
-	if _fire_light != null:
-		var now := Time.get_ticks_msec() / 1000.0
-		_fire_light.light_energy = 1.6 + sin(now * 9.0) * 0.2 + sin(now * 23.0) * 0.12
-
-
-## Specks of pollen drifting in the light around the mage, wherever the mage goes.
-func _add_motes() -> void:
-	var mage := get_tree().get_first_node_in_group("player") as Node3D
-	if mage == null:
-		return
-	var motes := CPUParticles3D.new()
-	motes.amount = 70
-	motes.lifetime = 7.0
-	motes.preprocess = 7.0    # already in the air when the level starts
-	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	motes.emission_box_extents = Vector3(14, 2.5, 14)
-	motes.position.y = 2.5
-	motes.direction = Vector3(1, 0.2, 0.3)
-	motes.spread = 60.0
-	motes.gravity = Vector3.ZERO
-	motes.initial_velocity_min = 0.1
-	motes.initial_velocity_max = 0.5
-	var speck := SphereMesh.new()
-	speck.radius = 0.025
-	speck.height = 0.05
-	speck.radial_segments = 4
-	speck.rings = 2
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.vertex_color_use_as_albedo = true
-	speck.material = material
-	motes.mesh = speck
-	var fade := Gradient.new()   # they fade in and out rather than popping
-	fade.set_color(0, Color(1.0, 0.97, 0.75, 0.0))
-	fade.add_point(0.25, Color(1.0, 0.97, 0.75, 0.75))
-	fade.add_point(0.75, Color(1.0, 0.97, 0.75, 0.75))
-	fade.set_color(fade.get_point_count() - 1, Color(1.0, 0.97, 0.75, 0.0))
-	motes.color_ramp = fade
-	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mage.add_child(motes)
 
 
 ## Scatters `count` copies of a small thing that needs no collider. With `within`, only that close to the middle.

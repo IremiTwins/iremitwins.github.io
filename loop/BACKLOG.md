@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Health run (run 120): full tests, every screen pictured, README. Largest game files after run 115: `world/forest.gd` 432, `sigil/inscription.gd` 431, `creatures/skeleton.gd` 415, `sigil/spell_caster.gd` 415, `ui/hud.gd` 413. `forest.gd`'s seam: the scattering (trees, rocks, models, small plants) apart from the ground and the clearing.
 - `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
 - `looks` Skeletons climbing out of the ground throw up earth: clods and a ring of dust where each comes up (now they rise out of a bare floor), and a dark churned patch left behind that fades.
 - `ui` Board, later slices: a clear "sealed" confirmation and drag feedback.
@@ -24,7 +23,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Looks
 - `looks` A soft contact shadow under the mage and each skeleton (a dark blob decal), so they sit on the ground when the sun's shadow falls behind them.
 - `looks` A spell landing on a creature: a small burst of its essence's colour at the hit point and the creature's outline flashing in that colour (the red hit flash for every element now).
-- `looks` The training yard (F2): the same sky, light and grade as the forest, and a few props, so it does not look like a different, plainer game.
+- `looks` The training yard (F2) (in run 120 a `loop/shot.sh keys=4.0:F2 at=6.0` picture still showed the forest: check F2 reaches the yard from the picture tool first): the same sky, light and grade as the forest, and a few props, so it does not look like a different, plainer game.
 - `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
 
 
@@ -56,6 +55,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
+- `health` Largest game files after run 120: `sigil/inscription.gd` 431, `creatures/skeleton.gd` 438, `sigil/spell_caster.gd` 415, `ui/hud.gd` 413, `world/elements.gd` 380. `skeleton.gd`'s seam: the look (models, tint, rim, kind effects, headgear, the damage numbers) apart from moving and attacking.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 
@@ -68,6 +68,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 120: `health` Health run. `world/forest.gd` 432 to 343: the campfire (flames, flickering light, now a looping tween instead of the level's `_process`) and the drifting pollen moved to `world/ambience.gd` (`Ambience`); they use none of the forest's random numbers, so the scenery is the same (the camp pictured before and after). Full tests and fuzz clean (38 suites). Every screen pictured: nothing new wrong (the F2 yard picture showed the forest; noted on the yard item). README: the new file.
 - Run 119: `health` Why held keys in `loop/shot.sh` barely moved the mage: they did move it, but under software rendering a frame takes about 0.4 s and Godot runs at most 8 physics steps a frame, so the game ran at about a third of real time (a 2.5 s hold walked about 1 m). `loop/shot.gd` now sets `Engine.max_physics_steps_per_frame` to 60, so its times are real (the same hold walks about 5 m), and every SHOT line ends with where the mage stands. Casting on the move pictured for the first time (W held, a click: the ring up while walking). Forest baseline unchanged (826 draw calls). Nothing in the game changed; not published.
 - Run 118: `fix` Skeletons got stuck: they walk straight at the mage, and the simulator's mage, backed into the trees, left a minion pressed against a trunk 14 m from the middle for good (speed 0, free to move), so the wave never ended. Now one that has walked into something (`is_on_wall`, going under a third of its speed) for `BLOCKED_TIME` (0.4 s) angles off `DETOUR_ANGLE` (80 degrees) for `DETOUR_TIME` (1.1 s), the other way each time (`_around_obstacles` in `creatures/skeleton.gd`). Simulator after (seeds 1 to 3, run's own seals): no stalls; it reaches wave 4 or 5. Test: `tests/test_detour.gd` (a wall in the way; it fails without the detour).
 - Run 117: `health` A headless wave simulator (`loop/sim_waves.gd`, a tool, not a suite): a bot plays a wave run through the game's own code and prints a row a wave (kinds, time, health lost, casts), and what is left when a wave stalls. First numbers (seeds 1 and 2): with the run's own seals (fire bolt, wind shove, boons only) it clears waves 1 and 2 in 15 to 26 s without loss and stalls on wave 3; with every word and a steam bolt it falls on wave 3 or 4 (hexers, embers and a brute together). The bot is weak (no beats, no board, only backs off), so these compare changes, they do not set the difficulty. It found a stall: a skeleton far out that never came (to Now, first). README: how to run it.
