@@ -13,8 +13,19 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `health` Health run (run 120): full tests, every screen pictured, README. Largest game files after run 115: `world/forest.gd` 432, `sigil/inscription.gd` 431, `creatures/skeleton.gd` 415, `sigil/spell_caster.gd` 415, `ui/hud.gd` 413. `forest.gd`'s seam: the scattering (trees, rocks, models, small plants) apart from the ground and the clearing.
+- `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
+- `looks` Skeletons climbing out of the ground throw up earth: clods and a ring of dust where each comes up (now they rise out of a bare floor), and a dark churned patch left behind that fades.
+- `ui` Board, later slices: a clear "sealed" confirmation and drag feedback.
+- `content` The first new behaviour mark from run 121's plan.
 
 ## Next
+
+### Looks
+- `looks` A soft contact shadow under the mage and each skeleton (a dark blob decal), so they sit on the ground when the sun's shadow falls behind them.
+- `looks` A spell landing on a creature: a small burst of its essence's colour at the hit point and the creature's outline flashing in that colour (the red hit flash for every element now).
+- `looks` The training yard (F2): the same sky, light and grade as the forest, and a few props, so it does not look like a different, plainer game.
+- `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
 
 
 ### Looks
@@ -22,7 +33,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
-- `ui` Board, later slices: a clear "sealed" confirmation and drag feedback.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
@@ -40,14 +50,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Content
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
-- `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` A second boss on wave 10.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 115: `world/forest.gd` 432, `sigil/inscription.gd` 431, `creatures/skeleton.gd` 415, `sigil/spell_caster.gd` 415, `ui/hud.gd` 413. `forest.gd`'s seam: the scattering (trees, rocks, models, small plants) apart from the ground and the clearing.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 
