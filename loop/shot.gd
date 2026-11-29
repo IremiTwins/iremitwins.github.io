@@ -30,9 +30,11 @@ extends SceneTree
 #          through the spell caster, no board or mana: <seconds>:<name>, e.g. cast=3.0:Fuse
 #   castat as cast, but what the seal does where its bolt lands happens on the n-th nearest
 #          creature (0 = nearest): <seconds>:<name>[:<n>], e.g. hit=3.0:5 castat=3.2:Domino:0
+#   slow   game speed while the picture is taken, e.g. slow=0.2 so a cast or a bolt in flight
+#          lasts five times as long (the times in keys, at, cast... stay in real seconds)
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": ""}
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1"}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -42,6 +44,7 @@ func _initialize() -> void:
 	_run()
 
 func _run() -> void:
+	Engine.time_scale = clampf(float(opts["slow"]), 0.02, 1.0)
 	if opts["mode"] != "menu":
 		Game.mode = opts["mode"]
 	var scene: Node = load(opts["scene"]).instantiate()

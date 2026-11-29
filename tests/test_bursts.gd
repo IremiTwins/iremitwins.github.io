@@ -43,6 +43,19 @@ func _initialize() -> void:
 	check("no two essences share a mark pattern", patterns.size() == Burst.MARKS.size())
 	for key in Burst.FLARES:
 		check("FLARES row %s flares and goes out within a second" % key, Burst.FLARES[key]["time"] <= 1.0 and Burst.FLARES[key]["peak"] >= 1.0)
+	# Bolts read in daylight: drawn as colour, not added light (run 31).
+	var bolt: Node = load("res://spells/bolt.tscn").instantiate()
+	bolt.tint = Color(0.3, 0.6, 1.0)
+	bolt.target = Vector3(0, 0, -20)
+	root.add_child(bolt)
+	bolt.set_physics_process(false)
+	await process_frame
+	var core_mat: StandardMaterial3D = bolt.get_node("Core").material_override
+	var glow_mat: StandardMaterial3D = bolt.get_node("Glow").material_override
+	check("a bolt's head and glow are drawn as colour, not added light", core_mat.blend_mode == BaseMaterial3D.BLEND_MODE_MIX and glow_mat.blend_mode == BaseMaterial3D.BLEND_MODE_MIX)
+	check("...in the colour of its essence", glow_mat.albedo_color.b > glow_mat.albedo_color.r and bolt.get_node("Light").light_color == bolt.tint)
+	check("...and its trail fades in that colour too", bolt.get_node("Trail").color_ramp.get_color(0).b > bolt.get_node("Trail").color_ramp.get_color(0).r)
+	bolt.free()
 	var fireball: Shader = load("res://spells/fx/fireball.gdshader")
 	check("the fireball is drawn as colour, not added light, so it stays orange in daylight",
 		fireball.code.contains("blend_mix") and not fireball.code.contains("blend_add"))

@@ -15,6 +15,13 @@ var target := Vector3.ZERO     ## where it is flying to
 var shooter: Node              ## the caster, so the bolt can't hit them
 var tint := Color(1.0, 0.55, 0.2)   ## the bolt's colour: that of the essence it carries
 
+## How it reads in daylight: the head, glow, tail and trail are drawn as colour, not added
+## light (added light washes out to white over the bright ground). DAYLIGHT_GLOW is how solid
+## the glow round the head is, TAIL_ALPHA the streak behind it, LIGHT_ENERGY the light it casts.
+const DAYLIGHT_GLOW := 0.45
+const TAIL_ALPHA := 0.55
+const LIGHT_ENERGY := 2.0
+
 var grace := 0.0               ## for this long after it starts, whatever it is touching is passed through
                                ## for good (so a bolt that starts inside a creature can leave it)
 
@@ -45,9 +52,8 @@ func _add_tail() -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.albedo_color = Color(tint.r, tint.g, tint.b, 0.5)
+	material.albedo_color = Color(tint, TAIL_ALPHA)
 	cone.material = material
 	streak.mesh = cone
 	streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -98,8 +104,19 @@ func _land() -> void:
 func _recolor(color: Color) -> void:
 	for mesh_node in [$Core, $Glow]:
 		var material: StandardMaterial3D = mesh_node.mesh.surface_get_material(0).duplicate()
-		material.albedo_color = Color(color.r, color.g, color.b, material.albedo_color.a).lightened(0.4 if mesh_node == $Core else 0.0)
+		material.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		material.albedo_color = color.lightened(0.35) if mesh_node == $Core else Color(color, DAYLIGHT_GLOW)
 		mesh_node.material_override = material
 	$Light.light_color = color
-	# The trail's own colours are fire colours; push them toward the tint.
-	$Trail.color = Color(color.r * 1.2, color.g * 1.6, color.b * 3.0)
+	$Light.light_energy = LIGHT_ENERGY
+	# The trail: puffs in the bolt's colour, fading out, drawn as colour too.
+	var trail_material: StandardMaterial3D = $Trail.mesh.surface_get_material(0).duplicate()
+	trail_material.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	var puff: SphereMesh = $Trail.mesh.duplicate()
+	puff.material = trail_material
+	$Trail.mesh = puff
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	fade.colors = PackedColorArray([Color(color.lightened(0.4), 0.85), Color(color, 0.55), Color(color.darkened(0.3), 0.0)])
+	$Trail.color_ramp = fade
+	$Trail.color = Color.WHITE
