@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 
 ## Next
 
@@ -55,6 +54,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 
 ## Blocked
+- `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
 - `feel` Shader warm-up at load (blocked, run 92): built as a hidden 64 px view with its own world, ground and sun, setting off one burst of every element and every ground patch behind the title screen, once a visit. Measured the stall after the first burst of ten elements (spike over the median frame, 320x180 under xvfb): without 34 to 97 ms, with 46 to 105 ms, over 350 ms software frames, so no difference to see here, and the hidden world lacked the forest's environment, so it may build other shader variants than the forest uses. Dropped. First check whether there is a stall at all: Nika, in the browser, does the first fire (or first blend) cast of a visit stutter? If yes, warm up in the forest's own world (same environment and lights), e.g. under the title screen's dark left side.
 
 - `looks` Fire's tongues of flame (`_fire` in `spells/explosion.gd`). Blocked (run 76): pictured beside the mage at 8 m, no tongues show outside the ball at all. Tried, and dropped: starting them at the ball's skin, 1.5x speed, longer life, longer streaks, less damping, and no shrinking over life; still none visible, only bright dots inside the ball. Next: first find whether the tongue particles render at all here (count them in a picture with the ball hidden; check draw order against the ball's transparent shader) before tuning them.
@@ -62,6 +62,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 113: `looks` Drifting clouds: dropped, see Blocked (no way found that is free and keeps the sun where its light comes from).
 - Run 112: `feel` Camera, second slice. The camera pivot was fixed to the mage, so jumps, landings and bumps jolted the view. Now its height eases after the mage's (`FOLLOW_EASE` 9, never more than `FOLLOW_MOST` 0.8 m behind; 0 turns it off), in `Player._follow`; sideways it stays put, so the aim (the camera's flat direction) is exact. The title's own camera is unaffected. Pictured a jump. Test: `tests/test_camera.gd` (+3).
 - Run 111: `ui` A "wave cleared" moment: when a wave's last skeleton falls, big gold words ("Wave 3 cleared", `Waves.CLEARED_WORDS`, through the mage's `beat_pop`) and a chime, and the cards come up `CLEARED_PAUSE` (1 s) later instead of at once. The counter's "n left" was already clear ("Wave 1 cleared" there too), so left as is. `loop/clear_shot.gd` pictures it. Test: `tests/test_waves.gd` (+1).
 - Run 110: `health` Health run. `world/elements.gd` 456 to 373: the patch section (the reaction table, now `Patches.CHANGES`; applying it, `reactions()`, laying a patch, finding the patches a spell lands on, `MAX_ZONES`) moved to `world/patches.gd` (`Patches`); callers in the grimoire, `loop/shot.gd` and tests updated. Full tests and fuzz clean (1201, 37 suites). Every screen pictured (menu, settings, grimoire, sandbox, a cast and its ring, waves with intro, board in both modes, cards, end of run, pause, key sheet, menu, ring and board at 960x540) and patches laid by spells: nothing new wrong. README: the new file.

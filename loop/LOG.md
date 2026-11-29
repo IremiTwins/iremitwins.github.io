@@ -121,4 +121,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 109 | 2026-11-29 | content/fix: A floating wraith (from wave 5); late waves no longer crowd out the kinds tried last | done | all quick pass (+wraith 7) | 826 | #104 | yes (deploy confirmed in run 110) | - |
 | 110 | 2026-11-29 | health: Health run (`world/elements.gd` 456 to 373: patches and reactions to `world/patches.gd`; every screen pictured; README) | done | 1201 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 111 | 2026-11-29 | ui: A "wave cleared" moment (big words and a chime) before the cards | done | all quick pass (+waves 1) | 826 | #105 | yes (deploy confirmed in run 112) | - |
-| 112 | 2026-11-29 | feel: The camera's height eases after the mage (jumps and landings no longer jolt the view) | done | all quick pass (+camera 3) | 826 | #106 | yes (deploy pending) | - |
+| 112 | 2026-11-29 | feel: The camera's height eases after the mage (jumps and landings no longer jolt the view) | done | all quick pass (+camera 3) | 826 | #106 | yes (deploy confirmed in run 113) | - |
+| 113 | 2026-11-29 | looks: Clouds that drift | dropped: `sky_rotation` moves the clouds free but takes the sun disk off the real sun; a cloud layer costs a full-sky shader a frame; marked blocked for Nika | quick tests not needed (nothing changed) | 826 | - | no | - |
