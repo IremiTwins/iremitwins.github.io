@@ -123,6 +123,11 @@ func _initialize() -> void:
 	await frames(2)
 	check("steam leaves its own wet mark, not fire's scorch", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 2)
 	clear_marks()
+	# Run 53: wet marks got a tide line at the soaked edge so they read in sun; its
+	# strength is a named constant in the shader, and the steam and storm pool rows stay dark.
+	var mark_code: String = load("res://spells/fx/ground_mark.gdshader").code
+	check("the wet mark's tide line is a named constant", mark_code.contains("const float WET_TIDE ") and mark_code.contains("WET_TIDE)"))
+	check("steam's and storm pool's wet marks are dark enough to read", ["steam", "stormpool"].all(func(k): return Burst.MARKS[k]["color"].a >= 0.65 and Burst.MARKS[k]["color"].get_luminance() < 0.15))
 	burst("magma")
 	await frames(2)
 	check("magma leaves cracks that glow", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 5

@@ -23,6 +23,13 @@ uniform float hot = 0.0;    // 0 -> 1: how much a cracked mark's cracks glow (pa
 uniform float grow = 1.0;   // 0 -> 1 as the mark spreads out at the start
 uniform float lift = 0.15;  // metres it is drawn towards the camera, so the ground never hides it
 
+// Wet marks (pattern 2), tunable:
+const float WET_INNER = 0.65;   // how soaked the middle looks next to the edge (0 = dry, 1 = as dark)
+const float WET_TIDE = 1.0;     // how dark the tide line at the soaked edge is (0 = none, 1 = full tint)
+const float WET_TIDE_WIDTH = 0.1;   // how wide that tide line is, as a share of the mark's radius
+const float WET_DROP_SHARE = 0.72;  // share of spots past the edge that get no drop (lower = more drops)
+const float WET_DROP_SIZE = 0.36;   // a drop's size in its cell (0.5 fills the cell)
+
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -70,12 +77,18 @@ void fragment() {
 	} else if (pattern == 2) {
 		// Wet: a soaked ring round the puddle the water lays (which covers the middle),
 		// darkest towards its edge, with drops spattered past it.
-		alpha *= mix(0.5, 1.0, smoothstep(0.2, edge, d)) * (0.75 + n * 0.5);
+		alpha *= mix(WET_INNER, 1.0, smoothstep(0.2, edge, d)) * (0.75 + n * 0.5);
+		// The tide line: where the water soaked to, a darker crisp band that follows the
+		// ragged edge, so the wet reads as a shape on sunlit ground and not a faint smudge.
+		float wd = d + (n - 0.5) * 0.12;
+		float tide = smoothstep(edge - 0.08 - WET_TIDE_WIDTH, edge - 0.08, wd) * (1.0 - smoothstep(edge - 0.06, edge - 0.01, wd));
+		alpha = max(alpha, tide * tint.a * WET_TIDE);
+		col = mix(col, col * 0.6, tide);
 		vec2 cell = floor(p * 9.0 + seed);
 		vec2 in_cell = fract(p * 9.0 + seed) - 0.5;
-		float drop = step(0.8, hash(cell)) * (1.0 - smoothstep(0.12, 0.3, length(in_cell)));
+		float drop = step(WET_DROP_SHARE, hash(cell)) * (1.0 - smoothstep(WET_DROP_SIZE * 0.4, WET_DROP_SIZE, length(in_cell)));
 		float ring_out = smoothstep(edge - 0.05, edge + 0.08, d) * (1.0 - smoothstep(0.85 * grow, 0.98 * grow, d));
-		alpha = max(alpha, drop * ring_out * tint.a * 0.9);
+		alpha = max(alpha, drop * ring_out * tint.a * 0.95);
 		// Sheen: pale glossy streaks on the wet, strongest just inside the edge.
 		float gloss = smoothstep(0.55, 0.85, noise(q * 1.7 + 5.0)) + smoothstep(edge - 0.2, edge - 0.05, d) * body * 0.6;
 		shine = clamp(gloss, 0.0, 1.0) * body * heat * 0.55;
