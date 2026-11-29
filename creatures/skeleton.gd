@@ -60,6 +60,7 @@ const BONE_BURST := preload("res://creatures/bone_burst.gd")
 const KNOCK_DISTANCE := 0.2  ## how far a hit jolts the body back from the mage, in metres (looks only)
 const KNOCK_TIME := 0.18     ## seconds the jolt takes to settle
 const CRUMBLE_DELAY := 0.75  ## seconds after falling before it comes apart into bones
+const PROPS := ["Hat", "Hood", "Helmet"]   ## a kind's headgear (part names in the KayKit models) falls among its bones
 
 @export var kind := "training"
 @export var hostile := false         ## true: it attacks and stays down when it falls
@@ -437,7 +438,20 @@ func _crumble() -> void:
 	var bones := BONE_BURST.new()
 	bones.tint = _traits["tint"]
 	bones.size = scale.x
+	var prop := _headgear()
+	if prop != null:   # the brute's helmet, the hexer's hat, the stalker's hood
+		bones.prop_mesh = prop.mesh
+		bones.prop_material = prop.get_active_material(0)
+		bones.prop_start = prop.global_transform
 	Elements.place(get_parent(), bones, global_position)
+
+
+## The part of this kind's model worn on the head, or null for a plain skeleton.
+func _headgear() -> MeshInstance3D:
+	for part in visual.find_children("*", "MeshInstance3D", true, false):
+		if PROPS.any(func(word): return String(part.name).ends_with("_" + word)):
+			return part
+	return null
 
 
 ## A number that floats up from the skeleton and fades: how much that hit took.

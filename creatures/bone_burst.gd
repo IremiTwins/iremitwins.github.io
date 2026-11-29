@@ -18,9 +18,14 @@ const DUST_COLOR := Color(0.72, 0.66, 0.55, 0.5)
 
 var tint := Color.WHITE     ## the skeleton's colour; multiplies the bone colour
 var size := 1.0             ## the skeleton's size
+var prop_mesh: Mesh         ## something it wore on its head (a helmet, hat or hood), or null
+var prop_material: Material
+var prop_start := Transform3D.IDENTITY   ## where that was when it fell (world space)
 
 var _bones: MultiMeshInstance3D
 var _skull: MeshInstance3D
+var _prop: MeshInstance3D   ## the headgear, if any: tumbles off and lands like the skull
+var _prop_scale := Vector3.ONE
 var _pieces: Array = []     ## {pos, vel, axis, spin, angle, length, resting, floor}
 var _age := 0.0
 var _landed_by := 0.0       ## when the last piece came to rest (seconds)
@@ -52,12 +57,21 @@ func _ready() -> void:
 	_skull = MeshInstance3D.new()
 	_skull.mesh = head
 	add_child(_skull)
+	if prop_mesh != null:
+		_prop = MeshInstance3D.new()
+		_prop.mesh = prop_mesh
+		_prop.material_override = prop_material
+		add_child(_prop)
+		_prop_scale = prop_start.basis.get_scale()
 	var floor_y := global_position.y
-	for i in PIECES + 1:   # the last one is the skull
+	for i in PIECES + (2 if _prop != null else 1):   # then the skull, then the headgear
 		var away := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * SPREAD * randf_range(0.4, 1.0)
 		var start := Vector3(randf_range(-0.2, 0.2), randf_range(0.3, 1.2), randf_range(-0.2, 0.2)) * size
 		if i == PIECES:
 			start.y = 1.4 * size
+		if i == PIECES + 1:   # the headgear starts where it was worn, and flies a little higher
+			start = prop_start.origin - global_position
+			away *= 0.8
 		_pieces.append({"pos": start, "vel": away + Vector3.UP * LIFT * randf_range(0.6, 1.0),
 			"axis": Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized(),
 			"spin": randf_range(6.0, 14.0), "angle": randf() * TAU, "length": randf_range(0.6, 1.2),
@@ -114,8 +128,11 @@ func _place() -> void:
 			basis = Basis(p["axis"], p["angle"])
 		if i < PIECES:
 			_bones.multimesh.set_instance_transform(i, Transform3D(basis * Basis.from_scale(Vector3(1.0, p["length"], 1.0)), p["pos"]))
-		else:
+		elif i == PIECES:
 			_skull.transform = Transform3D(Basis(p["axis"], p["angle"]), p["pos"])
+		else:   # headgear lands upright-ish (a hat on its brim), spun round
+			var tilt := Basis(p["axis"], p["angle"]) if not p["resting"] else Basis(Vector3.UP, p["angle"]) * Basis(Vector3.RIGHT, 0.35)
+			_prop.transform = Transform3D(tilt.scaled(_prop_scale), p["pos"])
 
 
 ## A low puff of dust where it fell.

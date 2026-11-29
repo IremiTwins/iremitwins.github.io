@@ -87,5 +87,24 @@ func _initialize() -> void:
 	check("a hit that bounces off armour does not flash", not brute.status.flashing())
 	brute.armour = 0
 
+	# A kind with headgear drops it among its bones (run 37); a plain skeleton has none.
+	check("a plain skeleton wears nothing on its head", s._headgear() == null)
+	var hexer: Node3D = load("res://creatures/skeleton.tscn").instantiate()
+	hexer.kind = "hexer"
+	player.get_parent().add_child(hexer)
+	hexer.global_position = player.global_position + Vector3(4, 0, -4)
+	await frames(3)
+	check("a hexer wears a hat", hexer._headgear() != null and String(hexer._headgear().name).ends_with("_Hat"))
+	var count := bone_bursts().size()
+	hexer.hurt(99)
+	await create_timer(Skeleton.CRUMBLE_DELAY + 0.1).timeout
+	var after := bone_bursts()
+	check("...and its hat falls among its bones", after.size() == count + 1 and after[-1]._prop != null and after[-1]._prop.mesh != null)
+	if after.size() == count + 1:
+		await create_timer(2.0).timeout
+		if is_instance_valid(after[-1]):
+			var hat: Dictionary = after[-1]._pieces[-1]
+			check("...and comes to rest near where it fell", hat["resting"] and Vector2(hat["pos"].x, hat["pos"].z).length() < 3.0, str(hat["pos"]))
+
 	print("DONE failures=", failures)
 	quit(1 if failures > 0 else 0)

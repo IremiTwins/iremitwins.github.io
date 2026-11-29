@@ -97,7 +97,7 @@ back, and a health bar appears over it. A skeleton that falls collapses, then co
 apart into bones that scatter, settle and sink away (a training skeleton gets back
 up whole). The feel numbers are constants: `FLASH_COLOR`, `FLASH_TIME` in
 `creatures/status.gd`; `KNOCK_DISTANCE`, `KNOCK_TIME`, `CRUMBLE_DELAY` in
-`creatures/skeleton.gd`; the bones' flight in `creatures/bone_burst.gd`.
+`creatures/skeleton.gd`; the bones' flight in `creatures/bone_burst.gd`. A kind's headgear (the brute's helmet, the hexer's and caller's hat, the stalker's hood) tumbles off and lies among its bones (`PROPS` in `creatures/skeleton.gd`). `loop/fall_shot.gd` pictures three falling at once.
 
 ## Two ways to make a seal
 
