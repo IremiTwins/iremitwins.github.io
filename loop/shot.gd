@@ -9,6 +9,7 @@ extends SceneTree
 #   name   file name stem; pictures land in loop/shots/<name>_<n>.png
 #   mode   sandbox | waves | menu   (menu = the opening screen)
 #   scene  scene to load (default res://forest.tscn)
+#   (Each SHOT line ends with where the mage stands, mage=(x, z).)
 #   keys   timed presses, comma separated: <seconds>:<key>. Key names are
 #          Godot's (Q, F, F1, Tab, Space, Enter, 1...) plus LMB / RMB.
 #          hold a key with <seconds>:<key>:<hold seconds>, e.g. 0.5:W:2.0
@@ -59,6 +60,10 @@ func _initialize() -> void:
 	_run()
 
 func _run() -> void:
+	# Software rendering draws a frame in about 0.4 s, and Godot runs at most 8 physics steps a
+	# frame by default, so the game ran at about a third of real time: a key held 2.5 s walked the
+	# mage about a metre (run 119). Let physics keep up with the clock, so times here are real.
+	Engine.max_physics_steps_per_frame = 60
 	Engine.time_scale = clampf(float(opts["slow"]), 0.02, 1.0)
 	if opts["mode"] != "menu":
 		Game.mode = opts["mode"]
@@ -179,9 +184,15 @@ func _run() -> void:
 			print("SHOT ", path, " at ", "%.1f" % t, "s",
 				"  draw_calls=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 				" primitives=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
-				" objects=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
+				" objects=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
+				_mage_at())
 			n += 1
 	quit(0)
+
+## Where the mage stands, for the SHOT line (so a run can see whether held keys moved it).
+func _mage_at() -> String:
+	var mage: Node3D = root.get_tree().get_first_node_in_group("player")
+	return "" if mage == null else "  mage=(%.1f, %.1f)" % [mage.global_position.x, mage.global_position.z]
 
 ## Sets off a burst on the ground in front of the camera (picture only, via Elements).
 func _burst(scene: Node, element: String, radius: float) -> void:

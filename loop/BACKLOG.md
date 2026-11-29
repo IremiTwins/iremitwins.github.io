@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 
 ## Next
 
@@ -61,6 +60,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 119: `health` Why held keys in `loop/shot.sh` barely moved the mage: they did move it, but under software rendering a frame takes about 0.4 s and Godot runs at most 8 physics steps a frame, so the game ran at about a third of real time (a 2.5 s hold walked about 1 m). `loop/shot.gd` now sets `Engine.max_physics_steps_per_frame` to 60, so its times are real (the same hold walks about 5 m), and every SHOT line ends with where the mage stands. Casting on the move pictured for the first time (W held, a click: the ring up while walking). Forest baseline unchanged (826 draw calls). Nothing in the game changed; not published.
 - Run 118: `fix` Skeletons got stuck: they walk straight at the mage, and the simulator's mage, backed into the trees, left a minion pressed against a trunk 14 m from the middle for good (speed 0, free to move), so the wave never ended. Now one that has walked into something (`is_on_wall`, going under a third of its speed) for `BLOCKED_TIME` (0.4 s) angles off `DETOUR_ANGLE` (80 degrees) for `DETOUR_TIME` (1.1 s), the other way each time (`_around_obstacles` in `creatures/skeleton.gd`). Simulator after (seeds 1 to 3, run's own seals): no stalls; it reaches wave 4 or 5. Test: `tests/test_detour.gd` (a wall in the way; it fails without the detour).
 - Run 117: `health` A headless wave simulator (`loop/sim_waves.gd`, a tool, not a suite): a bot plays a wave run through the game's own code and prints a row a wave (kinds, time, health lost, casts), and what is left when a wave stalls. First numbers (seeds 1 and 2): with the run's own seals (fire bolt, wind shove, boons only) it clears waves 1 and 2 in 15 to 26 s without loss and stalls on wave 3; with every word and a steam bolt it falls on wave 3 or 4 (hexers, embers and a brute together). The bot is weak (no beats, no board, only backs off), so these compare changes, they do not set the difficulty. It found a stall: a skeleton far out that never came (to Now, first). README: how to run it.
 - Run 116: `ui` The board's cost line says what a click would cost (`BoardColumns.cost_preview`, which tries the click on a copy of the recipe through `SealPieces.add`): over an essence, piece, stamp or chain key, "with Frost, 11"; with nothing under the mouse, "one size bigger, 10"; nothing for a word not found yet in a wave run, or when a click would not change the cost. Pieces mode only. Floating tooltips were not added: stamps already show their full words under the row when hovered, and pieces show two lines each. Pictured. Test: `tests/test_board_layout.gd` (+6, both sizes).
