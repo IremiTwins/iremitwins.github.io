@@ -73,4 +73,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 61 | 2026-11-29 | looks: Shatter's shards: some dark, the rest full colour, a little bigger | done | all quick pass (+shatter 1) | 826 | #71 | yes (deploy confirmed in run 62) | - |
 | 62 | 2026-11-29 | fix: Board reading stays on screen with the biggest seal; map title on top; layout test checks the bottom | done | all quick pass (+board_layout 2) | 826 | #72 | yes (deploy confirmed in run 63) | - |
 | 63 | 2026-11-29 | ui: A hit gem has no small label beside it; misses still say why | done | all quick pass (+hud 2) | 826 | #73 | yes (deploy confirmed in run 64) | - |
-| 64 | 2026-11-29 | content: Scatter, the twelfth stamp (five smaller bursts in a ring after it lands) | done | 947 pass full, fuzz clean (+scatter 12) | 826 | #74 | yes (deploy pending) | - |
+| 64 | 2026-11-29 | content: Scatter, the twelfth stamp (five smaller bursts in a ring after it lands) | done | 947 pass full, fuzz clean (+scatter 12) | 826 | #74 | yes (deploy confirmed in run 65) | - |
+| 65 | 2026-11-29 | health: Health run (`creatures/skeleton.gd` 492 to 403: attacks to `creatures/skeleton_attack.gd`; every screen pictured; README) | done | 947 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |

@@ -149,7 +149,7 @@ func _initialize() -> void:
 	p.health = p.max_health; p._grace = 0.0
 	s = await lone("king", p.global_position + Vector3(0, 0, -2.5))
 	await frames(20)
-	var warned: bool = s._ring != null
+	var warned: bool = s.attack._ring != null
 	await frames(70)
 	check("the Bone King: a ring warns of the slam, and the slam hurts a mage on the ground", warned and p.health == p.max_health - 3, "warned %s health %d" % [warned, p.health])
 	s.walk_speed = 0.0; p.velocity = Vector3.ZERO; p.global_position = s.global_position + Vector3(0, 0.2, 2.5)

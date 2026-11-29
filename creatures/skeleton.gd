@@ -90,7 +90,7 @@ var bonus_health := 0 ## extra health, set by the wave before it appears
 var _traits: Dictionary
 var _burst_done := false
 var _calls_left := 2  ## how many more times the Bone King raises help (at two thirds and one third health)
-var _ring: MeshInstance3D   ## the warning ring of a slam in progress
+var attack := SkeletonAttack.new(self)   ## when and how it attacks (creatures/skeleton_attack.gd)
 var _weave := randf() * TAU
 var _visual_home: Vector3   ## where the body sits when nothing has jolted it
 var _knock: Tween
@@ -172,7 +172,7 @@ func _physics_process(delta: float) -> void:
 	_immune_said = maxf(_immune_said - delta, 0.0)
 	if not able:
 		_swing = -1.0   # knocked about, stunned or frozen: the attack is lost
-		_clear_ring()
+		attack.clear_ring()
 	if target != null and able:
 		var to_target := target.global_position - global_position
 		to_target.y = 0.0
@@ -183,9 +183,9 @@ func _physics_process(delta: float) -> void:
 			_swing -= delta
 			if _swing < 0.0:
 				_rest = attack_rest
-				_land_attack(target, to_target)
-		elif hostile and _rest <= 0.0 and not target.get("dead") and _may_attack(distance):
-			_start_attack()
+				attack.land(target, to_target)
+		elif hostile and _rest <= 0.0 and not target.get("dead") and attack.may(distance):
+			attack.start()
 		elif keeps_away and hostile:
 			# Stay in a band around the mage: close in when far, back off when near.
 			if distance > KEEP_FAR:
@@ -225,63 +225,7 @@ func _physics_process(delta: float) -> void:
 			_respawn()
 
 
-# --- Attacks ----------------------------------------------------------------------
-
-## Whether this kind would start its attack with the mage this far away.
-func _may_attack(distance: float) -> bool:
-	if _traits.has("ranged"):
-		return distance < 18.0
-	if _traits.has("calls"):
-		var waves := get_tree().get_first_node_in_group("waves")
-		return waves != null and waves.has_room()
-	if _traits.has("bursts"):
-		return distance < 2.0
-	return damage > 0 and distance < attack_reach
-
-
-func _start_attack() -> void:
-	_swing = attack_windup
-	if _traits.has("ranged"):
-		anim.play("Spellcast_Shoot", 0.05, 1.3)
-	elif _traits.has("calls"):
-		anim.play("Spellcast_Summon", 0.05)
-	elif _traits.has("bursts"):
-		anim.play("Hit_B", 0.05)
-		_flash_fuse()
-	elif _traits.has("slam"):
-		anim.play("2H_Melee_Attack_Chop", 0.05, 1.0)
-		_show_ring(_traits["slam"])
-	else:
-		anim.play("1H_Melee_Attack_Chop", 0.05, 1.6)
-
-
-## The wind-up is over: the attack happens now.
-func _land_attack(target: Node3D, to_target: Vector3) -> void:
-	if _traits.has("ranged"):
-		var hex := HEX.new()
-		var from := global_position + Vector3.UP * 1.3 * scale.y
-		hex.velocity = (target.global_position + Vector3.UP * 0.9 - from).normalized() * HEX_SPEED
-		hex.damage = damage
-		Elements.place(get_parent(), hex, from)
-		Sound.at(get_parent(), "cast_bolt", from, -6.0, 0.7)
-	elif _traits.has("calls"):
-		for i in int(_traits["calls"]):
-			var beside := global_position + Vector3(randf_range(-2.5, 2.5), 0.0, randf_range(-2.5, 2.5))
-			get_tree().call_group("waves", "summon", "minion", beside)
-		Sound.at(get_parent(), "earth", global_position, -4.0, 1.3)
-	elif _traits.has("bursts"):
-		burst()
-	elif _traits.has("slam"):
-		var reach: float = _traits["slam"]
-		_clear_ring()
-		Elements._show_burst(get_parent(), "earth", global_position + Vector3.UP * 0.3, reach)
-		# The shock runs along the ground: a mage in the air is spared.
-		if to_target.length() < reach and target.is_on_floor() and target.has_method("hurt"):
-			target.hurt(damage, self)
-			target.apply_push(to_target.normalized() * 7.0 + Vector3.UP * 4.0)
-	elif to_target.length() < attack_reach + 0.5 and target.has_method("hurt"):
-		target.hurt(damage, self)
-
+# --- Attacks (creatures/skeleton_attack.gd) ---------------------------------------
 
 ## Blows up: hurts the mage and every creature close by. A burster does this once, then is gone.
 func burst() -> void:
@@ -301,39 +245,6 @@ func burst() -> void:
 	if not _down:
 		_health_left = 0
 		_fall()
-
-
-## A burster about to blow: it blinks bright.
-func _flash_fuse() -> void:
-	var tween := create_tween().set_loops(4)
-	tween.tween_property(visual, "scale", Vector3.ONE * 1.25, 0.1)
-	tween.tween_property(visual, "scale", Vector3.ONE, 0.1)
-
-
-## A red ring on the ground that fills in as the slam comes: everything inside it is about to be hit.
-func _show_ring(reach: float) -> void:
-	_clear_ring()
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(1.0, 0.2, 0.1, 0.12)
-	var disc := CylinderMesh.new()
-	disc.top_radius = reach / scale.x   # the skeleton is scaled up, and the ring with it
-	disc.bottom_radius = disc.top_radius
-	disc.height = 0.02
-	disc.material = material
-	_ring = MeshInstance3D.new()
-	_ring.mesh = disc
-	_ring.position.y = 0.06
-	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_ring)
-	create_tween().tween_property(material, "albedo_color:a", 0.6, attack_windup)
-
-
-func _clear_ring() -> void:
-	if _ring != null:
-		_ring.queue_free()
-		_ring = null
 
 
 ## Shoves the skeleton. Called by spells.
@@ -387,7 +298,7 @@ func _fall() -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 	_swing = -1.0
-	_clear_ring()
+	attack.clear_ring()
 	fell.emit(self)
 	get_tree().create_timer(CRUMBLE_DELAY, false).timeout.connect(_crumble)
 	if _traits.has("bursts") and not _burst_done:   # a fallen burster goes off a moment later
