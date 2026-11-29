@@ -13,7 +13,8 @@ extends SceneTree
 #          Godot's (Q, F, F1, Tab, Space, Enter, 1...) plus LMB / RMB.
 #          hold a key with <seconds>:<key>:<hold seconds>, e.g. 0.5:W:2.0
 #          Presses before about 2 s can land before the scene is ready and be lost
-#          (more so at small sizes, which load faster); 2.5 is safe.
+#          (more so at small sizes, which load faster); 2.5 is safe, but with tests running
+#          beside it presses at 2.5 s can be lost too: use 4.0 then.
 #   at     seconds at which to take a picture (default 2.0)
 #          The run ends at the last picture: a key timed after it never presses (run 85: a Tab
 #          meant to switch the board back to pieces never came, and the save kept ink mode).
