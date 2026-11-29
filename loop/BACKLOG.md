@@ -13,15 +13,14 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Bolts in flight: a glowing head, a short trail and a light, each in the essence's colour (look at `spells/bolt.gd` first: keep it to one particle node and one light).
 - `ui` Lessons: while a lesson wants a piece, give that piece (essence row, behaviour row or stamp button) a soft pulsing outline on the board, so "click Delay" points at Delay. (Part of the calmer-lessons item.)
 - `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6; `player/player.gd` was split in run 10 (now about 600 lines), so the shake could move to its own small file with the camera.
 
 ## Next
 
-- `health` `loop/shot.sh` grabs the last drawn frame, and under xvfb the game runs at a few frames a second, so a cast (about 1 s) finishes in two or three frames and is rarely pictured. Add `slow=<factor>` (Engine.time_scale) so casts and bursts can be pictured mid-way.
 
 ### Looks
+- `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
 - `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
 - `looks` A blend shows only its first essence's mark (steam = fire's scorch). Give the fifteen blends a mark of their own where it reads better (steam: a wet, steaming patch; magma: glowing cracks), as `MARKS` rows keyed by blend, looked up before the essences.
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
@@ -94,6 +93,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 31: `looks` Bolts in flight. The bolt already had a head, glow, tail, trail and light per essence, but all as added light, which washed to a white blob over the bright ground (pictured). Now drawn as colour: head the essence's colour lightened, glow and streak see-through colour, the trail fading in that colour (`DAYLIGHT_GLOW`, `TAIL_ALPHA`, `LIGHT_ENERGY` in `spells/bolt.gd`). Pictures: `loop/shot.sh` gains `slow=` (Engine.time_scale), and `loop/bolt_shot.gd` fires a fire, frost and lightning bolt in slow motion and captures each as it leaves the staff (shot.sh frames came too late); the head is half behind the mage's hat at that moment, so the mid-flight look is still unpictured. Test: `tests/test_bursts.gd` checks the bolt's materials.
 - Run 30: `health` Health run. `sigil/inscription.gd` 617 to 597 (under 600): ink stamping is `InkReader.toggle_stamp` (tested in `tests/test_ink.gd`), the three "scroll not found" refusals are one `_refuse_unknown` (names from `SealPieces.word_name`), and the header and the empty-board hint moved to `BoardColumns` (the hint is now centred under the circle). Full tests and fuzz clean (707). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, pause, board at 960x540): nothing new wrong. README updated.
 - Run 29: `ui` Pause screen. Letting go of the mouse in play (Esc, or the browser taking the pointer back) pauses: go on (1 or Esc), settings (2, the same panel; Back returns to the pause screen), menu (3). The rule for when it pauses is one function (`should_pause` in `ui/overlay.gd`: only when the game held the mouse, no screen or board is up, the world runs). Key sheet and page text say Esc pauses. `loop/shot.sh` `screen=<s>:paused`. (Also the Next items on a pause menu and settings in game; the key sheet from the pause screen is left out: K works in play.) Test `tests/test_pause.gd`.
 - Run 28: `content` Return, the ninth stamp. After it lands, the bolt flies back and bursts again, one size smaller, `return_short` (3 m) in front of the mage (new value rune `homeward`; a dart from the landing). Needs a line out (the board says so). Scroll, a U-turn picture, example "Boomerang". The stamp buttons became rows of five and four (name closer to the picture; `StampRow.title_room` is the one rule tests use). Test `tests/test_return.gd`; full tests and fuzz clean (the full run now takes about 16 minutes).
