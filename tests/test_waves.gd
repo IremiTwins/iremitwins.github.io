@@ -205,6 +205,8 @@ func _initialize() -> void:
 	p.health = 5
 	s.status.hurt(9)
 	await frames(5)
+	check("when the last skeleton falls, big words say the wave is cleared, before the cards", p.beat_pop["text"] == Waves.CLEARED_WORDS % waves.wave and overlay.screen == "", "%s / %s" % [p.beat_pop["text"], overlay.screen])
+	await create_timer(Waves.CLEARED_PAUSE + 0.2).timeout
 	check("when the last skeleton falls the wave is cleared, the mage heals a little, and three cards come up", waves.state == "choosing" and overlay.screen == "cards" and overlay._choices.size() == 3 and paused and p.health == 6, "%s %s" % [waves.state, overlay.screen])
 	var scrolls: Array = overlay._choices.filter(func(c): return c["scroll"])
 	check("two of the cards are scrolls for words the mage lacks", scrolls.size() == 2 and scrolls.all(func(c): return not c["id"] in book.known))

@@ -13,6 +13,9 @@ const BREAK := 5.0             ## seconds between choosing a card and the next w
 const SPAWN_NEAR := 17.0       ## skeletons climb out of the ground between these distances from the middle
 const SPAWN_FAR := 21.0
 const HEAL_PER_WAVE := 1
+const CLEARED_WORDS := "Wave %d cleared"   ## big words as the last skeleton of a wave falls
+const CLEARED_COLOR := Color(1.0, 0.85, 0.45)
+const CLEARED_PAUSE := 1.0     ## seconds those words have before the cards come up
 const BOSS_EVERY := 5          ## the Bone King comes on every wave that divides by this
 const AWKWARD_MOST := 0.85      ## at most this share of a wave is awkward kinds (brutes, embers...); the rest are plain
 ## The very first wave run shows these three lines before wave 1, with a longer pause; never again.
@@ -208,6 +211,12 @@ func _on_skeleton_fell(skeleton: Node) -> void:
 		return
 	mage.heal(HEAL_PER_WAVE)
 	state = "choosing"
+	# A moment to take it in: big gold words and a chime, then the cards.
+	mage.beat_pop = {"text": CLEARED_WORDS % wave, "color": CLEARED_COLOR, "time": 1.0}
+	Sound.ui(self, "chime_lesson", -3.0, 1.2)
+	await get_tree().create_timer(CLEARED_PAUSE, false).timeout
+	if state != "choosing" or not is_inside_tree():
+		return
 	var overlay := get_tree().get_first_node_in_group("overlay")
 	if overlay == null:   # nothing to choose with: carry straight on
 		chose("")
