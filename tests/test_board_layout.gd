@@ -90,8 +90,17 @@ func _initialize() -> void:
 				board._marks = InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
 				board._reread()
 				var short: Rect2 = board.reading_place(layout, full)
-				check(where + ": a short reading sits just under the board, no wider than the board's right edge", is_equal_approx(short.position.y, layout.y + board._board_side() + board.READING_GAP)
+				check(where + ": a short reading sits just under the board, no wider than the board's right edge", short.position.y >= layout.y + board._board_side() + board.READING_GAP - 0.5
 					and short.size.x < full - board.RIGHT_WIDTH)
+				# Run 115: with a blend on the board the left column runs longer; the reading starts below it.
+				var crowded: Array = []
+				for ex in Seal.EXAMPLES:
+					board._marks = InkReader.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
+					board._reread()
+					await redraw()
+					if board.reading_place(layout, full).position.y - 12.0 < board.left_bottom:
+						crowded.append(ex["name"])
+				check(where + ": the reading never runs into the left column's text", crowded.is_empty(), str(crowded))
 				var widest := Rect2()
 				for ex in Seal.EXAMPLES:
 					board._marks = InkReader.ink_for(Seal.recipe(ex["seal"].duplicate(true)))

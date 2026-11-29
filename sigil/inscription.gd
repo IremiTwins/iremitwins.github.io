@@ -72,6 +72,7 @@ var _grab: Dictionary = {}      ## pieces mode: the line being turned {"list": "
 var _mouse := Vector2(-1, -1)   ## where the mouse is, on screen
 var clipped: Array = []         ## text cut off in the last frame drawn (see _text); should stay empty
 var reading_bottom := 0.0       ## where the reading under the board ended in the last frame drawn (tests keep it on screen)
+var left_bottom := 0.0          ## where the left column's text ended in the last frame drawn (the reading starts below it)
 
 
 func _ready() -> void:
@@ -252,16 +253,17 @@ func reading_top() -> float:
 
 
 ## Where the reading goes, as a Rect2 (its top left and width; the height is not used): just
-## under the board, as wide as the left column and the board, when the seal's description
+## under the board (and under the left column's text, when that runs longer), as wide as the left column and the board, when the seal's description
 ## fits in READING_LINES there; otherwise the full width, below the right column too.
 func reading_place(layout: Vector2, full_width: float) -> Rect2:
 	var narrow := LEFT_WIDTH + GAP + _board_side()
 	var recipe = _reading["recipe"]
 	if Seal.is_complete(recipe):
-		var lines := _font.get_multiline_string_size(Seal.describe(recipe), HORIZONTAL_ALIGNMENT_LEFT, narrow, 16).y / _font.get_height(16)
+		var lines := _font.get_multiline_string_size(SealWords.describe(recipe), HORIZONTAL_ALIGNMENT_LEFT, narrow, 16).y / _font.get_height(16)
 		if lines > READING_LINES + 0.5:
 			return Rect2(layout + Vector2(0, reading_top()), Vector2(full_width, 0))
-	return Rect2(layout + Vector2(0, _board_side() + READING_GAP), Vector2(narrow, 0))
+	var top := maxf(layout.y + _board_side() + READING_GAP, left_bottom + READING_GAP)   # below the board and the left column's text
+	return Rect2(Vector2(layout.x, top), Vector2(narrow, 0))
 
 
 func _board_side() -> float:

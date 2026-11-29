@@ -26,7 +26,7 @@ func _initialize() -> void:
 	var held := Seal.recipe({"fire": 1, "delay": true})
 	var tree = Seal.to_tree(held)
 	check("a delayed seal's spell waits", tree != null and tree["r"] == "wait", str(tree))
-	check("...and its words say so", Seal.describe(held).contains("Delayed"))
+	check("...and its words say so", SealWords.describe(held).contains("Delayed"))
 	check("...for a little more mana", Runes.cost(tree) > Runes.cost(Seal.to_tree(plain)), "%d vs %d" % [Runes.cost(tree), Runes.cost(Seal.to_tree(plain))])
 	var bolt = Seal.to_tree(Seal.recipe({"fire": 1, "arrows": [0.0], "delay": true}))
 	check("a delayed bolt flies at once and waits where it lands", bolt["r"] == "bolt" and bolt["k"][1]["r"] == "wait")

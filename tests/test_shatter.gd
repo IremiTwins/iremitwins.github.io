@@ -37,7 +37,7 @@ func _initialize() -> void:
 		check("a three-mark seal shatters three deep, and no deeper", depth(tree) == 3, str(depth(tree)))
 	var small = Runes.find(Seal.to_tree(Seal.recipe({"fire": 1, "shatter": true})), "shatter")
 	check("a one-mark shatter's copy is the same small burst, once", small != null and depth(small) == 1)
-	check("its words say so", Seal.describe(Seal.recipe({"fire": 1, "shatter": true})).contains("kills"))
+	check("its words say so", SealWords.describe(Seal.recipe({"fire": 1, "shatter": true})).contains("kills"))
 	var cost_plain := Runes.cost(Seal.to_tree(Seal.recipe({"fire": 2})))
 	var cost_shatter := Runes.cost(Seal.to_tree(Seal.recipe({"fire": 2, "shatter": true})))
 	check("it costs more than the plain seal", cost_shatter > cost_plain, "%d vs %d" % [cost_shatter, cost_plain])

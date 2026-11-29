@@ -21,8 +21,8 @@ func _initialize() -> void:
 	var recipe := Seal.recipe({"frost": 2, "arrows": [0.0], "return": true})
 	var tree = Seal.to_tree(recipe)
 	check("a returning bolt's landing sends a bolt homeward", Runes.find(tree, "homeward") != null)
-	check("its words say so", Seal.describe(recipe).contains("flies back"))
-	check("with no line out it says it needs one", Seal.describe(Seal.recipe({"frost": 1, "return": true})).contains("needs a line out"))
+	check("its words say so", SealWords.describe(recipe).contains("flies back"))
+	check("with no line out it says it needs one", SealWords.describe(Seal.recipe({"frost": 1, "return": true})).contains("needs a line out"))
 	check("...and makes no homeward bolt", Runes.find(Seal.to_tree(Seal.recipe({"frost": 1, "return": true})), "homeward") == null)
 
 	Game.mode = "sandbox"

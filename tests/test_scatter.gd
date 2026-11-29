@@ -26,10 +26,10 @@ func _initialize() -> void:
 	var tree = Seal.to_tree(recipe)
 	var ring = Runes.find(tree, "echo")
 	check("a scattering bolt's landing holds a ring of five", ring != null and Runes.echo_turns(ring).size() == 5)
-	check("its words say so", Seal.describe(recipe).contains("five smaller bursts"))
+	check("its words say so", SealWords.describe(recipe).contains("five smaller bursts"))
 	check("it costs more than the same seal without it", Seal.cost(recipe) > Seal.cost(Seal.recipe({"fire": 2, "arrows": [0.0]})))
 	var still := Seal.recipe({"fire": 1, "scatter": true})
-	check("with no line out it says it needs one", Seal.describe(still).contains("needs a line out"))
+	check("with no line out it says it needs one", SealWords.describe(still).contains("needs a line out"))
 	check("...and makes no ring", Runes.find(Seal.to_tree(still), "echo") == null)
 
 	Game.mode = "sandbox"

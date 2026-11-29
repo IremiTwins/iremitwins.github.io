@@ -112,7 +112,7 @@ func preview(book: Spellbook) -> String:
 	var what: String = Elements.INFO[essence]["name"]
 	if recipe.is_empty():
 		return "%s fragment: slot %d is full, so +%d mana" % [what, book.active + 1, int(MANA_INSTEAD)]
-	return "%s fragment: slot %d becomes %s (%s)" % [what, book.active + 1, Seal.short_name(recipe).to_lower(), Seal.SIZE_WORDS[Seal.size_index(recipe)]]
+	return "%s fragment: slot %d becomes %s (%s)" % [what, book.active + 1, SealWords.short_name(recipe).to_lower(), Seal.SIZE_WORDS[Seal.size_index(recipe)]]
 
 
 ## The mage takes it. Returns what was said.
@@ -122,7 +122,7 @@ func take(mage: Node) -> String:
 	var said: String
 	if not recipe.is_empty():
 		book.set_marks(book.active, InkReader.ink_for(recipe))
-		said = "Fragment of %s: slot %d is now %s." % [essence, book.active + 1, Seal.short_name(recipe).to_lower()]
+		said = "Fragment of %s: slot %d is now %s." % [essence, book.active + 1, SealWords.short_name(recipe).to_lower()]
 		Sound.ui(mage, "chime_blend", -6.0)
 	else:
 		book.mana = minf(book.mana + MANA_INSTEAD, book.mana_max)

@@ -291,11 +291,11 @@ func _initialize() -> void:
 	_draw_stroke(board, _circle(Vector2(200, 210), 110))
 	check("a circle alone: no spell, and it says what is missing", not Seal.is_complete(board._reading["recipe"]) and board._reading["notes"][0].begins_with("The circle is empty"))
 	_draw_stroke(board, _shape("earth", Vector2(200, 205), 50))
-	check("circle + earth reads as a burst around you", Seal.describe(board._reading["recipe"]) == "A small burst of earth around you.", Seal.describe(board._reading["recipe"]))
+	check("circle + earth reads as a burst around you", SealWords.describe(board._reading["recipe"]) == "A small burst of earth around you.", SealWords.describe(board._reading["recipe"]))
 	_draw_stroke(board, [Vector2(60, 250), Vector2(200, 252), Vector2(340, 249)])
 	check("a line right through: a row", board._reading["recipe"]["rows"] == [90.0], str(board._reading["recipe"]["rows"]))
 	_draw_stroke(board, [Vector2(200, 150), Vector2(201, 100), Vector2(199, 50)])
-	check("a line out: now the row flies", Seal.describe(board._reading["recipe"]).begins_with("A bolt flies where you look and lands in a row"))
+	check("a line out: now the row flies", SealWords.describe(board._reading["recipe"]).begins_with("A bolt flies where you look and lands in a row"))
 	_draw_stroke(board, [Vector2(230, 170)])
 	check("a tap is a dot", board._reading["recipe"]["dots"] == 1)
 	_draw_stroke(board, _circle(Vector2(170, 165), 12))
@@ -420,7 +420,7 @@ func _initialize() -> void:
 	p.spellbook.active = 3
 	var before_lesson: String = book.slots[3]["name"]
 	p.open_inscription(); await process_frame
-	check("during a lesson the board still opens on the slot's own seal", not board._marks.is_empty() and Seal.short_name(board._reading["recipe"]) == before_lesson and board._lesson == 0)
+	check("during a lesson the board still opens on the slot's own seal", not board._marks.is_empty() and SealWords.short_name(board._reading["recipe"]) == before_lesson and board._lesson == 0)
 	board._input(_key(KEY_ENTER)); await process_frame
 	check("sealing it unchanged keeps it", book.slots[3]["name"] == before_lesson)
 	p.spellbook.active = 2   # the wind burst: it happens to fit lesson 1 as it stands
@@ -465,7 +465,7 @@ func _initialize() -> void:
 	board._input(_key(KEY_X))
 	check("pieces: X empties the circle but keeps it", board._marks.size() == 1 and not Seal.is_complete(board._reading["recipe"]))
 	BoardMouse.add_piece(board, "essence", "fire"); BoardMouse.add_piece(board, "essence", "water"); BoardMouse.add_piece(board, "arrow")
-	check("pieces: fire, water and a line out read as a steam bolt", Seal.short_name(board._reading["recipe"]) == "Steam bolt", Seal.short_name(board._reading["recipe"]))
+	check("pieces: fire, water and a line out read as a steam bolt", SealWords.short_name(board._reading["recipe"]) == "Steam bolt", SealWords.short_name(board._reading["recipe"]))
 	BoardMouse.add_piece(board, "essence", "earth")
 	check("pieces: a third kind of essence is refused, with a reason", board._recipe["earth"] == 0 and board._status.contains("two essences"))
 	BoardMouse.add_piece(board, "arrow"); BoardMouse.add_piece(board, "arrow")
@@ -480,7 +480,7 @@ func _initialize() -> void:
 	check("pieces: a stamp is clicked on, and clicked off again", board._reading["recipe"]["fork"] and not board._reading["recipe"]["curse"])
 	BoardMouse.add_piece(board, "stamp", "fork")
 	board._input(_key(KEY_E))
-	check("E loads an example seal to take apart", Seal.short_name(board._reading["recipe"]) == Seal.short_name(Seal.recipe(Seal.EXAMPLES[0]["seal"])) and board._status.contains("Wildfire"))
+	check("E loads an example seal to take apart", SealWords.short_name(board._reading["recipe"]) == SealWords.short_name(Seal.recipe(Seal.EXAMPLES[0]["seal"])) and board._status.contains("Wildfire"))
 	board._input(_key(KEY_Z))
 	BoardMouse.add_piece(board, "ward"); BoardMouse.add_piece(board, "eye"); BoardMouse.add_piece(board, "dot"); BoardMouse.add_piece(board, "dot"); BoardMouse.add_piece(board, "row"); BoardMouse.add_piece(board, "token", 0); BoardMouse.add_piece(board, "token", 2)
 	var full: Dictionary = board._reading["recipe"]
@@ -590,7 +590,7 @@ func _initialize() -> void:
 
 	await start_cast(); await until_beat(0)
 	p._beat_press("bigger")
-	check("R on the beat: one size bigger", p._cast_recipe["fire"] == 2 and p.cast_view()["name"] == Seal.short_name(Seal.recipe({"fire": 2, "arrows": [0.0]})))
+	check("R on the beat: one size bigger", p._cast_recipe["fire"] == 2 and p.cast_view()["name"] == SealWords.short_name(Seal.recipe({"fire": 2, "arrows": [0.0]})))
 	await frames(140); await reset_stage()
 
 	inscribe({"fire": 1, "water": 1, "arrows": [0.0]})

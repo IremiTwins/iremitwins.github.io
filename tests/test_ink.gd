@@ -84,7 +84,7 @@ func same_recipe(a, b) -> bool:
 func _initialize() -> void:
 	var all := recipes()
 	for name in all:
-		print("%-20s cost %3d   %s" % [name, Seal.cost(all[name]), Seal.describe(all[name])])
+		print("%-20s cost %3d   %s" % [name, Seal.cost(all[name]), SealWords.describe(all[name])])
 
 	# Each glyph on its own, drawn shakily many times: how often is it read right, wrong, or left grey?
 	for wobble in [0.08, 0.16]:
@@ -184,18 +184,18 @@ func _initialize() -> void:
 	var three_read := InkReader.read(three)
 	check("a third kind of essence is left out, with a note", Seal.element_of(three_read["recipe"]) == "steam" and three_read["recipe"]["earth"] == 0
 		and three_read["roles"][three[three.size() - 1]["id"]] == "unused" and three_read["notes"].size() == 1, str(three_read["notes"]))
-	check("a seal holding only another seal says so plainly", Seal.describe(Seal.recipe({"tokens": [1], "arrows": [0.0]})) == "Nothing of its own happens where the bolt lands. But slot 2's seal goes off from there.", Seal.describe(Seal.recipe({"tokens": [1], "arrows": [0.0]})))
+	check("a seal holding only another seal says so plainly", SealWords.describe(Seal.recipe({"tokens": [1], "arrows": [0.0]})) == "Nothing of its own happens where the bolt lands. But slot 2's seal goes off from there.", SealWords.describe(Seal.recipe({"tokens": [1], "arrows": [0.0]})))
 
 	# The stamped marks. (Aura does its work with no line out, so it is checked on a burst.)
 	for stamp in Seal.TRAITS:
 		var stamped := Seal.recipe({"fire": 2, "arrows": [] if stamp == "aura" else [0.0], stamp: true})
 		var back = InkReader.read(InkReader.ink_for(stamped))["recipe"]
 		check("%s: stamped on, read back, and described" % stamp, back[stamp] and back == stamped and Seal.cost(stamped) > Seal.cost(Seal.recipe({"fire": 2, "arrows": [] if stamp == "aura" else [0.0]}))
-			and Seal.describe(stamped) != Seal.describe(Seal.recipe({"fire": 2, "arrows": [0.0]})), Seal.describe(stamped))
+			and SealWords.describe(stamped) != SealWords.describe(Seal.recipe({"fire": 2, "arrows": [0.0]})), SealWords.describe(stamped))
 	check("fork: the bolts that fly on are a size smaller and do not fork again", Runes.describe(Seal.to_tree(Seal.recipe({"fire": 2, "arrows": [0.0], "fork": true}))).count("Dart") == 1
 		and Runes.describe(Seal.to_tree(Seal.recipe({"fire": 2, "arrows": [0.0], "fork": true}))).contains("Orb"))
-	check("a stamp that needs a bolt says so when there is none", Seal.describe(Seal.recipe({"fire": 1, "fork": true})).contains("needs a line out"))
-	check("four marks make a vast burst", Seal.burst_radius(Seal.recipe({"fire": 4})) == 5.5 and Seal.describe(Seal.recipe({"fire": 4})).contains("vast"))
+	check("a stamp that needs a bolt says so when there is none", SealWords.describe(Seal.recipe({"fire": 1, "fork": true})).contains("needs a line out"))
+	check("four marks make a vast burst", Seal.burst_radius(Seal.recipe({"fire": 4})) == 5.5 and SealWords.describe(Seal.recipe({"fire": 4})).contains("vast"))
 	var garden := Seal.recipe({"lightning": 4, "ward": true, "eye": true, "rows": [90.0], "dots": 4, "arrows": [0.0]})
 	check("a big stacked seal costs hundreds, not thousands", Seal.cost(garden) > 150 and Seal.cost(garden) < 700, str(Seal.cost(garden)))
 	for example in Seal.EXAMPLES:

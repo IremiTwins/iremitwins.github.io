@@ -57,8 +57,8 @@ func _initialize() -> void:
 				4: marks.append(InkReader.token(rng.randi() % 5, Vector2(rng.randf() * 400, rng.randf() * 400)))
 				5: marks.append(InkReader.with_id({"k": "smudge", "pts": [Vector2(1, 1), Vector2(30, 80)]}))
 		var reading := InkReader.read(marks)
-		Seal.describe(reading["recipe"])
-		Seal.short_name(reading["recipe"])
+		SealWords.describe(reading["recipe"])
+		SealWords.short_name(reading["recipe"])
 		Seal.cost(reading["recipe"], [reading["recipe"], null, reading["recipe"], null, null], 0)
 
 	# 2. Random seals, chained at random, cast in the real level.

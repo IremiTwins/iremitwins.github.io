@@ -56,7 +56,7 @@ func view() -> Dictionary:
 		return {}
 	var element := Seal.element_of(m._cast_recipe)
 	return {"progress": clampf(m._cast_time / m._cast_length, 0.0, 1.0), "length": m._cast_length, "window": m.beat_window * m.spellbook.beat_ease,
-		"beats": m.beats.list, "name": Seal.short_name(m._cast_recipe), "changed": m._cast_changed,
+		"beats": m.beats.list, "name": SealWords.short_name(m._cast_recipe), "changed": m._cast_changed,
 		"color": Elements.INFO[element]["color"] if element != "" else Color(0.85, 0.87, 0.95),
 		"surging": m._surging}
 

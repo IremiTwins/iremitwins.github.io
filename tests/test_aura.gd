@@ -21,10 +21,10 @@ func _initialize() -> void:
 	check("Aura is a stamp with a scroll", Seal.TRAITS.has("aura") and Spellbook.WORDS.has("aura"))
 	var tree = Seal.to_tree(Seal.recipe({"wind": 1, "earth": 1, "aura": true}))
 	check("with no line out, the seal is an aura and nothing else", tree != null and tree["r"] == "aura" and tree["n"] == 2)
-	check("...and its words say what it gives", Seal.describe(Seal.recipe({"wind": 1, "earth": 1, "aura": true})).contains("faster"))
+	check("...and its words say what it gives", SealWords.describe(Seal.recipe({"wind": 1, "earth": 1, "aura": true})).contains("faster"))
 	var flying = Seal.to_tree(Seal.recipe({"wind": 1, "arrows": [0.0], "aura": true}))
 	check("with a line out it is a plain bolt", Runes.find(flying, "aura") == null and flying["r"] == "bolt")
-	check("...and the board says Aura needs no line out", Seal.describe(Seal.recipe({"wind": 1, "arrows": [0.0], "aura": true})).contains("only with no line out"))
+	check("...and the board says Aura needs no line out", SealWords.describe(Seal.recipe({"wind": 1, "arrows": [0.0], "aura": true})).contains("only with no line out"))
 	check("an aura costs more than the same seal's burst", Seal.cost(Seal.recipe({"wind": 1, "earth": 1, "aura": true})) > Seal.cost(Seal.recipe({"wind": 1, "earth": 1})))
 
 	Game.mode = "waves"

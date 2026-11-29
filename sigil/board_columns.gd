@@ -135,9 +135,12 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 		y += _para_height(board, at + Vector2(0, y), info["note"], board.SMALL, board.INK, width, 2) + LEFT_GAP
 	var found: Array = board._book.notes["found"]
 	board._text(at + Vector2(0, y), "Blends found: %d of %d" % [found.size(), Elements.BLENDS.size()], 13, board.INK, board.LEFT_WIDTH - 8.0)
+	var bottom := y + 4.0
 	if not found.is_empty():
 		var names := ", ".join(found.map(func(blend): return Elements.INFO[blend]["name"].to_lower()))
 		board._para(at + Vector2(0, y + 15), names, board.SMALL - 1, board.MUTED, board.LEFT_WIDTH - 8.0, 4)
+		bottom = y + 15.0 + board._font.get_multiline_string_size(names, HORIZONTAL_ALIGNMENT_LEFT, board.LEFT_WIDTH - 8.0, board.SMALL - 1, 4).y - (board.SMALL - 1)
+	board.left_bottom = at.y + bottom   # the reading starts below this (Inscription.reading_place)
 
 
 ## A paragraph, drawn; returns how tall it came out (a line's baseline to the next block).
@@ -209,7 +212,7 @@ static func draw_reading(board: Control, at: Vector2, width: float) -> void:
 	var recipe = board._reading["recipe"]
 	var y := 0.0
 	if Seal.is_complete(recipe):
-		var text := Seal.describe(recipe)
+		var text := SealWords.describe(recipe)
 		board._para(at, text, 16, board.INK, width, 3)
 		y += board._font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, 16, 3).y + 4.0
 		var cost = Seal.cost(recipe, board._recipes(), board._slot)

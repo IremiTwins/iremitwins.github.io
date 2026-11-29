@@ -24,7 +24,7 @@ func _initialize() -> void:
 	var recipe := Seal.recipe({"water": 2, "arrows": [0.0], "pull": true})
 	var spell = Runes.find(Seal.to_tree(recipe), "pull")
 	check("a pulling seal's spell has a pull in it", spell != null)
-	check("its words say so", Seal.describe(recipe).contains("drags"))
+	check("its words say so", SealWords.describe(recipe).contains("drags"))
 	check("a seal of chains only does not pull (nothing to pull toward)", Runes.find(Seal.to_tree(Seal.recipe({"tokens": [1], "pull": true}), [Seal.recipe({"fire": 1}), Seal.recipe({"fire": 1})]), "pull") == null)
 
 	Game.mode = "sandbox"

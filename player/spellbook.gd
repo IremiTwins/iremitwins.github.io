@@ -210,7 +210,7 @@ func _refresh() -> void:
 		var slot: Dictionary = slots[i]
 		slot["tree"] = Seal.to_tree(all[i], all, null, [i])
 		slot["cost"] = Runes.cost(slot["tree"])
-		slot["name"] = Seal.short_name(all[i])
+		slot["name"] = SealWords.short_name(all[i])
 	changed.emit()
 
 
