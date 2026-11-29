@@ -13,14 +13,18 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Board map ("from above"): a Grow seal's burst is drawn at its usual size; add a faint dashed ring at `grow_most` so the board shows it can get bigger.
+- `looks` Wet marks (water, steam, mud, storm pool) got a tide line in run 53 and read in sun now; picture them on grass and in deep shade, where the tide line may look like a drawn outline, and soften it there only if it does.
+- `ui` Lessons: a calmer panel, a pointer at the thing to click, a small celebration on each pass.
+- `content` Between runs: something kept (best wave, blends found, a cosmetic for the mage).
+- `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
+- `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
+- `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
 
 ## Next
 
 
 ### Looks
 - `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
-- `looks` Wet marks (water, steam, mud, storm pool) got a tide line in run 53 and read in sun now; picture them on grass and in deep shade, where the tide line may look like a drawn outline, and soften it there only if it does.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
@@ -28,19 +32,15 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 
-- `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
 
 
 ### UI and UX
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
-- `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
-- `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
 - `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
-- `ui` Lessons: a calmer panel, a pointer at the thing to click, a small celebration on each pass.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
@@ -60,7 +60,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
 - `content` A second boss on wave 10.
-- `content` Between runs: something kept (best wave, blends found, a cosmetic for the mage).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
@@ -77,6 +76,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 68: `ui` The board's "from above" map marks a Grow seal's burst with four small outward arrows (`SealMap.GROW_ARROW`): it lands bigger the further it flies. A dashed ring at twice the size would spill out of the map for big seals. Pictured with "Long shot". Test: `tests/test_grow.gd` (+1).
 - Run 67: `ui` Empty seal slots (a wave run starts with three) show a faint dashed circle (`EMPTY_RING`), brighter on the chosen one, and the line under the slots reads `EMPTY_CAPTION` ("Empty: Q draws a seal here") instead of "Empty". In `ui/hud.gd`. Pictured at both sizes. Test: `tests/test_hud.gd` (+1 per HUD).
 - Run 66: `looks` Grow's picture (`SealArt.stamp`, "grow") is now a wedge widening from a point to an arc, with a second arc inside; the three growing rings read like a chain link in the circle. Pictured on the board at both sizes.
 - Run 65: `health` Health run. `creatures/skeleton.gd` 492 to 403: the attacks (whether this kind would attack, the wind-up with a burster's blink and the Bone King's warning ring, the attack landing) moved to `creatures/skeleton_attack.gd` (`SkeletonAttack`, made with the skeleton, like `MageDodge`); `burst()` and the swing timing stay on the skeleton. One wave test reads the ring as `s.attack._ring`. Full tests and fuzz clean (947). Every screen pictured: nothing new wrong. README: the new file.
