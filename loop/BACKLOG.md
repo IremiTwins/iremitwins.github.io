@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
 - `looks` Life in the forest: fireflies or pollen in the air, light shafts, a few landmarks in the clearing (ruin, campfire, standing stones) so places are recognisable.
 
 ## Next
@@ -64,6 +63,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
+- `content` Fragments: say on the HUD which slot a fragment will go into (the chosen one) when the mage is near one, so taking it is a choice (switch slot first).
 - `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Nine stamps now (delay 14, shatter 19, pull 24, return 28); a tenth fits the two rows of five. Past ten, plan a third row or a scrolling row first.
 - `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `content` Dual cast (Kiger): hold two slots and release both.
@@ -88,6 +88,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 38: `content` Seal fragments (Gio). In a wave run a fallen skeleton leaves one at `DROP_CHANCE` (15%): a crystal in the colour of an essence the mage knows, with a halo and a ring on the ground. Walking into it adds that mark to the chosen seal for the run through the board's own rule (`SealPieces.add`), so it grows or blends; a seal that cannot take it gives `MANA_INSTEAD` (15) mana. Fades after `LIFETIME` (14 s). `world/fragment.gd`, dropped by `Waves.drop_fragment`. First pictures showed them too small and pale at 4 m; now 0.4 m with halo and ring. Test `tests/test_fragment.gd`.
 - Run 37: `looks` A fallen skeleton's headgear (brute's helmet, hexer's and caller's hat, stalker's hood: the model parts named in `PROPS`, `creatures/skeleton.gd`) is handed to its bone burst, starts where it was worn, tumbles off with the bones, lands tilted on the ground and sinks with them (`creatures/bone_burst.gd`). Pictured with the new `loop/fall_shot.gd` (three kinds fall at once in a wave run). Test: `tests/test_hits.gd` 21 to 25.
 - Run 36: `ui` Board's left column spaced by what it holds: the line under the essences is reworded (`LEFT_HINT`, no lone last word) and each block below it starts after the one above (`LEFT_GAP`, `_para_height` in `sigil/board_columns.gd`), so there is no wide gap above "Blends found" and a blend's two-line note no longer crowds it. `fix` The pause screen's Settings card is built from `Settings.LABELS` (it had missed screen shake). Test: `tests/test_pause.gd` checks the card names every setting.
 - Run 35: `health` Health run. `spells/explosion.gd` 524 to 334: the tables (`FLARES`, `MARKS`), the burst's settings and the shared layers (ring, flare, ground mark, smoke, particle and shader helpers) moved to `spells/burst_layers.gd` (196), which `explosion.gd` extends; tests still reach the tables through `explosion.gd`. Bursts pictured the same. Full tests and fuzz clean (753). Every screen pictured; one thing added to Next (the pause card's Settings line). README updated. Largest game files now: `sigil/inscription.gd` 597, `player/player.gd` 589, `world/forest.gd` 513.
