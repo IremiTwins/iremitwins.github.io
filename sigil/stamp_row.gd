@@ -1,13 +1,13 @@
 class_name StampRow
 extends RefCounted
-## The stamped behaviour marks (Seal.TRAITS) on the board: two rows of buttons under the
+## The stamped behaviour marks (Seal.TRAITS) on the board: rows of buttons (ROWS) under the
 ## six behaviours, each a small picture and its name; what the one under the mouse does
 ## is written beneath. The board (sigil/inscription.gd) asks it where the buttons are and
 ## has it draw them with the board's own text helpers. A new stamp in Seal.TRAITS gets a
 ## button here by itself; the buttons narrow to fit the column.
 
 const TOP := 232.0           ## the first row's top, measured from the top of the behaviours column
-const ROWS := 2
+const ROWS := 3              ## rows of stamp buttons; the buttons are as wide as the rows allow
 const HEIGHT := 30.0         ## one button
 const GAP := 4.0             ## between buttons, across and down
 const ICON_SIZE := 15.0

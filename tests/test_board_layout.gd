@@ -51,6 +51,11 @@ func _initialize() -> void:
 			# Each stamp's hover text.
 			var cut: Array = []
 			var right: Vector2 = board._board_origin() + Vector2(board._board_side() + board.GAP, board.BEHAVIOURS_TOP)
+			# Run 56: three rows of stamps, with room for one more stamp at today's button width.
+			var n := Seal.TRAITS.size()
+			check(where + ": the stamp rows have room for one more stamp", ceili((n + 1) / float(StampRow.ROWS)) == ceili(n / float(StampRow.ROWS)))
+			var last := StampRow.box(right, n - 1, board.RIGHT_WIDTH)
+			check(where + ": the stamp rows end above the line beneath them", last.end.y < StampRow.beneath(right).y - 8.0, "%.0f" % last.end.y)
 			for i in Seal.TRAITS.size():
 				board._mouse = StampRow.box(right, i, board.RIGHT_WIDTH).get_center()
 				cut += await redraw()
