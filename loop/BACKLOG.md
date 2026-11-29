@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Wave HUD: health as a proper bar with notches per point and a flash when it drops, and the Bone King's bar styled like the title's panels (dark backing, gold edge, its name in the gold of the title).
 - `health` Health run (run 115): full tests, every screen pictured, README. Largest game files after run 110: `sigil/seal.gd` 452, `world/forest.gd` 432, `sigil/inscription.gd` 425, `creatures/skeleton.gd` 415, `sigil/spell_caster.gd` 415. `seal.gd`'s seam: the example seals (`EXAMPLES`) and the names and descriptions of seals (`short_name`, `describe`) apart from the recipe rules.
 - `ui` Board, first slice of tooltips: hovering a piece or stamp shows its full words in a small panel by the mouse (now only the short line under each), and the cost line says what one size bigger would cost.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
@@ -63,6 +62,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 114: `ui` Wave HUD bars. The mage's health bar has a notch per point; when hit its edge flashes (with `hurt_flash`) and the lost points stay as a pale stretch for `HEALTH_HOLD` (0.35 s), then drain at `HEALTH_DRAIN` (3 a second); a heal jumps it up. The Bone King's bar (`_draw_boss_bar`) is on a dark rounded panel with a gold edge like the title's, its name in the title's gold, a notch every tenth. Pictured at both sizes with the King hurt and the mage just hit. Test: `tests/test_hud.gd` (+1).
 - Run 113: `looks` Drifting clouds: dropped, see Blocked (no way found that is free and keeps the sun where its light comes from).
 - Run 112: `feel` Camera, second slice. The camera pivot was fixed to the mage, so jumps, landings and bumps jolted the view. Now its height eases after the mage's (`FOLLOW_EASE` 9, never more than `FOLLOW_MOST` 0.8 m behind; 0 turns it off), in `Player._follow`; sideways it stays put, so the aim (the camera's flat direction) is exact. The title's own camera is unaffected. Pictured a jump. Test: `tests/test_camera.gd` (+3).
 - Run 111: `ui` A "wave cleared" moment: when a wave's last skeleton falls, big gold words ("Wave 3 cleared", `Waves.CLEARED_WORDS`, through the mage's `beat_pop`) and a chime, and the cards come up `CLEARED_PAUSE` (1 s) later instead of at once. The counter's "n left" was already clear ("Wave 1 cleared" there too), so left as is. `loop/clear_shot.gd` pictures it. Test: `tests/test_waves.gd` (+1).
