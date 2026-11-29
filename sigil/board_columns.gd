@@ -29,6 +29,10 @@ const BEHAVIOURS := [
 ]
 
 
+## The left column's line under the essences, and the space between its blocks.
+const LEFT_HINT := "More marks make it bigger, up to four. Two different essences blend into a new element."
+const LEFT_GAP := 14.0
+
 ## How the lesson points at what to click (pieces mode, while a lesson is not yet passed):
 ## a pulsing outline in this colour, this thick, beating this fast (times a second).
 const POINT_COLOR := Color(0.5, 0.95, 0.55)
@@ -106,24 +110,31 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 		board._text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"] if known else "scroll not found", board.SMALL, board.MUTED if known else board.LOCKED, board.LEFT_WIDTH - 50.0)
 		y += 43.0
 	y += 16.0
-	board._para(at + Vector2(0, y), "More marks: bigger (up to 4). Two different essences blend into a new element.", board.SMALL, board.MUTED, board.LEFT_WIDTH - 8.0, 3)
-	y += 56.0
+	var width: float = board.LEFT_WIDTH - 8.0
+	y += _para_height(board, at + Vector2(0, y), LEFT_HINT, board.SMALL, board.MUTED, width, 3) + LEFT_GAP
 	# What this seal is made of right now.
 	var recipe = board._reading["recipe"]
 	var element: String = Seal.element_of(recipe) if recipe != null else ""
 	if element != "":
 		var info: Dictionary = Elements.INFO[element]
 		var parts := Elements.parts_of(element)
-		board._text(at + Vector2(0, y), "This seal: " + info["name"], 15, info["color"], board.LEFT_WIDTH - 8.0)
+		board._text(at + Vector2(0, y), "This seal: " + info["name"], 15, info["color"], width)
+		y += 16.0
 		if not parts.is_empty():
-			board._text(at + Vector2(0, y + 16), "%s + %s" % [parts[0], parts[1]], board.SMALL, board.MUTED, board.LEFT_WIDTH - 8.0)
-		board._para(at + Vector2(0, y + (32 if not parts.is_empty() else 16)), info["note"], board.SMALL, board.INK, board.LEFT_WIDTH - 8.0, 2)
-	y += 66.0
+			board._text(at + Vector2(0, y), "%s + %s" % [parts[0], parts[1]], board.SMALL, board.MUTED, width)
+			y += 16.0
+		y += _para_height(board, at + Vector2(0, y), info["note"], board.SMALL, board.INK, width, 2) + LEFT_GAP
 	var found: Array = board._book.notes["found"]
 	board._text(at + Vector2(0, y), "Blends found: %d of %d" % [found.size(), Elements.BLENDS.size()], 13, board.INK, board.LEFT_WIDTH - 8.0)
 	if not found.is_empty():
 		var names := ", ".join(found.map(func(blend): return Elements.INFO[blend]["name"].to_lower()))
 		board._para(at + Vector2(0, y + 15), names, board.SMALL - 1, board.MUTED, board.LEFT_WIDTH - 8.0, 4)
+
+
+## A paragraph, drawn; returns how tall it came out (a line's baseline to the next block).
+static func _para_height(board: Control, at: Vector2, text: String, size: int, color: Color, width: float, lines: int) -> float:
+	board._para(at, text, size, color, width, lines)
+	return board._font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, size, lines).y
 
 
 ## Greys out something the mage has no scroll for yet (wave runs only). The row's

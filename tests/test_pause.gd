@@ -35,6 +35,8 @@ func _initialize() -> void:
 	overlay.pause()
 	check("pause stops the world and shows the pause screen", overlay.screen == "paused" and paused and overlay.visible)
 	check("...with go on, settings and menu", overlay._choices.map(func(c): return c["id"]) == ["resume", "settings", "menu"])
+	var settings_text: String = overlay._choices[1]["text"]
+	check("...its Settings card names every setting", Settings.ROWS.all(func(id): return id == "back" or settings_text.to_lower().contains(Settings.LABELS[id].to_lower())), settings_text)
 	check("...and hides the HUD", not get_first_node_in_group("hud").visible)
 	key(overlay, KEY_2)
 	check("2 opens the settings, still paused", overlay.screen == "settings" and paused)

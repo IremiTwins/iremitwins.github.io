@@ -24,7 +24,7 @@ const LINE_SIZE := 17            ## the end-of-run tally under the headline
 const LINE_GAP := 26.0
 const PAUSE_CHOICES := [
 	{"id": "resume", "title": "Go on", "text": "Back to it. Click the game to look around again."},
-	{"id": "settings", "title": "Settings", "text": "Volume, sound, mouse look speed, full screen."},
+	{"id": "settings", "title": "Settings", "text": ""},   # the text is the settings' own names (_pause_choices)
 	{"id": "menu", "title": "Menu", "text": "Back to the title: waves or sandbox."},
 ]
 
@@ -64,7 +64,16 @@ func show_fallen(wave: int, best: int, lines: Array = []) -> void:
 
 ## Stops the fight and offers to go on, change settings, or go back to the menu.
 func pause() -> void:
-	_show("paused", PAUSE_CHOICES, "Paused", "Esc or 1 to go on.     1, 2 or 3, or click.")
+	_show("paused", _pause_choices(), "Paused", "Esc or 1 to go on.     1, 2 or 3, or click.")
+
+
+## The pause screen's cards, the Settings card naming what is in the settings, so it stays true.
+func _pause_choices() -> Array:
+	var choices: Array = PAUSE_CHOICES.duplicate(true)
+	var names: Array = Settings.ROWS.filter(func(id): return id != "back").map(func(id): return Settings.LABELS[id].to_lower())
+	var line: String = ", ".join(names.slice(0, -1)) + " and " + names[-1] + "."
+	choices[1]["text"] = line.substr(0, 1).to_upper() + line.substr(1)
+	return choices
 
 
 ## Whether letting go of the mouse should pause: only when the game held it a moment ago,
