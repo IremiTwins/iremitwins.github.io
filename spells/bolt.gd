@@ -21,6 +21,12 @@ var tint := Color(1.0, 0.55, 0.2)   ## the bolt's colour: that of the essence it
 const DAYLIGHT_GLOW := 0.45
 const TAIL_ALPHA := 0.55
 const LIGHT_ENERGY := 2.0
+## The head and tail's shape, judged from the side (loop/bolt_shot.gd ... side): CORE_HOT is how
+## near white the core is (0 = the essence's colour, 1 = white), so the head has a hot centre
+## inside its glow; TAIL_LENGTH and TAIL_WIDTH are the streak behind it, in metres.
+const CORE_HOT := 0.7
+const TAIL_LENGTH := 2.4
+const TAIL_WIDTH := 0.26
 
 var grace := 0.0               ## for this long after it starts, whatever it is touching is passed through
                                ## for good (so a bolt that starts inside a creature can leave it)
@@ -47,8 +53,8 @@ func _add_tail() -> void:
 	var streak := MeshInstance3D.new()
 	var cone := CylinderMesh.new()
 	cone.top_radius = 0.0
-	cone.bottom_radius = 0.2
-	cone.height = 1.6
+	cone.bottom_radius = TAIL_WIDTH
+	cone.height = TAIL_LENGTH
 	cone.radial_segments = 8
 	cone.rings = 1
 	cone.cap_bottom = false
@@ -57,6 +63,18 @@ func _add_tail() -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.albedo_color = Color(tint, TAIL_ALPHA)
+	# Solid at the head, fading to nothing at its end, so it reads as a streak, not a wedge.
+	# (The cone's UV runs from its point, 0, to its base at the head, 1.)
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0.0))
+	fade.set_color(1, Color(1, 1, 1, 1.0))
+	var ramp := GradientTexture2D.new()
+	ramp.gradient = fade
+	ramp.fill_from = Vector2(0.0, 0.0)
+	ramp.fill_to = Vector2(0.0, 1.0)
+	ramp.width = 4
+	ramp.height = 32
+	material.albedo_texture = ramp
 	cone.material = material
 	streak.mesh = cone
 	streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -67,7 +85,7 @@ func _add_tail() -> void:
 		var back := -heading.normalized()
 		var side := back.cross(Vector3.UP if absf(back.y) < 0.95 else Vector3.RIGHT).normalized()
 		streak.basis = Basis(side, back, side.cross(back))
-		streak.position = back * 0.8
+		streak.position = back * TAIL_LENGTH * 0.5
 	var throb := create_tween().set_loops()
 	throb.tween_property($Glow, "scale", Vector3.ONE * 1.45, 0.08)
 	throb.tween_property($Glow, "scale", Vector3.ONE, 0.08)
@@ -112,7 +130,10 @@ func _recolor(color: Color) -> void:
 	for mesh_node in [$Core, $Glow]:
 		var material: StandardMaterial3D = mesh_node.mesh.surface_get_material(0).duplicate()
 		material.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
-		material.albedo_color = color.lightened(0.35) if mesh_node == $Core else Color(color, DAYLIGHT_GLOW)
+		material.albedo_color = color.lightened(CORE_HOT) if mesh_node == $Core else Color(color, DAYLIGHT_GLOW)
+		if mesh_node == $Core:   # drawn after its glow, so the hot centre shows through it
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			material.render_priority = 1
 		mesh_node.material_override = material
 	$Light.light_color = color
 	$Light.light_energy = LIGHT_ENERGY

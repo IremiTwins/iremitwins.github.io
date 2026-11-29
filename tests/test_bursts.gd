@@ -56,6 +56,10 @@ func _initialize() -> void:
 	var glow_mat: StandardMaterial3D = bolt.get_node("Glow").material_override
 	check("a bolt's head and glow are drawn as colour, not added light", core_mat.blend_mode == BaseMaterial3D.BLEND_MODE_MIX and glow_mat.blend_mode == BaseMaterial3D.BLEND_MODE_MIX)
 	check("...in the colour of its essence", glow_mat.albedo_color.b > glow_mat.albedo_color.r and bolt.get_node("Light").light_color == bolt.tint)
+	# Run 104: judged from the side, the head has a hot centre drawn over its glow, and the tail fades out behind.
+	check("a bolt's core is near white and drawn after its glow", core_mat.render_priority > glow_mat.render_priority and core_mat.albedo_color.get_luminance() > glow_mat.albedo_color.get_luminance())
+	var tails: Array = bolt.get_children().filter(func(c): return c is MeshInstance3D and c.mesh is CylinderMesh)
+	check("its tail is the named length and fades from the head", tails.size() == 1 and is_equal_approx(tails[0].mesh.height, bolt.TAIL_LENGTH) and tails[0].mesh.material.albedo_texture is GradientTexture2D)
 	check("...and its trail fades in that colour too", bolt.get_node("Trail").color_ramp.get_color(0).b > bolt.get_node("Trail").color_ramp.get_color(0).r)
 	bolt.free()
 	# Ground patches are lifted toward the camera like the marks, so far ones are not lost in the ground (run 45).
