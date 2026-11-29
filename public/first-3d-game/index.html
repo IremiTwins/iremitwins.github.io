@@ -1,10 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
+<!--
+	The web build's page: the game's own loading screen instead of Godot's. Used by the Web
+	export preset (html/custom_html_shell). Godot fills in the $GODOT_ words when it exports.
+	The look follows the title screen (ui/title.gd): dark, the name in gold, a seal that
+	draws itself as the game loads, and a tip that changes every TIP_SECONDS.
+-->
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Little Big Wizard</title>
 		<style>
+:root {
+	--shade: #05070d;
+	--deep: #0d1322;
+	--ink: #f2f2f7;
+	--muted: #c7ccdb;
+	--gold: #ffd166;
+	--edge: rgba(140, 191, 255, 0.55);
+	--fire: #ff8a3d;
+}
+
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
@@ -12,8 +28,8 @@ html, body, #canvas {
 }
 
 body {
-	color: white;
-	background-color: black;
+	color: var(--ink);
+	background-color: var(--shade);
 	overflow: hidden;
 	touch-action: none;
 }
@@ -26,68 +42,137 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
 #status {
-	background-color: #242424;
+	position: absolute;
+	inset: 0;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
+	gap: 0;
 	visibility: hidden;
+	background: radial-gradient(ellipse at 50% 42%, var(--deep) 0%, var(--shade) 70%);
+	font-family: 'Segoe UI', 'Noto Sans', 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+	transition: opacity 0.35s ease-out;
 }
 
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+#status.leaving {
+	opacity: 0;
 }
 
-#status-splash.show-image--false {
-	display: none;
+#seal {
+	width: min(26vh, 26vw);
+	height: min(26vh, 26vw);
+	margin-bottom: 3.2vh;
+	overflow: visible;
 }
 
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
+#seal .track {
+	fill: none;
+	stroke: rgba(0, 0, 0, 0.55);
+	stroke-width: 9;
 }
 
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
+#seal .rim {
+	fill: none;
+	stroke: rgba(222, 163, 59, 0.55);
+	stroke-width: 1.2;
 }
 
-#status-progress, #status-notice {
-	display: none;
+#seal .ticks line {
+	stroke: rgba(222, 163, 59, 0.5);
+	stroke-width: 1;
 }
 
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+#seal .arc {
+	fill: none;
+	stroke: var(--gold);
+	stroke-width: 5;
+	stroke-linecap: round;
+	transform: rotate(-90deg);
+	transform-origin: 60px 60px;
+	transition: stroke-dashoffset 0.25s linear;
+	filter: drop-shadow(0 0 3px rgba(255, 209, 102, 0.6));
+}
+
+#seal.waiting .arc {
+	animation: spin 1.4s linear infinite;
+}
+
+#seal .mark {
+	fill: none;
+	stroke: var(--fire);
+	stroke-width: 6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	filter: drop-shadow(0 0 4px rgba(255, 138, 61, 0.7));
+	animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes spin {
+	from { transform: rotate(-90deg); }
+	to { transform: rotate(270deg); }
+}
+
+@keyframes breathe {
+	0%, 100% { opacity: 0.75; }
+	50% { opacity: 1; }
+}
+
+#name {
+	margin: 0;
+	font-size: clamp(30px, 7.5vh, 64px);
+	font-weight: 700;
+	color: var(--gold);
+	letter-spacing: 0.01em;
+	text-shadow: 0 0 2px rgba(31, 15, 5, 0.9), 0 3px 0 rgba(31, 15, 5, 0.9), 0 0 18px rgba(0, 0, 0, 0.6);
+}
+
+#tagline {
+	margin: 0.6vh 0 0;
+	font-size: clamp(14px, 2.6vh, 20px);
+	color: var(--muted);
+}
+
+#percent {
+	margin: 4vh 0 0;
+	font-size: clamp(13px, 2.3vh, 17px);
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+	min-height: 1.4em;
+}
+
+#tip {
+	margin: 1.2vh 2rem 0;
+	max-width: 46rem;
+	min-height: 2.8em;
+	font-size: clamp(13px, 2.3vh, 17px);
+	line-height: 1.4;
+	text-align: center;
+	color: var(--ink);
+	transition: opacity 0.4s ease;
+}
+
+#tip b {
+	color: var(--gold);
+	font-weight: 600;
+}
+
+#tip.fading {
+	opacity: 0;
 }
 
 #status-notice {
-	background-color: #5b3943;
+	display: none;
+	margin: 3vh 2rem 0;
+	max-width: 40rem;
+	padding: 1rem 1.2rem;
+	border: 1px solid #c0504d;
 	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
+	background: rgba(91, 30, 36, 0.85);
+	color: #f0e0e0;
+	line-height: 1.4;
 	text-align: center;
-	z-index: 1;
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -104,21 +189,72 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+			<svg id="seal" class="waiting" viewBox="0 0 120 120" aria-hidden="true">
+				<circle class="track" cx="60" cy="60" r="50"></circle>
+				<circle class="rim" cx="60" cy="60" r="56.5"></circle>
+				<circle class="rim" cx="60" cy="60" r="43.5"></circle>
+				<g class="ticks" id="ticks"></g>
+				<circle class="arc" id="arc" cx="60" cy="60" r="50"></circle>
+				<polyline class="mark" points="46,72 60,44 74,72"></polyline>
+			</svg>
+			<h1 id="name">Little Big Wizard</h1>
+			<p id="tagline">Spells are seals you draw. Stack them as big as you dare.</p>
+			<p id="percent">Loading</p>
+			<p id="tip"></p>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11151776,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11155460,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
+// Tips shown while it loads, one at a time. Keep them true to the game (README.md).
+const TIPS = [
+	'<b>Left click</b> casts the chosen seal. <b>Q</b> opens the board to change it.',
+	'Two different essences in one seal blend into something new: <b>fire and water make steam</b>.',
+	'Click as the bright point crosses a gem on the casting ring: a <b>perfect</b> beat gives mana back.',
+	'More marks make a seal bigger, up to four. <b>K</b> shows every key.',
+	'Fifteen blends to find. <b>Earth and frost</b> raise a tower of ice.',
+	'In <b>Waves</b>, clear a wave, then choose a scroll or a boon. How far can you get?',
+];
+const TIP_SECONDS = 4.5;
+
 (function () {
 	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
+	const seal = document.getElementById('seal');
+	const arc = document.getElementById('arc');
+	const percent = document.getElementById('percent');
+	const tip = document.getElementById('tip');
+	const LENGTH = 2 * Math.PI * 50;
+
+	// The small marks round the outside of the seal, as on the casting ring.
+	const ticks = document.getElementById('ticks');
+	for (let i = 0; i < 24; i++) {
+		const a = -Math.PI / 2 + (2 * Math.PI * i) / 24;
+		const inner = 58, outer = i % 6 === 0 ? 62 : 60;
+		const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+		line.setAttribute('x1', 60 + Math.cos(a) * inner);
+		line.setAttribute('y1', 60 + Math.sin(a) * inner);
+		line.setAttribute('x2', 60 + Math.cos(a) * outer);
+		line.setAttribute('y2', 60 + Math.sin(a) * outer);
+		ticks.appendChild(line);
+	}
+	arc.style.strokeDasharray = LENGTH;
+	arc.style.strokeDashoffset = LENGTH * 0.75;   // a quarter ring turns while the size is unknown
+
+	let tipIndex = Math.floor(Math.random() * TIPS.length);
+	tip.innerHTML = TIPS[tipIndex];
+	const tipTimer = setInterval(() => {
+		tip.classList.add('fading');
+		setTimeout(() => {
+			tipIndex = (tipIndex + 1) % TIPS.length;
+			tip.innerHTML = TIPS[tipIndex];
+			tip.classList.remove('fading');
+		}, 400);
+	}, TIP_SECONDS * 1000);
 
 	let initializing = true;
 	let statusMode = '';
@@ -128,14 +264,27 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		if (mode === 'hidden') {
-			statusOverlay.remove();
 			initializing = false;
+			clearInterval(tipTimer);
+			statusOverlay.classList.add('leaving');
+			setTimeout(() => statusOverlay.remove(), 400);
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
+	}
+
+	function setProgress(current, total) {
+		if (current > 0 && total > 0) {
+			const t = Math.min(current / total, 1);
+			seal.classList.remove('waiting');
+			arc.style.strokeDashoffset = LENGTH * (1 - t);
+			percent.textContent = t >= 1 ? 'Starting the forest' : 'Loading ' + Math.floor(t * 100) + '% of ' + (total / 1048576).toFixed(0) + ' MB';
+		} else {
+			seal.classList.add('waiting');
+			percent.textContent = 'Loading';
+		}
 	}
 
 	function setStatusNotice(text) {
@@ -158,6 +307,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else {
 			setStatusNotice('An unknown error occurred.');
 		}
+		percent.textContent = '';
 		setStatusMode('notice');
 		initializing = false;
 	}
@@ -194,21 +344,13 @@ const engine = new Engine(GODOT_CONFIG);
 			});
 		} else {
 			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			const missingMsg = 'This browser is missing something the game needs to run:\n';
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {
 		setStatusMode('progress');
 		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
+			'onProgress': setProgress,
 		}).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
