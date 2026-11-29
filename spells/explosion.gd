@@ -11,7 +11,8 @@ extends "res://spells/burst_layers.gd"
 ##   smoke           hangs around for a second or two after everything else
 ## and the camera shakes if the mage is close.
 ##
-## Signatures (a blend shows the signatures of both its essences):
+## Signatures (a blend with a row in BLEND_LOOKS is drawn as its own thing from them, in its
+## own colours; one without shows the signatures of both its essences):
 ##   fire       a boiling ball of flame, then embers       frost      spikes of ice shoot out of the ground
 ##   water      a splash crown of droplets                 wind       a whirlwind
 ##   lightning  a bolt from the sky, flickering            earth      chunks of rock and a ring of dust
@@ -53,11 +54,13 @@ func _ready() -> void:
 	else:
 		_ring(tint, radius * 1.25, 0.4)
 		var parts := Elements.parts_of(element)
-		var essences: Array = [element] if parts.is_empty() else parts
-		var strength := 1.0 if parts.is_empty() else 0.75   # a blend shows two signatures, each a little smaller
-		for essence in essences:
-			call("_" + essence, strength)
-		_flare(_first_row(FLARES, essences))
+		var look: Dictionary = BLEND_LOOKS.get(element, {})
+		for layer in layers(element, parts):
+			call("_" + layer[0], layer[1], layer[2])
+		_flare(look.get("flare", _first_row(FLARES, [element] + parts)))
+		if look.has("sparks"):
+			sparks.color = Color.WHITE
+			sparks.color_ramp = _fade(look["sparks"], Color(look["sparks"], 0.0))
 		_ground_mark(_first_row(MARKS, [element] + parts))
 		_smoke()
 		get_tree().call_group("player", "shake", radius, global_position)
@@ -68,7 +71,8 @@ func _ready() -> void:
 
 # --- Signatures -------------------------------------------------------------------
 
-func _fire(strength: float) -> void:
+## look: hot / cool (the ball's colours), size (times), rise (how far up it floats, times the reach).
+func _fire(strength: float, look := {}) -> void:
 	var ball := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.5
@@ -76,26 +80,17 @@ func _fire(strength: float) -> void:
 	mesh.radial_segments = 24
 	mesh.rings = 12
 	ball.mesh = mesh
-	var material := _shader(FIREBALL, {"hot": Color(1.0, 0.95, 0.6), "cool": Color(1.0, 0.28, 0.04)})
+	var material := _shader(FIREBALL, {"hot": look.get("hot", Color(1.0, 0.95, 0.6)), "cool": look.get("cool", Color(1.0, 0.28, 0.04))})
 	ball.material_override = material
 	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ball)
-	var size := radius * 1.5 * strength
+	var size: float = radius * 1.5 * strength * look.get("size", 1.0)
 	var tween := create_tween().set_parallel()
 	tween.tween_property(ball, "scale", Vector3.ONE * size, 0.6).from(Vector3.ONE * size * 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
-	tween.tween_property(ball, "position:y", radius * 0.35, 0.6)
+	tween.tween_property(ball, "position:y", radius * look.get("rise", 0.35), 0.6)
 	tween.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.0, 1.0, 0.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
 	tween.chain().tween_callback(ball.queue_free)
-	# Embers that drift up after the ball has gone.
-	var embers := _particles(int(14 * strength) + 4, 1.4, Color(1.0, 0.6, 0.15), 0.07)
-	embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	embers.emission_sphere_radius = radius * 0.5
-	embers.direction = Vector3.UP
-	embers.spread = 40.0
-	embers.gravity = Vector3(0, 1.2, 0)
-	embers.initial_velocity_min = 0.5
-	embers.initial_velocity_max = 2.0
-	embers.color_ramp = _fade(Color(1.0, 0.85, 0.4), Color(1.0, 0.25, 0.0, 0.0))
+	_embers(strength)   # drifting up after the ball has gone
 	# Tongues of flame licking up and out of the ball: long streaks, solid colour, not light.
 	var tongues := _particles(int(12 * strength) + 6, 0.55, Color.WHITE, 0.14 + radius * 0.03, false)
 	(tongues.mesh as SphereMesh).height *= 3.5
@@ -115,7 +110,47 @@ func _fire(strength: float) -> void:
 	tongues.color_ramp = flame
 
 
-func _frost(strength: float) -> void:
+## Embers drifting up: look's count (14), spread (40 degrees) and speed (2 m/s at most).
+func _embers(strength: float, look := {}) -> void:
+	var embers := _particles(int(look.get("count", 14) * strength) + 4, 1.4, Color(1.0, 0.6, 0.15), 0.07)
+	embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	embers.emission_sphere_radius = radius * 0.5
+	embers.direction = Vector3.UP
+	embers.spread = look.get("spread", 40.0)
+	embers.gravity = Vector3(0, 1.2, 0)
+	embers.initial_velocity_min = 0.5
+	embers.initial_velocity_max = look.get("speed", 2.0)
+	embers.color_ramp = _fade(Color(1.0, 0.85, 0.4), Color(1.0, 0.25, 0.0, 0.0))
+
+
+## A billowing cloud that rises and spreads (steam): big soft puffs of solid colour, look's color.
+func _plume(strength: float, look := {}) -> void:
+	var colour: Color = look.get("color", Color.WHITE)
+	var puffs := _particles(clampi(int(radius * 6.0 * strength), 8, 20), 2.2, Color.WHITE, 0.55, false, false)
+	puffs.explosiveness = 0.7
+	puffs.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	puffs.emission_sphere_radius = radius * 0.4
+	puffs.direction = Vector3.UP
+	puffs.spread = 30.0
+	puffs.gravity = Vector3(0, 1.6, 0)
+	puffs.initial_velocity_min = 2.0
+	puffs.initial_velocity_max = 4.5 + radius * 0.4
+	puffs.damping_min = 0.8
+	puffs.damping_max = 1.5
+	puffs.scale_amount_min = 0.8
+	puffs.scale_amount_max = 1.4 + radius * 0.3
+	var swell := Curve.new()
+	swell.add_point(Vector2(0.0, 0.4))
+	swell.add_point(Vector2(0.3, 1.0))
+	swell.add_point(Vector2(1.0, 1.6))
+	puffs.scale_amount_curve = swell
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+	ramp.colors = PackedColorArray([Color(colour, 0.0), Color(colour, 0.85), Color(colour, 0.0)])
+	puffs.color_ramp = ramp
+
+
+func _frost(strength: float, _look := {}) -> void:
 	# Spikes of ice shoot out of the ground in a ring, lean outward, stand a moment, then sink.
 	var ice := StandardMaterial3D.new()
 	ice.albedo_color = Color(0.72, 0.9, 1.0, 0.85)
@@ -195,15 +230,18 @@ func _frost(strength: float) -> void:
 		chips.scale_amount_max = 1.4)
 
 
-func _water(strength: float) -> void:
+## look: drops / drops_end (colours), drop_gravity (-16: they fall), drop_speed (times),
+## column (its colour), ripple (the second ring's colour).
+func _water(strength: float, look := {}) -> void:
 	# A crown of droplets thrown up and out, falling back in arcs.
 	var drops := _particles(int(radius * 14 * strength) + 8, 0.95, Color(0.55, 0.78, 1.0), 0.09, false)
+	var speed: float = look.get("drop_speed", 1.0)
 	drops.direction = Vector3.UP
 	drops.spread = 38.0
-	drops.gravity = Vector3(0, -16.0, 0)
-	drops.initial_velocity_min = 4.0 + radius
-	drops.initial_velocity_max = 7.0 + radius * 1.6
-	drops.color_ramp = _fade(Color(0.75, 0.9, 1.0, 0.95), Color(0.3, 0.55, 1.0, 0.3))
+	drops.gravity = Vector3(0, look.get("drop_gravity", -16.0), 0)
+	drops.initial_velocity_min = (4.0 + radius) * speed
+	drops.initial_velocity_max = (7.0 + radius * 1.6) * speed
+	drops.color_ramp = _fade(look.get("drops", Color(0.75, 0.9, 1.0, 0.95)), look.get("drops_end", Color(0.3, 0.55, 1.0, 0.3)))
 	# And a column of water that jumps up in the middle and drops.
 	var column := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
@@ -212,7 +250,7 @@ func _water(strength: float) -> void:
 	mesh.radial_segments = 10
 	mesh.rings = 6
 	var water := StandardMaterial3D.new()
-	water.albedo_color = Color(0.45, 0.7, 1.0, 0.55)
+	water.albedo_color = look.get("column", Color(0.45, 0.7, 1.0, 0.55))
 	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mesh.material = water
@@ -224,10 +262,12 @@ func _water(strength: float) -> void:
 	tween.tween_property(column, "scale", Vector3(wide, radius * 1.6 * strength, wide), 0.14).from(Vector3(wide, 0.1, wide)).set_ease(Tween.EASE_OUT)
 	tween.tween_property(column, "scale", Vector3(wide * 1.7, 0.02, wide * 1.7), 0.3).set_ease(Tween.EASE_IN)
 	tween.tween_callback(column.queue_free)
-	_ring(Color(0.5, 0.75, 1.0, 0.8), radius * 1.5, 0.7)   # a second, slower ripple
+	_ring(look.get("ripple", Color(0.5, 0.75, 1.0, 0.8)), radius * 1.5, 0.7)   # a second, slower ripple
 
 
-func _wind(strength: float) -> void:
+## look: tint (the streaks' colour, alpha = the inner tube's), solid (drawn as colour, not
+## added light, so a coloured whirl keeps its colour in daylight), dust / dust_end (colours).
+func _wind(strength: float, look := {}) -> void:
 	# Two tubes of spiralling streaks, turning opposite ways, widening as they fade.
 	for i in 2:
 		var tube := MeshInstance3D.new()
@@ -240,7 +280,8 @@ func _wind(strength: float) -> void:
 		mesh.cap_top = false
 		mesh.cap_bottom = false
 		tube.mesh = mesh
-		var material := _shader(WHIRL, {"tint": Color(0.8, 1.0, 0.95, 0.75 - i * 0.25)})
+		var streaks: Color = look.get("tint", Color(0.8, 1.0, 0.95, 0.75))
+		var material := _shader(WHIRL_SOLID if look.get("solid", false) else WHIRL, {"tint": Color(streaks, streaks.a - i * 0.25)})
 		tube.material_override = material
 		tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(tube)
@@ -262,10 +303,10 @@ func _wind(strength: float) -> void:
 	dust.initial_velocity_max = radius * 4.0
 	dust.damping_min = 3.0
 	dust.damping_max = 5.0
-	dust.color_ramp = _fade(Color(0.9, 1.0, 0.9, 0.8), Color(0.9, 1.0, 0.9, 0.0))
+	dust.color_ramp = _fade(look.get("dust", Color(0.9, 1.0, 0.9, 0.8)), look.get("dust_end", Color(0.9, 1.0, 0.9, 0.0)))
 
 
-func _lightning(strength: float) -> void:
+func _lightning(strength: float, _look := {}) -> void:
 	# A bolt from the sky, three times in quick succession, each a different jagged path.
 	var top := global_position + Vector3(randf_range(-2.0, 2.0), 16.0, randf_range(-2.0, 2.0))
 	for i in 3:
@@ -296,14 +337,19 @@ func _lightning(strength: float) -> void:
 	glints.damping_max = 12.0
 
 
-func _earth(strength: float) -> void:
+## look: stone (the rocks' colour), stone_glow (they glow this colour, as molten), dust (its colour).
+func _earth(strength: float, look := {}) -> void:
 	# Chunks of rock thrown up, and a low ring of dust rolling outward.
 	var rocks := _particles(int(radius * 9 * strength) + 8, 1.1, Color(0.5, 0.42, 0.34), 0.0, false)
 	var chunk := BoxMesh.new()
 	chunk.size = Vector3.ONE * 0.3
 	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.5, 0.42, 0.34)
+	stone.albedo_color = look.get("stone", Color(0.5, 0.42, 0.34))
 	stone.roughness = 1.0
+	if look.has("stone_glow"):
+		stone.emission_enabled = true
+		stone.emission = look["stone_glow"]
+		stone.emission_energy_multiplier = 1.6
 	chunk.material = stone
 	rocks.mesh = chunk
 	rocks.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING   # around whatever comes up in the middle
@@ -332,4 +378,5 @@ func _earth(strength: float) -> void:
 	dust.initial_velocity_max = radius * 2.4
 	dust.damping_min = 2.0
 	dust.damping_max = 3.5
-	dust.color_ramp = _fade(Color(0.66, 0.56, 0.44, 0.8), Color(0.66, 0.56, 0.44, 0.0))
+	var cloud: Color = look.get("dust", Color(0.66, 0.56, 0.44, 0.8))
+	dust.color_ramp = _fade(cloud, Color(cloud, 0.0))

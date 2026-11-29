@@ -147,6 +147,38 @@ func _initialize() -> void:
 	await frames(3)
 	check("never more than MAX_MARKS marks at once", marks().size() <= Burst.MAX_MARKS, str(marks().size()))
 
+	# Run 83: a blend with a row in BLEND_LOOKS is drawn as its own thing from the signatures,
+	# in its own colours, not as its two essences' signatures at once.
+	var probe: Node = Burst.new()
+	var bad_rows: Array = []
+	for blend in Burst.BLEND_LOOKS:
+		if not blend in Elements.BLENDS.values():
+			bad_rows.append(blend)
+		for layer in Burst.BLEND_LOOKS[blend]["layers"]:
+			if not probe.has_method("_" + layer[0]):
+				bad_rows.append("%s: %s" % [blend, layer[0]])
+	probe.free()
+	check("every BLEND_LOOKS row is a blend and names signatures that exist", bad_rows.is_empty(), str(bad_rows))
+	check("steam, firestorm and magma each have a look of their own", ["steam", "firestorm", "magma"].all(func(b): return Burst.BLEND_LOOKS.has(b)))
+	check("steam is a white cloud: no fireball, a plume", Burst.layers("steam", ["fire", "water"]).all(func(l): return l[0] != "fire")
+		and Burst.layers("steam", ["fire", "water"]).any(func(l): return l[0] == "plume"))
+	check("firestorm is a fire whirl: the whirlwind, not fire's ball", Burst.layers("firestorm", ["fire", "wind"]).map(func(l): return l[0]) == ["wind", "embers"])
+	check("a blend with no look yet shows both essences, each a little smaller", Burst.layers("ice", ["frost", "water"]) == [["frost", Burst.BLEND_STRENGTH, {}], ["water", Burst.BLEND_STRENGTH, {}]]
+		and Burst.layers("fire", []) == [["fire", 1.0, {}]])
+	var materials := func(node: Node) -> Array:
+		return node.find_children("*", "MeshInstance3D", true, false).map(func(m): return m.material_override).filter(func(m): return m is ShaderMaterial).map(func(m): return m.shader)
+	var storm := burst("firestorm")
+	await frames(2)
+	check("firestorm's whirl is solid colour, so its flames keep their colour in daylight", materials.call(storm).has(Burst.WHIRL_SOLID) and not materials.call(storm).has(Burst.WHIRL))
+	var cloud := burst("steam")
+	await frames(2)
+	check("steam draws no fireball", not materials.call(cloud).has(Burst.FIREBALL))
+	var lava := burst("magma")
+	await frames(2)
+	var lava_ball: Array = lava.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.material_override is ShaderMaterial and m.material_override.shader == Burst.FIREBALL)
+	check("magma's ball has a dark crust, not fire's bright orange", lava_ball.size() == 1 and lava_ball[0].material_override.get_shader_parameter("cool").get_luminance() < 0.15)
+	clear_marks()
+
 	scene.queue_free()
 	await frames(5)
 	print("FAILURES: ", failures)

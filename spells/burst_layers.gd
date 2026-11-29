@@ -7,6 +7,7 @@ extends Node3D
 const RING := preload("res://spells/fx/ring.gdshader")
 const FIREBALL := preload("res://spells/fx/fireball.gdshader")
 const WHIRL := preload("res://spells/fx/whirl.gdshader")
+const WHIRL_SOLID := preload("res://spells/fx/whirl_solid.gdshader")
 const ARC := preload("res://world/arc.gd")
 const MARK := preload("res://spells/fx/ground_mark.gdshader")
 
@@ -49,6 +50,23 @@ const MARKS := {
 	"rupture": {"pattern": 5, "color": Color(0.1, 0.08, 0.09, 0.8), "glow": Color(0.92, 0.8, 1.0), "size": 1.25, "glow_time": 1.5, "linger": 4.0, "hot": 0.8},
 	"plasma": {"pattern": 4, "color": Color(0.06, 0.03, 0.06, 0.85), "glow": Color(1.0, 0.55, 0.95), "size": 1.0, "glow_time": 1.5, "linger": 4.0},
 	"glacier": {"pattern": 1, "color": Color(0.7, 0.88, 1.0, 0.85), "glow": Color(0.85, 0.95, 1.0), "size": 1.2, "glow_time": 3.0, "linger": 5.0},
+}
+## How a blend looks, so it reads as one thing rather than its two essences' signatures at
+## once (steam was a fireball in a puddle). layers = [signature, look] pairs drawn instead of
+## the essences' own; each signature in spells/explosion.gd takes its colours from `look`
+## where given. flare = its own light (else its first essence's FLARES row); sparks = the
+## sparks' colour (else fiery for a fire blend, its tint otherwise). A blend with no row yet
+## shows both its essences' signatures, each BLEND_STRENGTH of the size.
+const BLEND_STRENGTH := 0.75
+const BLEND_LOOKS := {
+	# A hissing white cloud: a column of white water flung up, vapour rising, a billowing plume.
+	"steam": {"layers": [["water", {"column": Color(0.96, 0.98, 1.0, 0.7), "drops": Color(1.0, 1.0, 1.0, 0.8), "drops_end": Color(0.92, 0.96, 1.0, 0.0), "drop_gravity": 2.5, "drop_speed": 0.45, "ripple": Color(1.0, 1.0, 1.0, 0.6)}], ["plume", {"color": Color(0.97, 0.98, 1.0)}]],
+		"flare": {"peak": 1.2, "end": Color(0.85, 0.9, 1.0), "time": 0.6, "flicker": 0.0}, "sparks": Color(1.0, 1.0, 1.0, 0.9)},
+	# A fire whirl: the whirlwind in flame colours, flinging embers out as it spins.
+	"firestorm": {"layers": [["wind", {"tint": Color(1.0, 0.42, 0.06, 0.9), "solid": true, "dust": Color(1.0, 0.7, 0.25, 0.95), "dust_end": Color(0.95, 0.2, 0.0, 0.0)}], ["embers", {"count": 30, "spread": 80.0, "speed": 4.0}]],
+		"flare": {"peak": 1.3, "end": Color(1.0, 0.35, 0.05), "time": 0.7, "flicker": 0.3}},
+	# Molten rock: a low ball of lava with a dark crust, glowing clods flung up, dark smoke rolling out.
+	"magma": {"layers": [["fire", {"hot": Color(1.0, 0.62, 0.12), "cool": Color(0.3, 0.04, 0.01), "size": 0.8, "rise": 0.1}], ["earth", {"stone": Color(0.55, 0.16, 0.04), "stone_glow": Color(1.0, 0.35, 0.04), "dust": Color(0.22, 0.17, 0.15, 0.85)}]]},
 }
 const MARK_FADE := 1.5      ## seconds a mark takes to fade out at the end
 const MAX_MARKS := 12       ## marks on the ground at once; the oldest goes when there are more
@@ -129,6 +147,16 @@ func _ground_mark(row: Dictionary) -> void:
 	tween.tween_method(func(v: float): material.set_shader_parameter("heat", v), 1.0, 0.0, row["glow_time"])
 	tween.tween_method(func(v: float): material.set_shader_parameter("fade", v), 0.0, 1.0, MARK_FADE).set_delay(row["linger"])
 	tween.chain().tween_callback(mark.queue_free)
+
+
+## The signatures a burst of `element` is drawn with, as [name, strength, look]: a blend's
+## BLEND_LOOKS row if it has one, else each essence's own (a blend's two a little smaller).
+static func layers(element: String, parts: Array) -> Array:
+	if BLEND_LOOKS.has(element):
+		return BLEND_LOOKS[element]["layers"].map(func(layer): return [layer[0], 1.0, layer[1]])
+	if parts.is_empty():
+		return [[element, 1.0, {}]]
+	return parts.map(func(essence): return [essence, BLEND_STRENGTH, {}])
 
 
 ## The row of `table` for the first of `essences` that has one, or an empty row.
