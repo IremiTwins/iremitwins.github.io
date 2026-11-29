@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` More behaviour marks: one spare button is left (three rows of four). Candidates: split-on-kill, a seal that leaves its burst as a lingering ring, a bolt that slows creatures it passes. Past twelve, the board needs another plan (a fourth row would push the reading down).
 - `looks` Grow's stamp picture (three rings, growing) reads like a chain link at the size it has inside the circle; picture it at both sizes and try rings spaced further apart, or rings with a line through them.
 - `ui` Wave HUD: slots 3 to 5 start as plain empty boxes (pictured in run 55); show they are empty and how to fill them (a faint dash, or "Q" on the chosen empty slot).
 - `ui` Board map ("from above"): a Grow seal's burst is drawn at its usual size; add a faint dashed ring at `grow_most` so the board shows it can get bigger.
@@ -59,6 +58,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
+- `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
 - `content` A second boss on wave 10.
@@ -79,6 +79,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 64: `content` Scatter, the twelfth stamp (fills the last spare button). A moment after the bolt lands (`then_delay`), five smaller bursts pop up one after another in a ring `orbit_reach` (3.5 m) around the spot (`Seal.SCATTER_TURNS`); built from existing runes (then, echo, beside), so no new engine rule. Dots carry over to the ring. Needs a line out. Button and picture (a dot ringed by five), scroll, words, example "Firework"; site page text. The run 56 "room for one more" check became "every button wide enough to read". Pictures under test load caught the ring only partly; the test checks the five positions. Full tests and fuzz clean (947). Test: `tests/test_scatter.gd` (12).
 - Run 63: `ui` Casting ring: a hit gem no longer has the small label beside it (it sat on the mage's hat and repeated the big words above the ring); a miss still says why ("early", "late", a refused change). One rule: `HUD.beat_note` in `ui/hud.gd` (the label is kept in the beat for `ui/ring_bursts.gd`). The label already had the HUD outline. Pictured with `loop/ring_shot.gd`. Test: `tests/test_hud.gd` (+1 per HUD).
 - Run 62: `fix` Board: with "Everything" the reading ran 21 px off the bottom of the 720 px canvas (its example note half cut). The board now records `reading_bottom` and `tests/test_board_layout.gd` fails if any example's reading ends below the canvas (caught it before the fix). Fix: the right column 24 px shorter (`MAP_HEIGHT` 132, was 144; `StampRow.HEIGHT` 26, was 30), so the reading starts higher. The map's title is now drawn over the spell on a small backing, so a big seal's circles no longer run over it. Pictured at both sizes.
 - Run 61: `looks` Shatter's shards read against the burst: `DARK_SHARE` (0.4) of them are dark (`DARK`, obsidian flakes), the rest keep the essence's full colour (no longer washed toward white), and they are a little bigger (`SHARD`), in `spells/shards.gd`. Pictured before and after with "Domino" on a skeleton: before, no shard could be told apart; after, dark flakes and yellow shards fly out clearly. No fire example added (not needed to judge it). Test: `tests/test_shatter.gd` (+1).
