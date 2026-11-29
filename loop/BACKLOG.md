@@ -63,7 +63,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 65: `player/player.gd` 502, `sigil/inscription.gd` 480, `sigil/ink_reader.gd` 464, `sigil/spell_caster.gd` 460, `sigil/seal.gd` 452. Next seam: in the board, the keys it handles (`_input`), or in the caster, the value runes (`_value`) as their own file.
+- `health` Largest game files after run 70: `sigil/inscription.gd` 480, `player/player.gd` 479, `sigil/ink_reader.gd` 464, `sigil/spell_caster.gd` 460, `sigil/seal.gd` 452. Next seam: in the caster, the value runes (`_value`, about 60 lines) as their own file; in the board, its key handling.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -75,6 +75,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 70: `health` Health run. `player/player.gd` 502 to 479: the keys about the game rather than the mage (mana in the sandbox, menu, lessons, training yard, sound, full screen) moved to `PlayerKeys.game_key` in `player/player_keys.gd`; the mage asks it at the same point in its key chain. Pictured T and - working (- changes the sandbox mana limit kept in the user dir; = put it back to 60). Full tests and fuzz clean (950). Every screen pictured: nothing new wrong. README updated.
 - Run 69: `looks` Wet marks checked in deep shade (steam, in the big tree shadow in front of the mage) and on grass (water): both read as soaked ground; the tide line is darker than the shadow but reads as a wet edge, not a drawn outline. No change.
 - Run 68: `ui` The board's "from above" map marks a Grow seal's burst with four small outward arrows (`SealMap.GROW_ARROW`): it lands bigger the further it flies. A dashed ring at twice the size would spill out of the map for big seals. Pictured with "Long shot". Test: `tests/test_grow.gd` (+1).
 - Run 67: `ui` Empty seal slots (a wave run starts with three) show a faint dashed circle (`EMPTY_RING`), brighter on the chosen one, and the line under the slots reads `EMPTY_CAPTION` ("Empty: Q draws a seal here") instead of "Empty". In `ui/hud.gd`. Pictured at both sizes. Test: `tests/test_hud.gd` (+1 per HUD).

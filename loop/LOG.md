@@ -77,5 +77,6 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 65 | 2026-11-29 | health: Health run (`creatures/skeleton.gd` 492 to 403: attacks to `creatures/skeleton_attack.gd`; every screen pictured; README) | done | 947 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 66 | 2026-11-29 | looks: Grow's picture is a widening wedge | done | all quick pass | 826 | #75 | yes (deploy confirmed in run 67) | - |
 | 67 | 2026-11-29 | ui: Empty seal slots show a dashed circle; the chosen empty slot says Q draws a seal there | done | all quick pass (+hud 2) | 826 | #76 | yes (deploy confirmed in run 68) | - |
-| 68 | 2026-11-29 | ui: Board map marks a Grow seal's burst with outward arrows | done | all quick pass (+grow 1) | 826 | #77 | yes (deploy pending) | - |
+| 68 | 2026-11-29 | ui: Board map marks a Grow seal's burst with outward arrows | done | all quick pass (+grow 1) | 826 | #77 | yes (deploy confirmed in run 70) | - |
 | 69 | 2026-11-29 | looks: Wet marks in deep shade and on grass | checked: they read; no change | - | 826 | - | no (nothing changed) | - |
+| 70 | 2026-11-29 | health: Health run (`player/player.gd` 502 to 479: game keys to `PlayerKeys.game_key`; every screen pictured; README) | done | 950 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |

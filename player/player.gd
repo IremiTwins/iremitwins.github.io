@@ -171,31 +171,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("inscribe"):
 		open_inscription()
 		get_viewport().set_input_as_handled()
-	elif spellbook.in_run() and (event.is_action_pressed("mana_down") or event.is_action_pressed("mana_up") or event.is_action_pressed("mana_unlimited")):
-		say("Mana cannot be changed during a wave run. F1 goes back to the menu.")
-	elif event.is_action_pressed("menu"):
-		Game.mode = ""
-		get_tree().change_scene_to_file("res://forest.tscn")
-	elif event.is_action_pressed("mana_down") or event.is_action_pressed("mana_up"):
-		spellbook.step_mana_max(1 if event.is_action_pressed("mana_up") else -1)
-		say("You can now hold %d mana." % int(spellbook.mana_max))
-	elif event.is_action_pressed("mana_unlimited"):
-		spellbook.toggle_unlimited()
-		say("Unlimited mana: seals cost nothing." if spellbook.unlimited else "Mana counts again.")
-	elif event.is_action_pressed("lessons"):
-		var tutorial := _tutorial()
-		if tutorial != null:
-			say(tutorial.toggle())
-	elif event.is_action_pressed("switch_level"):
-		# The forest is the game; the training yard is flat, open ground for trying seals out.
-		var in_forest := get_tree().current_scene.scene_file_path == "res://forest.tscn"
-		Game.mode = "sandbox" if in_forest else ""   # the yard is always a sandbox; the forest asks
-		get_tree().change_scene_to_file("res://main.tscn" if in_forest else "res://forest.tscn")
-	elif event.is_action_pressed("mute"):
-		say("Sound on." if Settings.toggle_sound() else "Sound off. M turns it back on.")
-	elif event.is_action_pressed("fullscreen"):
-		var window := get_window()
-		window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	elif PlayerKeys.game_key(self, event):   # mana, menu, lessons, level, sound, full screen
+		pass
 	else:
 		for i in Spellbook.SLOT_COUNT:
 			if event.is_action_pressed("slot_%d" % (i + 1)):

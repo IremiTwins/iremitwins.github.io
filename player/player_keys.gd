@@ -42,6 +42,39 @@ static func essence_pressed(event: InputEvent) -> String:
 			return essence
 	return ""
 
+## The keys about the game rather than the mage: mana (sandbox only), the menu, lessons, the
+## training yard, sound and full screen. Returns true if `event` was one of them (the mage
+## asks this after its own keys, before the slot numbers).
+static func game_key(mage: Node, event: InputEvent) -> bool:
+	if mage.spellbook.in_run() and (event.is_action_pressed("mana_down") or event.is_action_pressed("mana_up") or event.is_action_pressed("mana_unlimited")):
+		mage.say("Mana cannot be changed during a wave run. F1 goes back to the menu.")
+	elif event.is_action_pressed("menu"):
+		Game.mode = ""
+		mage.get_tree().change_scene_to_file("res://forest.tscn")
+	elif event.is_action_pressed("mana_down") or event.is_action_pressed("mana_up"):
+		mage.spellbook.step_mana_max(1 if event.is_action_pressed("mana_up") else -1)
+		mage.say("You can now hold %d mana." % int(mage.spellbook.mana_max))
+	elif event.is_action_pressed("mana_unlimited"):
+		mage.spellbook.toggle_unlimited()
+		mage.say("Unlimited mana: seals cost nothing." if mage.spellbook.unlimited else "Mana counts again.")
+	elif event.is_action_pressed("lessons"):
+		var tutorial: Tutorial = mage._tutorial()
+		if tutorial != null:
+			mage.say(tutorial.toggle())
+	elif event.is_action_pressed("switch_level"):
+		# The forest is the game; the training yard is flat, open ground for trying seals out.
+		var in_forest := mage.get_tree().current_scene.scene_file_path == "res://forest.tscn"
+		Game.mode = "sandbox" if in_forest else ""   # the yard is always a sandbox; the forest asks
+		mage.get_tree().change_scene_to_file("res://main.tscn" if in_forest else "res://forest.tscn")
+	elif event.is_action_pressed("mute"):
+		mage.say("Sound on." if Settings.toggle_sound() else "Sound off. M turns it back on.")
+	elif event.is_action_pressed("fullscreen"):
+		var window := mage.get_window()
+		window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	else:
+		return false
+	return true
+
 
 static func _add_action(action: StringName, keys: Array, mouse_buttons: Array = []) -> void:
 	if InputMap.has_action(action):
