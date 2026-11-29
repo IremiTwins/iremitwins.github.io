@@ -299,7 +299,7 @@ seal, two essences blend instead.
 | `sigil/inscription.gd` | The drawing board (UI only). |
 | `sigil/board_mouse.gd` | Pieces mode on the board: what a click, a drag or a right click does (pick a piece up and drop it in, turn a line, take a piece out) and which side-column piece is under the mouse. |
 | `sigil/board_columns.gd` | The board's drawing around the circle: the header (slot, lesson, keys), the essences on the left, the six behaviours on the right, their boxes (in a wave run a locked one shows only its dimmed name, and each column says once `LOCKED_NOTE`), the hint on an empty board, and the reading under it (what the seal will do, cost, notes). |
-| `sigil/stamp_row.gd` | The board's stamp buttons (one per `Seal.TRAITS` entry, in two rows, narrowing to fit; `title_room`) and the line beneath them. |
+| `sigil/stamp_row.gd` | The board's stamp buttons (one per `Seal.TRAITS` entry, in `ROWS` rows (three: room for twelve), narrowing to fit; `title_room`) and the line beneath them. |
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
