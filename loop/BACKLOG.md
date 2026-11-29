@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Lessons: a calmer panel, a pointer at the thing to click, a small celebration on each pass.
 - `content` Between runs: something kept (best wave, blends found, a cosmetic for the mage).
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
@@ -75,6 +74,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 71: `ui` Lessons: the panel's edge is quiet (`LESSON_EDGE`, was a bright green border) and its title a softer green (`LESSON_TITLE`); passing a lesson flares a gold edge out from the panel and lights the new title gold for `LESSON_PASS_TIME` (1 s), one rule `HUD.lesson_passed`. No new pointer: the board already outlines what the lesson wants. `loop/shot.gd`: LMB/RMB press where `mouse=` put the pointer, so a picture can click board pieces. Note: the picture machine keeps a sandbox save (`~/.local/share/First 3D Game/spellbook.save`); a picture that passes a lesson or changes a slot changes it, and deleting that file puts it back to the defaults. Test: `tests/test_hud.gd` (+1 per HUD).
 - Run 70: `health` Health run. `player/player.gd` 502 to 479: the keys about the game rather than the mage (mana in the sandbox, menu, lessons, training yard, sound, full screen) moved to `PlayerKeys.game_key` in `player/player_keys.gd`; the mage asks it at the same point in its key chain. Pictured T and - working (- changes the sandbox mana limit kept in the user dir; = put it back to 60). Full tests and fuzz clean (950). Every screen pictured: nothing new wrong. README updated.
 - Run 69: `looks` Wet marks checked in deep shade (steam, in the big tree shadow in front of the mage) and on grass (water): both read as soaked ground; the tide line is darker than the shadow but reads as a wet edge, not a drawn outline. No change.
 - Run 68: `ui` The board's "from above" map marks a Grow seal's burst with four small outward arrows (`SealMap.GROW_ARROW`): it lands bigger the further it flies. A dashed ring at twice the size would spill out of the map for big seals. Pictured with "Long shot". Test: `tests/test_grow.gd` (+1).

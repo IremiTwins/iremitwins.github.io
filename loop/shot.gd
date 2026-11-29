@@ -1,5 +1,7 @@
 extends SceneTree
 # Takes screenshots of the running game so a run can LOOK at what it changed.
+# The sandbox keeps a save in the user dir (~/.local/share/First 3D Game/spellbook.save): a
+# picture that changes a slot, the mana limit or passes a lesson changes it. Delete it to reset.
 # Needs a display, so run it under xvfb (loop/shot.sh does that).
 #
 #   bash loop/shot.sh name=board mode=sandbox keys=1.0:Q at=2.0,3.0
