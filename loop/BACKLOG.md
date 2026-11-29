@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
 - `content` Between runs, next slices: the blends found in wave runs kept too (today only the sandbox's spellbook keeps them), shown on the Waves card; then a small reward for a new best (a cosmetic for the mage: a hat band colour, a staff gem), in `world/records.gd`.
 - `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
@@ -72,6 +71,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 78: `ui` Each card between waves has a picture in its top right corner (`ui/card_art.gd`, `CardArt.draw`): a scroll shows the mark it teaches as the board draws it (essence glyph in a seal ring, behaviour mark, stamp picture), a boon a sign (heart, heart and plus, filled vessel, fast-forward, wave, target, motion lines); brighter under the mouse. Keys and mouse were already shown ("1, 2 or 3, or click"; hover lift from run 59). Test: `tests/test_hud.gd` (+1: every scroll and boon has a picture).
 - Run 77: `looks` A Trail bolt's first burst waits until the bolt has flown past that burst's own reach plus `trail_clear` (1 m) (`SpellCaster.trail_reach`; `trail_start` and the first-drop rule in `spells/bolt.gd`); before, it dropped one gap from the hand and engulfed the mage ("Wildfire" filled the screen). Pictured before and after. Test: `tests/test_player.gd` (+1).
 - Run 75: `health` Health run. `sigil/spell_caster.gd` 460 to 403: the runes that answer a question (gaze, landing, ahead, beside, homeward, nearest creature, the four sizes, Grow's scale) moved to `sigil/rune_values.gd` (`RuneValues.of(caster, node, env)`); the caster keeps a one-line `_value`. Full tests and fuzz clean (962). Every screen pictured; one thing to Next (Wildfire fills the view with fire round the mage). README: the new file.
 - Run 74: `health` The HUD records text that does not fit its box (`clipped`, cleared each frame; `_text` takes a width, as the board's does), used for the lesson panel's title, keys line and three-line instruction. `tests/test_hud.gd` walks all ten lessons through the panel in both scenes and fails on anything cut (checked: it fails with the panel at half width).
