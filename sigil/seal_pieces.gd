@@ -102,7 +102,7 @@ static func piece_of(marks: Array, roles: Dictionary, i: int) -> Dictionary:
 		"essence": return {"kind": "essence", "value": mark["rune"], "index": -1}
 		"stamp": return {"kind": "stamp", "value": mark["name"], "index": -1}
 		"token": return {"kind": "token", "value": mark["slot"], "index": -1}
-		"arrow", "row": return {"kind": role, "value": null, "index": InkReader.line_index(marks, roles, i, role)}
+		"arrow", "row": return {"kind": role, "value": null, "index": InkMarks.line_index(marks, roles, i, role)}
 		"ward", "eye", "dot", "ring": return {"kind": role, "value": null, "index": -1}
 	return {"kind": "", "value": null, "index": -1}
 

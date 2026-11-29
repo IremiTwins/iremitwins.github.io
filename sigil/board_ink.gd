@@ -66,7 +66,7 @@ static func add_mark(board: Control, mark: Dictionary) -> void:
 
 ## Erases the mark nearest to `p` (canvas units), if one is close enough.
 static func erase_at(board: Control, p: Vector2) -> void:
-	var best := InkReader.nearest_mark(board._marks, p)
+	var best := InkMarks.nearest_mark(board._marks, p)
 	if best < 0:
 		board._status = "Nothing to erase there. Right-click right on a mark."
 		board.queue_redraw()
@@ -83,7 +83,7 @@ static func toggle_stamp(board: Control, trait_name: String) -> void:
 		return
 	board._remember()
 	var had: int = board._marks.size()
-	board._marks = InkReader.toggle_stamp(board._marks, board._reading["ring"], trait_name)
+	board._marks = InkMarks.toggle_stamp(board._marks, board._reading["ring"], trait_name)
 	var title: String = Seal.TRAITS[trait_name]["title"]
 	board._status = ("%s: %s" % [title, Seal.TRAITS[trait_name]["text"]]) if board._marks.size() > had else "%s taken out." % title
 	Sound.ui(board, "ui_click", -4.0)

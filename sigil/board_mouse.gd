@@ -37,7 +37,7 @@ static func remove_piece(board: Control, kind: String, value = null, index := -1
 
 ## Pieces mode, right click on the circle: takes out the piece under the mouse.
 static func remove_mark_at(board: Control, p: Vector2) -> void:
-	var i := InkReader.nearest_mark(board._marks, p)
+	var i := InkMarks.nearest_mark(board._marks, p)
 	if i < 0:
 		board._status = "Nothing to take out there. Right-click right on a piece."
 		board.queue_redraw()
@@ -99,7 +99,7 @@ static func pieces_mouse(board: Control, event: InputEventMouseButton) -> void:
 		if not under.is_empty():
 			board._carry = under
 		elif board._on_canvas(p):
-			board._grab = InkReader.line_near(board._marks, board._reading["roles"], p)
+			board._grab = InkMarks.line_near(board._marks, board._reading["roles"], p)
 			if not board._grab.is_empty():
 				board._history.append(board._marks.duplicate(true))
 				if board._recipe != board._reading["recipe"]:

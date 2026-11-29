@@ -298,6 +298,7 @@ seal, two essences blend instead.
 | File | What |
 |---|---|
 | `sigil/ink_reader.gd` | Strokes to marks to a recipe (what is drawn where). |
+| `sigil/ink_marks.gd` | Finding and changing marks on the board: the mark under the mouse, which line or row is where, putting a stamp in or out. |
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
