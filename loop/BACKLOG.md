@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` A blend shows only its first essence's mark (steam = fire's scorch). Give the fifteen blends a mark of their own where it reads better (steam: a wet, steaming patch; magma: glowing cracks), as `MARKS` rows keyed by blend, looked up before the essences.
 - `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
 - `content` Fragments: say on the HUD which slot a fragment will go into (the chosen one) when the mage is near one, so taking it is a choice (switch slot first).
 - `looks` The casting ring and beats: clearer gems, a satisfying burst on a perfect, a visible "cast twice" moment.
@@ -35,6 +34,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 
+- `looks` Steam's and storm pool's wet marks are subtle in shade (pictured in run 46 under a tree's shadow); picture them in sun and strengthen only if they do not read.
 - `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
 
 ### UI and UX
@@ -83,6 +83,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 46: `looks` Blends leave their own ground mark (`MARKS` rows keyed by blend in `spells/burst_layers.gd`, looked up before the essences in `spells/explosion.gd`): steam and mud wet ground (mud brown), storm pool wet with a charged blue sheen, firestorm a scorched spiral with embers, blizzard a white swept spiral, thunderclap a pale shockwave spiral, magma cracks glowing orange with molten clods, lodestone violet, rupture lilac (new `hot` in `fx/ground_mark.gdshader` makes a cracked mark's cracks glow), plasma a pink branching scar, glacier rime. Ice, rain, hail and boulder read right with their first essence's mark and have no row. Steam's and storm pool's marks were pictured partly in a tree's shadow and are subtle there. Test: `tests/test_bursts.gd` 70 to 74.
 - Run 45: `health` Health run with one fix. `fix` Ground patches (puddle, flames, ice, magma...) more than about 10 m off sank into the ground or vanished (pictured at 6, 10 and 16 m); they now draw with `world/patch.gdshader`, lifted toward the camera like the burst marks, and all three distances show. Health: the board's mark-to-piece lookup is `SealPieces.piece_of` (tested in `tests/test_seal_pieces.gd`; `sigil/inscription.gd` 599 to 592); full tests and fuzz clean (818); every screen pictured, nothing new wrong; README names every script and shader.
 - Run 44: `looks` Ember, frost and burster skeletons look their own (`creatures/kind_fx.gd`): embers trail rising sparks and their bones glow like coals (emission on their own materials, `GLOW`), frost skeletons shed flakes and glow cold, a burster's green core throbs and shows through its ribs (drawn over its bones). One particle node or one small mesh each; no lights. First pictures showed them too faint; made bigger, brighter and glowing. `loop/fall_shot.gd` takes kinds and pictures them standing. Test: `tests/test_hits.gd`.
 - Run 43: `ui` First minute in Waves. The very first wave run shows three lines (`INTRO` in `world/waves.gd`) on dark backings in the upper middle, with `INTRO_BREAK` (11 s) before wave 1 instead of 4; never again: `Settings.first_time("waves_intro")` keeps a `seen` list in the settings file, which wave runs do keep. The usual "Skeletons are coming" line shows on later runs. Tests: `tests/test_tally.gd` (shown once, fits); `tests/test_waves.gd` marks it seen so its timings hold.

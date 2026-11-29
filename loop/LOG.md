@@ -55,3 +55,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 43 | 2026-11-29 | ui: First-run intro in Waves (three lines, longer first pause, never again) | done | 810 pass | 816 | #57 | yes (deploy confirmed in run 44) | - |
 | 44 | 2026-11-29 | looks: Ember, frost and burster skeletons look their own | done | 814 pass | 816 | #58 | yes (deploy confirmed in run 45) | - |
 | 45 | 2026-11-29 | health + fix: far ground patches lifted so they show; piece lookup to `SealPieces`; every screen pictured; README complete | done | 818 pass full, fuzz clean | 816 | #59 | yes (deploy pending) | - |
+| 46 | 2026-11-29 | looks: Blends leave their own ground marks (11 rows; glowing cracks for magma, lodestone, rupture) | done | all quick pass (+bursts 4) | 816 | #60 | yes (deploy pending; run 45's confirmed) | - |
