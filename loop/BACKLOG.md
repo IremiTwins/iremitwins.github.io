@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Wave HUD: slots 3 to 5 start as plain empty boxes (pictured in run 55); show they are empty and how to fill them (a faint dash, or "Q" on the chosen empty slot).
 - `ui` Board map ("from above"): a Grow seal's burst is drawn at its usual size; add a faint dashed ring at `grow_most` so the board shows it can get bigger.
 
 ## Next
@@ -78,6 +77,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 67: `ui` Empty seal slots (a wave run starts with three) show a faint dashed circle (`EMPTY_RING`), brighter on the chosen one, and the line under the slots reads `EMPTY_CAPTION` ("Empty: Q draws a seal here") instead of "Empty". In `ui/hud.gd`. Pictured at both sizes. Test: `tests/test_hud.gd` (+1 per HUD).
 - Run 66: `looks` Grow's picture (`SealArt.stamp`, "grow") is now a wedge widening from a point to an arc, with a second arc inside; the three growing rings read like a chain link in the circle. Pictured on the board at both sizes.
 - Run 65: `health` Health run. `creatures/skeleton.gd` 492 to 403: the attacks (whether this kind would attack, the wind-up with a burster's blink and the Bone King's warning ring, the attack landing) moved to `creatures/skeleton_attack.gd` (`SkeletonAttack`, made with the skeleton, like `MageDodge`); `burst()` and the swing timing stay on the skeleton. One wave test reads the ring as `s.attack._ring`. Full tests and fuzz clean (947). Every screen pictured: nothing new wrong. README: the new file.
 - Run 64: `content` Scatter, the twelfth stamp (fills the last spare button). A moment after the bolt lands (`then_delay`), five smaller bursts pop up one after another in a ring `orbit_reach` (3.5 m) around the spot (`Seal.SCATTER_TURNS`); built from existing runes (then, echo, beside), so no new engine rule. Dots carry over to the ring. Needs a line out. Button and picture (a dot ringed by five), scroll, words, example "Firework"; site page text. The run 56 "room for one more" check became "every button wide enough to read". Pictures under test load caught the ring only partly; the test checks the five positions. Full tests and fuzz clean (947). Test: `tests/test_scatter.gd` (12).
