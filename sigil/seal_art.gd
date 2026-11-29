@@ -136,10 +136,15 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 			item.draw_circle(center, maxf(h * 0.22, 1.0), color)
 			for k in 5:
 				item.draw_circle(center + Vector2.from_angle(TAU * k / 5.0 - PI / 2.0) * h * 0.78, maxf(h * 0.15, 1.0), color)
-		"grow":      # three rings, each bigger than the last, along the way it flies
-			item.draw_arc(center + Vector2(-h * 0.72, h * 0.45), h * 0.2, 0.0, TAU, 10, color, width, true)
-			item.draw_arc(center + Vector2(-h * 0.2, h * 0.2), h * 0.33, 0.0, TAU, 14, color, width, true)
-			item.draw_arc(center + Vector2(h * 0.45, -h * 0.2), h * 0.52, 0.0, TAU, 20, color, width, true)
+		"grow":      # a wedge widening from a point to an arc: the further it goes, the wider
+			var tip := center + Vector2(-h * 0.9, h * 0.0)
+			var spread := 0.55   # half the wedge's angle, in radians
+			var far := h * 1.75
+			item.draw_circle(tip, maxf(h * 0.16, 1.0), color)
+			item.draw_line(tip, tip + Vector2.from_angle(-spread) * far, color, width, true)
+			item.draw_line(tip, tip + Vector2.from_angle(spread) * far, color, width, true)
+			item.draw_arc(tip, far, -spread, spread, 12, color, width * 1.3, true)
+			item.draw_arc(tip, far * 0.55, -spread, spread, 8, color, width * 0.8, true)
 		"curse":     # a crossed-out mark
 			item.draw_line(center + Vector2(-h, -h) * 0.75, center + Vector2(h, h) * 0.75, color, width, true)
 			item.draw_line(center + Vector2(h, -h) * 0.75, center + Vector2(-h, h) * 0.75, color, width, true)
