@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Health run (run 115): full tests, every screen pictured, README. Largest game files after run 110: `sigil/seal.gd` 452, `world/forest.gd` 432, `sigil/inscription.gd` 425, `creatures/skeleton.gd` 415, `sigil/spell_caster.gd` 415. `seal.gd`'s seam: the example seals (`EXAMPLES`) and the names and descriptions of seals (`short_name`, `describe`) apart from the recipe rules.
 - `ui` Board, first slice of tooltips: hovering a piece or stamp shows its full words in a small panel by the mouse (now only the short line under each), and the cost line says what one size bigger would cost.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -50,6 +49,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
+- `health` Largest game files after run 115: `world/forest.gd` 432, `sigil/inscription.gd` 431, `creatures/skeleton.gd` 415, `sigil/spell_caster.gd` 415, `ui/hud.gd` 413. `forest.gd`'s seam: the scattering (trees, rocks, models, small plants) apart from the ground and the clearing.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 
@@ -62,6 +62,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 115: `health` `fix` Health run. `sigil/seal.gd` 452 to 331: a seal in plain words (`describe`, `short_name` and their helpers) moved to `sigil/seal_words.gd` (`SealWords`); 36 calls updated. Every screen pictured; it found one: at 960x540 with a blend on the board (an example), the left column runs longer and its "Blends found" line touched the reading run 107 moved up. The left column now records where it ends (`left_bottom`) and the reading starts `READING_GAP` below the lower of it and the board. Full tests and fuzz clean (1208, 37 suites). README: the new file. Tests: `tests/test_board_layout.gd` (+2: the reading never runs into the left column, every example, both sizes).
 - Run 114: `ui` Wave HUD bars. The mage's health bar has a notch per point; when hit its edge flashes (with `hurt_flash`) and the lost points stay as a pale stretch for `HEALTH_HOLD` (0.35 s), then drain at `HEALTH_DRAIN` (3 a second); a heal jumps it up. The Bone King's bar (`_draw_boss_bar`) is on a dark rounded panel with a gold edge like the title's, its name in the title's gold, a notch every tenth. Pictured at both sizes with the King hurt and the mage just hit. Test: `tests/test_hud.gd` (+1).
 - Run 113: `looks` Drifting clouds: dropped, see Blocked (no way found that is free and keeps the sun where its light comes from).
 - Run 112: `feel` Camera, second slice. The camera pivot was fixed to the mage, so jumps, landings and bumps jolted the view. Now its height eases after the mage's (`FOLLOW_EASE` 9, never more than `FOLLOW_MOST` 0.8 m behind; 0 turns it off), in `Player._follow`; sideways it stays put, so the aim (the camera's flat direction) is exact. The title's own camera is unaffected. Pictured a jump. Test: `tests/test_camera.gd` (+3).
