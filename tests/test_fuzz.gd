@@ -88,10 +88,10 @@ func _initialize() -> void:
 				var value = Elements.ESSENCES[rng.randi() % 6] if kind == "essence" else rng.randi() % 5 if kind == "token" else Seal.TRAITS.keys()[rng.randi() % Seal.TRAITS.size()] if kind == "stamp" else null
 				if board._mode == "pieces":
 					if rng.randf() < 0.7:
-						board._add_piece(kind, value, Vector2(rng.randf() * 400, rng.randf() * 400) if rng.randf() < 0.5 else null)
+						BoardMouse.add_piece(board, kind, value, Vector2(rng.randf() * 400, rng.randf() * 400) if rng.randf() < 0.5 else null)
 					else:
-						board._remove_mark_at(Vector2(rng.randf() * 400, rng.randf() * 400))
-						board._remove_piece(kind, value)
+						BoardMouse.remove_mark_at(board, Vector2(rng.randf() * 400, rng.randf() * 400))
+						BoardMouse.remove_piece(board, kind, value)
 			if rng.randf() < 0.3:
 				board._input(_key(KEY_Z))
 			board._input(_key(KEY_ESCAPE))

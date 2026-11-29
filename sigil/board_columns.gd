@@ -92,7 +92,7 @@ static func token_box(board: Control, right: Vector2, i: int, slot: int) -> Rect
 static func draw_essences(board: Control, at: Vector2) -> void:
 	board._text(at + Vector2(0, 16), "Inside: what it is made of", 16, board.INK)
 	var y := 30.0
-	var hover = board._palette_at(board._mouse)
+	var hover = BoardMouse.palette_at(board, board._mouse)
 	var wants := wanted(board)
 	for essence in Seal.ESSENCE_ORDER:
 		point_at(board, essence_box(board, at, Seal.ESSENCE_ORDER.find(essence)), {"kind": "essence", "value": essence}, wants)
@@ -147,7 +147,7 @@ static func draw_locked(board: Control, box: Rect2) -> void:
 static func draw_behaviours(board: Control, at: Vector2) -> void:
 	board._text(at + Vector2(0, 4), "Around it: how it behaves", 16, board.INK)
 	var y := 14.0
-	var hover = board._palette_at(board._mouse)
+	var hover = BoardMouse.palette_at(board, board._mouse)
 	var wants := wanted(board)
 	for i in BEHAVIOURS.size():
 		var example: Dictionary = board._examples[i]

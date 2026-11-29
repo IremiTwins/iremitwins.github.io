@@ -193,91 +193,6 @@ func _refuse_unknown(word: String) -> bool:
 	return true
 
 
-## Adds one piece to the seal. `at` is where it was dropped on the canvas (null if it was only clicked).
-## What a piece may add is decided by SealPieces; this only checks scrolls and updates the board.
-func _add_piece(kind: String, value = null, at = null) -> void:
-	if _refuse_unknown(value if kind in ["essence", "stamp"] else kind):
-		return
-	var before := _recipe.duplicate(true)
-	var aim = _angle_at(at) if kind == "arrow" and at != null and at.distance_to(_seal_center()) > 40.0 else null
-	_status = SealPieces.add(_recipe, kind, value, aim, _slot)
-	if _recipe == before:
-		Sound.ui(self, "ui_error", -8.0)
-		queue_redraw()
-		return
-	Sound.ui(self, "ui_click", -4.0)
-	_history.append(_marks.duplicate(true))
-	_relay()
-
-
-## Takes one piece of a kind out of the seal (the last one added).
-func _remove_piece(kind: String, value = null, index := -1) -> void:
-	if not SealPieces.remove(_recipe, kind, value, index):
-		_status = "There is none of that in the seal."
-		queue_redraw()
-		return
-	_history.append(_marks.duplicate(true))
-	_status = "Taken out."
-	Sound.ui(self, "ui_click", -6.0, 0.75)
-	_relay()
-
-
-## Pieces mode, right click on the circle: takes out the piece under the mouse.
-func _remove_mark_at(p: Vector2) -> void:
-	var i := InkReader.nearest_mark(_marks, p)
-	if i < 0:
-		_status = "Nothing to take out there. Right-click right on a piece."
-		queue_redraw()
-		return
-	var piece := SealPieces.piece_of(_marks, _reading["roles"], i)
-	if piece["kind"] == "ring":
-		_status = "The circle stays. X clears everything in it."
-		queue_redraw()
-	elif piece["kind"] == "":
-		# Something drawn by hand that means nothing: tidying the seal drops it.
-		_history.append(_marks.duplicate(true))
-		_status = "Taken out."
-		_relay()
-	else:
-		_remove_piece(piece["kind"], piece["value"], piece["index"])
-
-
-## Turns the line being dragged to follow the mouse.
-func _turn_grabbed(p: Vector2) -> void:
-	var d := p - _seal_center()
-	if d.length() < 20.0:
-		return
-	var list: Array = _recipe[_grab["list"]]
-	if _grab["i"] >= list.size():
-		return
-	# A line out points at the mouse. A row runs past the centre, so its middle follows the mouse instead.
-	var angle := _angle_at(p) if _grab["list"] == "arrows" else wrapf(snappedf(rad_to_deg(atan2(-d.y, -d.x)), AIM_STEP), -180.0, 180.0)
-	if list[_grab["i"]] != angle:
-		list[_grab["i"]] = angle
-		_relay()
-
-
-## What is under the mouse in the side columns: {"kind", "value"} or {}.
-func _palette_at(screen: Vector2) -> Dictionary:
-	if _mode != "pieces":
-		return {}
-	var layout := _layout_origin()
-	for i in Seal.ESSENCE_ORDER.size():
-		if BoardColumns.essence_box(self, layout, i).has_point(screen):
-			return {"kind": "essence", "value": Seal.ESSENCE_ORDER[i]}
-	var right := _board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP)
-	if _stamp_at(screen) != "":
-		return {"kind": "stamp", "value": _stamp_at(screen)}
-	for i in BoardColumns.PIECES.size():
-		if BoardColumns.PIECES[i][0] == "token":
-			for slot in Spellbook.SLOT_COUNT:
-				if BoardColumns.token_box(self, right, i, slot).has_point(screen):
-					return {"kind": "token", "value": slot}
-		elif BoardColumns.piece_box(self, right, i).has_point(screen):
-			return {"kind": BoardColumns.PIECES[i][0], "value": null}
-	return {}
-
-
 ## Which stamp button is under the mouse ("" if none). The buttons work in both modes.
 func _stamp_at(screen: Vector2) -> String:
 	return StampRow.at(_board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP), screen, RIGHT_WIDTH)
@@ -310,34 +225,6 @@ func _load_example() -> void:
 	_adopt_recipe()
 	_status = "Example %d of %d, %s. %s  (E: next   Z: back to yours)" % [_example + 1, Seal.EXAMPLES.size(), example["name"], example["note"]]
 	Sound.ui(self, "ui_click", -4.0)
-
-
-func _pieces_mouse(event: InputEventMouseButton) -> void:
-	var p := _to_canvas(event.position)
-	var under := _palette_at(event.position)
-	if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if not under.is_empty():
-			_carry = under
-		elif _on_canvas(p):
-			_grab = InkReader.line_near(_marks, _reading["roles"], p)
-			if not _grab.is_empty():
-				_history.append(_marks.duplicate(true))
-				if _recipe != _reading["recipe"]:
-					_adopt_recipe()
-	elif event.button_index == MOUSE_BUTTON_LEFT:
-		if not _carry.is_empty():
-			var piece := _carry
-			_carry = {}
-			# Let go over the circle, or without having left the piece: it goes in.
-			if _on_canvas(p) or under == piece:
-				_add_piece(piece["kind"], piece["value"], p if _on_canvas(p) else null)
-		_grab = {}
-		queue_redraw()
-	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-		if not under.is_empty():
-			_remove_piece(under["kind"], under["value"])
-		elif _on_canvas(p):
-			_remove_mark_at(p)
 
 
 ## True once the drawing shows what the lesson asks for.
@@ -428,7 +315,7 @@ func _input(event: InputEvent) -> void:
 				_relay()
 		elif key >= KEY_1 and key < KEY_1 + Spellbook.SLOT_COUNT:
 			if _mode == "pieces":
-				_add_piece("token", key - KEY_1)
+				BoardMouse.add_piece(self, "token", key - KEY_1)
 			else:
 				_stamp_token(key - KEY_1)
 		elif key in [KEY_MINUS, KEY_KP_SUBTRACT, KEY_EQUAL, KEY_KP_ADD]:
@@ -439,7 +326,7 @@ func _input(event: InputEvent) -> void:
 			queue_redraw()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and _mode == "pieces":
-		_pieces_mouse(event)
+		BoardMouse.pieces_mouse(self, event)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _stamp_at(event.position) != "":
 		_toggle_stamp_ink(_stamp_at(event.position))
@@ -461,7 +348,7 @@ func _input(event: InputEvent) -> void:
 		_mouse = event.position
 		if _mode == "pieces":
 			if not _grab.is_empty():
-				_turn_grabbed(_pointer)
+				BoardMouse.turn_grabbed(self, _pointer)
 			queue_redraw()
 		elif _drawing and _pointer.distance_to(_stroke[_stroke.size() - 1]) >= 1.5:
 			_stroke.append(_pointer)

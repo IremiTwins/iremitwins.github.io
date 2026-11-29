@@ -49,6 +49,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
+- `ui` Board: the reading under the circle ("A bolt flies where you look...") starts about 50 px below the circle with nothing between (pictured in run 50, both sizes); start it closer or use the gap.
 
 ### Feel and balance
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
@@ -69,7 +70,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` `sigil/inscription.gd` (597) is the largest game file again; `player/player.gd` 564 after run 40. Next seam in the board: the pieces-mode mouse (`_pieces_mouse`, `_turn_grabbed`).
+- `health` Largest game files after run 50: `player/player.gd` 574, `world/forest.gd` 516, `creatures/skeleton.gd` 492, `sigil/inscription.gd` 479. Next seam in the mage: the beats (`_beat_press`, `_change_cast`, `cast_view`, the beat list) as `player/mage_beats.gd`.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -82,6 +83,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 50: `health` Health run. `sigil/inscription.gd` 592 to 479: pieces mode's mouse (add, remove, take out under the mouse, turn a dragged line, which side piece is under the mouse, the click and drag handler) moved to `sigil/board_mouse.gd` (`BoardMouse`, called with the board), tests call it there. Full tests and fuzz clean (874). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, pause, board and waves at 960x540): one thing added to Next (the gap above the board's reading). README names every script, the new file and the picture scripts.
 - Run 49: `looks` The casting ring, first slice. A hit beat's gem bursts: a white flash, a ring racing out and sparks thrown outward; green for a plain hit, gold and 1.5 times bigger for a perfect. A flawless cast (every beat of two or more) sends two gold rings out from the whole ring, 0.18 s apart: the two casts. `ui/ring_bursts.gd` (its own list, so bursts play out after the cast); `ui/hud.gd` draws it (`RING_RADIUS`). New picture script `loop/ring_shot.gd` (hits each beat dead on in slow motion and captures just after). Clearer gems left for a second slice (in Next). Test: `tests/test_ring_bursts.gd` (12).
 - Run 48: `content` Fragments say where they go. Within `NOTICE` (6 m, `world/fragment.gd`) of a fragment the chosen slot gets a pulsing outline in its essence's colour, and a backed two-line note right of the slots says "<Essence> fragment: slot n becomes <seal> (<size>)" (or that it is full and gives mana) and `FRAGMENT_SWITCH` ("walk in to take it, or 1 to 5 for another slot", `ui/hud.gd`). First placed above the slots, it covered the wave run's health bar; moved beside them. `Fragment.nearest`, `would_make`, `preview`; `take` uses `would_make`. `loop/shot.sh` gains `frag=<seconds>`. Test: `tests/test_fragment.gd` 10 to 17.
 - Run 47: `ui` The key line under the casting ring (one 13 px line of 90 characters straight over the world) is two 14 px lines on one dark backing: click, E, R, G on the first, the six essence keys on the second, the first in brighter ink (`RING_KEYS`, `RING_KEYS_SIZE`, `RING_KEYS_MOST` in `ui/hud.gd`). Pictured at 1280x720 and 960x540. Test: `tests/test_hud.gd` checks each line's width and that every beat key is named on them.

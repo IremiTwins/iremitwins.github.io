@@ -177,11 +177,11 @@ func _initialize() -> void:
 	var board = scene.get_node("Inscription/Board")
 	book.active = 0
 	p.open_inscription(); await process_frame
-	board._add_piece("essence", "frost")
+	BoardMouse.add_piece(board, "essence", "frost")
 	check("the board will not take an essence there is no scroll for", board._recipe["frost"] == 0 and board._status.contains("scroll"))
-	board._add_piece("ward")
+	BoardMouse.add_piece(board, "ward")
 	check("...nor a behaviour", not board._recipe["ward"])
-	board._add_piece("essence", "wind")
+	BoardMouse.add_piece(board, "essence", "wind")
 	check("...but takes the words the mage has", board._recipe["wind"] == 1)
 	board._mode = "ink"
 	board._marks = InkReader.ink_for(Seal.recipe({"frost": 1, "arrows": [0.0]})); board._reread()
@@ -214,7 +214,7 @@ func _initialize() -> void:
 	p.open_inscription(); await process_frame
 	board._mode = "pieces"; board._adopt_recipe()
 	var before: Dictionary = board._recipe.duplicate(true)
-	board._add_piece("essence" if word in Elements.ESSENCES else "stamp" if Seal.TRAITS.has(word) else word, word if word in Elements.ESSENCES or Seal.TRAITS.has(word) else (1 if word == "token" else null))
+	BoardMouse.add_piece(board, "essence" if word in Elements.ESSENCES else "stamp" if Seal.TRAITS.has(word) else word, word if word in Elements.ESSENCES or Seal.TRAITS.has(word) else (1 if word == "token" else null))
 	check("...and the board now takes it", board._recipe != before, word)
 	board._input(_key(KEY_ESCAPE)); await process_frame
 	paused = false

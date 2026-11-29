@@ -93,7 +93,7 @@ static func remove(recipe: Dictionary, kind: String, value = null, index := -1) 
 
 
 ## Which piece mark number `i` of `marks` is, given what read() said each mark is (`roles`):
-## {"kind", "value", "index"} as _remove_piece takes them; kind "ring" for the circle,
+## {"kind", "value", "index"} as BoardMouse.remove_piece takes them; kind "ring" for the circle,
 ## "" for a mark that means nothing.
 static func piece_of(marks: Array, roles: Dictionary, i: int) -> Dictionary:
 	var mark: Dictionary = marks[i]

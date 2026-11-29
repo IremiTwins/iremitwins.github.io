@@ -58,4 +58,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 46 | 2026-11-29 | looks: Blends leave their own ground marks (11 rows; glowing cracks for magma, lodestone, rupture) | done | all quick pass (+bursts 4) | 816 | #60 | yes (deploy confirmed in run 47) | - |
 | 47 | 2026-11-29 | ui: Casting ring's key line in two lines on a backing | done | all quick pass (+hud 11) | 816 | #61 | yes (deploy confirmed in run 48) | - |
 | 48 | 2026-11-29 | content: Near a fragment, the HUD says which slot it goes into and what that becomes | done | all quick pass (+fragment 7) | 816 | #62 | yes (deploy confirmed in run 49) | - |
-| 49 | 2026-11-29 | looks: Beats burst on the casting ring; flawless sends two gold rings | done | all quick pass (+ring_bursts 12) | 816 | #63 | yes (deploy pending) | - |
+| 49 | 2026-11-29 | looks: Beats burst on the casting ring; flawless sends two gold rings | done | all quick pass (+ring_bursts 12) | 816 | #63 | yes (deploy confirmed in run 50) | - |
+| 50 | 2026-11-29 | health: Health run (`sigil/inscription.gd` 592 to 479: pieces-mode mouse to `sigil/board_mouse.gd`; every screen pictured; README) | done | 874 pass full, fuzz clean | 816 | - | no (nothing player-visible) | - |

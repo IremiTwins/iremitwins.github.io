@@ -296,6 +296,7 @@ seal, two essences blend instead.
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
+| `sigil/board_mouse.gd` | Pieces mode on the board: what a click, a drag or a right click does (pick a piece up and drop it in, turn a line, take a piece out) and which side-column piece is under the mouse. |
 | `sigil/board_columns.gd` | The board's drawing around the circle: the header (slot, lesson, keys), the essences on the left, the six behaviours on the right, their boxes, the hint on an empty board, and the reading under it (what the seal will do, cost, notes). |
 | `sigil/stamp_row.gd` | The board's stamp buttons (one per `Seal.TRAITS` entry, in two rows, narrowing to fit; `title_room`) and the line beneath them. |
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
@@ -378,6 +379,11 @@ godot --headless --path . -s tests/test_settings.gd # settings: opened by click 
 godot --headless --path . -s tests/test_cast_change.gd # what a beat does to a spell, without a mage; the key and animation tables
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
+
+Pictures (under xvfb; see the top of each script): `loop/shot.sh` (any screen at set
+times, with keys, bursts, casts and fragments), `loop/bolt_shot.gd` (bolts just after they
+leave the staff), `loop/fall_shot.gd` (skeletons falling), `loop/ring_shot.gd` (the casting
+ring just after each beat is hit dead on).
 
 ## Rebuilding the playable versions
 
