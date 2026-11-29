@@ -62,3 +62,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 50 | 2026-11-29 | health: Health run (`sigil/inscription.gd` 592 to 479: pieces-mode mouse to `sigil/board_mouse.gd`; every screen pictured; README) | done | 874 pass full, fuzz clean | 816 | - | no (nothing player-visible) | - |
 | 51 | 2026-11-29 | ui: Seal slots bigger, with cost, dimmed while short of mana, a flare on change | done | all quick pass (+hud 3) | 816 | #64 | yes (deploy confirmed in run 52) | - |
 | 52 | 2026-11-29 | ui: Board reading moved up under the board | dropped: the longest example's description needs five lines at that width (board layout test); reverted, note in Next | quick tests failed with it (board_layout 2) | 816 | - | no | - |
+| 53 | 2026-11-29 | looks: Wet ground marks read in sun (tide line, wetter middle, more spatter; water, steam, mud, storm pool) | done | all quick pass (+bursts 2) | 826 | #65 | yes (deploy pending) | - |

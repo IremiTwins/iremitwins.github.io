@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Steam's and storm pool's wet marks are subtle in shade (pictured in run 46 under a tree's shadow); picture them in sun and strengthen only if they do not read.
 - `ui` Board: in a wave run the six "scroll not found" rows dominate the right column. Consider one line ("Find scrolls in waves to unlock these") over a dimmed block instead.
 - `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Nine stamps now (delay 14, shatter 19, pull 24, return 28); a tenth fits the two rows of five. Past ten, plan a third row or a scrolling row first.
 - `looks` The casting ring, second slice (run 49 did the bursts): clearer gems (bigger, a key letter hint inside the next open gem?) and a stronger look while the bright point nears one. Picture with `loop/ring_shot.gd`.
@@ -25,7 +24,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Looks
 - `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
-- `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
+- `looks` Wet marks (water, steam, mud, storm pool) got a tide line in run 53 and read in sun now; picture them on grass and in deep shade, where the tide line may look like a drawn outline, and soften it there only if it does.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
@@ -81,6 +80,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 53: `looks` Wet ground marks read in sun. Pictured in sun, steam's and storm pool's marks were a faint smudge (the dark part sat where the soft edge faded out). Pattern 2 in `spells/fx/ground_mark.gdshader` now has a darker, crisp tide line following the ragged edge (`WET_TIDE`, `WET_TIDE_WIDTH`), a wetter middle (`WET_INNER` 0.65, was 0.5) and bigger, more frequent drops past the edge (`WET_DROP_SHARE`, `WET_DROP_SIZE`). Applies to water, steam, mud and storm pool. Pictured at 1280x720 and 960x540. Test: `tests/test_bursts.gd` (+2).
 - Run 51: `ui` Seal slots: 64 px (`ICON`, was 56), each with its cost in the bottom right corner; while there is not enough mana the cost is red (`SHORT`) and the seal dimmed; choosing another (1 to 5, wheel) flares it for `SLOT_SWITCH_TIME` (0.35 s). Slot layout is one rule (`slots_top`, `slot_box` in `ui/hud.gd`), used by the slots, the health bar and the fragment note. The flare is too short for `loop/shot.sh` to catch; checked by test. (Sandbox mana max kept in the user dir: pictures pressed - and = to test this; put back to 60.) Test: `tests/test_hud.gd` (slots fit, flare comes and goes).
 - Run 50: `health` Health run. `sigil/inscription.gd` 592 to 479: pieces mode's mouse (add, remove, take out under the mouse, turn a dragged line, which side piece is under the mouse, the click and drag handler) moved to `sigil/board_mouse.gd` (`BoardMouse`, called with the board), tests call it there. Full tests and fuzz clean (874). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, pause, board and waves at 960x540): one thing added to Next (the gap above the board's reading). README names every script, the new file and the picture scripts.
 - Run 49: `looks` The casting ring, first slice. A hit beat's gem bursts: a white flash, a ring racing out and sparks thrown outward; green for a plain hit, gold and 1.5 times bigger for a perfect. A flawless cast (every beat of two or more) sends two gold rings out from the whole ring, 0.18 s apart: the two casts. `ui/ring_bursts.gd` (its own list, so bursts play out after the cast); `ui/hud.gd` draws it (`RING_RADIUS`). New picture script `loop/ring_shot.gd` (hits each beat dead on in slow motion and captures just after). Clearer gems left for a second slice (in Next). Test: `tests/test_ring_bursts.gd` (12).
