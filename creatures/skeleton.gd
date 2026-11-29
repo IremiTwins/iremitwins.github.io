@@ -129,6 +129,7 @@ func _ready() -> void:
 	status.hurt_by_water = traits.get("hurt_by_water", false)
 	scale = Vector3.ONE * traits["size"]
 	_tint(traits["tint"])
+	KindFx.attach(visual, kind)   # embers, frost or a glowing core: creatures/kind_fx.gd
 	if hostile:
 		stop_distance = 1.2
 	_health_left = health

@@ -106,5 +106,19 @@ func _initialize() -> void:
 			var hat: Dictionary = after[-1]._pieces[-1]
 			check("...and comes to rest near where it fell", hat["resting"] and Vector2(hat["pos"].x, hat["pos"].z).length() < 3.0, str(hat["pos"]))
 
+	# Kinds with their own look (run 44): embers and frost carry particles, a burster a core; a minion nothing.
+	for kind_name in ["ember", "frost", "burster", "minion"]:
+		var one: Node3D = load("res://creatures/skeleton.tscn").instantiate()
+		one.kind = kind_name
+		player.get_parent().add_child(one)
+		one.global_position = player.global_position + Vector3(-6, 0, -6)
+		await frames(2)
+		var fx: Node = one.visual.get_node_or_null("KindFx")
+		if kind_name == "minion":
+			check("a minion has no kind effect", fx == null)
+		else:
+			check("a %s has its own look" % kind_name, fx != null and (fx is CPUParticles3D) == (kind_name != "burster"))
+		one.queue_free()
+
 	print("DONE failures=", failures)
 	quit(1 if failures > 0 else 0)
