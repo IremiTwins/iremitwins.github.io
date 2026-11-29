@@ -396,6 +396,8 @@ ring as the bright point nears each beat, and just after it is hit dead on; a th
 
 ## Rebuilding the playable versions
 
+The web build's page is `web/shell.html` (the Web preset's custom HTML shell): the game's own loading screen, with the name, a seal that fills as the files load, and tips (`TIPS`, `TIP_SECONDS`; keep them true). The boot screen after it is dark with no logo (`application/boot_splash` in `project.godot`). `python3 loop/web_loading_shot.py` pictures the page while it loads, served slowly.
+
 ```
 godot --headless --path . --export-release "Windows" "build/windows/Little Big Wizard.exe"
 godot --headless --path . --export-release "Web" export/web/index.html
