@@ -53,7 +53,8 @@ const QUIET := 0.4   ## how bright the volume row is while the sound is off (it 
 static var volume := VOLUME_DEFAULT
 static var look := LOOK_DEFAULT
 static var shake := SHAKE_DEFAULT
-static var sound := true   ## false: every sound is off (M in play, or the Sound row)
+static var sound := true
+static var seen: Array = []   ## one-time things already shown (e.g. "waves_intro"), kept with the settings   ## false: every sound is off (M in play, or the Sound row)
 static var _loaded := false
 
 
@@ -68,6 +69,8 @@ static func load_once() -> void:
 			volume = clampf(float(cfg.get_value("settings", "volume", VOLUME_DEFAULT)), 0.0, 1.0)
 			look = clampf(float(cfg.get_value("settings", "look", LOOK_DEFAULT)), LOOK_MIN, LOOK_MAX)
 			shake = clampf(float(cfg.get_value("settings", "shake", SHAKE_DEFAULT)), 0.0, 1.0)
+			var kept = cfg.get_value("settings", "seen", [])
+			seen = kept.filter(func(x): return x is String) if kept is Array else []
 		if cfg.has_section_key("settings", "sound"):
 			sound = bool(cfg.get_value("settings", "sound", true))
 		else:
@@ -94,8 +97,19 @@ static func save() -> void:
 	cfg.set_value("settings", "volume", volume)
 	cfg.set_value("settings", "look", look)
 	cfg.set_value("settings", "shake", shake)
+	cfg.set_value("settings", "seen", seen)
 	cfg.set_value("settings", "sound", sound)
 	cfg.save(PATH)
+
+
+## True the first time `what` is asked about; after that (and in later sessions) false.
+static func first_time(what: String) -> bool:
+	load_once()
+	if what in seen:
+		return false
+	seen.append(what)
+	save()
+	return true
 
 
 ## Puts the volume and sound on/off into effect.

@@ -20,6 +20,8 @@ const BACKING := Color(0.03, 0.04, 0.07, 0.6)
 const BACKING_PAD := Vector2(14.0, 7.0)
 const LABEL_PAD := Vector2(7.0, 3.0)   ## the smaller backing behind a bar's label and the wave counter
 const BANNER_SIZE := 24                ## the wave counter, top right
+const INTRO_SIZE := 20                 ## the first wave run's three lines
+const INTRO_GAP := 40.0
 const MESSAGE_SIZE := 18
 ## The HUD's labels (mana, health) are this size; slot numbers, surge, the lesson panel's
 ## last line and the key line under the casting ring are one smaller. The site's frame shows
@@ -279,6 +281,8 @@ func _draw_run() -> void:
 	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], LABEL_SIZE, INK)
 	var waves := get_tree().get_first_node_in_group("waves")
 	if waves != null:
+		if waves.intro_left > 0.0:
+			_draw_intro(waves.INTRO, clampf(waves.intro_left, 0.0, 1.0))
 		var banner: String = waves.banner()
 		backed_text(Vector2(size.x - _font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_SIZE).x - 24.0, 40.0), banner, BANNER_SIZE, INK)
 		# The Bone King's health, across the top.
@@ -304,6 +308,15 @@ func _draw_lesson() -> void:
 	_text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, Tutorial.LESSONS.size(), lesson["title"]], 16, Color(0.6, 0.9, 0.6))
 	draw_multiline_string(_font, at + Vector2(0, 20.0), tutorial.instruction(), HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3, INK)
 	_text(box.position + Vector2(12.0, box.size.y - 9.0), LESSON_KEYS, LABEL_SIZE - 1, MUTED)
+
+
+## The first wave run's three lines, in the middle of the upper screen, fading at the end.
+func _draw_intro(lines: Array, alpha: float) -> void:
+	for n in lines.size():
+		var at := Vector2(0.0, size.y * 0.22 + n * INTRO_GAP)
+		var width := _font.get_string_size(lines[n], HORIZONTAL_ALIGNMENT_LEFT, -1, INTRO_SIZE).x
+		at.x = (size.x - width) / 2.0
+		backed_text(at, lines[n], INTRO_SIZE, Color(INK, alpha))
 
 
 ## The K hint's backing, top left.

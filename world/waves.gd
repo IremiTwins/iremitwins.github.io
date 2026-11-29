@@ -14,6 +14,13 @@ const SPAWN_NEAR := 17.0       ## skeletons climb out of the ground between thes
 const SPAWN_FAR := 21.0
 const HEAL_PER_WAVE := 1
 const BOSS_EVERY := 5          ## the Bone King comes on every wave that divides by this
+## The very first wave run shows these three lines before wave 1, with a longer pause; never again.
+const INTRO := [
+	"Skeletons climb out of the ground in waves. Keep them off you.",
+	"Left click casts the seal in your hand. 1 to 5 choose another, Q changes it.",
+	"Clear a wave to pick a scroll (a new word for your seals) or a boon.",
+]
+const INTRO_BREAK := 11.0      ## seconds before wave 1 when the intro shows
 const MOST_AT_ONCE := 28       ## callers stop raising skeletons when this many stand
 
 ## Boons: things a card can give that are not words.
@@ -36,6 +43,7 @@ var _met: Array = []           ## the kinds the mage has been told about
 ## What this run came to, for the end-of-run screen: skeletons felled, seals cast, and the
 ## blends cast at least once (in the order first cast).
 var tally := {"felled": 0, "cast": 0, "blends": []}
+var intro_left := 0.0          ## seconds the intro still shows (0 = not showing)
 var drop_chance := Fragment.DROP_CHANCE   ## the share of falls that leave a seal fragment (tests set 0)
 var _rng := RandomNumberGenerator.new()
 
@@ -55,10 +63,15 @@ func _ready() -> void:
 	mage.died.connect(_on_mage_died)
 	state = "break"
 	break_left = FIRST_BREAK
-	mage.say("Skeletons are coming. Left click casts. Q changes a seal.", 5.0)
+	if Settings.first_time("waves_intro"):
+		break_left = INTRO_BREAK
+		intro_left = INTRO_BREAK
+	else:
+		mage.say("Skeletons are coming. Left click casts. Q changes a seal.", 5.0)
 
 
 func _physics_process(delta: float) -> void:
+	intro_left = maxf(intro_left - delta, 0.0)
 	if state != "break":
 		return
 	break_left -= delta

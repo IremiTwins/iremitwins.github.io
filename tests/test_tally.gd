@@ -12,12 +12,19 @@ func frames(n: int) -> void:
 
 func _initialize() -> void:
 	Spellbook.use_saves = false
+	Settings.seen = []
 	Game.mode = "waves"
 	var scene: Node = load("res://forest.tscn").instantiate()
 	root.add_child(scene)
 	await frames(10)
 	var waves = get_first_node_in_group("waves")
 	var overlay = scene.get_node("Overlay/Screen")
+	check("the very first wave run shows the three-line intro, with a longer pause", waves.intro_left > 0.0 and waves.break_left > Waves.FIRST_BREAK and Waves.INTRO.size() == 3, "%.1f" % waves.break_left)
+	var widest_intro := 0.0
+	for line in Waves.INTRO:
+		widest_intro = maxf(widest_intro, ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x)
+	check("...each line fits the 1280 wide screen", widest_intro < 1200.0, "%.0f" % widest_intro)
+	check("...and it is remembered, so a second run does not show it", not Settings.first_time("waves_intro"))
 	check("a wave run starts with nothing counted", waves.tally["felled"] == 0 and waves.tally["cast"] == 0 and waves.tally["blends"].is_empty())
 	waves.count_cast(Seal.to_tree(Seal.recipe({"fire": 1, "arrows": [0.0]})))
 	waves.count_cast(Seal.to_tree(Seal.recipe({"fire": 1, "water": 1, "arrows": [0.0]})))

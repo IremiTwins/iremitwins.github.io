@@ -41,6 +41,7 @@ func lone(kind: String, at: Vector3) -> Node:
 	return s
 
 func _initialize() -> void:
+	Settings.seen = ["waves_intro"]   # the first-run intro has its own test (test_tally.gd)
 	Spellbook.use_saves = false
 
 	# --- The menu ---

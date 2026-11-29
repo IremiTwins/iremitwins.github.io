@@ -54,7 +54,8 @@ of `ui/settings.gd`.
 **Sandbox** is the game as it was: nothing fights back, every word is
 unlocked, mana is yours to set, and the lessons run here.
 
-**Waves** is a run:
+**Waves** is a run (the very first one opens with three lines on what to do and a
+longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the settings file):
 
 - You have 10 health. Skeletons run at you and swing; a swing takes half a
   second to land, so you can step away, or stop it by stunning, freezing or
