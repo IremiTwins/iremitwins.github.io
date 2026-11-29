@@ -55,7 +55,7 @@ const SHEET := [
 	["-  =  0", "less / more mana, unlimited (sandbox)", ["mana_down", "mana_up", "mana_unlimited"]],
 	["T", "lessons on / off", ["lessons"]],
 	["F2", "forest / training yard", ["switch_level"]],
-	["F1", "back to the menu", ["menu"]],
+	["F1", "back to the menu (there: S settings, G grimoire)", ["menu"]],
 	["M", "sound on / off", ["mute"]],
 	["F11", "full screen", ["fullscreen"]],
 	["K", "hide this sheet", []],

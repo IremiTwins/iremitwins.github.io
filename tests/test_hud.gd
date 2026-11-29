@@ -59,6 +59,10 @@ func _initialize() -> void:
 		hud._unhandled_input(_key(KEY_K))
 		check(path.get_file() + ": ...and K shuts it again", not hud.showing_keys)
 		if path == "res://main.tscn":
+			# Run 99: the sheet says what S and G do on the title screen F1 brings back.
+			var f1: Array = hud.SHEET.filter(func(row): return row[0] == "F1")
+			check("the key sheet's F1 line names the title's S (settings) and G (grimoire)", f1.size() == 1 and f1[0][1].contains("S settings") and f1[0][1].contains("G grimoire")
+				and OS.get_keycode_string(Grimoire.KEY) == "G")
 			# Every action the game sets up is on the sheet, so it stays true when keys change.
 			var covered := {}
 			for row in hud.SHEET:
