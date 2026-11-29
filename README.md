@@ -139,7 +139,8 @@ Press a key as the bar crosses a beat and the spell changes on its way out:
 | G | No bolts: it goes off around you |
 
 The bar is a ring around the crosshair that draws itself like a seal, in the
-colour of what is being cast; the beats are gems set in it. Two lines under it
+colour of what is being cast; the beats are gems set in it. A gem that is hit
+bursts (gold for a perfect), and a flawless cast sends two gold rings out. Two lines under it
 name the beat keys (`RING_KEYS` in `ui/hud.gd`). You can walk
 while casting, but not run.
 
@@ -328,6 +329,7 @@ seal, two essences blend instead.
 | `player/cast_change.gd` | What a key pressed on a beat does to the spell being cast (more bolts, bigger, an essence, on yourself). |
 | `player/mage_anim.gd` | The mage's animations: which one plays, the casting-while-walking copies, the model's setup. |
 | `player/player_keys.gd` | Every key, made in code. |
+| `ui/ring_bursts.gd` | What the casting ring does when a beat lands: the gem bursts (green, a perfect gold and bigger), and a flawless cast sends two gold rings out (`LIFE`, `REACH`, `PERFECT_SCALE`, `TWICE_LIFE`, `TWICE_GAP`, `TWICE_REACH`). Drawn by `ui/hud.gd`. |
 | `creatures/skeleton.gd`, `ui/hud.gd` | Targets, HUD. HUD text has a dark outline (`OUTLINE_SIZE`, `OUTLINE_ALPHA`); the K hint and the spoken lines sit on dark rounded backings (`BACKING`, `BACKING_PAD`). |
 | `characters/` | KayKit models (CC0, Kay Lousberg): the mage and four skeletons (Minion, Mage, Rogue, Warrior). |
 | `nature/` | Forest scenery: trees, bushes, grass and rocks from KayKit's Forest Nature Pack; the camp and old stones from Kenney's Nature Kit. Both CC0 (free for anything). `world/forest.gd` lists which models are used. |
@@ -355,6 +357,7 @@ godot --headless --path . -s tests/test_ink.gd      # ink reading, on simulated 
 godot --headless --path . -s tests/test_player.gd   # casting, reactions, all 15 blends, chains, the board, lessons, saving
 godot --headless --path . -s tests/test_forest.gd   # the forest level builds and spells work on slopes
 godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
+godot --headless --path . -s tests/test_ring_bursts.gd   # the casting ring's bursts: a hit bursts once, perfect gold, flawless rings once
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540, hidden under the cards and end screens
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_hand_glow.gd   # the casting glow: hidden, then in the cast's colour, growing, gone after

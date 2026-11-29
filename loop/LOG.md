@@ -57,4 +57,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 45 | 2026-11-29 | health + fix: far ground patches lifted so they show; piece lookup to `SealPieces`; every screen pictured; README complete | done | 818 pass full, fuzz clean | 816 | #59 | yes (deploy pending) | - |
 | 46 | 2026-11-29 | looks: Blends leave their own ground marks (11 rows; glowing cracks for magma, lodestone, rupture) | done | all quick pass (+bursts 4) | 816 | #60 | yes (deploy confirmed in run 47) | - |
 | 47 | 2026-11-29 | ui: Casting ring's key line in two lines on a backing | done | all quick pass (+hud 11) | 816 | #61 | yes (deploy confirmed in run 48) | - |
-| 48 | 2026-11-29 | content: Near a fragment, the HUD says which slot it goes into and what that becomes | done | all quick pass (+fragment 7) | 816 | #62 | yes (deploy pending) | - |
+| 48 | 2026-11-29 | content: Near a fragment, the HUD says which slot it goes into and what that becomes | done | all quick pass (+fragment 7) | 816 | #62 | yes (deploy confirmed in run 49) | - |
+| 49 | 2026-11-29 | looks: Beats burst on the casting ring; flawless sends two gold rings | done | all quick pass (+ring_bursts 12) | 816 | #63 | yes (deploy pending) | - |
