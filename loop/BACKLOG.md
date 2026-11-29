@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
 
 ## Next
 
@@ -69,6 +68,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Blocked
 
+- `looks` Fire's tongues of flame (`_fire` in `spells/explosion.gd`). Blocked (run 76): pictured beside the mage at 8 m, no tongues show outside the ball at all. Tried, and dropped: starting them at the ball's skin, 1.5x speed, longer life, longer streaks, less damping, and no shrinking over life; still none visible, only bright dots inside the ball. Next: first find whether the tongue particles render at all here (count them in a picture with the ball hidden; check draw order against the ball's transparent shader) before tuning them.
 - `content` Dual cast (Kiger): hold two slots and release both. Blocked (run 52): which input? Holding a second number key switches the chosen slot today, so "hold two slots" needs a key of its own (for example: hold a number while pressing cast, or Shift plus a number to queue a second seal). Asked under Needs your judgment.
 
 ## Done

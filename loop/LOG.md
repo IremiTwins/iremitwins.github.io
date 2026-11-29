@@ -85,3 +85,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 73 | 2026-11-29 | looks: Delay's fuse shows the whole area, and a wider, taller ring | done | all quick pass (+delay 1) | 826 | #80 | yes (deploy confirmed in run 75) | - |
 | 74 | 2026-11-29 | health: HUD records clipped text; every lesson checked against its panel | done | all quick pass (+hud 2) | 826 | - | no (nothing player-visible) | - |
 | 75 | 2026-11-29 | health: Health run (`sigil/spell_caster.gd` 460 to 403: value runes to `sigil/rune_values.gd`; every screen pictured; README) | done | 962 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
+| 76 | 2026-11-29 | looks: Fire's tongues of flame to reach past the ball | dropped: no tongues show outside the ball even after start at its skin, faster, longer, no shrinking; reverted, marked blocked with what to check first | quick tests not needed (reverted) | 826 | - | no | - |
