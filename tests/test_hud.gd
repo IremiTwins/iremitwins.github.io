@@ -81,6 +81,13 @@ func _initialize() -> void:
 			check("a scroll card and a boon card each say what kind they are", card_screen.kind_of({"scroll": true}) == card_screen.KIND_SCROLL and card_screen.kind_of({}) == card_screen.KIND_BOON)
 			card_screen.screen = was_screen
 			card_screen.free()
+			# The two lines under the casting ring: each short enough, and every beat key on them.
+			for line in hud.RING_KEYS:
+				check("ring key line '%s' is short enough" % line.substr(0, 16), hud._font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.RING_KEYS_SIZE).x <= hud.RING_KEYS_MOST)
+			var ring_text: String = " ".join(hud.RING_KEYS) + " "
+			for action in ["beat_fire", "beat_frost", "beat_water", "beat_wind", "beat_lightning", "beat_earth", "beat_more", "beat_bigger", "beat_self"]:
+				var key := OS.get_keycode_string(InputMap.action_get_events(action)[0].physical_keycode)
+				check("the ring's key lines name %s's key (%s)" % [action, key], ring_text.contains(" " + key + " "))
 			# The lesson panel: every lesson's title, instructions and the keys line fit inside it.
 			var room: float = hud.LESSON_WIDTH - 24.0
 			check("the lesson panel's keys line fits", hud._font.get_string_size(hud.LESSON_KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE - 1).x <= room)

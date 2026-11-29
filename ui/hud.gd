@@ -24,9 +24,13 @@ const INTRO_SIZE := 20                 ## the first wave run's three lines
 const INTRO_GAP := 40.0
 const MESSAGE_SIZE := 18
 ## The HUD's labels (mana, health) are this size; slot numbers, surge, the lesson panel's
-## last line and the key line under the casting ring are one smaller. The site's frame shows
+## last line are one smaller. The site's frame shows
 ## the HUD at 0.75, so 14 comes out near 10.5 px there.
 const LABEL_SIZE := 14
+## The two lines under the casting ring (K has the full list); on a dark backing, at this size.
+const RING_KEYS := ["On a gem (free):   click = perfect    E more bolts    R bigger    G on yourself", "add   Z fire    X frost    C water    V wind    B lightning    N earth"]
+const RING_KEYS_SIZE := 14
+const RING_KEYS_MOST := 560.0   ## the widest a line may be, so the lines stay close under the ring
 const LESSON_WIDTH := 400.0   ## the lesson panel, top right
 const LESSON_KEYS := "Q: open the board (the seal shows faintly)    T: hide lessons"
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
@@ -262,8 +266,19 @@ func _draw_cast_bar() -> void:
 		draw_arc(center, radius + 15.0, 0.0, TAU, 72, Color(1.0, 0.8, 0.3, 0.6 + 0.3 * sin(Time.get_ticks_msec() / 70.0)), 2.5, true)
 	var title: String = cast["name"]
 	_text(Vector2(center.x - _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0, center.y + radius + 38.0), title, 16, Color(0.6, 0.95, 0.65) if cast["changed"] else INK)
-	var keys := "On a gem (free):   click = perfect, bigger     Z fire  X frost  C water  V wind  B lightning  N earth     E more bolts   R bigger   G on yourself"
-	_text(Vector2(center.x - _font.get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 1).x / 2.0, center.y + radius + 57.0), keys, LABEL_SIZE - 1, MUTED)
+	_draw_ring_keys(Vector2(center.x, center.y + radius + 62.0))
+
+
+## RING_KEYS, centred under `top_middle`, the two lines on one dark backing.
+func _draw_ring_keys(top_middle: Vector2) -> void:
+	var line_height := RING_KEYS_SIZE * 1.35
+	var widest := 0.0
+	for line in RING_KEYS:
+		widest = maxf(widest, _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, RING_KEYS_SIZE).x)
+	_box(Rect2(top_middle - Vector2(widest / 2.0 + LABEL_PAD.x * 1.5, RING_KEYS_SIZE + LABEL_PAD.y), Vector2(widest + LABEL_PAD.x * 3.0, line_height * RING_KEYS.size() + LABEL_PAD.y * 2.0 - 2.0)))
+	for n in RING_KEYS.size():
+		var width := _font.get_string_size(RING_KEYS[n], HORIZONTAL_ALIGNMENT_LEFT, -1, RING_KEYS_SIZE).x
+		_text(Vector2(top_middle.x - width / 2.0, top_middle.y + n * line_height), RING_KEYS[n], RING_KEYS_SIZE, INK if n == 0 else MUTED)
 
 
 ## In a wave run: the mage's health, the wave, and red at the edges when hit.
