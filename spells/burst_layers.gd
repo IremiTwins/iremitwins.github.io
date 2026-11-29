@@ -55,8 +55,8 @@ const MARKS := {
 ## once (steam was a fireball in a puddle). layers = [signature, look] pairs drawn instead of
 ## the essences' own; each signature in spells/explosion.gd takes its colours from `look`
 ## where given. flare = its own light (else its first essence's FLARES row); sparks = the
-## sparks' colour (else fiery for a fire blend, its tint otherwise). A blend with no row yet
-## shows both its essences' signatures, each BLEND_STRENGTH of the size.
+## sparks' colour (else fiery for a fire blend, its tint otherwise). Every blend has a row now;
+## a blend without one would show both its essences' signatures, each BLEND_STRENGTH of the size.
 const BLEND_STRENGTH := 0.75
 const BLEND_LOOKS := {
 	# A hissing white cloud: a column of white water flung up, vapour rising, a billowing plume.
@@ -90,6 +90,15 @@ const BLEND_LOOKS := {
 	# A barrage: ice stones pelting down hard over the area, a cold crack of rings where they land.
 	"hail": {"layers": [["downpour", {"color": Color(0.9, 0.97, 1.0, 1.0), "fall": 1.3, "stretch": 3.0, "size": 0.06}], ["shockwave", {"color": Color(0.75, 0.9, 1.0, 0.9), "rings": 2, "reach": 1.3}]],
 		"flare": {"peak": 1.8, "end": Color(0.6, 0.8, 1.0), "time": 0.35, "flicker": 0.4}, "sparks": Color(0.85, 0.95, 1.0)},
+	# A tower of ice: tall upright crystals in deep blue that stand a while, chunks of ice thrown up.
+	"glacier": {"layers": [["frost", {"ice": Color(0.5, 0.78, 1.0, 0.95), "ice_glow": Color(0.2, 0.45, 0.95), "spikes": 0.9, "lean": 0.12, "tall": 1.9, "stand": 1.25, "shatter_at": 1.3, "mist": Color(0.8, 0.92, 1.0, 0.6)}], ["earth", {"stone": Color(0.75, 0.9, 1.0), "chunk": 0.22, "dust": Color(0.88, 0.95, 1.0, 0.5)}]],
+		"flare": {"peak": 1.4, "end": Color(0.35, 0.6, 1.0), "time": 0.7, "flicker": 0.0}, "sparks": Color(0.8, 0.92, 1.0)},
+	# A heavy thud: big grey rocks thrown up and a wall of dust rolling out (the rock itself rolls in the world).
+	"boulder": {"layers": [["earth", {"stone": Color(0.3, 0.28, 0.26), "chunk": 0.5, "dust": Color(0.7, 0.63, 0.53, 0.65)}], ["shockwave", {"color": Color(0.85, 0.75, 0.6, 0.85), "rings": 1, "reach": 1.7}]],
+		"flare": {"peak": 1.0, "end": Color(0.8, 0.7, 0.55), "time": 0.5, "flicker": 0.0}, "sparks": Color(0.75, 0.68, 0.58)},
+	# Everything dragged to one point: glowing stones pulled in from all round, violet arcs at the middle.
+	"lodestone": {"layers": [["pull", {}], ["lightning", {"strokes": 0, "crackles": 6, "crackle_width": 0.08, "bolt": Color(0.75, 0.55, 1.0), "glints": Color(0.85, 0.7, 1.0)}]],
+		"flare": {"peak": 1.6, "end": Color(0.6, 0.4, 1.0), "time": 0.6, "flicker": 0.3}, "sparks": Color(0.8, 0.65, 1.0)},
 }
 const MARK_FADE := 1.5      ## seconds a mark takes to fade out at the end
 const MAX_MARKS := 12       ## marks on the ground at once; the oldest goes when there are more

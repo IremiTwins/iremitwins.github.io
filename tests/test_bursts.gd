@@ -163,7 +163,7 @@ func _initialize() -> void:
 	check("steam is a white cloud: no fireball, a plume", Burst.layers("steam", ["fire", "water"]).all(func(l): return l[0] != "fire")
 		and Burst.layers("steam", ["fire", "water"]).any(func(l): return l[0] == "plume"))
 	check("firestorm is a fire whirl: the whirlwind, not fire's ball", Burst.layers("firestorm", ["fire", "wind"]).map(func(l): return l[0]) == ["wind", "embers"])
-	check("a blend with no look yet shows both essences, each a little smaller", Burst.layers("glacier", ["earth", "frost"]) == [["earth", Burst.BLEND_STRENGTH, {}], ["frost", Burst.BLEND_STRENGTH, {}]]
+	check("a blend with no look shows both essences, each a little smaller", Burst.layers("no-such-blend", ["earth", "frost"]) == [["earth", Burst.BLEND_STRENGTH, {}], ["frost", Burst.BLEND_STRENGTH, {}]]
 		and Burst.layers("fire", []) == [["fire", 1.0, {}]])
 	var materials := func(node: Node) -> Array:
 		return node.find_children("*", "MeshInstance3D", true, false).map(func(m): return m.material_override).filter(func(m): return m is ShaderMaterial).map(func(m): return m.shader)
@@ -211,6 +211,26 @@ func _initialize() -> void:
 	check("blizzard's snow falls slower and lives longer than hail's stones", flakes.size() == 1 and ice.size() == 1
 		and flakes[0].initial_velocity_max < ice[0].initial_velocity_max and flakes[0].lifetime > ice[0].lifetime)
 	check("snowflakes are round, not rain's streaks", flakes.size() == 1 and absf((flakes[0].mesh as SphereMesh).height - (flakes[0].mesh as SphereMesh).radius * 2.0) < 0.01)
+	# Run 88: glacier, boulder and lodestone, the last three; every blend now has a look.
+	check("every one of the fifteen blends has a look of its own", Elements.BLENDS.values().all(func(b): return Burst.BLEND_LOOKS.has(b)),
+		str(Elements.BLENDS.values().filter(func(b): return not Burst.BLEND_LOOKS.has(b))))
+	check("glacier is a tower: taller, more upright spikes than plain frost", Burst.layers("glacier", ["earth", "frost"])[0][0] == "frost"
+		and Burst.BLEND_LOOKS["glacier"]["layers"][0][1]["tall"] > 1.5 and Burst.BLEND_LOOKS["glacier"]["layers"][0][1]["lean"] < 0.5)
+	check("boulder is big rocks and a dust ring, no whirlwind", Burst.layers("boulder", ["earth", "wind"]).map(func(l): return l[0]) == ["earth", "shockwave"]
+		and Burst.BLEND_LOOKS["boulder"]["layers"][0][1]["chunk"] > 0.3)
+	check("lodestone pulls inward, no bolt from the sky", Burst.layers("lodestone", ["earth", "lightning"]).map(func(l): return l[0]) == ["pull", "lightning"]
+		and Burst.BLEND_LOOKS["lodestone"]["layers"][1][1]["strokes"] == 0)
+	var drag := burst("lodestone")
+	await frames(2)
+	var inward: Array = drag.find_children("*", "CPUParticles3D", true, false).filter(func(c): return c.radial_accel_max < 0.0)
+	check("lodestone's stones are pulled to the middle", inward.size() == 1 and inward[0].emission_ring_radius > 2.0, str(inward.size()))
+	var tower := burst("glacier")
+	await frames(2)
+	var tallest := 0.0
+	for spike in tower.find_children("*", "MeshInstance3D", true, false):
+		if spike.mesh is CylinderMesh and spike.mesh.top_radius == 0.0:
+			tallest = maxf(tallest, spike.mesh.height)
+	check("glacier's ice stands taller than a plain frost burst's can", tallest > 1.7 * (0.6 + 3.0 * 0.25), str(tallest))
 	var plain := Burst.ARC.new()
 	check("plain lightning keeps its pale yellow", plain.color.r > 0.95 and plain.color.b < 0.8)
 	plain.free()

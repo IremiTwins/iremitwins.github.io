@@ -155,6 +155,39 @@ func _shockwave(strength: float, look := {}) -> void:
 				_ring(colour, radius * look.get("reach", 1.6) * strength * (1.0 - i * 0.12), 0.35 + i * 0.12))
 
 
+## Stone chunks dragged in from all round to the centre, shrinking as they arrive (lodestone):
+## look's stone (their colour), glow (their glow), reach (times the burst's, 1.3), time (0.55 s).
+func _pull(strength: float, look := {}) -> void:
+	var reach: float = radius * look.get("reach", 1.3)
+	var time: float = look.get("time", 0.55)
+	var chunks := _particles(clampi(int(radius * 10.0 * strength), 10, 36), time, Color.WHITE, 0.0)
+	var chunk := BoxMesh.new()
+	chunk.size = Vector3.ONE * 0.22
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = look.get("stone", Color(0.3, 0.26, 0.3))
+	stone.emission_enabled = true
+	stone.emission = look.get("glow", Color(0.7, 0.5, 1.0))
+	stone.emission_energy_multiplier = 1.4
+	chunk.material = stone
+	chunks.mesh = chunk
+	chunks.lifetime_randomness = 0.0   # they all arrive together
+	chunks.explosiveness = 0.9
+	chunks.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	chunks.emission_ring_axis = Vector3.UP
+	chunks.emission_ring_radius = reach
+	chunks.emission_ring_inner_radius = reach * 0.7
+	chunks.emission_ring_height = 1.2
+	chunks.gravity = Vector3.ZERO
+	chunks.initial_velocity_min = 0.0
+	chunks.initial_velocity_max = 0.3
+	chunks.radial_accel_min = -2.2 * reach / (time * time)   # from the ring to the middle in about `time`
+	chunks.radial_accel_max = -1.8 * reach / (time * time)
+	chunks.angular_velocity_min = -360.0
+	chunks.angular_velocity_max = 360.0
+	chunks.scale_amount_min = 0.6
+	chunks.scale_amount_max = 1.6
+
+
 ## A billowing cloud that rises and spreads (steam): big soft puffs of solid colour, look's color.
 func _plume(strength: float, look := {}) -> void:
 	var colour: Color = look.get("color", Color.WHITE)
@@ -183,7 +216,8 @@ func _plume(strength: float, look := {}) -> void:
 
 
 ## look: ice (the spikes' colour), ice_glow (their glow), spikes (times as many), lean (times as far
-## out they lean), mist (its colour), shatter_at (0.8 s: when they shatter).
+## out they lean), tall (times as tall), stand (0.75 s: how long they stand before sinking), mist
+## (its colour), shatter_at (0.8 s: when they shatter).
 func _frost(strength: float, look := {}) -> void:
 	# Spikes of ice shoot out of the ground in a ring, lean outward, stand a moment, then sink.
 	var ice := StandardMaterial3D.new()
@@ -198,7 +232,7 @@ func _frost(strength: float, look := {}) -> void:
 		var cone := CylinderMesh.new()
 		cone.top_radius = 0.0
 		cone.bottom_radius = randf_range(0.12, 0.26) * (0.6 + radius * 0.2)
-		cone.height = randf_range(0.8, 1.7) * (0.6 + radius * 0.25) * strength
+		cone.height = randf_range(0.8, 1.7) * (0.6 + radius * 0.25) * strength * look.get("tall", 1.0)
 		cone.radial_segments = 5
 		cone.rings = 1
 		cone.material = ice
@@ -212,7 +246,7 @@ func _frost(strength: float, look := {}) -> void:
 		var delay := distance / radius * 0.12   # the ring of ice spreads outward
 		var tween := create_tween()
 		tween.tween_property(spike, "scale", Vector3.ONE, 0.09).from(Vector3(0.6, 0.02, 0.6)).set_delay(delay).set_ease(Tween.EASE_OUT)
-		tween.tween_interval(0.75)
+		tween.tween_interval(look.get("stand", 0.75))
 		tween.tween_property(spike, "scale", Vector3(0.3, 0.0, 0.3), 0.35).set_ease(Tween.EASE_IN)
 		tween.tween_callback(spike.queue_free)
 	var snow := _particles(int(18 * strength), 1.3, Color.WHITE, 0.05)
@@ -376,12 +410,13 @@ func _lightning(strength: float, look := {}) -> void:
 	glints.damping_max = 12.0
 
 
-## look: stone (the rocks' colour), stone_glow (they glow this colour, as molten), dust (its colour).
+## look: stone (the rocks' colour), stone_glow (they glow this colour, as molten), chunk (a rock's
+## size, 0.3 m), dust (its colour).
 func _earth(strength: float, look := {}) -> void:
 	# Chunks of rock thrown up, and a low ring of dust rolling outward.
 	var rocks := _particles(int(radius * 9 * strength) + 8, 1.1, Color(0.5, 0.42, 0.34), 0.0, false)
 	var chunk := BoxMesh.new()
-	chunk.size = Vector3.ONE * 0.3
+	chunk.size = Vector3.ONE * look.get("chunk", 0.3)
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = look.get("stone", Color(0.5, 0.42, 0.34))
 	stone.roughness = 1.0
