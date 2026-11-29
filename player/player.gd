@@ -96,6 +96,7 @@ var _grace := 0.0          ## seconds left during which the mage cannot be hit a
 var _cast_length := 0.7    ## seconds from starting this cast to the spell leaving
 var _gestured := false     ## has the casting gesture started yet?
 var beats := MageBeats.new(self)   ## the beats of a cast and what a press on one does (player/mage_beats.gd)
+var casting := MageCast.new(self)  ## starting a cast, the ring's view of it, it running on (player/mage_cast.gd)
 var _cast_recipe = null    ## what is being cast, including anything added on a beat
 var _cast_cost := 0        ## what it costs as it stands
 var _cast_changed := false
@@ -236,7 +237,7 @@ func _physics_process(delta: float) -> void:
 		var turn := turn_speed * (2.0 if _casting else 1.0)
 		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, minf(turn * delta, 1.0))
 
-	_update_cast(delta)
+	casting.update(delta)
 	_anim.update(delta, _casting)
 
 	# Fell off the world? Go back to the start.
@@ -247,37 +248,10 @@ func _physics_process(delta: float) -> void:
 
 # --- Spells ------------------------------------------------------------------
 
-## Starts casting the chosen slot's seal, if the mage is ready and can pay
-## for it. Returns true if the cast started.
+## Starts casting the chosen slot's seal (player/mage_cast.gd). True if the cast started.
 ## `with_surge`: spend a full surge instead of mana (right click).
 func try_cast(with_surge := false) -> bool:
-	if _casting or _cooldown > 0.0 or dead:
-		return false
-	var problem := spellbook.pay_for_chosen(with_surge)
-	if problem != "":
-		say(problem)
-		return false
-	_spell_in_hand = spellbook.chosen()["tree"]
-	_slot_in_hand = spellbook.active
-	_casting = true
-	_fired = false
-	_gestured = false
-	_cast_time = 0.0
-	_cast_cost = spellbook.chosen()["cost"]
-	_cast_recipe = spellbook.chosen()["reading"]["recipe"].duplicate(true)
-	_cast_changed = false
-	_surging = with_surge
-	if with_surge:
-		_pop("SURGE!", Color(1.0, 0.8, 0.3))
-	_cast_length = clampf(cast_seconds_min + _cast_cost * cast_seconds_per_mana, cast_seconds_min, cast_seconds_max) * spellbook.cast_haste
-	beats.start(_cast_length)
-	_cooldown = _cast_length + cast_recovery
-	# Turn to face where the camera is facing.
-	var forward := -camera_pivot.global_basis.z
-	_aim_direction = Vector3(forward.x, 0.0, forward.z).normalized()
-	_anim.play_cast("Spellcasting")   # gathering the spell, until it is time for the gesture
-	Sound.at(get_parent(), "cast_burst", global_position + Vector3.UP, -4.0)
-	return true
+	return casting.start(with_surge)
 
 
 # --- Beats: changing the spell while it is being cast (player/mage_beats.gd) ------------
@@ -301,44 +275,9 @@ func gain_surge(amount: float) -> void:
 		Sound.ui(self, "chime_blend", -5.0, 0.8)
 
 
-## What the HUD needs to draw the cast bar, or {} when nothing is being cast.
+## What the HUD needs to draw the casting ring, or {} when nothing is being cast.
 func cast_view() -> Dictionary:
-	if not _casting or _fired:
-		return {}
-	return {"progress": clampf(_cast_time / _cast_length, 0.0, 1.0), "length": _cast_length, "window": beat_window * spellbook.beat_ease,
-		"beats": beats.list, "name": Seal.short_name(_cast_recipe), "changed": _cast_changed,
-		"color": Elements.INFO[Seal.element_of(_cast_recipe)]["color"] if Seal.element_of(_cast_recipe) != "" else Color(0.85, 0.87, 0.95),
-		"surging": _surging}
-
-
-func _update_cast(delta: float) -> void:
-	if not _casting:
-		return
-	_cast_time += delta
-	beats.pass_by(_cast_time)
-	if not _gestured and _cast_time >= _cast_length - cast_release_time:
-		_gestured = true
-		_anim.play_gesture(_cast_recipe)   # a throw for a bolt, both arms raised for a burst, a weave for a ward
-	if not _fired and _cast_time >= _cast_length:
-		_fired = true
-		if _cast_changed:
-			_spell_in_hand = Seal.to_tree(_cast_recipe, spellbook.recipes(), null, [_slot_in_hand])
-		_show_seal()
-		spell_caster.cast(_spell_in_hand)
-		if beats.flawless:   # every beat was hit: once more, a moment later
-			var again = _spell_in_hand
-			get_tree().create_timer(0.4, false).timeout.connect(func(): spell_caster.cast(again))
-		if _surging:
-			shaker.kick("surge")
-			Sound.at(get_parent(), "lightning", global_position + Vector3.UP, 0.0, 0.7)
-		get_tree().call_group("waves", "count_cast", _spell_in_hand)
-		for element in spellbook.discover(_spell_in_hand):
-			var parts := Elements.parts_of(element)
-			say("New blend: %s (%s + %s). %d of %d found." % [Elements.INFO[element]["name"], parts[0], parts[1],
-				spellbook.notes["found"].size(), Elements.BLENDS.size()])
-			Sound.ui(self, "chime_blend", -4.0)
-	if _cast_time >= _cast_length + cast_recovery:
-		_casting = false
+	return casting.view()
 
 
 ## Opens the inscription board on the chosen slot. The world pauses until it is sealed.
@@ -367,20 +306,6 @@ func _on_inscription_sealed(marks: Array) -> void:
 
 func _tutorial() -> Tutorial:
 	return get_tree().get_first_node_in_group("tutorial") as Tutorial
-
-
-## Flashes the chosen slot's seal in the air in front of the mage as the spell goes off.
-func _show_seal() -> void:
-	var flash := SEAL_FLASH.instantiate()
-	var slot: Dictionary = spellbook.slots[_slot_in_hand]   # the slot the cast began with, even if another is chosen by now
-	flash.marks = slot["marks"]
-	flash.reading = slot["reading"]
-	if _cast_changed:   # show the seal as it ended up, not as it was written
-		flash.marks = InkReader.ink_for(_cast_recipe)
-		flash.reading = InkReader.read(flash.marks)
-	flash.slots = spellbook.slots
-	Elements.place(get_parent(), flash, global_position + _aim_direction * 1.1 + Vector3.UP * 1.5)
-	flash.look_at(flash.global_position + _aim_direction)
 
 
 ## Hurts the mage. Only in a wave run: in the sandbox nothing can.

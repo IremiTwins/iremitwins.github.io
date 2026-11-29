@@ -14,7 +14,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ## Now
 
 - `ui` Grimoire, second slice: the reactions found so far (a spell on a patch: fire on a puddle makes steam, frost on rain a blizzard), as a second page or a row under the blends; needs reactions kept in `world/records.gd` as blends are.
-- `health` Health run (run 100): full tests, shrink the largest file, every screen pictured, README.
 
 ## Next
 
@@ -54,7 +53,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 95: `player/player.gd` 479, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `world/forest.gd` 431, `world/elements.gd` 422. `player.gd`'s real seam is the cast state (`_casting`, `_cast_time`, `_cast_length`, `_cooldown`, `_cast_recipe`... and `try_cast`, `_update_cast`, `cast_view`) as `player/mage_cast.gd`; about 40 test lines reach those fields directly, so first give the tests accessors (or move them with it) in the same run.
+- `health` Largest game files after run 100: `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `world/forest.gd` 431, `world/elements.gd` 422, `sigil/spell_caster.gd` 415. Look for `ink_reader.gd`'s seam next (the glyph shapes and their matching, apart from reading strokes).
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -67,6 +66,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 100: `health` Health run. `player/player.gd` 479 to 404: starting a cast, the ring's view of it, the cast running on and the seal flash moved to `player/mage_cast.gd` (`MageCast`, given the mage, like `MageBeats`); the cast's state stays on the mage, so the ~40 test lines that read `_casting`, `_cooldown`, `_cast_length`... are unchanged; `try_cast` and `cast_view` are one-line calls. Full tests and fuzz clean (1148, 32 suites). Every screen pictured (menu, settings, grimoire, sandbox, a cast and its ring, waves with intro, board in both modes, cards, end of run, pause, key sheet, menu, ring and board at 960x540): nothing new wrong. README: the new file.
 - Run 99: `ui` The K key sheet's F1 line now says what the title has: "back to the menu (there: S settings, G grimoire)". The title's footer was left as it is: its two buttons already show S and G. Pictured at both sizes. Test: `tests/test_hud.gd` (+1).
 - Run 98: `looks` The Bone King's slam warning (was a faint red disc whose tint rose) is drawn by `creatures/slam_ring.gdshader` on a square exactly the slam's reach: a bright pulsing edge (inside is hit), cracks glowing out from the King, and a gold front spreading from it that reaches the edge as the slam lands (`progress` over the wind-up). What the slam does is unchanged. `loop/king_shot.gd` pictures the wind-up from where it happens in play (the first picture, 9 m off on a slope, saw it edge-on). Test: `tests/test_king.gd` (+4).
 - Run 97: `looks` The Bone King's rise and fall are events (`creatures/king_events.gd`, called from `world/waves.gd`): rising, a gold burst of rock and dust (earth's look) and a cracked mark, a 24 m column of gold light where it came up (`COLUMN_*`; first try, 14 m and faint, was lost at 19 m) and big gold words (the mage's `beat_pop`); falling, a bigger gold burst (boulder's look), the column, a camera kick and its own words. Pictures only: nothing is hurt. `loop/king_shot.gd` pictures both. Slam ring split to the next slice. Test: `tests/test_king.gd` (11).
