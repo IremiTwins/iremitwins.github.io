@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 
 ## Next
 
@@ -71,6 +70,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 94: `looks` Ground patches are no longer flat hard-edged discs: each is a square drawn by `world/patch.gdshader` as a soft blob with a wandering edge, its look picked by a `look` column in `Zone.KINDS` (`LOOKS`: water, rain, charged, ice, fire, magma, mist, mud), each patch with its own `seed`. Water ripples with a darker tide line and a moving sheen; rain rings with drops (its tint a little more solid, 0.3 to 0.45, as it read grey); storm pool flickers with pale arcs; ice is cracked into bent plates with a bright rim and glints; flames roll in hot bands; magma is a dark crust with pulsing glowing cracks; steam and blizzard drift as wisps; mud is dark and wet with slow bubbles. (`RIM` is a built-in name in Godot shaders: the band is `BAND`.) `loop/shot.gd` takes `zone=`. Pictured each kind before and after. Draw calls unchanged. Test: `tests/test_patches.gd` (23).
 - Run 93: `ui` `content` A grimoire on the title screen (`ui/grimoire.gd`, button beside Settings, or G): the fifteen blends as a 5 by 3 page where the cards are; each tile shows its recipe as the board's essence marks; a blend ever cast in a wave run (`Records.blends`) is named on its colour, the rest show "?" with dimmed marks; under the mouse a line says what it does, or what to cast to find it. G, Esc or Back return. The site's description mentions it. Pictured at both sizes with seven found and a tile hovered. Tests: `tests/test_grimoire.gd` (16), `tests/test_screens.gd` (+6).
 - Run 92: `feel` Shader warm-up: dropped, see Blocked (no stall measurable under software rendering, so no way to show it helps).
 - Run 91: `looks` `ui` The web build has its own loading page (`web/shell.html`, the Web preset's `html/custom_html_shell`), replacing Godot's grey screen and logo: the title screen's dark backdrop, the name in gold, the tagline, a seal with a fire mark whose gold ring fills as the files load (turns while the size is unknown), "Loading 63% of 47 MB", then "Starting the forest", and a tip every 4.5 s (`TIPS`, six, from the game's own text). It fades out when the game starts. The engine's boot screen after it is dark with no logo (`application/boot_splash/bg_color`, `show_image` false), for the desktop build too. `loop/web_loading_shot.py` serves the build slowly and pictures the page at both sizes. Test: `tests/test_web_shell.gd` (12).

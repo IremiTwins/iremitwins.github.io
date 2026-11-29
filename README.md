@@ -310,7 +310,7 @@ seal, two essences blend instead.
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
 | `sigil/spell_caster.gd`, `sigil/rune_values.gd` | Walks a spell tree: bolts, wards, rows, pulses, chains. The runes that answer a question (where, who, how wide: gaze, landing, ahead, beside, homeward, nearest creature, the four sizes) are `rune_values.gd`. |
 | `world/elements.gd` | The rulebook: every element and blend, and every reaction above. |
-| `world/zone.gd` | Ground patches (puddle, ice, flames, steam, magma, rain, storm pool, mud, blizzard), one table row each. |
+| `world/zone.gd`, `world/patch.gdshader` | Ground patches (puddle, ice, flames, steam, magma, rain, storm pool, mud, blizzard), one table row each; each row's `look` (one of `LOOKS`) picks how the shader draws it: a soft blob with a wandering edge, water rippling with a tide line (rain with drops, storm pool with arcs), ice cracked with a bright rim, flames rolling, magma's glowing cracks, mist drifting, mud bubbling. Tunables at the top of the shader. |
 | `world/pillar.gd`, `boulder.gd`, `arc.gd` | Stone and ice pillars, rolling rocks, lightning streaks. |
 | `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
 | `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
