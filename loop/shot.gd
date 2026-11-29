@@ -36,7 +36,8 @@ extends SceneTree
 #          in front of the camera and `side` to the right, at these seconds, e.g. mode=waves frag=2.5
 #   mouse  moves the mouse to a point at a time: <seconds>:<x>:<y>, comma separated, in the
 #          game's 1280x720 canvas whatever the window size, e.g. mode=menu mouse=2.5:210:360 (a
-#          title card's hover). The mouse stays there for the pictures after it.
+#          title card's hover). The mouse stays there for the pictures after it, and LMB/RMB
+#          in keys= press there (without mouse=, they press in the middle of the window).
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
 var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1", "frag": "", "mouse": ""}
@@ -211,10 +212,13 @@ func _screen(which: String) -> void:
 	else:
 		print("ERROR shot: unknown screen ", which)
 
+var _mouse_at := Vector2(-1, -1)   ## where mouse= last put the pointer, in window pixels (LMB/RMB press there)
+
 ## Moves the mouse to `at`, a point in the game's 1280x720 canvas.
 func _move_mouse(at: Vector2) -> void:
 	var m := InputEventMouseMotion.new()
 	m.position = at * Vector2(root.size) / Vector2(1280.0, 720.0)
+	_mouse_at = m.position
 	Input.warp_mouse(m.position)
 	Input.parse_input_event(m)
 
@@ -224,7 +228,7 @@ func _send(key: String, down: bool) -> void:
 		var m := InputEventMouseButton.new()
 		m.button_index = MOUSE_BUTTON_LEFT if key == "LMB" else MOUSE_BUTTON_RIGHT
 		m.pressed = down
-		m.position = Vector2(root.size) / 2.0
+		m.position = _mouse_at if _mouse_at.x >= 0.0 else Vector2(root.size) / 2.0
 		Input.parse_input_event(m)
 		return
 	var k := InputEventKey.new()

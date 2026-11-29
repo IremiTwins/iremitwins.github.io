@@ -22,6 +22,10 @@ func _initialize() -> void:
 		var labels := scene.find_children("*", "Label", true, false).filter(func(l): return l.text.contains("WASD"))
 		check(path.get_file() + ": no lines of controls across the top of the screen", labels.is_empty())
 		check(path.get_file() + ": the key sheet is shut at the start", not hud.showing_keys)
+		# Run 71: passing a lesson flares the panel gold (moving on to a later lesson); the first
+		# lesson shown, or the same one, does not.
+		check(path.get_file() + ": a lesson passed flares the panel, and only then", hud.lesson_passed(0, 1) and not hud.lesson_passed(-1, 0)
+			and not hud.lesson_passed(2, 2) and not hud.lesson_passed(3, -1) and hud.LESSON_PASS_TIME > 0.0)
 		# Run 67: an empty slot (a wave run starts with three) shows a dashed circle, and when it is
 		# chosen the line under the slots says how to fill it.
 		check(path.get_file() + ": a wave run starts with empty slots, and the HUD says how to fill one", Spellbook.RUN_SEALS.any(func(s): return s.is_empty())
