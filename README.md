@@ -49,7 +49,7 @@ only allows it straight after a click). Sound off used to be a spellbook note; a
 save's note is read once and carried over. Ranges and steps are named numbers at the top
 of `ui/settings.gd`.
 
-The **Grimoire** button beside it (or G) opens the fifteen blends as a page in the same place: a tile each, with the two essence marks that make it; a blend ever cast in a wave run (`Records.blends`) is named on its colour, the rest show "?", and the tile under the mouse says what it does or what to cast. G, Esc or Back return to the title. Layout and words are named at the top of `ui/grimoire.gd`.
+The **Grimoire** button beside it (or G) opens two pages in the same place (Tab or the tabs switch; each tab counts what is found). Blends: a tile each, with the two essence marks that make it; a blend ever cast in a wave run (`Records.blends`) is named on its colour, the rest show "?", and the tile under the mouse says what it does or what to cast. Reactions: each way a spell turns one patch into another (`Elements.reactions()`), as the two patches' colours with an arrow, named once seen in a wave run (`Records.reactions`), else "?" with a spell to try. G, Esc or Back return to the title. Layout and words are named at the top of `ui/grimoire.gd`.
 
 **Pause.** Letting go of the mouse in play (Esc, or the browser taking the pointer back) stops the fight and shows a pause screen: go on (1 or Esc), settings (2), or back to the menu (3). It is in `ui/overlay.gd` (`PAUSE_CHOICES`, `should_pause`).
 

@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Grimoire, reactions page (third slice): a second page (a tab, or Tab, beside the heading) listing `Elements.reactions()` as tiles like the blends: from-patch, arrow, to-patch, and the spells that do it; found ones (`Records.reactions`) named, the rest "?" with what to try. Publish with it (run 101's recording is not live yet).
 
 ## Next
 
@@ -66,6 +65,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 102: `ui` The grimoire's reactions page: two tabs beside the heading ("Blends 7/15", "Reactions 4/11"; Tab or a click switches, `grimoire_page` on the overlay); the eleven reactions as tiles of four across, the patch before and after as colour discs with an arrow, named ("puddle to steam") once seen in a wave run, else "?" with a spell to try on the line under the grid; found ones say every spell that does it. Published with run 101's recording. The site's description mentions it. Pictured both pages at both sizes. Tests: `tests/test_grimoire.gd` (+9), `tests/test_screens.gd` (+2).
 - Run 101: `ui` `health` Grimoire reactions, second slice (recording). Every spell's reactions with patches, which lived as a dictionary in each branch of `Elements.infuse`, are one table, `ZONE_CHANGES`, applied before the rest of the spell (same behaviour: each was the branch's first line). `Elements.reactions()` lists those that turn one patch into another, once each with the spells that do it (eleven). In a wave run, one seen is kept in `Records.reactions` ("puddle>ice"), saved with the best wave and blends; an old file's unknown ones are dropped. Not published: nothing to see until the grimoire page (next slice). Test: `tests/test_reactions.gd` (10).
 - Run 100: `health` Health run. `player/player.gd` 479 to 404: starting a cast, the ring's view of it, the cast running on and the seal flash moved to `player/mage_cast.gd` (`MageCast`, given the mage, like `MageBeats`); the cast's state stays on the mage, so the ~40 test lines that read `_casting`, `_cooldown`, `_cast_length`... are unchanged; `try_cast` and `cast_view` are one-line calls. Full tests and fuzz clean (1148, 32 suites). Every screen pictured (menu, settings, grimoire, sandbox, a cast and its ring, waves with intro, board in both modes, cards, end of run, pause, key sheet, menu, ring and board at 960x540): nothing new wrong. README: the new file.
 - Run 99: `ui` The K key sheet's F1 line now says what the title has: "back to the menu (there: S settings, G grimoire)". The title's footer was left as it is: its two buttons already show S and G. Pictured at both sizes. Test: `tests/test_hud.gd` (+1).

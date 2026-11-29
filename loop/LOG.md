@@ -111,3 +111,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 99 | 2026-11-29 | ui: The key sheet's F1 line says what S and G do on the title | done | all quick pass (+hud 1) | 826 | #97 | yes (deploy confirmed in run 100) | - |
 | 100 | 2026-11-29 | health: Health run (`player/player.gd` 479 to 404: cast timing to `player/mage_cast.gd`; every screen pictured; README) | done | 1148 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 101 | 2026-11-29 | ui/health: Reactions in one table (`ZONE_CHANGES`); wave runs keep the ones they see (grimoire page next) | done | all quick pass (+reactions 10) | 826 | - | no (nothing player-visible yet) | - |
+| 102 | 2026-11-29 | ui: The grimoire's reactions page (tabs; reactions found in wave runs); with run 101's recording | done | all quick pass (+grimoire 9, screens 2) | 826 | #98 | yes (deploy pending) | - |
