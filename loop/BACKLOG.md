@@ -13,7 +13,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
+- `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run, each a `BLEND_LOOKS` row in `spells/burst_layers.gd`. Done: steam, firestorm, magma (run 83). Next: rupture, plasma, thunderclap (fire and lightning blends still show two signatures); then ice, rain, stormpool; mud, blizzard, hail; glacier, boulder, lodestone.
 
 ## Next
 
@@ -72,6 +72,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 83: `looks` Steam, firestorm and magma each read as their own thing (each was fire's ball plus another signature). `BLEND_LOOKS` in `spells/burst_layers.gd`: a blend's row names the signatures it is drawn with and their colours (`layers()`, `BLEND_STRENGTH` 0.75 for blends with no row yet). Steam: a white water column, vapour rising and a billowing white plume (new `_plume`), a soft white flare and white sparks. Firestorm: the whirlwind in flame colour, drawn solid (new `spells/fx/whirl_solid.gdshader`; the added-light whirl washed to white in daylight, pictured), flinging embers (`_embers`, split from `_fire`). Magma: a dark-crusted molten ball (fire's ball, `hot`/`cool` from the row) with glowing clods (earth's rocks, `stone_glow`). Pictured before and after in slow motion. Draw calls unchanged. Test: `tests/test_bursts.gd` (+8).
 - Run 82: `health` `fix` HUD and overlay screens checked for overlaps. The HUD (`parts`, `_part`, `text_rect` in `ui/hud.gd`; the lesson panel too) and the overlay (`parts`, `clipped` in `ui/overlay.gd`) record each part they draw; `tests/test_screens.gd` checks the sandbox HUD (lesson, spoken line, a cast), the wave HUD (intro, health, fragment note, Bone King), every scroll and boon card, the end of a run with every blend in its tally, and the pause screen, at 1280x720 and 960x540: all on screen, no two parts crossing. It found three, fixed: a spoken line covered the casting ring's key lines (`MESSAGE_AT` 0.75, was 0.72); the Mana and Surge labels' backings touched (Mana label 2 px up); long scroll titles (Bounce, Shatter, Scatter, Return) ran under the card's picture (`PICTURE_Y` 34, `TITLE_Y` 82, `KIND_Y` 104 in `ui/overlay.gd`; `CardArt.rect`). `loop/ring_shot.gd` takes a spoken line as a third argument. Pictured before and after at both sizes. Test: `tests/test_screens.gd` (50).
 - Run 81: `looks` Warmer sun and softer shadows: the sun's colour, energy, shadow blur and opacity are set from `world/atmosphere.gd` (`SUN_COLOR`, `SUN_ENERGY`, `SUN_SHADOW_BLUR` 1.6, `SUN_SHADOW_OPACITY` 0.92; `Atmosphere.light_sun`), not the scene file. Draw calls unchanged. Rim light split off to Next. Test: `tests/test_atmosphere.gd` (+1).
 - Run 80: `health` Health run. `ui/hud.gd` 484 to 445: the lesson panel (its constants, the pass flare and its rule `lesson_passed`) moved to `ui/hud_lesson.gd` (`HudLesson`, made by the HUD, drawn with the HUD's fonts and text helpers so clipped text is still recorded). Full tests and fuzz clean (967). Every screen pictured, a lesson pass included: nothing new wrong. README: the new file.

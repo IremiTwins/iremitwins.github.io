@@ -91,4 +91,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 79 | 2026-11-29 | content: Blends cast in wave runs kept between visits; count on the Waves card | done | all quick pass (+records 3) | 826 | #83 | yes (deploy confirmed in run 80) | - |
 | 80 | 2026-11-29 | health: Health run (`ui/hud.gd` 484 to 445: lesson panel to `ui/hud_lesson.gd`; every screen pictured; README) | done | 967 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 81 | 2026-11-29 | looks: Warmer sun, softer shadow edges | done | all quick pass (+atmosphere 1) | 826 | #84 | yes (deploy pending) | - |
-| 82 | 2026-11-29 | health/fix: Screens test (HUD, cards, end, pause at both sizes); fixed spoken line over the ring's keys, touching Mana/Surge labels, long card titles under the picture | done | all quick pass (+screens 50) | 826 | #85 | yes (deploy pending) | - |
+| 82 | 2026-11-29 | health/fix: Screens test (HUD, cards, end, pause at both sizes); fixed spoken line over the ring's keys, touching Mana/Surge labels, long card titles under the picture | done | all quick pass (+screens 50) | 826 | #85 | yes (deploy confirmed in run 83) | - |
+| 83 | 2026-11-29 | looks: Steam, firestorm and magma each look like their own thing (BLEND_LOOKS rows) | done | all quick pass (+bursts 8) | 826 | #86 | yes (deploy pending) | - |
