@@ -317,12 +317,12 @@ seal, two essences blend instead.
 | `player/hand_glow.gd` | The glow at the staff while casting, and the cast's one light: the colour of what is cast, growing as the cast fills, a flare as it goes (`SIZE`, `GROWTH`, `LIGHT`, `FLARE`, `LIFT`). |
 | `player/camera_shake.gd` | Every camera shake, one row each (`KICKS`: beat, hurt, surge, big hit; bursts by size and distance), all scaled by the Screen shake setting. |
 | `ui/tutorial.gd` | The ten lessons. |
-| `world/forest.gd`, `foliage.gdshader`, `model_foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
+| `world/forest.gd`, `foliage.gdshader`, `model_foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. The hand-made mushroom and flower shapes (and the helpers that merge simple shapes into one low-poly mesh) are `world/forest_meshes.gd`. |
 | `world/light_shafts.gd`, `light_shafts.gdshader` | Shafts of sunlight through the trees round the clearing, slanted with the sun, shimmering; one draw call (`COUNT`, `STRENGTH`). |
 | `world/zone.gd`, `world/patch.gdshader` | Ground patches (puddle, ice, flames, magma...): what they do, and how they look (drawn lifted toward the camera so the ground never hides them). |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
 | `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
-| `ui/overlay.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. The HUD is hidden while one is up. |
+| `ui/overlay.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. The HUD is hidden while one is up. A card under the mouse rises (`Title.HOVER_LIFT`) and its edge lights up; the others rest at `EDGE_RESTING`. |
 | `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
@@ -385,9 +385,9 @@ godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbl
 ```
 
 Pictures (under xvfb; see the top of each script): `loop/shot.sh` (any screen at set
-times, with keys, bursts, casts and fragments), `loop/bolt_shot.gd` (bolts just after they
+times, with keys, mouse moves, bursts, casts and fragments), `loop/bolt_shot.gd` (bolts just after they
 leave the staff), `loop/fall_shot.gd` (skeletons falling), `loop/ring_shot.gd` (the casting
-ring just after each beat is hit dead on).
+ring as the bright point nears each beat, and just after it is hit dead on).
 
 ## Rebuilding the playable versions
 
