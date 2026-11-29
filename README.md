@@ -77,7 +77,9 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
 - A fallen skeleton sometimes (`DROP_CHANCE`, 15%) leaves a **seal fragment**, a
   crystal glowing in an essence you know. Walk into it and the chosen seal gains
   a mark of that essence for the run (bigger, or a blend); a seal that cannot take
-  it gives mana instead. It fades after a while (`world/fragment.gd`).
+  it gives mana instead. It fades after a while (`world/fragment.gd`). Within `NOTICE`
+  (6 m) the chosen slot glows in its colour and a line beside the slots says what that
+  slot would become, so pressing 1 to 5 first picks another.
 - When you fall, the end screen shows the wave, whether it is a new best, and
   the run's tally: skeletons felled, seals cast, and the blends you cast. Enter
   or 1 goes again (`tally` in `world/waves.gd`).
@@ -357,7 +359,7 @@ godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text b
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_hand_glow.gd   # the casting glow: hidden, then in the cast's colour, growing, gone after
 godot --headless --path . -s tests/test_aura.gd        # the Aura stamp: boons by essence, a blend gives both, it wears off
-godot --headless --path . -s tests/test_fragment.gd    # seal fragments: dropped, a mark added (or a blend), mana when full, fade
+godot --headless --path . -s tests/test_fragment.gd    # seal fragments: dropped, the HUD's preview, a mark added (or a blend), mana when full, fade
 godot --headless --path . -s tests/test_tally.gd       # the end of a run: felled, cast and blends counted, a new best, Enter goes again
 godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc
 godot --headless --path . -s tests/test_return.gd      # the Return stamp: a smaller burst a few steps in front of the mage after the first

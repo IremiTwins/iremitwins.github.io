@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` Fragments: say on the HUD which slot a fragment will go into (the chosen one) when the mage is near one, so taking it is a choice (switch slot first).
 - `looks` The casting ring and beats: clearer gems, a satisfying burst on a perfect, a visible "cast twice" moment.
 - `ui` Seal slots on the HUD: bigger, with cost and a ready state; mouse wheel change shown clearly.
 - `content` Dual cast (Kiger): hold two slots and release both.
@@ -82,6 +81,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 48: `content` Fragments say where they go. Within `NOTICE` (6 m, `world/fragment.gd`) of a fragment the chosen slot gets a pulsing outline in its essence's colour, and a backed two-line note right of the slots says "<Essence> fragment: slot n becomes <seal> (<size>)" (or that it is full and gives mana) and `FRAGMENT_SWITCH` ("walk in to take it, or 1 to 5 for another slot", `ui/hud.gd`). First placed above the slots, it covered the wave run's health bar; moved beside them. `Fragment.nearest`, `would_make`, `preview`; `take` uses `would_make`. `loop/shot.sh` gains `frag=<seconds>`. Test: `tests/test_fragment.gd` 10 to 17.
 - Run 47: `ui` The key line under the casting ring (one 13 px line of 90 characters straight over the world) is two 14 px lines on one dark backing: click, E, R, G on the first, the six essence keys on the second, the first in brighter ink (`RING_KEYS`, `RING_KEYS_SIZE`, `RING_KEYS_MOST` in `ui/hud.gd`). Pictured at 1280x720 and 960x540. Test: `tests/test_hud.gd` checks each line's width and that every beat key is named on them.
 - Run 46: `looks` Blends leave their own ground mark (`MARKS` rows keyed by blend in `spells/burst_layers.gd`, looked up before the essences in `spells/explosion.gd`): steam and mud wet ground (mud brown), storm pool wet with a charged blue sheen, firestorm a scorched spiral with embers, blizzard a white swept spiral, thunderclap a pale shockwave spiral, magma cracks glowing orange with molten clods, lodestone violet, rupture lilac (new `hot` in `fx/ground_mark.gdshader` makes a cracked mark's cracks glow), plasma a pink branching scar, glacier rime. Ice, rain, hail and boulder read right with their first essence's mark and have no row. Steam's and storm pool's marks were pictured partly in a tree's shadow and are subtle there. Test: `tests/test_bursts.gd` 70 to 74.
 - Run 45: `health` Health run with one fix. `fix` Ground patches (puddle, flames, ice, magma...) more than about 10 m off sank into the ground or vanished (pictured at 6, 10 and 16 m); they now draw with `world/patch.gdshader`, lifted toward the camera like the burst marks, and all three distances show. Health: the board's mark-to-piece lookup is `SealPieces.piece_of` (tested in `tests/test_seal_pieces.gd`; `sigil/inscription.gd` 599 to 592); full tests and fuzz clean (818); every screen pictured, nothing new wrong; README names every script and shader.
