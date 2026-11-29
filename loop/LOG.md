@@ -115,4 +115,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 103 | 2026-11-29 | looks: A rim of light on the mage and the skeletons (the material's own rim, no extra pass) | done | all quick pass (+rim 3) | 826 | #99 | yes (deploy confirmed in run 104) | - |
 | 104 | 2026-11-29 | looks: Bolts judged from the side: a hot core over the glow, a longer tail that fades out | done | all quick pass (+bursts 2) | 826 | #100 | yes (deploy confirmed in run 105) | - |
 | 105 | 2026-11-29 | health: Health run (`sigil/ink_reader.gd` 464 to 400: board mark-editing to `sigil/ink_marks.gd`; every screen pictured; README) | done | 1174 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
-| 106 | 2026-11-29 | content: A shield skeleton that blocks spells from the front (from wave 4) | done | all quick pass (+shield 10) | 826 | #101 | yes (deploy pending) | - |
+| 106 | 2026-11-29 | content: A shield skeleton that blocks spells from the front (from wave 4) | done | all quick pass (+shield 10) | 826 | #101 | yes (deploy confirmed in run 107) | - |
+| 107 | 2026-11-29 | ui: The board's reading sits just under the board when it fits in three lines | done | all quick pass (+board_layout 4) | 826 | #102 | yes (deploy pending) | - |
