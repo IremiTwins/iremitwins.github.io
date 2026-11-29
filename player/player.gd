@@ -431,6 +431,7 @@ func _update_cast(delta: float) -> void:
 		if _surging:
 			shaker.kick("surge")
 			Sound.at(get_parent(), "lightning", global_position + Vector3.UP, 0.0, 0.7)
+		get_tree().call_group("waves", "count_cast", _spell_in_hand)
 		for element in spellbook.discover(_spell_in_hand):
 			var parts := Elements.parts_of(element)
 			say("New blend: %s (%s + %s). %d of %d found." % [Elements.INFO[element]["name"], parts[0], parts[1],

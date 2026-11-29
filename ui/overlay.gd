@@ -20,6 +20,8 @@ const KIND_SIZE := 15
 const CARD_TEXT_SIZE := 16
 const CARD_TEXT_LINES := 4
 const CARD_TEXT_WIDTH := 264.0   ## the card's width less its margins
+const LINE_SIZE := 17            ## the end-of-run tally under the headline
+const LINE_GAP := 26.0
 const PAUSE_CHOICES := [
 	{"id": "resume", "title": "Go on", "text": "Back to it. Click the game to look around again."},
 	{"id": "settings", "title": "Settings", "text": "Volume, sound, mouse look speed, full screen."},
@@ -30,6 +32,7 @@ var screen := ""            ## "" | "menu" | "settings" | "cards" | "fallen" | "
 var _choices: Array = []    ## the cards on show
 var _headline := ""
 var _detail := ""
+var _lines: Array = []      ## lines under the headline (the end-of-run tally)
 var _mouse := Vector2(-1, -1)
 var _font: Font
 var _row := 0               ## the settings row chosen with the keys
@@ -52,9 +55,11 @@ func offer_cards(cards: Array) -> void:
 	_show("cards", cards, "Wave cleared. Choose one.", "1, 2 or 3, or click.")
 
 
-func show_fallen(wave: int, best: int) -> void:
-	_show("fallen", [{"id": "again", "title": "Again", "text": "Start a new run from wave 1."}, {"id": "menu", "title": "Menu", "text": "Back to choosing waves or sandbox."}],
-		"You fell on wave %d." % wave, "Furthest this session: wave %d.     1 or 2, or click." % best)
+func show_fallen(wave: int, best: int, lines: Array = []) -> void:
+	var headline := "You fell on wave %d." % wave + ("  A new best!" if wave >= best and wave > 1 else "")
+	_show("fallen", [{"id": "again", "title": "Again", "text": "Start a new run from wave 1. (Enter)"}, {"id": "menu", "title": "Menu", "text": "Back to choosing waves or sandbox."}],
+		headline, "Furthest this session: wave %d.     1 or 2, Enter, or click." % best)
+	_lines = lines
 
 
 ## Stops the fight and offers to go on, change settings, or go back to the menu.
@@ -71,6 +76,7 @@ static func should_pause(had_mouse: bool, has_mouse: bool, screen_up: bool, boar
 func _show(which: String, choices: Array, headline: String, detail: String) -> void:
 	screen = which
 	_choices = choices
+	_lines = []
 	_headline = headline
 	_detail = detail
 	get_tree().paused = true
@@ -112,6 +118,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == "paused" and _pressed(event, KEY_ESCAPE):
 		pick(0)
+		return
+	if screen == "fallen" and (_pressed(event, KEY_ENTER) or _pressed(event, KEY_KP_ENTER)):
+		pick(0)   # again
 		return
 	if event is InputEventMouseMotion:
 		_mouse = event.position
@@ -245,7 +254,9 @@ func _draw() -> void:
 		Settings.draw_panel(self, get_tree(), _mouse, _row)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
-	_centred(size.y / 2.0 - 160.0, _headline, 30, INK)
+	_centred(size.y / 2.0 - 160.0 - LINE_GAP * _lines.size(), _headline, 30, INK)
+	for n in _lines.size():
+		_centred(size.y / 2.0 - 150.0 - LINE_GAP * (_lines.size() - 1 - n), _lines[n], LINE_SIZE, MUTED)
 	for i in _choices.size():
 		var card: Dictionary = _choices[i]
 		var box := _box(i)

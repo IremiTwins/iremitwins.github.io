@@ -1,0 +1,51 @@
+extends SceneTree
+# Checks the end-of-run screen: a wave run counts skeletons felled, seals cast and blends
+# cast; the screen shows them under the headline, says when it is a new best, and Enter
+# starts again.
+#   godot --headless --path . -s tests/test_tally.gd
+var failures := 0
+func check(label: String, ok: bool, detail := "") -> void:
+	print(("PASS  " if ok else "FAIL  ") + label + ("" if ok else "  " + detail))
+	if not ok: failures += 1
+func frames(n: int) -> void:
+	for i in n: await process_frame
+
+func _initialize() -> void:
+	Spellbook.use_saves = false
+	Game.mode = "waves"
+	var scene: Node = load("res://forest.tscn").instantiate()
+	root.add_child(scene)
+	await frames(10)
+	var waves = get_first_node_in_group("waves")
+	var overlay = scene.get_node("Overlay/Screen")
+	check("a wave run starts with nothing counted", waves.tally["felled"] == 0 and waves.tally["cast"] == 0 and waves.tally["blends"].is_empty())
+	waves.count_cast(Seal.to_tree(Seal.recipe({"fire": 1, "arrows": [0.0]})))
+	waves.count_cast(Seal.to_tree(Seal.recipe({"fire": 1, "water": 1, "arrows": [0.0]})))
+	waves.count_cast(Seal.to_tree(Seal.recipe({"fire": 1, "water": 1})))
+	check("casts are counted", waves.tally["cast"] == 3)
+	check("...and each blend once", waves.tally["blends"] == ["steam"], str(waves.tally["blends"]))
+	var sk := Node.new()
+	waves.alive.append(sk)
+	waves._on_skeleton_fell(sk)
+	sk.free()
+	check("a fallen skeleton is counted", waves.tally["felled"] == 1)
+	var lines: Array = waves.tally_lines()
+	check("the tally says all three", lines.size() == 2 and lines[0].contains("1") and lines[0].contains("3") and lines[1].contains("steam"), str(lines))
+	Game.best_wave = 2
+	waves.wave = 4
+	waves._on_mage_died()
+	check("the mage falling shows the end screen with the tally", overlay.screen == "fallen" and overlay._lines == lines)
+	check("...and says it is a new best", overlay._headline.contains("new best"))
+	var font := ThemeDB.fallback_font
+	var widest := 0.0
+	for line in lines:
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, overlay.LINE_SIZE).x)
+	check("the tally fits across the screen", widest < 1200.0)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_ENTER
+	key.pressed = true
+	overlay._input(key)
+	check("Enter starts again", Game.mode == "waves" and overlay.screen == "")
+	await frames(5)
+	print("tally: %d failures" % failures)
+	quit(1 if failures > 0 else 0)

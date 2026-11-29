@@ -186,7 +186,10 @@ func _screen(which: String) -> void:
 	elif which == "paused":
 		overlay.pause()
 	elif which == "fallen":
-		overlay.show_fallen(3, 4)
+		var w: Node = root.get_tree().get_first_node_in_group("waves")
+		if w != null:   # a run's worth of numbers to show
+			w.tally = {"felled": 23, "cast": 41, "blends": ["steam", "magma", "boulder"]}
+		overlay.show_fallen(3, 4, w.tally_lines() if w != null else [])
 	else:
 		print("ERROR shot: unknown screen ", which)
 

@@ -33,6 +33,9 @@ var break_left := 0.0
 var alive: Array = []          ## the skeletons of this wave still standing
 var boss: Node                 ## the Bone King, while one stands (the HUD draws its health across the top)
 var _met: Array = []           ## the kinds the mage has been told about
+## What this run came to, for the end-of-run screen: skeletons felled, seals cast, and the
+## blends cast at least once (in the order first cast).
+var tally := {"felled": 0, "cast": 0, "blends": []}
 var _rng := RandomNumberGenerator.new()
 
 @onready var mage: Node3D = get_tree().get_first_node_in_group("player")
@@ -169,6 +172,7 @@ static func Skeleton_KINDS() -> Dictionary:
 
 func _on_skeleton_fell(skeleton: Node) -> void:
 	alive.erase(skeleton)
+	tally["felled"] += 1
 	if state != "fighting" or not alive.is_empty():
 		return
 	mage.heal(HEAL_PER_WAVE)
@@ -222,8 +226,23 @@ func chose(id: String) -> void:
 	break_left = BREAK
 
 
+## The mage cast a seal (player/player.gd says so as it goes).
+func count_cast(tree) -> void:
+	tally["cast"] += 1
+	for element in Runes.elements_in(tree):
+		if not Elements.parts_of(element).is_empty() and not element in tally["blends"]:
+			tally["blends"].append(element)
+
+
+## The end-of-run screen's lines about the run.
+func tally_lines() -> Array:
+	var blends: Array = tally["blends"].map(func(b): return Elements.INFO[b]["name"].to_lower())
+	return ["Skeletons felled: %d     Seals cast: %d" % [tally["felled"], tally["cast"]],
+		("Blends cast: " + ", ".join(blends)) if not blends.is_empty() else "No blends cast this run. Two essences in one seal make one."]
+
+
 func _on_mage_died() -> void:
 	state = "over"
 	var overlay := get_tree().get_first_node_in_group("overlay")
 	if overlay != null:
-		overlay.show_fallen(wave, Game.best_wave)
+		overlay.show_fallen(wave, Game.best_wave, tally_lines())
