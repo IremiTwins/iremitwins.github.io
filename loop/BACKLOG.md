@@ -13,9 +13,16 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` The mage, first slice: a glow on the casting hand in the essence's colour while casting (later slices: a short trail on dodge, cast poses by essence, cloth shading).
+- `content` A behaviour stamp: Return. A bolt that has landed flies back toward the mage and bursts again, one size smaller, a few steps in front of them. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
+- `ui` Pause menu on Esc in play: resume, settings (the same panel as the title screen's), the key sheet, back to the menu. (Next items: pause menu, and settings in game.)
+- `health` Health run (run 30): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
+- `looks` Bolts in flight: a glowing head, a short trail and a light, each in the essence's colour (look at `spells/bolt.gd` first: keep it to one particle node and one light).
+- `ui` Lessons: while a lesson wants a piece, give that piece (essence row, behaviour row or stamp button) a soft pulsing outline on the board, so "click Delay" points at Delay. (Part of the calmer-lessons item.)
+- `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6; `player/player.gd` was split in run 10 (now about 600 lines), so the shake could move to its own small file with the camera.
 
 ## Next
+
+- `health` `loop/shot.sh` grabs the last drawn frame, and under xvfb the game runs at a few frames a second, so a cast (about 1 s) finishes in two or three frames and is rarely pictured. Add `slow=<factor>` (Engine.time_scale) so casts and bursts can be pictured mid-way.
 
 ### Looks
 - `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
@@ -29,7 +36,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 - `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
-- `looks` Bolts in flight: a head, a trail and a light per essence.
 - `looks` The casting ring and beats: clearer gems, a satisfying burst on a perfect, a visible "cast twice" moment.
 - `looks` A fallen skeleton's bones are plain sticks and a ball; let the brute's helmet, the hexer's hat and the stalker's hood drop among them (the props are separate meshes in the KayKit models).
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
@@ -38,15 +44,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
-- `ui` Lessons: while a lesson wants a piece, give that piece (essence row, behaviour row or stamp button) a soft pulsing outline on the board, so "click Delay" points at Delay. (Part of the calmer-lessons item.)
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
-- `ui` Settings in game: the pause menu item should open the same panel (`Settings.draw_panel`); until then settings are only on the title screen (F1).
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
 - `ui` End of run screen: wave reached, best, kills by element, blends used, one button to go again.
-- `ui` Pause menu (Esc): resume, settings, key sheet, back to menu.
 - `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
@@ -59,7 +62,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
-- `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6; `player/player.gd` was split in run 10 (now about 600 lines), so the shake could move to its own small file with the camera.
 - `feel` Camera: smoother follow, no clipping into trees, a slight pull back when running, a kick on big casts.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
@@ -95,6 +97,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 27: `looks` The mage, first slice: a glow at the staff's gem while casting (`player/hand_glow.gd`): an orb in the spell's colour with a white-hot core, growing and throbbing as the cast fills, a flare as it goes. Drawn over the mage's own hat and body (the camera is behind them; at the hand itself it was hidden). Note for pictures: `loop/shot.sh` grabs the last drawn frame, and under xvfb a cast finishes in two or three frames, so casts are hard to catch; a capture after `RenderingServer.frame_post_draw` in a small script worked. Test `tests/test_hand_glow.gd`.
 - Run 26: `ui` Even cards. Every card after a wave says what kind it is under its title ("a new word for your seals" or "a boon for this run"; boons had none), at 15 px; card text 16 px, four lines at most (`KIND_SCROLL`, `KIND_BOON`, `KIND_SIZE`, `CARD_TEXT_SIZE`, `CARD_TEXT_LINES` in `ui/overlay.gd`). (Also the Next item on the cards' small text.) Test: `tests/test_hud.gd` checks every scroll's and boon's words fit a card.
 - Run 25: `health` Health run. `sigil/inscription.gd` 636 to 617: finding the line under the mouse and a line's place in the recipe are `InkReader.line_near` and `InkReader.line_index` (pure functions of the marks), with a new test in `tests/test_ink.gd`. Full tests and fuzz clean (654). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and board at 960x540): nothing new wrong. README file list complete.
 - Run 24: `content` Pull, the eighth stamp. Just before it goes off, creatures within `pull_reach` (2.5 times its reach) are dragged in to the middle (`pull_force`), a ring closing in, and it goes off `pull_delay` (0.35 s) later. New rune `pull` (cost 2); a chain-only seal does not pull. Scroll, picture (arrows in to a dot), example "Whirlpool". The stamp buttons became two rows of four, picture beside name (13 px); the reading under the board moved down to make room (`reading_top()` in `sigil/inscription.gd`). Test `tests/test_pull.gd`; full tests and fuzz clean.
