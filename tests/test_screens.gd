@@ -3,8 +3,8 @@ extends SceneTree
 # parts overlap, at the full size and in the site's 960x540 frame: the HUD in the sandbox
 # (lesson, spoken line, a cast under way) and in a wave run (intro, health, fragment note,
 # the Bone King), the cards between waves (every scroll and boon), the end of a run with the
-# longest tally, the pause screen, the title screen (with a best wave) and the settings panel
-# (from the title and from a pause). A part inside another (a card's title in its card) is
+# longest tally, the pause screen, the title screen (with a best wave), the settings panel
+# (from the title and from a pause) and the grimoire (blends found, a tile hovered). A part inside another (a card's title in its card) is
 # fine; two that cross are not. Parts are what ui/hud.gd and ui/overlay.gd (with ui/title.gd and
 # ui/settings.gd) record as they draw.
 #   godot --headless --path . -s tests/test_screens.gd
@@ -60,7 +60,7 @@ func _initialize() -> void:
 		front.queue_redraw()
 		await frames(2)
 		check("title screen is up" + at, front.screen == "menu", front.screen)
-		for part in ["name", "tagline", "Waves card", "Sandbox card", "Waves text", "best wave", "blends found", "footer", "settings button"]:
+		for part in ["name", "tagline", "Waves card", "Sandbox card", "Waves text", "best wave", "blends found", "footer", "settings button", "grimoire button"]:
 			check("title screen draws its " + part + at, part in names(front.parts), str(names(front.parts)))
 		check("title screen: nothing overlaps, all on screen, the cards' text fits" + at, problems(front.parts).is_empty() and front.clipped.is_empty(), str(problems(front.parts) + front.clipped))
 		front.open_settings()
@@ -69,6 +69,14 @@ func _initialize() -> void:
 			and Settings.ROWS.all(func(id): return (id + " row") in names(front.parts)), str(names(front.parts)))
 		check("settings from the title: nothing overlaps, all on screen" + at, problems(front.parts).is_empty(), str(problems(front.parts)))
 		front.close_settings()
+		front.show_grimoire(true)
+		front._mouse = Grimoire.tile_rect(4).get_center()   # a tile hovered: its line shows under the grid
+		front.queue_redraw()
+		await frames(2)
+		check("grimoire draws every tile, the hovered tile's line and Back" + at, Grimoire.blends().all(func(b): return (b + " tile") in names(front.parts)) and "grimoire note" in names(front.parts) and "back row" in names(front.parts), str(names(front.parts)))
+		check("grimoire: nothing overlaps, all on screen, names fit their tiles" + at, problems(front.parts).is_empty() and front.clipped.is_empty(), str(problems(front.parts) + front.clipped))
+		front.show_grimoire(false)
+		front._mouse = Vector2(-1, -1)
 		Records.best_wave = 0
 		Records.blends = []
 		menu.queue_free()

@@ -2,6 +2,7 @@ extends Control
 ## The screens that stop the game and ask for a choice:
 ##   the menu      waves or sandbox, when the forest opens (laid out in ui/title.gd)
 ##   settings      volume, mouse look speed, full screen; from the menu (ui/settings.gd)
+##   grimoire      the fifteen blends, found or not; from the menu (ui/grimoire.gd)
 ##   the cards     one of three, after each wave
 ##   the end       when the mage falls in a wave run
 ##   paused        resume, settings or the menu; when the mouse is let go in play (Esc, or
@@ -32,7 +33,7 @@ const PAUSE_CHOICES := [
 	{"id": "menu", "title": "Menu", "text": "Back to the title: waves or sandbox."},
 ]
 
-var screen := ""            ## "" | "menu" | "settings" | "cards" | "fallen" | "paused"
+var screen := ""            ## "" | "menu" | "settings" | "grimoire" | "cards" | "fallen" | "paused"
 var _choices: Array = []    ## the cards on show
 var _headline := ""
 var _detail := ""
@@ -132,6 +133,13 @@ func _input(event: InputEvent) -> void:
 	if screen == "settings":
 		_settings_input(event)
 		return
+	if screen == "grimoire":
+		if event is InputEventMouseMotion:
+			_mouse = event.position
+			queue_redraw()
+		elif _pressed(event, KEY_ESCAPE) or _pressed(event, Grimoire.KEY) or _clicked(event, Grimoire.back_rect()):
+			show_grimoire(false)
+		return
 	if screen == "paused" and _pressed(event, KEY_ESCAPE):
 		pick(0)
 		return
@@ -143,6 +151,8 @@ func _input(event: InputEvent) -> void:
 		queue_redraw()
 	elif screen == "menu" and (_clicked(event, Settings.button_rect()) or _pressed(event, KEY_S)):
 		open_settings()
+	elif screen == "menu" and (_clicked(event, Grimoire.button_rect()) or _pressed(event, Grimoire.KEY)):
+		show_grimoire(true)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for i in _choices.size():
 			if _box(i).has_point(event.position):
@@ -166,6 +176,13 @@ func open_settings() -> void:
 	screen = "settings"
 	_row = 0
 	Sound.ui(self, "ui_open", -6.0)
+	queue_redraw()
+
+
+## Opens the grimoire from the menu, or goes back to the menu.
+func show_grimoire(open: bool) -> void:
+	screen = "grimoire" if open else "menu"
+	Sound.ui(self, "ui_open" if open else "ui_click", -6.0)
 	queue_redraw()
 
 
@@ -263,6 +280,10 @@ func _draw() -> void:
 		return
 	if screen == "menu":
 		Title.draw(self, size, _mouse, parts, clipped)
+		return
+	if screen == "grimoire":
+		Title.draw_backdrop(self, size, parts)
+		Grimoire.draw_panel(self, _mouse, parts, clipped)
 		return
 	if screen == "settings":
 		if _settings_from == "menu":

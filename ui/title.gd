@@ -195,6 +195,7 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clip
 	c.draw_string(font, Vector2(LEFT + 2.0, footer_y()), FOOTER, HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_SIZE, MUTED)
 	parts.append(["footer", text_box(Vector2(LEFT + 2.0, footer_y()), FOOTER, FOOTER_SIZE)])
 	Settings.draw_button(c, mouse, parts)
+	Grimoire.draw_button(c, mouse, parts)
 
 
 ## The shade over the left and the name: everything but the cards (the settings panel
