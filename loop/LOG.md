@@ -60,4 +60,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 48 | 2026-11-29 | content: Near a fragment, the HUD says which slot it goes into and what that becomes | done | all quick pass (+fragment 7) | 816 | #62 | yes (deploy confirmed in run 49) | - |
 | 49 | 2026-11-29 | looks: Beats burst on the casting ring; flawless sends two gold rings | done | all quick pass (+ring_bursts 12) | 816 | #63 | yes (deploy confirmed in run 50) | - |
 | 50 | 2026-11-29 | health: Health run (`sigil/inscription.gd` 592 to 479: pieces-mode mouse to `sigil/board_mouse.gd`; every screen pictured; README) | done | 874 pass full, fuzz clean | 816 | - | no (nothing player-visible) | - |
-| 51 | 2026-11-29 | ui: Seal slots bigger, with cost, dimmed while short of mana, a flare on change | done | all quick pass (+hud 3) | 816 | #64 | yes (deploy pending) | - |
+| 51 | 2026-11-29 | ui: Seal slots bigger, with cost, dimmed while short of mana, a flare on change | done | all quick pass (+hud 3) | 816 | #64 | yes (deploy confirmed in run 52) | - |
+| 52 | 2026-11-29 | ui: Board reading moved up under the board | dropped: the longest example's description needs five lines at that width (board layout test); reverted, note in Next | quick tests failed with it (board_layout 2) | 816 | - | no | - |

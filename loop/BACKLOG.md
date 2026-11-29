@@ -13,16 +13,19 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` Dual cast (Kiger): hold two slots and release both.
+- `looks` Steam's and storm pool's wet marks are subtle in shade (pictured in run 46 under a tree's shadow); picture them in sun and strengthen only if they do not read.
+- `ui` Board: in a wave run the six "scroll not found" rows dominate the right column. Consider one line ("Find scrolls in waves to unlock these") over a dimmed block instead.
+- `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Nine stamps now (delay 14, shatter 19, pull 24, return 28); a tenth fits the two rows of five. Past ten, plan a third row or a scrolling row first.
+- `looks` The casting ring, second slice (run 49 did the bursts): clearer gems (bigger, a key letter hint inside the next open gem?) and a stronger look while the bright point nears one. Picture with `loop/ring_shot.gd`.
+- `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
+- `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
 
 ## Next
 
 
 ### Looks
 - `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
-- `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
-- `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
@@ -30,10 +33,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 
-- `looks` Steam's and storm pool's wet marks are subtle in shade (pictured in run 46 under a tree's shadow); picture them in sun and strengthen only if they do not read.
 - `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
 
-- `looks` The casting ring, second slice (run 49 did the bursts): clearer gems (bigger, a key letter hint inside the next open gem?) and a stronger look while the bright point nears one. Picture with `loop/ring_shot.gd`.
 
 ### UI and UX
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
@@ -48,7 +49,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
-- `ui` Board: the reading under the circle ("A bolt flies where you look...") starts about 50 px below the circle with nothing between (pictured in run 50, both sizes); start it closer or use the gap.
+- `ui` Board: the reading under the circle ("A bolt flies where you look...") starts about 50 px below the circle with nothing between (pictured in run 50, both sizes); start it closer or use the gap. Tried in run 52 (reading at the width of the left column and board, 26 px under the board): reads well, but the longest example ("Everything") then needs five lines at 16 px and the board layout test fails; it would need a shorter description for big seals, or the reading full width once it runs past three lines.
 
 ### Feel and balance
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
@@ -60,7 +61,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
-- `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Nine stamps now (delay 14, shatter 19, pull 24, return 28); a tenth fits the two rows of five. Past ten, plan a third row or a scrolling row first.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
 - `content` A second boss on wave 10.
@@ -74,11 +74,10 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 - `health` Under load (tests running beside it) `loop/shot.sh` drops key presses at 2.5 s; 4.0 s was safe. Say so at the top of `loop/shot.gd`.
-- `ui` Board: in a wave run the six "scroll not found" rows dominate the right column. Consider one line ("Find scrolls in waves to unlock these") over a dimmed block instead.
 
 ## Blocked
 
-(none)
+- `content` Dual cast (Kiger): hold two slots and release both. Blocked (run 52): which input? Holding a second number key switches the chosen slot today, so "hold two slots" needs a key of its own (for example: hold a number while pressing cast, or Shift plus a number to queue a second seal). Asked under Needs your judgment.
 
 ## Done
 
