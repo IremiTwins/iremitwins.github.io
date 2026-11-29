@@ -43,6 +43,7 @@ var _font: Font
 var _row := 0               ## the settings row chosen with the keys
 var _dragging := ""         ## the settings bar being dragged, if any
 var _settings_from := "menu"   ## the screen settings goes back to
+var grimoire_page := 0      ## the grimoire's page on show (ui/grimoire.gd: 0 blends, 1 reactions)
 var _had_mouse := false     ## the game held the mouse last frame
 var parts: Array = []       ## what the last frame drew on any screen (title, settings, cards, end, pause), [name, Rect2] (tests/test_screens.gd)
 var clipped: Array = []     ## text on those screens too wide for its place
@@ -139,6 +140,16 @@ func _input(event: InputEvent) -> void:
 			queue_redraw()
 		elif _pressed(event, KEY_ESCAPE) or _pressed(event, Grimoire.KEY) or _clicked(event, Grimoire.back_rect()):
 			show_grimoire(false)
+		elif _pressed(event, Grimoire.PAGE_KEY):
+			grimoire_page = 1 - grimoire_page
+			Sound.ui(self, "ui_click", -6.0)
+			queue_redraw()
+		else:
+			for page in Grimoire.TABS.size():
+				if _clicked(event, Grimoire.tab_rect(page)):
+					grimoire_page = page
+					Sound.ui(self, "ui_click", -6.0)
+					queue_redraw()
 		return
 	if screen == "paused" and _pressed(event, KEY_ESCAPE):
 		pick(0)
@@ -283,7 +294,7 @@ func _draw() -> void:
 		return
 	if screen == "grimoire":
 		Title.draw_backdrop(self, size, parts)
-		Grimoire.draw_panel(self, _mouse, parts, clipped)
+		Grimoire.draw_panel(self, _mouse, parts, clipped, grimoire_page)
 		return
 	if screen == "settings":
 		if _settings_from == "menu":

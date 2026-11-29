@@ -2,7 +2,8 @@ extends SceneTree
 # Checks the grimoire (ui/grimoire.gd, run 93): a tile for each of the fifteen blends, each
 # showing the two essences that make it; a blend ever cast in a wave run is named, the rest
 # say what to cast; the tiles sit inside the panel, clear of each other; G or the button on
-# the title opens it, and G, Esc or Back go back to the title.
+# the title opens it, and G, Esc or Back go back to the title. Run 102: a second page of
+# reactions (a spell turning one patch into another), switched with Tab or the tabs.
 #   godot --headless --path . -s tests/test_grimoire.gd
 var failures := 0
 func check(label: String, ok: bool, detail := "") -> void:
@@ -62,6 +63,29 @@ func _initialize() -> void:
 	click.position = Grimoire.back_rect().get_center()
 	overlay._input(click)
 	check("...and Back goes back", overlay.screen == "menu", overlay.screen)
+	# The reactions page.
+	var list := Grimoire.reactions()
+	check("the reactions page has a tile for each reaction", Grimoire.total(1) == list.size() and list.size() > 5)
+	var inside2 := true
+	for i in list.size():
+		inside2 = inside2 and Settings.PANEL.encloses(Grimoire.tile_rect(i, 1)) and Grimoire.tile_rect(i, 1).end.y < Settings.PANEL.position.y + Grimoire.NOTE_Y - Grimoire.NOTE_SIZE
+	check("its tiles sit inside the panel, above the line", inside2)
+	Records.reactions = ["puddle>ice"]
+	var iced: int = list.find_custom(func(r): return r["from"] == "puddle" and r["to"] == "ice")
+	var steamed: int = list.find_custom(func(r): return r["from"] == "puddle" and r["to"] == "steam")
+	check("a seen reaction's line says which spells do it", Grimoire.note(iced, 1).begins_with("Frost") and Grimoire.note(iced, 1).contains("puddle") and Grimoire.note(iced, 1).ends_with("ice."), Grimoire.note(iced, 1))
+	check("an unseen one says what to try", Grimoire.note(steamed, 1).begins_with("Not found yet") and Grimoire.note(steamed, 1).contains("fire on a puddle"), Grimoire.note(steamed, 1))
+	check("the tabs count what is found on each page", Grimoire.found(1) == 1 and Grimoire.found(0) == Records.blends.size())
+	check("the tabs sit right of the heading, apart", Grimoire.tab_rect(0).position.x > Settings.PANEL.position.x + 160.0 and not Grimoire.tab_rect(0).intersects(Grimoire.tab_rect(1)))
+	overlay._input(key(Grimoire.KEY))
+	check("the grimoire opens on the blends page", overlay.screen == "grimoire" and overlay.grimoire_page == 0)
+	overlay._input(key(Grimoire.PAGE_KEY))
+	check("Tab turns to the reactions page", overlay.grimoire_page == 1)
+	click.position = Grimoire.tab_rect(0).get_center()
+	overlay._input(click)
+	check("a click on the Blends tab turns back", overlay.grimoire_page == 0)
+	overlay._input(key(KEY_ESCAPE))
+	Records.reactions = []
 	Records.blends = []
 	print("FAILURES: ", failures)
 	quit(failures)
