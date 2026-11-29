@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Skeletons climbing out of the ground throw up earth: clods and a ring of dust where each comes up (now they rise out of a bare floor), and a dark churned patch left behind that fades.
 - `ui` Board, later slices: a clear "sealed" confirmation and drag feedback.
 - `content` Mirror, the thirteenth mark (`loop/MARKS_PLAN.md`): the whole seal cast again at the same moment, aimed straight behind you.
 
@@ -69,6 +68,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 122: `looks` Skeletons climbing out of the ground throw up earth (`creatures/spawn_dirt.gd`, called as one starts to rise): 14 clods flung up, a low ring of dust, and a churned patch (the burst marks' cracked-earth pattern, `SIZE` 1.7 m, lingering 6 s) that counts among the level's capped ground marks. No light, sound or shake: a wave raises many at once. None for a floating wraith. Pictured from the play camera and from above. Test: `tests/test_spawn_dirt.gd` (5).
 - Run 121: `content` Planned the behaviour marks past twelve (`loop/MARKS_PLAN.md`). The stamp row already lays out `ceil(count / 3)` across, so fifteen fit the same three rows at five across: no fourth row, no paging; measured, every name fits (49.6 px of room, longest 47). Three marks, one per run with other work between: Mirror (the seal again, aimed behind you), Comet (drops from above, past shields), Siphon (kills give back mana). Listed for Nika to change. Nothing in the game changed.
 - Run 120: `health` Health run. `world/forest.gd` 432 to 343: the campfire (flames, flickering light, now a looping tween instead of the level's `_process`) and the drifting pollen moved to `world/ambience.gd` (`Ambience`); they use none of the forest's random numbers, so the scenery is the same (the camp pictured before and after). Full tests and fuzz clean (38 suites). Every screen pictured: nothing new wrong (the F2 yard picture showed the forest; noted on the yard item). README: the new file.
 - Run 119: `health` Why held keys in `loop/shot.sh` barely moved the mage: they did move it, but under software rendering a frame takes about 0.4 s and Godot runs at most 8 physics steps a frame, so the game ran at about a third of real time (a 2.5 s hold walked about 1 m). `loop/shot.gd` now sets `Engine.max_physics_steps_per_frame` to 60, so its times are real (the same hold walks about 5 m), and every SHOT line ends with where the mage stands. Casting on the move pictured for the first time (W held, a click: the ring up while walking). Forest baseline unchanged (826 draw calls). Nothing in the game changed; not published.
