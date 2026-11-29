@@ -13,6 +13,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `looks` A blend shows only its first essence's mark (steam = fire's scorch). Give the fifteen blends a mark of their own where it reads better (steam: a wet, steaming patch; magma: glowing cracks), as `MARKS` rows keyed by blend, looked up before the essences.
+- `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
+- `content` Fragments: say on the HUD which slot a fragment will go into (the chosen one) when the mage is near one, so taking it is a choice (switch slot first).
+- `looks` The casting ring and beats: clearer gems, a satisfying burst on a perfect, a visible "cast twice" moment.
+- `ui` Seal slots on the HUD: bigger, with cost and a ready state; mouse wheel change shown clearly.
+- `content` Dual cast (Kiger): hold two slots and release both.
 
 ## Next
 
@@ -20,7 +26,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Looks
 - `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
 - `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
-- `looks` A blend shows only its first essence's mark (steam = fire's scorch). Give the fifteen blends a mark of their own where it reads better (steam: a wet, steaming patch; magma: glowing cracks), as `MARKS` rows keyed by blend, looked up before the essences.
 - `looks` The water burst's wet ring is subtle on the sunlit olive ground: picture it on grass and in shade, and in the 960x540 frame; darken or widen it only if it does not read there.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
@@ -28,7 +33,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 - `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
-- `looks` The casting ring and beats: clearer gems, a satisfying burst on a perfect, a visible "cast twice" moment.
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 
 - `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
@@ -43,10 +47,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
 - `ui` Lessons: a calmer panel, a pointer at the thing to click, a small celebration on each pass.
-- `ui` Seal slots on the HUD: bigger, with cost and a ready state; mouse wheel change shown clearly.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
-- `ui` The cast-ring key line under the crosshair is long and small (12px, 90 characters); shorten it or split it in two now that K has the full list.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
@@ -59,9 +61,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
-- `content` Fragments: say on the HUD which slot a fragment will go into (the chosen one) when the mage is near one, so taking it is a choice (switch slot first).
 - `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Nine stamps now (delay 14, shatter 19, pull 24, return 28); a tenth fits the two rows of five. Past ten, plan a third row or a scrolling row first.
-- `content` Dual cast (Kiger): hold two slots and release both.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
 - `content` A second boss on wave 10.
