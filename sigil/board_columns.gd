@@ -18,6 +18,9 @@ const PIECES := [
 	["token", "Chain a slot:", "Pick one, or press 1 to 5."],
 ]
 
+## A piece's name in the cost line's "with ..." (stamps use their title, essences their name).
+const PIECE_NAMES := {"arrow": "another line out", "row": "another row", "ward": "a ward ring", "dot": "another dot", "eye": "an eye"}
+
 ## The "how it behaves" column: a tiny example seal, a headline and a line of detail for each mark.
 const BEHAVIOURS := [
 	[{"fire": 1, "arrows": [0.0]}, "A line out: it flies.", "Up is where you look. More lines, more bolts."],
@@ -218,7 +221,7 @@ static func draw_reading(board: Control, at: Vector2, width: float) -> void:
 		var cost = Seal.cost(recipe, board._recipes(), board._slot)
 		var affordable: bool = board._book.unlimited or cost <= board._book.mana_max
 		var holding = "unlimited mana" if board._book.unlimited else "you can hold %d; press = for more" % int(board._book.mana_max)
-		board._text(at + Vector2(0, y), "Costs %d mana (%s)." % [cost, holding], 13, board.GOOD if affordable else board.BAD, width)
+		board._text(at + Vector2(0, y), "Costs %d mana%s (%s)." % [cost, cost_preview(board, cost), holding], 13, board.GOOD if affordable else board.BAD, width)
 		y += 19.0
 	else:
 		board._text(at, "This seal does nothing yet.", 16, board.MUTED)
@@ -230,6 +233,37 @@ static func draw_reading(board: Control, at: Vector2, width: float) -> void:
 		board._para(at + Vector2(0, y), board._status, 13, board.MUTED, width, 2)
 		y += board._font.get_multiline_string_size(board._status, HORIZONTAL_ALIGNMENT_LEFT, width, 13, 2).y - 13.0
 	board.reading_bottom = at.y + y + 4.0   # the last line's baseline, and a little for the letters below it
+
+
+## What a click would do to the cost, after "Costs N mana": with a piece under the mouse,
+## what the seal would cost with it added ("; with Frost, 14"); otherwise what one size
+## bigger would cost ("; one size bigger, 14"). "" when there is nothing to say.
+static func cost_preview(board: Control, cost: int) -> String:
+	if board._mode != "pieces":
+		return ""
+	var hover: Dictionary = BoardMouse.palette_at(board, board._mouse)
+	var kind: String = hover.get("kind", "")
+	var value = hover.get("value")
+	var label := ""
+	if kind != "" and not board._book.knows(value if kind in ["essence", "stamp"] else kind):
+		return ""
+	if kind == "":   # nothing under the mouse: one size bigger, if it can grow
+		var kinds := Seal.essences_of(board._recipe)
+		if kinds.is_empty():
+			return ""
+		kind = "essence"
+		value = kinds[0]
+		label = "one size bigger"
+	var tried: Dictionary = board._recipe.duplicate(true)
+	SealPieces.add(tried, kind, value, null, board._slot)
+	if tried == board._recipe or not Seal.is_complete(tried):
+		return ""
+	var then: int = Seal.cost(tried, board._recipes(), board._slot)
+	if then == cost:
+		return ""
+	if label == "":
+		label = "with " + (Elements.INFO[value]["name"] if kind == "essence" else Seal.TRAITS[value]["title"] if kind == "stamp" else PIECE_NAMES.get(kind, kind) if kind != "token" else "slot %d chained" % (value + 1))
+	return "; %s, %d" % [label, then]
 
 
 ## Above everything: the slot (and the lesson, if one is running) and the keys.

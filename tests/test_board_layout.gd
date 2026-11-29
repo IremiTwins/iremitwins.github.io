@@ -101,6 +101,22 @@ func _initialize() -> void:
 					if board.reading_place(layout, full).position.y - 12.0 < board.left_bottom:
 						crowded.append(ex["name"])
 				check(where + ": the reading never runs into the left column's text", crowded.is_empty(), str(crowded))
+				# Run 116: the cost line says what a click would do to the cost.
+				board._mode = "pieces"
+				board._marks = InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
+				board._reread()
+				board._adopt_recipe()
+				board._mouse = Vector2(-1, -1)
+				var plain: String = BoardColumns.cost_preview(board, Seal.cost(board._recipe, board._recipes(), board._slot))
+				board._mouse = BoardColumns.essence_box(board, layout, Seal.ESSENCE_ORDER.find("frost")).get_center()
+				var frost: String = BoardColumns.cost_preview(board, Seal.cost(board._recipe, board._recipes(), board._slot))
+				var column: Vector2 = board._board_origin() + Vector2(board._board_side() + board.GAP, board.BEHAVIOURS_TOP)
+				board._mouse = StampRow.box(column, 0, board.RIGHT_WIDTH).get_center()
+				var stamped: String = BoardColumns.cost_preview(board, Seal.cost(board._recipe, board._recipes(), board._slot))
+				check(where + ": with nothing under the mouse, the cost line says what one size bigger costs", plain.begins_with("; one size bigger, "), plain)
+				check(where + ": over an essence, what the seal would cost with it", frost.begins_with("; with Frost, "), frost)
+				check(where + ": over a stamp, what it would cost stamped", stamped.begins_with("; with " + Seal.TRAITS[Seal.TRAITS.keys()[0]]["title"]), stamped)
+				board._mouse = Vector2(-1, -1)
 				var widest := Rect2()
 				for ex in Seal.EXAMPLES:
 					board._marks = InkReader.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
