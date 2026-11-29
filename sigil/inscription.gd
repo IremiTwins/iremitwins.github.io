@@ -199,19 +199,6 @@ func _stamp_at(screen: Vector2) -> String:
 	return StampRow.at(_board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP), screen, RIGHT_WIDTH)
 
 
-## Ink mode: a stamp button puts its mark into the drawing, or takes it out again.
-func _toggle_stamp_ink(trait_name: String) -> void:
-	if _refuse_unknown(trait_name):
-		return
-	_remember()
-	var had := _marks.size()
-	_marks = InkReader.toggle_stamp(_marks, _reading["ring"], trait_name)
-	var title: String = Seal.TRAITS[trait_name]["title"]
-	_status = ("%s: %s" % [title, Seal.TRAITS[trait_name]["text"]]) if _marks.size() > had else "%s taken out." % title
-	Sound.ui(self, "ui_click", -4.0)
-	_reread()
-
-
 ## E: loads the next example seal onto the board (sandbox only). Z brings back what was there.
 func _load_example() -> void:
 	if _book.in_run():
@@ -318,7 +305,7 @@ func _input(event: InputEvent) -> void:
 			if _mode == "pieces":
 				BoardMouse.add_piece(self, "token", key - KEY_1)
 			else:
-				_stamp_token(key - KEY_1)
+				BoardInk.stamp_token(self, key - KEY_1)
 		elif key in [KEY_MINUS, KEY_KP_SUBTRACT, KEY_EQUAL, KEY_KP_ADD]:
 			_book.step_mana_max(1 if key in [KEY_EQUAL, KEY_KP_ADD] else -1)
 			queue_redraw()
@@ -329,20 +316,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and _mode == "pieces":
 		BoardMouse.pieces_mouse(self, event)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _stamp_at(event.position) != "":
-		_toggle_stamp_ink(_stamp_at(event.position))
-		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
-		var p := _to_canvas(event.position)
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed and _on_canvas(p):
-				_drawing = true
-				_stroke = [p]
-			elif not event.pressed and _drawing:
-				_drawing = false
-				_finish_stroke()
-		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			_erase_at(p)
+		BoardInk.mouse(self, event)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		_pointer = _to_canvas(event.position)
@@ -351,9 +326,8 @@ func _input(event: InputEvent) -> void:
 			if not _grab.is_empty():
 				BoardMouse.turn_grabbed(self, _pointer)
 			queue_redraw()
-		elif _drawing and _pointer.distance_to(_stroke[_stroke.size() - 1]) >= 1.5:
-			_stroke.append(_pointer)
-			queue_redraw()
+		else:
+			BoardInk.follow(self, _pointer)
 
 
 func _process(delta: float) -> void:
@@ -379,51 +353,6 @@ func _undo() -> void:
 	_reread()
 	if _mode == "pieces":
 		_adopt_recipe()
-
-
-## Reads the stroke that was just drawn and adds it to the drawing.
-func _finish_stroke() -> void:
-	var mark := InkReader.classify(_stroke)
-	_settling = _stroke.duplicate()
-	_settle_time = 0.7
-	_stroke = []
-	if mark.is_empty():
-		queue_redraw()
-		return
-	_add_mark(mark)
-
-
-## Chains another slot's seal into this one, where the mouse is.
-func _stamp_token(slot: int) -> void:
-	if slot == _slot:
-		_status = "A seal cannot hold itself. Chain one of the other slots."
-		queue_redraw()
-		return
-	var at := _pointer
-	if not _on_canvas(at):
-		at = Vector2(InkReader.CANVAS / 2.0, InkReader.CANVAS * 0.68)
-	_add_mark(InkReader.token(slot, at))
-
-
-func _add_mark(mark: Dictionary) -> void:
-	_remember()
-	_marks.append(mark)
-	_reread()
-	# Say what the mark became, in terms of what it now means in the seal.
-	_status = SealPieces.ink_note(_reading["roles"][mark["id"]], mark, _reading["recipe"])
-
-
-## Erases the mark nearest to `p` (canvas units), if one is close enough.
-func _erase_at(p: Vector2) -> void:
-	var best := InkReader.nearest_mark(_marks, p)
-	if best < 0:
-		_status = "Nothing to erase there. Right-click right on a mark."
-		queue_redraw()
-		return
-	_remember()
-	_marks.remove_at(best)
-	_status = "Erased."
-	_reread()
 
 
 # --- Drawing the board ----------------------------------------------------------------

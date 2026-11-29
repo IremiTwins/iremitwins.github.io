@@ -93,4 +93,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 81 | 2026-11-29 | looks: Warmer sun, softer shadow edges | done | all quick pass (+atmosphere 1) | 826 | #84 | yes (deploy pending) | - |
 | 82 | 2026-11-29 | health/fix: Screens test (HUD, cards, end, pause at both sizes); fixed spoken line over the ring's keys, touching Mana/Surge labels, long card titles under the picture | done | all quick pass (+screens 50) | 826 | #85 | yes (deploy confirmed in run 83) | - |
 | 83 | 2026-11-29 | looks: Steam, firestorm and magma each look like their own thing (BLEND_LOOKS rows) | done | all quick pass (+bursts 8) | 826 | #86 | yes (deploy confirmed in run 84) | - |
-| 84 | 2026-11-29 | looks: Rupture, plasma and thunderclap each look like their own thing | done | all quick pass (+bursts 4) | 826 | #87 | yes (deploy pending) | - |
+| 84 | 2026-11-29 | looks: Rupture, plasma and thunderclap each look like their own thing | done | all quick pass (+bursts 4) | 826 | #87 | yes (deploy confirmed in run 85) | - |
+| 85 | 2026-11-29 | health: Health run (`sigil/inscription.gd` 480 to 409: ink input to `sigil/board_ink.gd`; every screen pictured; README) | done | 1030 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |

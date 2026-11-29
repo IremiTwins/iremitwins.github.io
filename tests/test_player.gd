@@ -442,7 +442,7 @@ func _initialize() -> void:
 		p.open_inscription(); await process_frame
 		board._input(_key(KEY_X))
 		for mark in board._ghost_marks:   # trace the example
-			board._add_mark(mark.duplicate(true))
+			BoardInk.add_mark(board, mark.duplicate(true))
 		var shown_done: bool = board._lesson_passed()
 		board._input(_key(KEY_ENTER)); await process_frame
 		check("lesson %d: tracing its seal passes it" % (i + 1), shown_done and tutorial.index() == i + 1 and p.message != "", p.message)
@@ -816,7 +816,7 @@ func _shape(rune: String, c: Vector2, s: float) -> Array:
 	return pts
 func _draw_stroke(board, pts: Array) -> void:
 	board._stroke = pts
-	board._finish_stroke()
+	BoardInk.finish_stroke(board)
 func _mouse_button(at: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT) -> InputEventMouseButton:
 	var ev := InputEventMouseButton.new(); ev.position = at; ev.button_index = button; ev.pressed = pressed
 	return ev

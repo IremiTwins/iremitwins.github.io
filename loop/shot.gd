@@ -15,6 +15,8 @@ extends SceneTree
 #          Presses before about 2 s can land before the scene is ready and be lost
 #          (more so at small sizes, which load faster); 2.5 is safe.
 #   at     seconds at which to take a picture (default 2.0)
+#          The run ends at the last picture: a key timed after it never presses (run 85: a Tab
+#          meant to switch the board back to pieces never came, and the save kept ink mode).
 #   size   WxH (default 1280x720). loop/shot.sh makes the window this size; the game's
 #          canvas is 1280x720 scaled to fit, as in the frame on the site (960x540)
 #   fx     timed bursts, comma separated: <seconds>:<element>[:<radius>], set off on
