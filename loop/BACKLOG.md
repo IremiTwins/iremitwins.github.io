@@ -13,7 +13,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Grimoire, second slice: the reactions found so far (a spell on a patch: fire on a puddle makes steam, frost on rain a blizzard), as a second page or a row under the blends; needs reactions kept in `world/records.gd` as blends are.
+- `ui` Grimoire, reactions page (third slice): a second page (a tab, or Tab, beside the heading) listing `Elements.reactions()` as tiles like the blends: from-patch, arrow, to-patch, and the spells that do it; found ones (`Records.reactions`) named, the rest "?" with what to try. Publish with it (run 101's recording is not live yet).
 
 ## Next
 
@@ -66,6 +66,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 101: `ui` `health` Grimoire reactions, second slice (recording). Every spell's reactions with patches, which lived as a dictionary in each branch of `Elements.infuse`, are one table, `ZONE_CHANGES`, applied before the rest of the spell (same behaviour: each was the branch's first line). `Elements.reactions()` lists those that turn one patch into another, once each with the spells that do it (eleven). In a wave run, one seen is kept in `Records.reactions` ("puddle>ice"), saved with the best wave and blends; an old file's unknown ones are dropped. Not published: nothing to see until the grimoire page (next slice). Test: `tests/test_reactions.gd` (10).
 - Run 100: `health` Health run. `player/player.gd` 479 to 404: starting a cast, the ring's view of it, the cast running on and the seal flash moved to `player/mage_cast.gd` (`MageCast`, given the mage, like `MageBeats`); the cast's state stays on the mage, so the ~40 test lines that read `_casting`, `_cooldown`, `_cast_length`... are unchanged; `try_cast` and `cast_view` are one-line calls. Full tests and fuzz clean (1148, 32 suites). Every screen pictured (menu, settings, grimoire, sandbox, a cast and its ring, waves with intro, board in both modes, cards, end of run, pause, key sheet, menu, ring and board at 960x540): nothing new wrong. README: the new file.
 - Run 99: `ui` The K key sheet's F1 line now says what the title has: "back to the menu (there: S settings, G grimoire)". The title's footer was left as it is: its two buttons already show S and G. Pictured at both sizes. Test: `tests/test_hud.gd` (+1).
 - Run 98: `looks` The Bone King's slam warning (was a faint red disc whose tint rose) is drawn by `creatures/slam_ring.gdshader` on a square exactly the slam's reach: a bright pulsing edge (inside is hit), cracks glowing out from the King, and a gold front spreading from it that reaches the edge as the slam lands (`progress` over the wind-up). What the slam does is unchanged. `loop/king_shot.gd` pictures the wind-up from where it happens in play (the first picture, 9 m off on a slope, saw it edge-on). Test: `tests/test_king.gd` (+4).

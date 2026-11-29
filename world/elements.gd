@@ -47,6 +47,27 @@ const INFO := {
 	"lodestone": {"name": "Lodestone", "note": "drags everything to one point", "color": Color("b48cff")},
 }
 
+## What each spell does to the patches it lands on: {spell: {patch kind: what it becomes}},
+## "" = the patch goes. One home for every reaction: infuse() applies the row before the rest
+## of what the spell does; reactions() lists the ones that turn a patch into another (the
+## grimoire shows those once found, Records.reactions). Lightning's own reaction (running
+## through water) is in _strike(); wind fanning flames is in infuse().
+const ZONE_CHANGES := {
+	"fire": {"puddle": "steam", "rain": "steam", "ice": "puddle", "mud": "", "blizzard": ""},
+	"water": {"flames": "", "magma": ""},
+	"frost": {"puddle": "ice", "rain": "blizzard", "stormpool": "ice", "mud": "ice", "flames": "", "steam": "puddle", "magma": ""},
+	"wind": {"steam": "", "rain": "", "blizzard": ""},
+	"steam": {"flames": "", "ice": "puddle", "blizzard": ""},
+	"firestorm": {"puddle": "steam", "rain": "steam", "ice": "puddle", "blizzard": "", "mud": ""},
+	"magma": {"puddle": "steam", "ice": "steam", "rain": "steam", "mud": ""},
+	"ice": {"puddle": "ice", "rain": "ice", "stormpool": "ice", "mud": "ice", "flames": "", "steam": "ice", "magma": ""},
+	"rain": {"flames": "", "magma": ""},
+	"stormpool": {"flames": ""},
+	"mud": {"flames": "", "puddle": "", "ice": ""},
+	"blizzard": {"flames": "", "puddle": "ice", "rain": "", "steam": ""},
+	"glacier": {"flames": "", "puddle": "ice"},
+}
+
 ## What two different essences become together. Keys are the two names in alphabetical order, joined by "+".
 const BLENDS := {
 	"fire+water": "steam", "fire+wind": "firestorm", "earth+fire": "magma",
@@ -115,28 +136,25 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 		bodies.erase(caster)
 	var statuses := _statuses(bodies)
 	var ground = ground_below(caster, center)   # null when there is no ground under it
+	_change_zones(zones, ZONE_CHANGES.get(element, {}))
 
 	match element:
 		# --- The six essences ---
 		"fire":
-			_change_zones(zones, {"puddle": "steam", "rain": "steam", "ice": "puddle", "mud": "", "blizzard": ""})
 			for status in statuses:
 				if status.ignite() == "burning":
 					status.hurt(1)
 			_shove(bodies, center, reach, FIRE_FORCE)
 			_lay_zone(world, "flames", ground, reach * 0.7)
 		"water":
-			_change_zones(zones, {"flames": "", "magma": ""})
 			for status in statuses:
 				status.soak()
 			_shove(bodies, center, reach, WATER_FORCE)
 			_lay_zone(world, "puddle", ground, reach)
 		"frost":
-			_change_zones(zones, {"puddle": "ice", "rain": "blizzard", "stormpool": "ice", "mud": "ice", "flames": "", "steam": "puddle", "magma": ""})
 			for status in statuses:
 				status.chill()
 		"wind":
-			_change_zones(zones, {"steam": "", "rain": "", "blizzard": ""})
 			for zone in zones:
 				if zone.kind == "flames":
 					zone.grow(1.5)
@@ -148,19 +166,16 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 
 		# --- The fifteen blends ---
 		"steam":
-			_change_zones(zones, {"flames": "", "ice": "puddle", "blizzard": ""})
 			for status in statuses:
 				status.chilled = 0.0
 			_lay_zone(world, "steam", ground, reach)   # the cloud does the scalding
 		"firestorm":
-			_change_zones(zones, {"puddle": "steam", "rain": "steam", "ice": "puddle", "blizzard": "", "mud": ""})
 			for status in statuses:
 				if status.ignite() == "burning":
 					status.hurt(1)
 			_shove(bodies, center, reach, WIND_FORCE)
 			_lay_zone(world, "flames", ground, reach)
 		"magma":
-			_change_zones(zones, {"puddle": "steam", "ice": "steam", "rain": "steam", "mud": ""})
 			for status in statuses:
 				status.ignite()
 				status.hurt(1)
@@ -177,29 +192,24 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 				status.stun(Status.STUN_TIME)
 				status.hurt(3)
 		"ice":
-			_change_zones(zones, {"puddle": "ice", "rain": "ice", "stormpool": "ice", "mud": "ice", "flames": "", "steam": "ice", "magma": ""})
 			for status in statuses:
 				status.freeze()
 			_lay_zone(world, "ice", ground, reach)
 		"rain":
-			_change_zones(zones, {"flames": "", "magma": ""})
 			for status in statuses:
 				status.soak()
 			_lay_zone(world, "rain", ground, reach)
 		"stormpool":
-			_change_zones(zones, {"flames": ""})
 			for status in statuses:
 				status.soak()
 				status.stun(Status.STUN_TIME)
 				status.hurt(1)
 			_lay_zone(world, "stormpool", ground, reach)
 		"mud":
-			_change_zones(zones, {"flames": "", "puddle": "", "ice": ""})
 			for status in statuses:
 				status.mire(1.0)
 			_lay_zone(world, "mud", ground, reach * 1.2)
 		"blizzard":
-			_change_zones(zones, {"flames": "", "puddle": "ice", "rain": "", "steam": ""})
 			for status in statuses:
 				status.chill()
 			_lay_zone(world, "blizzard", ground, reach)
@@ -208,7 +218,6 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 				status.hurt(2)
 				status.chill()
 		"glacier":
-			_change_zones(zones, {"flames": "", "puddle": "ice"})
 			_raise_pillar(world, ground, reach, statuses, true)
 			_lay_zone(world, "ice", ground, reach)
 		"thunderclap":
@@ -327,7 +336,26 @@ static func _change_zones(zones: Array, changes: Dictionary) -> void:
 		if changes[zone.kind] == "":
 			zone.expire()
 		else:
+			if Game.mode == "waves":   # found in a wave run: kept for the grimoire
+				Records.found_reaction(zone.kind, changes[zone.kind])
 			zone.become(changes[zone.kind])
+
+
+## The reactions that turn one kind of patch into another, in ZONE_CHANGES order, each
+## once: [{"from": kind, "to": kind, "by": [spells that do it]}].
+static func reactions() -> Array:
+	var found: Array = []
+	for spell in ZONE_CHANGES:
+		for from in ZONE_CHANGES[spell]:
+			var to: String = ZONE_CHANGES[spell][from]
+			if to == "":
+				continue
+			var same: Array = found.filter(func(r): return r["from"] == from and r["to"] == to)
+			if same.is_empty():
+				found.append({"from": from, "to": to, "by": [spell]})
+			else:
+				same[0]["by"].append(spell)
+	return found
 
 
 ## Leaves a patch on the ground, or tops up one of the same kind that is already there.

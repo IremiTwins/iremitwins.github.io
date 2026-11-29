@@ -309,7 +309,7 @@ seal, two essences blend instead.
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
 | `sigil/spell_caster.gd`, `sigil/rune_values.gd` | Walks a spell tree: bolts, wards, rows, pulses, chains. The runes that answer a question (where, who, how wide: gaze, landing, ahead, beside, homeward, nearest creature, the four sizes) are `rune_values.gd`. |
-| `world/elements.gd` | The rulebook: every element and blend, and every reaction above. |
+| `world/elements.gd` | The rulebook: every element and blend, and every reaction above. What each spell does to the patches it lands on is one table, `ZONE_CHANGES`; `reactions()` lists the ones that turn one patch into another, and a wave run keeps those it sees (`Records.reactions`, for the grimoire). |
 | `world/zone.gd`, `world/patch.gdshader` | Ground patches (puddle, ice, flames, steam, magma, rain, storm pool, mud, blizzard), one table row each; each row's `look` (one of `LOOKS`) picks how the shader draws it: a soft blob with a wandering edge, water rippling with a tide line (rain with drops, storm pool with arcs), ice cracked with a bright rim, flames rolling, magma's glowing cracks, mist drifting, mud bubbling. Tunables at the top of the shader. |
 | `world/pillar.gd`, `boulder.gd`, `arc.gd` | Stone and ice pillars, rolling rocks, lightning streaks. |
 | `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
@@ -390,6 +390,7 @@ godot --headless --path . -s tests/test_hits.gd     # hits: the flash (and a sta
 godot --headless --path . -s tests/test_title.gd    # the title screen: the mage framed on the ground in the right half, HUD hidden, cards and text fit
 godot --headless --path . -s tests/test_settings.gd # settings: opened by click or S, rows fit, keys and mouse change values in range, sound on/off and M are one switch, kept between sessions, old mute note carried over
 godot --headless --path . -s tests/test_grimoire.gd # the grimoire: a tile per blend with its recipe, found or not, lines, G / Esc / Back
+godot --headless --path . -s tests/test_reactions.gd # the reactions table: real kinds, listed once, kept in wave runs only, old files read
 godot --headless --path . -s tests/test_cast_change.gd # what a beat does to a spell, without a mage; the key and animation tables
 godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbles and random seals; takes several minutes
 ```
