@@ -87,4 +87,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 75 | 2026-11-29 | health: Health run (`sigil/spell_caster.gd` 460 to 403: value runes to `sigil/rune_values.gd`; every screen pictured; README) | done | 962 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 76 | 2026-11-29 | looks: Fire's tongues of flame to reach past the ball | dropped: no tongues show outside the ball even after start at its skin, faster, longer, no shrinking; reverted, marked blocked with what to check first | quick tests not needed (reverted) | 826 | - | no | - |
 | 77 | 2026-11-29 | looks: Trail's first burst waits until clear of the mage | done | all quick pass (+player 1) | 826 | #81 | yes (deploy confirmed in run 78) | - |
-| 78 | 2026-11-29 | ui: Pictures on the cards between waves (the mark a scroll teaches; a sign for a boon) | done | all quick pass (+hud 1) | 826 | #82 | yes (deploy pending) | - |
+| 78 | 2026-11-29 | ui: Pictures on the cards between waves (the mark a scroll teaches; a sign for a boon) | done | all quick pass (+hud 1) | 826 | #82 | yes (deploy confirmed in run 79) | - |
+| 79 | 2026-11-29 | content: Blends cast in wave runs kept between visits; count on the Waves card | done | all quick pass (+records 3) | 826 | #83 | yes (deploy pending) | - |
