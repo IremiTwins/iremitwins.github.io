@@ -29,7 +29,7 @@ func _initialize() -> void:
 	# The tables: every row is an essence and has every field.
 	for key in Burst.MARKS:
 		var row: Dictionary = Burst.MARKS[key]
-		check("MARKS row %s is an essence with every field" % key, key in Elements.ESSENCES
+		check("MARKS row %s is an essence or a blend with every field" % key, (key in Elements.ESSENCES or key in Elements.BLENDS.values())
 			and ["pattern", "color", "glow", "size", "glow_time", "linger"].all(func(f): return row.has(f)))
 	for key in Burst.FLARES:
 		check("FLARES row %s is an essence with every field" % key, key in Elements.ESSENCES
@@ -38,9 +38,11 @@ func _initialize() -> void:
 	var patterns := {}
 	for key in Burst.MARKS:
 		var pattern: int = Burst.MARKS[key]["pattern"]
-		patterns[pattern] = true
+		if key in Elements.ESSENCES:
+			patterns[pattern] = true
 		check("MARKS row %s's pattern is drawn by the mark shader" % key, pattern == 0 or mark_shader.code.contains("pattern == %d" % pattern) or (pattern == 3 and mark_shader.code.contains("// Swept")))
-	check("no two essences share a mark pattern", patterns.size() == Burst.MARKS.size())
+	check("no two essences share a mark pattern", patterns.size() == Elements.ESSENCES.size())
+	check("only cracked marks glow along their cracks", Burst.MARKS.keys().all(func(k): return Burst.MARKS[k].get("hot", 0.0) == 0.0 or Burst.MARKS[k]["pattern"] == 5))
 	for key in Burst.FLARES:
 		check("FLARES row %s flares and goes out within a second" % key, Burst.FLARES[key]["time"] <= 1.0 and Burst.FLARES[key]["peak"] >= 1.0)
 	# Bolts read in daylight: drawn as colour, not added light (run 31).
@@ -113,9 +115,22 @@ func _initialize() -> void:
 		clear_marks()
 	check("every essence leaves a mark and flares its own light", Elements.ESSENCES.all(func(e): return Burst.MARKS.has(e) and Burst.FLARES.has(e)))
 
-	burst("rupture")   # fire + frost
+	burst("ice")   # frost + water, no row of its own
 	await frames(2)
-	check("a blend leaves one mark, its first essence's", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 0)
+	check("a blend with no row leaves one mark, its first essence's", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 1)
+	clear_marks()
+	burst("steam")   # fire + water: wet, not fire's scorch
+	await frames(2)
+	check("steam leaves its own wet mark, not fire's scorch", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 2)
+	clear_marks()
+	burst("magma")
+	await frames(2)
+	check("magma leaves cracks that glow", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("pattern") == 5
+		and marks()[0].material_override.get_shader_parameter("hot") > 0.5)
+	clear_marks()
+	burst("earth")
+	await frames(2)
+	check("earth's cracks do not glow", marks().size() == 1 and marks()[0].material_override.get_shader_parameter("hot") == 0.0)
 	clear_marks()
 
 	burst("fire", 20.0)

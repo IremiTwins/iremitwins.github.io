@@ -25,8 +25,10 @@ const FLARES := {
 ## with glints, 2 = wet ground with splash spots and a sheen, 3 = grass swept flat in a
 ## spiral, 4 = a burnt branching scar with a fading blue glow, 5 = cracked, churned ground
 ## (see spells/fx/ground_mark.gdshader). size = times the burst's reach, glow_time =
-## seconds for the embers, glints or sheen to die, linger = seconds before it fades.
-## An essence with no row leaves no mark.
+## seconds for the embers, glints or sheen to die, linger = seconds before it fades;
+## hot (optional, 0 to 1) = how much a cracked mark's cracks glow in the glow colour.
+## A blend's own row (steam, magma...) is used before its essences' rows; a blend with
+## no row of its own uses its first essence's. An essence with no row leaves no mark.
 const MARKS := {
 	"fire": {"pattern": 0, "color": Color(0.04, 0.03, 0.025, 1.0), "glow": Color(1.0, 0.4, 0.06), "size": 0.95, "glow_time": 2.5, "linger": 4.0},
 	"frost": {"pattern": 1, "color": Color(0.85, 0.94, 1.0, 0.75), "glow": Color(1.0, 1.0, 1.0), "size": 1.1, "glow_time": 3.0, "linger": 5.0},
@@ -34,6 +36,19 @@ const MARKS := {
 	"wind": {"pattern": 3, "color": Color(0.95, 0.97, 0.78, 0.7), "glow": Color(1.0, 1.0, 1.0), "size": 1.25, "glow_time": 0.8, "linger": 3.0},
 	"lightning": {"pattern": 4, "color": Color(0.05, 0.05, 0.07, 0.85), "glow": Color(0.6, 0.8, 1.0), "size": 1.3, "glow_time": 1.2, "linger": 4.0},
 	"earth": {"pattern": 5, "color": Color(0.22, 0.15, 0.09, 0.8), "glow": Color(0.55, 0.45, 0.33), "size": 1.2, "glow_time": 0.1, "linger": 5.0},
+	# Blends whose first essence's mark would read wrong (ice, rain, hail and boulder
+	# read right with their first essence's, so have no row).
+	"steam": {"pattern": 2, "color": Color(0.05, 0.06, 0.07, 0.8), "glow": Color(1.0, 1.0, 1.0), "size": 1.5, "glow_time": 2.5, "linger": 4.0},
+	"mud": {"pattern": 2, "color": Color(0.15, 0.09, 0.04, 1.0), "glow": Color(0.62, 0.5, 0.36), "size": 1.5, "glow_time": 1.5, "linger": 5.0},
+	"stormpool": {"pattern": 2, "color": Color(0.06, 0.08, 0.12, 0.7), "glow": Color(0.65, 0.85, 1.0), "size": 1.6, "glow_time": 3.0, "linger": 4.0},
+	"firestorm": {"pattern": 3, "color": Color(0.05, 0.035, 0.03, 0.95), "glow": Color(1.0, 0.45, 0.08), "size": 1.4, "glow_time": 2.0, "linger": 4.0},
+	"blizzard": {"pattern": 3, "color": Color(0.93, 0.97, 1.0, 0.9), "glow": Color(1.0, 1.0, 1.0), "size": 1.4, "glow_time": 1.5, "linger": 5.0},
+	"thunderclap": {"pattern": 3, "color": Color(0.95, 0.94, 0.72, 0.7), "glow": Color(1.0, 0.95, 0.55), "size": 1.6, "glow_time": 1.0, "linger": 3.0},
+	"magma": {"pattern": 5, "color": Color(0.12, 0.06, 0.03, 0.85), "glow": Color(1.0, 0.38, 0.05), "size": 1.2, "glow_time": 3.5, "linger": 5.0, "hot": 1.0},
+	"lodestone": {"pattern": 5, "color": Color(0.16, 0.12, 0.14, 0.8), "glow": Color(0.72, 0.52, 1.0), "size": 1.2, "glow_time": 2.0, "linger": 5.0, "hot": 1.0},
+	"rupture": {"pattern": 5, "color": Color(0.1, 0.08, 0.09, 0.8), "glow": Color(0.92, 0.8, 1.0), "size": 1.25, "glow_time": 1.5, "linger": 4.0, "hot": 0.8},
+	"plasma": {"pattern": 4, "color": Color(0.06, 0.03, 0.06, 0.85), "glow": Color(1.0, 0.55, 0.95), "size": 1.0, "glow_time": 1.5, "linger": 4.0},
+	"glacier": {"pattern": 1, "color": Color(0.7, 0.88, 1.0, 0.85), "glow": Color(0.85, 0.95, 1.0), "size": 1.2, "glow_time": 3.0, "linger": 5.0},
 }
 const MARK_FADE := 1.5      ## seconds a mark takes to fade out at the end
 const MAX_MARKS := 12       ## marks on the ground at once; the oldest goes when there are more
@@ -101,7 +116,7 @@ func _ground_mark(row: Dictionary) -> void:
 	var quad := PlaneMesh.new()
 	quad.size = Vector2.ONE * radius * 2.0 * row["size"]
 	mark.mesh = quad
-	var material := _shader(MARK, {"tint": row["color"], "glow": row["glow"], "pattern": row["pattern"], "seed": randf() * 10.0, "grow": 0.0})
+	var material := _shader(MARK, {"tint": row["color"], "glow": row["glow"], "pattern": row["pattern"], "seed": randf() * 10.0, "grow": 0.0, "hot": row.get("hot", 0.0)})
 	material.render_priority = -1   # under the patches the element leaves (flames, ice), not over them
 	mark.material_override = material
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

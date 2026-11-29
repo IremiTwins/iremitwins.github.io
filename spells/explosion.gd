@@ -18,8 +18,9 @@ extends "res://spells/burst_layers.gd"
 ##
 ## Two shared layers are set per essence by a row in a table, so a new essence look is a
 ## row, not new code: FLARES (how the light flares and cools) and MARKS (what the burst
-## leaves on the ground after everything else has gone). A blend uses the first of its
-## essences that has a row.
+## leaves on the ground after everything else has gone). A blend flares with the first of
+## its essences that has a row, and leaves its own mark if MARKS has one (steam a wet patch,
+## magma glowing cracks), else its first essence's.
 ## The tables and shared layers are in spells/burst_layers.gd.
 
 
@@ -57,7 +58,7 @@ func _ready() -> void:
 		for essence in essences:
 			call("_" + essence, strength)
 		_flare(_first_row(FLARES, essences))
-		_ground_mark(_first_row(MARKS, essences))
+		_ground_mark(_first_row(MARKS, [element] + parts))
 		_smoke()
 		get_tree().call_group("player", "shake", radius, global_position)
 

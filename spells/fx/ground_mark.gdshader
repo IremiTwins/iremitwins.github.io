@@ -9,7 +9,8 @@ shader_type spatial;
 //   pattern 4 = struck: a burnt scar branching out from where the bolt hit, its lines
 //                       glowing blue-white for a moment
 //   pattern 5 = cracked: churned dark soil in the middle, cracks running out from it,
-//                       and clods thrown round the edge
+//                       and clods thrown round the edge; `hot` makes the cracks glow
+//                       (magma, lodestone)
 // `heat` (1 -> 0) fades the glow; `fade` (0 -> 1) fades the whole mark away.
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled, unshaded;
 uniform vec4 tint : source_color = vec4(0.08, 0.06, 0.05, 0.8);
@@ -18,6 +19,7 @@ uniform int pattern = 0;
 uniform float heat = 1.0;
 uniform float fade = 0.0;
 uniform float seed = 0.0;
+uniform float hot = 0.0;    // 0 -> 1: how much a cracked mark's cracks glow (pattern 5)
 uniform float grow = 1.0;   // 0 -> 1 as the mark spreads out at the start
 uniform float lift = 0.15;  // metres it is drawn towards the camera, so the ground never hides it
 
@@ -109,6 +111,8 @@ void fragment() {
 		alpha = max(alpha, max(crack_line * 0.95, clod * rim * 0.85));
 		col = mix(col, vec3(0.08, 0.05, 0.03), crack_line);
 		col = mix(col, glow.rgb, clod * rim * 0.6);
+		shine = crack_line * hot * heat;
+		col = mix(col, glow.rgb * 1.6, clamp(shine, 0.0, 1.0));
 	} else {
 		// Swept: spiral streaks of flattened grass, the middle blown clear.
 		float spiral = sin(a * 7.0 + d * 13.0 + n * 2.5 + seed);
