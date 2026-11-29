@@ -79,5 +79,13 @@ func _initialize() -> void:
 
 	scene.queue_free()
 	await frames(5)
+	# Run 73: the fuse shows the whole area that will burst (a faint disc) as well as the closing ring.
+	var area_fuse = load("res://spells/fuse.gd").new()
+	area_fuse.radius = 3.0
+	root.add_child(area_fuse)
+	await process_frame
+	var meshes: Array = area_fuse.get_children().filter(func(n): return n is MeshInstance3D)
+	check("a fuse shows its whole area as well as its ring", meshes.size() == 2 and meshes.any(func(m): return m.mesh is CylinderMesh and is_equal_approx(m.scale.x, 3.0)))
+	area_fuse.queue_free()
 	print("delay: %d failures" % failures)
 	quit(1 if failures > 0 else 0)
