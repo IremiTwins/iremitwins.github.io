@@ -8,7 +8,7 @@ extends RefCounted
 
 const TOP := 232.0           ## the first row's top, measured from the top of the behaviours column
 const ROWS := 3              ## rows of stamp buttons; the buttons are as wide as the rows allow
-const HEIGHT := 30.0         ## one button
+const HEIGHT := 26.0         ## one button
 const GAP := 4.0             ## between buttons, across and down
 const ICON_SIZE := 15.0
 const ICON_X := 13.0         ## the picture's middle, from the button's left

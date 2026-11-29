@@ -74,10 +74,15 @@ func _initialize() -> void:
 			check(where + ": every lesson line fits, before and after it is passed", cut.is_empty(), str(cut))
 			if mode == "sandbox":
 				cut = []
+				var low: Array = []
 				for i in Seal.EXAMPLES.size():
 					board._input(_key(KEY_E))
 					cut += await redraw()
+					if board.reading_bottom > float(ProjectSettings.get_setting("display/window/size/viewport_height")) - 4.0:
+						low.append("%s %.0f" % [Seal.EXAMPLES[i]["name"], board.reading_bottom])
 				check(where + ": every example seal's note and reading fits", cut.is_empty(), str(cut))
+				# Run 62: and ends above the bottom of the screen (the biggest one ran off it).
+				check(where + ": every example's reading ends on screen", low.is_empty(), str(low))
 			board._input(_key(KEY_ESCAPE))
 			await frames(2)
 		scene.queue_free()

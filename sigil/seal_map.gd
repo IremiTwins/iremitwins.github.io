@@ -22,12 +22,14 @@ const WARN := Color(0.9, 0.72, 0.32)
 static func draw(item: CanvasItem, font: Font, box: Rect2, recipe, slot: int, recipes: Array) -> void:
 	item.draw_rect(box, PANEL)
 	item.draw_rect(box, EDGE, false, 1.5)
-	_text(item, font, box.position + Vector2(10, 19), "What it will do, from above", 13, MUTED)
 	var you := box.position + Vector2(box.size.x / 2.0, box.size.y - 28.0)
 	if Seal.is_complete(recipe):
 		_spell(item, font, recipe, you, Vector2.UP, LOOK_DISTANCE, [slot], recipes)
 	item.draw_colored_polygon(PackedVector2Array([you + Vector2(0, -9), you + Vector2(7, 7), you + Vector2(-7, 7)]), YOU)
 	item.draw_arc(you + Vector2.UP * LOOK_DISTANCE * SCALE, 4.0, 0.0, TAU, 16, Color(1, 1, 1, 0.8), 1.4, true)
+	# The title and the key go on top, so a big spell never hides them.
+	item.draw_rect(Rect2(box.position + Vector2(4, 4), Vector2(180, 20)), Color(PANEL, 0.85))
+	_text(item, font, box.position + Vector2(10, 19), "What it will do, from above", 13, MUTED)
 	# Key, in the corner so it never sits under the spell.
 	var key := box.position + Vector2(box.size.x - 118.0, 18.0)
 	item.draw_colored_polygon(PackedVector2Array([key + Vector2(0, -8), key + Vector2(5, 2), key + Vector2(-5, 2)]), YOU)

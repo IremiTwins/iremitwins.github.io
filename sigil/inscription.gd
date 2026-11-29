@@ -30,7 +30,7 @@ const LEFT_WIDTH := 232.0
 const RIGHT_WIDTH := 400.0
 const GAP := 20.0
 ## Right column: the map's height, and where the behaviours start below its top.
-const MAP_HEIGHT := 144.0   ## the "from above" map; shorter than the board so the stamps get three rows
+const MAP_HEIGHT := 132.0   ## the "from above" map; shorter than the board so the stamps get three rows
 const BEHAVIOURS_TOP := MAP_HEIGHT + 26.0
 const LOCKED := Color(0.85, 0.7, 0.45)   ## the note that dimmed pieces are scrolls to find
 ## The board's two smallest text sizes. The site's frame (960x540) shows the board at 0.75,
@@ -69,6 +69,7 @@ var _carry: Dictionary = {}     ## pieces mode: the piece picked up from a side 
 var _grab: Dictionary = {}      ## pieces mode: the line being turned {"list": "arrows" or "rows", "i"}
 var _mouse := Vector2(-1, -1)   ## where the mouse is, on screen
 var clipped: Array = []         ## text cut off in the last frame drawn (see _text); should stay empty
+var reading_bottom := 0.0       ## where the reading under the board ended in the last frame drawn (tests keep it on screen)
 
 
 func _ready() -> void:

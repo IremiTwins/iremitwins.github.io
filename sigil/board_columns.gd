@@ -225,6 +225,8 @@ static func draw_reading(board: Control, at: Vector2, width: float) -> void:
 		y += 18.0
 	if board._status != "":
 		board._para(at + Vector2(0, y), board._status, 13, board.MUTED, width, 2)
+		y += board._font.get_multiline_string_size(board._status, HORIZONTAL_ALIGNMENT_LEFT, width, 13, 2).y - 13.0
+	board.reading_bottom = at.y + y + 4.0   # the last line's baseline, and a little for the letters below it
 
 
 ## Above everything: the slot (and the lesson, if one is running) and the keys.
