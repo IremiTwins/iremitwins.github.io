@@ -19,6 +19,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### Looks
+- `looks` Wildfire (Trail) cast at ground a few metres ahead fills the screen with fire round the mage (pictured in run 75). Find whether the trail drops a burst right at the hand; if so, start dropping past `trail_gap` from the mage, so the mage's own trail does not hide the view.
 - `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
@@ -60,7 +61,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 70: `sigil/inscription.gd` 480, `player/player.gd` 479, `sigil/ink_reader.gd` 464, `sigil/spell_caster.gd` 460, `sigil/seal.gd` 452. Next seam: in the caster, the value runes (`_value`, about 60 lines) as their own file; in the board, its key handling.
+- `health` Largest game files after run 75: `sigil/inscription.gd` 480, `player/player.gd` 479, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `ui/hud.gd` 484. Next seam: the board's key handling, or the HUD's lesson panel and intro as their own file.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -72,6 +73,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 75: `health` Health run. `sigil/spell_caster.gd` 460 to 403: the runes that answer a question (gaze, landing, ahead, beside, homeward, nearest creature, the four sizes, Grow's scale) moved to `sigil/rune_values.gd` (`RuneValues.of(caster, node, env)`); the caster keeps a one-line `_value`. Full tests and fuzz clean (962). Every screen pictured; one thing to Next (Wildfire fills the view with fire round the mage). README: the new file.
 - Run 74: `health` The HUD records text that does not fit its box (`clipped`, cleared each frame; `_text` takes a width, as the board's does), used for the lesson panel's title, keys line and three-line instruction. `tests/test_hud.gd` walks all ten lessons through the panel in both scenes and fails on anything cut (checked: it fails with the panel at half width).
 - Run 73: `looks` Delay's fuse: a faint disc in the essence's colour shows the whole area that will burst for the full wait (`AREA_ALPHA`), and the closing ring's band is wider (`RING_WIDTH` 0.14, was 0.09) and stands taller (`RING_HEIGHT`), in `spells/fuse.gd`. Pictured with "Fuse" on a skeleton about 8 m off: before, a faint thin line; after, a clear tinted area with a ring. Test: `tests/test_delay.gd` (+1).
 - Run 72: `content` The furthest wave ever reached is kept between visits: `world/records.gd` (`Records`, its own `user://records.cfg`, off when tests turn saves off), set from `world/waves.gd`'s `start_wave`. The title's Waves card shows `BEST_FORMAT` ("best: wave N") in gold once a run has been played; the end-of-run screen adds "Best ever: wave N", and "A new best!" means the best ever. First slice of "something kept between runs". Test: `tests/test_records.gd` (7).

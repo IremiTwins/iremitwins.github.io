@@ -209,61 +209,9 @@ func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null)
 
 # --- Values: runes that answer a question --------------------------------------
 
-## Works out what a value node means right now.
-## Returns a Vector3 (point), a Node3D (creature), {"pos", "r"} (area),
-## a String (essence), or null if it can't be answered (a hole, or a creature that is gone).
+## Works out what a value node means right now (sigil/rune_values.gd).
 func _value(node, env: Dictionary):
-	if node == null:
-		return null
-	var kids: Array = node["k"]
-	match node["r"]:
-		"gaze":
-			return _turned(gaze_point(), env.get("turn", 0.0))
-		"here":
-			return env.get("land")
-		"ahead":
-			# Where a chained seal's bolt flies: a fixed way ahead of where it starts.
-			var from = _value(kids[0], env)
-			if from == null:
-				return null
-			return from + env["aim"].rotated(Vector3.UP, -deg_to_rad(env.get("turn", 0.0))) * chain_reach
-		"beside":
-			var middle = _value(kids[0], env)
-			if middle == null:
-				return null
-			return middle + env["aim"].rotated(Vector3.UP, -deg_to_rad(env.get("turn", 0.0))) * orbit_reach + Vector3.UP * 0.3
-		"homeward":
-			var out = _value(kids[0], env)
-			if out == null:
-				return null
-			var home: Vector3 = caster.global_position
-			var back: Vector3 = out - home
-			back.y = 0.0
-			if back.length() <= return_short:
-				return home + back * 0.5 + Vector3.UP * 0.3
-			return home + back.normalized() * return_short + Vector3.UP * 0.3
-		"spot":
-			var base = _value(kids[0], env)
-			return base + env.get("shift", Vector3.ZERO) if base != null else null
-		"seek":
-			var near = _value(kids[0], env)
-			return _nearest_creature_to(near) if near != null else null
-		"self":
-			return caster
-		"it":
-			var intruder = env.get("it")
-			return intruder if is_instance_valid(intruder) else null
-		"pos":
-			if env.has("held") and kids[0] != null and kids[0]["r"] == "self":
-				return env["held"]
-			var creature = _value(kids[0], env)
-			return creature.global_position if creature != null else null
-		"orb", "dome", "vault", "expanse":
-			var point = _value(kids[0], env)
-			return {"pos": point, "r": Runes.R[node["r"]]["reach"] * env.get("scale", 1.0)} if point != null else null
-	if Runes.R[node["r"]]["out"] == "Elem":
-		return node["r"]
-	return null
+	return RuneValues.of(self, node, env)
 
 
 ## The point in the world the mage is looking at: whatever is under the crosshair.

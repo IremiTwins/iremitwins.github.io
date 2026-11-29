@@ -305,7 +305,7 @@ seal, two essences blend instead.
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
-| `sigil/spell_caster.gd` | Walks a spell tree: bolts, wards, rows, pulses, chains. |
+| `sigil/spell_caster.gd`, `sigil/rune_values.gd` | Walks a spell tree: bolts, wards, rows, pulses, chains. The runes that answer a question (where, who, how wide: gaze, landing, ahead, beside, homeward, nearest creature, the four sizes) are `rune_values.gd`. |
 | `world/elements.gd` | The rulebook: every element and blend, and every reaction above. |
 | `world/zone.gd` | Ground patches (puddle, ice, flames, steam, magma, rain, storm pool, mud, blizzard), one table row each. |
 | `world/pillar.gd`, `boulder.gd`, `arc.gd` | Stone and ice pillars, rolling rocks, lightning streaks. |
