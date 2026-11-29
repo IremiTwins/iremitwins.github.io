@@ -9,6 +9,8 @@ const MANA := Color(0.42, 0.65, 0.95)
 const ICON := 64.0              ## a seal slot's box, bottom left
 const SLOT_GAP := 8.0
 const SLOT_SWITCH_TIME := 0.35  ## seconds the newly chosen slot flares after 1 to 5 or the wheel
+const EMPTY_CAPTION := "Empty: Q draws a seal here"   ## under the slots while the chosen slot holds nothing
+const EMPTY_RING := 0.3   ## how solid the dashed circle in an empty slot is (a seal waiting to be drawn)
 const SHORT := Color(0.98, 0.52, 0.45)   ## a slot's cost while there is not enough mana for it
 const SHEET_KEY := KEY_K   ## shows and hides the key sheet
 const SHEET_HINT := "keys"   ## the word beside the K key cap, top left, while the sheet is shut
@@ -134,7 +136,7 @@ func _draw() -> void:
 	var y := slots_top()
 	_draw_slots(book)
 	var chosen := book.chosen()
-	var caption: String = chosen["name"]
+	var caption: String = EMPTY_CAPTION if chosen["marks"].is_empty() else chosen["name"]
 	if chosen["tree"] != null:
 		caption += "  (%d mana)" % chosen["cost"]
 		if not book.unlimited:
@@ -245,7 +247,10 @@ func _draw_slots(book: Spellbook) -> void:
 		var box := slot_box(i)
 		var short: bool = slot["tree"] != null and not book.unlimited and slot["cost"] > book.mana
 		draw_rect(box, Color(0.05, 0.06, 0.1, 0.75 if active else 0.45))
-		SealArt.draw(self, slot["marks"], slot["reading"], box.position, ICON / InkReader.CANVAS, 0.3 if short else 0.55, book.slots)
+		if slot["marks"].is_empty():   # nothing drawn yet: a faint dashed circle where a seal will go
+			SealArt.dashed_circle(self, box.get_center() + Vector2(0, 3.0), ICON * 0.3, Color(MUTED, EMPTY_RING * (1.6 if active else 1.0)), 1.5)
+		else:
+			SealArt.draw(self, slot["marks"], slot["reading"], box.position, ICON / InkReader.CANVAS, 0.3 if short else 0.55, book.slots)
 		draw_rect(box, Color(1, 1, 1, 0.95 if active else 0.3), false, 2.0 if active else 1.0)
 		_text(box.position + Vector2(5.0, 15.0), str(i + 1), LABEL_SIZE - 1, INK if active else MUTED)
 		if slot["tree"] != null:

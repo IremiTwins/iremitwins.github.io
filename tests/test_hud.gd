@@ -22,6 +22,10 @@ func _initialize() -> void:
 		var labels := scene.find_children("*", "Label", true, false).filter(func(l): return l.text.contains("WASD"))
 		check(path.get_file() + ": no lines of controls across the top of the screen", labels.is_empty())
 		check(path.get_file() + ": the key sheet is shut at the start", not hud.showing_keys)
+		# Run 67: an empty slot (a wave run starts with three) shows a dashed circle, and when it is
+		# chosen the line under the slots says how to fill it.
+		check(path.get_file() + ": a wave run starts with empty slots, and the HUD says how to fill one", Spellbook.RUN_SEALS.any(func(s): return s.is_empty())
+			and hud.EMPTY_CAPTION.contains("Q") and hud.EMPTY_RING > 0.0 and hud.EMPTY_RING < 1.0)
 		# Run 63: a hit gem has no small label (the big words say it); a miss says why.
 		check(path.get_file() + ": a hit gem has no label beside it, a miss says why", hud.beat_note({"state": "hit", "label": "perfect"}) == ""
 			and hud.beat_note({"state": "missed", "label": "early"}) == "early" and hud.beat_note({"state": "open", "label": ""}) == "")
