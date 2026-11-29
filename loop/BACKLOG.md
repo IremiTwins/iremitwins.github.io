@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` A fallen skeleton's bones are plain sticks and a ball; let the brute's helmet, the hexer's hat and the stalker's hood drop among them (the props are separate meshes in the KayKit models).
 - `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
 - `looks` Life in the forest: fireflies or pollen in the air, light shafts, a few landmarks in the clearing (ruin, campfire, standing stones) so places are recognisable.
 
@@ -89,6 +88,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 37: `looks` A fallen skeleton's headgear (brute's helmet, hexer's and caller's hat, stalker's hood: the model parts named in `PROPS`, `creatures/skeleton.gd`) is handed to its bone burst, starts where it was worn, tumbles off with the bones, lands tilted on the ground and sinks with them (`creatures/bone_burst.gd`). Pictured with the new `loop/fall_shot.gd` (three kinds fall at once in a wave run). Test: `tests/test_hits.gd` 21 to 25.
 - Run 36: `ui` Board's left column spaced by what it holds: the line under the essences is reworded (`LEFT_HINT`, no lone last word) and each block below it starts after the one above (`LEFT_GAP`, `_para_height` in `sigil/board_columns.gd`), so there is no wide gap above "Blends found" and a blend's two-line note no longer crowds it. `fix` The pause screen's Settings card is built from `Settings.LABELS` (it had missed screen shake). Test: `tests/test_pause.gd` checks the card names every setting.
 - Run 35: `health` Health run. `spells/explosion.gd` 524 to 334: the tables (`FLARES`, `MARKS`), the burst's settings and the shared layers (ring, flare, ground mark, smoke, particle and shader helpers) moved to `spells/burst_layers.gd` (196), which `explosion.gd` extends; tests still reach the tables through `explosion.gd`. Bursts pictured the same. Full tests and fuzz clean (753). Every screen pictured; one thing added to Next (the pause card's Settings line). README updated. Largest game files now: `sigil/inscription.gd` 597, `player/player.gd` 589, `world/forest.gd` 513.
 - Run 34: `ui` End of run. The end screen shows the run's tally under the headline (skeletons felled, seals cast, blends cast; `tally`, `count_cast`, `tally_lines` in `world/waves.gd`; the mage reports each cast), says when it is a new best, and Enter (or 1) goes again. Kills by element left out: a hit does not know its element today. `loop/shot.sh screen=<s>:fallen` shows a sample tally. Test `tests/test_tally.gd`.

@@ -45,4 +45,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 33 | 2026-11-29 | feel: Screen shake in one table with a setting; small kick on big hits; one light per cast | done | 744 pass | 815 | #49 | yes (deploy confirmed in run 34) | - |
 | 34 | 2026-11-29 | ui: End-of-run tally (felled, cast, blends), new best, Enter goes again | done | 753 pass (+tally 11) | 815 | #50 | yes (deploy confirmed in run 35) | - |
 | 35 | 2026-11-29 | health: Health run (`spells/explosion.gd` 524 to 334: tables and shared layers to `spells/burst_layers.gd`; every screen pictured; README) | done | 753 pass full, fuzz clean | 815 | - | no (nothing player-visible) | - |
-| 36 | 2026-11-29 | ui: Board left column spaced by content; pause Settings card names every setting | done | 754 pass | 815 | #51 | yes (deploy pending) | - |
+| 36 | 2026-11-29 | ui: Board left column spaced by content; pause Settings card names every setting | done | 754 pass | 815 | #51 | yes (deploy confirmed in run 37) | - |
+| 37 | 2026-11-29 | looks: Headgear falls among a skeleton's bones; loop/fall_shot.gd | done | 758 pass | 815 | #52 | yes (deploy pending) | - |
