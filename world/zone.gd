@@ -42,7 +42,7 @@ var _ticks := 0
 var _scalded: Array = []      ## creatures this zone has already scalded
 var _shape := CylinderShape3D.new()
 var _disc := MeshInstance3D.new()
-var _material := StandardMaterial3D.new()
+var _material := ShaderMaterial.new()   ## world/patch.gdshader: lifted so the ground never hides it
 var _flecks := CPUParticles3D.new()
 
 
@@ -53,8 +53,7 @@ func _ready() -> void:
 	collider.position.y = 1.0
 	add_child(collider)
 
-	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_material.shader = preload("res://world/patch.gdshader")
 	_disc.mesh = CylinderMesh.new()
 	_disc.mesh.height = 0.02
 	_disc.mesh.material = _material
@@ -122,7 +121,7 @@ func _physics_process(delta: float) -> void:
 		expire()
 		return
 	var rules: Dictionary = KINDS[kind]
-	_material.albedo_color.a = rules["color"].a * clampf(life / 1.5, 0.0, 1.0)  # fade out at the end
+	_material.set_shader_parameter("tint", Color(rules["color"], rules["color"].a * clampf(life / 1.5, 0.0, 1.0)))  # fade out at the end
 	_clock += delta
 	if _clock < TICK:
 		return
@@ -162,7 +161,7 @@ func _refresh_look() -> void:
 	_shape.height = 2.0
 	_disc.mesh.top_radius = radius
 	_disc.mesh.bottom_radius = radius
-	_material.albedo_color = rules["color"]
+	_material.set_shader_parameter("tint", rules["color"])
 	var flecks: String = rules.get("flecks", "")
 	_flecks.emitting = flecks != ""
 	_flecks.visible = flecks != ""

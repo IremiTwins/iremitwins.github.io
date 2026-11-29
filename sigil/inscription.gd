@@ -229,24 +229,17 @@ func _remove_mark_at(p: Vector2) -> void:
 		_status = "Nothing to take out there. Right-click right on a piece."
 		queue_redraw()
 		return
-	var mark: Dictionary = _marks[i]
-	match _reading["roles"].get(mark["id"], ""):
-		"essence": _remove_piece("essence", mark["rune"])
-		"ward": _remove_piece("ward")
-		"eye": _remove_piece("eye")
-		"dot": _remove_piece("dot")
-		"stamp": _remove_piece("stamp", mark["name"])
-		"token": _remove_piece("token", mark["slot"])
-		"arrow": _remove_piece("arrow", null, InkReader.line_index(_marks, _reading["roles"], i, "arrow"))
-		"row": _remove_piece("row", null, InkReader.line_index(_marks, _reading["roles"], i, "row"))
-		"ring":
-			_status = "The circle stays. X clears everything in it."
-			queue_redraw()
-		_:
-			# Something drawn by hand that means nothing: tidying the seal drops it.
-			_history.append(_marks.duplicate(true))
-			_status = "Taken out."
-			_relay()
+	var piece := SealPieces.piece_of(_marks, _reading["roles"], i)
+	if piece["kind"] == "ring":
+		_status = "The circle stays. X clears everything in it."
+		queue_redraw()
+	elif piece["kind"] == "":
+		# Something drawn by hand that means nothing: tidying the seal drops it.
+		_history.append(_marks.duplicate(true))
+		_status = "Taken out."
+		_relay()
+	else:
+		_remove_piece(piece["kind"], piece["value"], piece["index"])
 
 
 ## Turns the line being dragged to follow the mouse.

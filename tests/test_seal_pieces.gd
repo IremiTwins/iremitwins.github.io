@@ -60,5 +60,15 @@ func _initialize() -> void:
 	check("rows are laid in ROW_ANGLES order, up to MAX_ROWS", w["rows"] == SealPieces.ROW_ANGLES, str(w["rows"]))
 	check("taking out what is not there says so", not SealPieces.remove(Seal.empty_recipe(), "eye"))
 	check("an unknown role still gets a line", SealPieces.ink_note("nonsense", {}, null) != "")
+	# Which piece a mark is (the board's right click; run 45 moved it here).
+	var full := InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [-30.0, 30.0], "eye": true, "delay": true, "tokens": [2]}))
+	var full_read := InkReader.read(full)
+	var kinds := {}
+	for n in full.size():
+		var piece := SealPieces.piece_of(full, full_read["roles"], n)
+		kinds[piece["kind"]] = kinds.get(piece["kind"], 0) + 1
+		if piece["kind"] == "arrow":
+			check("a line out knows its place in the list", piece["index"] in [0, 1])
+	check("every piece of a seal is named: circle, essence, two lines, eye, stamp, chain", kinds.get("ring", 0) == 1 and kinds.get("essence", 0) == 1 and kinds.get("arrow", 0) == 2 and kinds.get("eye", 0) == 1 and kinds.get("stamp", 0) == 1 and kinds.get("token", 0) == 1, str(kinds))
 	print("FAILURES: ", failures)
 	quit(failures)

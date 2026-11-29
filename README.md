@@ -309,15 +309,16 @@ seal, two essences blend instead.
 | `player/hand_glow.gd` | The glow at the staff while casting, and the cast's one light: the colour of what is cast, growing as the cast fills, a flare as it goes (`SIZE`, `GROWTH`, `LIGHT`, `FLARE`, `LIFT`). |
 | `player/camera_shake.gd` | Every camera shake, one row each (`KICKS`: beat, hurt, surge, big hit; bursts by size and distance), all scaled by the Screen shake setting. |
 | `ui/tutorial.gd` | The ten lessons. |
-| `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
+| `world/forest.gd`, `foliage.gdshader`, `model_foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
 | `world/light_shafts.gd`, `light_shafts.gdshader` | Shafts of sunlight through the trees round the clearing, slanted with the sun, shimmering; one draw call (`COUNT`, `STRENGTH`). |
+| `world/zone.gd`, `world/patch.gdshader` | Ground patches (puddle, ice, flames, magma...): what they do, and how they look (drawn lifted toward the camera so the ground never hides them). |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
 | `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
 | `ui/overlay.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. The HUD is hidden while one is up. |
 | `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
-| `spells/explosion.gd`, `spells/burst_layers.gd`, `spells/fx/` | What a burst looks like (`explosion.gd`: the six signatures; `burst_layers.gd`: the tables and shared layers): flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime, water soaked ground with splashes, wind grass swept in a spiral, lightning a branching burnt scar, earth cracked churned ground; `fx/ground_mark.gdshader`) are one table row each. |
+| `spells/explosion.gd`, `spells/burst_layers.gd`, `spells/fx/` | What a burst looks like (`explosion.gd`: the six signatures; `burst_layers.gd`: the tables and shared layers): flash, shock ring, sparks, smoke, and one signature effect per essence (a blend shows both of its essences'). Per-essence light flare (`FLARES`) and lingering ground mark (`MARKS`: fire scorch, frost rime, water soaked ground with splashes, wind grass swept in a spiral, lightning a branching burnt scar, earth cracked churned ground; `fx/ground_mark.gdshader`) are one table row each. The shaders in `spells/fx/`: `fireball.gdshader`, `ring.gdshader`, `whirl.gdshader`, `ground_mark.gdshader`. |
 | `spells/bolt.gd`, `ward.gd`, `seal_flash.gd`, `fuse.gd`, `shards.gd` | A bolt in flight (head, glow, tail and trail in its essence's colour, drawn as colour so it reads in daylight: `DAYLIGHT_GLOW`, `TAIL_ALPHA`, `LIGHT_ENERGY`), a ward on the ground, the seal glowing as it is cast, the Delay mark's closing ring, the Shatter mark's shards. |
 | `creatures/hex.gd`, `props/crate.gd` | The hexer skeleton's slow bolt; a loose crate that comes back if thrown off the world. |
 | `player/player.gd` | The mage: moving, the camera, dodging, the timing of a cast and its beats, being hurt. |

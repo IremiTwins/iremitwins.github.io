@@ -92,6 +92,21 @@ static func remove(recipe: Dictionary, kind: String, value = null, index := -1) 
 	return recipe != before
 
 
+## Which piece mark number `i` of `marks` is, given what read() said each mark is (`roles`):
+## {"kind", "value", "index"} as _remove_piece takes them; kind "ring" for the circle,
+## "" for a mark that means nothing.
+static func piece_of(marks: Array, roles: Dictionary, i: int) -> Dictionary:
+	var mark: Dictionary = marks[i]
+	var role: String = roles.get(mark["id"], "")
+	match role:
+		"essence": return {"kind": "essence", "value": mark["rune"], "index": -1}
+		"stamp": return {"kind": "stamp", "value": mark["name"], "index": -1}
+		"token": return {"kind": "token", "value": mark["slot"], "index": -1}
+		"arrow", "row": return {"kind": role, "value": null, "index": InkReader.line_index(marks, roles, i, role)}
+		"ward", "eye", "dot", "ring": return {"kind": role, "value": null, "index": -1}
+	return {"kind": "", "value": null, "index": -1}
+
+
 ## How the board names a word in "you have not found the scroll for ...".
 static func word_name(word: String) -> String:
 	return {"row": "a line through", "ward": "a ring inside", "dot": "dots", "eye": "the eye", "token": "chaining"}.get(word, word)

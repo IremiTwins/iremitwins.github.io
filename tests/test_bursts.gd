@@ -56,6 +56,9 @@ func _initialize() -> void:
 	check("...in the colour of its essence", glow_mat.albedo_color.b > glow_mat.albedo_color.r and bolt.get_node("Light").light_color == bolt.tint)
 	check("...and its trail fades in that colour too", bolt.get_node("Trail").color_ramp.get_color(0).b > bolt.get_node("Trail").color_ramp.get_color(0).r)
 	bolt.free()
+	# Ground patches are lifted toward the camera like the marks, so far ones are not lost in the ground (run 45).
+	var patch_code: String = load("res://world/patch.gdshader").code
+	check("ground patches are drawn lifted toward the camera", patch_code.contains("view.z += lift"))
 	var fireball: Shader = load("res://spells/fx/fireball.gdshader")
 	check("the fireball is drawn as colour, not added light, so it stays orange in daylight",
 		fireball.code.contains("blend_mix") and not fireball.code.contains("blend_add"))
