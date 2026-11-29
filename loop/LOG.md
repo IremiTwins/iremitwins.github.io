@@ -105,4 +105,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 93 | 2026-11-29 | ui/content: A grimoire on the title screen: the fifteen blends, their recipes, which are found | done | all quick pass (+grimoire 16, screens 6) | 826 | #92 | yes (deploy confirmed in run 94) | - |
 | 94 | 2026-11-29 | looks: Ground patches drawn as soft-edged, living blobs with a look per kind | done | all quick pass (+patches 23) | 826 | #93 | yes (deploy confirmed in run 95) | - |
 | 95 | 2026-11-29 | health: Health run (`spells/explosion.gd` 456 to 352: blend-only layers to `spells/burst_extras.gd`; every screen pictured; README) | done | 1130 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
-| 96 | 2026-11-29 | ui: A soft dark band under the casting ring so it reads over the mage's hat | done | all quick pass (+hud 2) | 826 | #94 | yes (deploy pending) | - |
+| 96 | 2026-11-29 | ui: A soft dark band under the casting ring so it reads over the mage's hat | done | all quick pass (+hud 2) | 826 | #94 | yes (deploy confirmed in run 97) | - |
+| 97 | 2026-11-29 | looks: The Bone King's rise and fall as events (gold burst, a column of light, words) | done | all quick pass (+king 11) | 826 | #95 | yes (deploy pending) | - |

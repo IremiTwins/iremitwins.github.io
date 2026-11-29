@@ -75,7 +75,7 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
   skeletons gain 1 health. Nothing in a run is saved, and a run never
   touches your sandbox seals.
 - Every fifth wave the **Bone King** comes with half the usual crowd. Its
-  health shows across the top of the screen.
+  health shows across the top of the screen. Its coming and going are events (`creatures/king_events.gd`): it rises in a burst of gold rock under a tall column of gold light, seen from anywhere in the clearing, with big gold words; it falls the same way, with a kick of the camera.
 - A fallen skeleton sometimes (`DROP_CHANCE`, 15%) leaves a **seal fragment**, a
   crystal glowing in an essence you know. Walk into it and the chosen seal gains
   a mark of that essence for the run (bigger, or a blend); a seal that cannot take
@@ -366,6 +366,7 @@ godot --headless --path . -s tests/test_ink.gd      # ink reading, on simulated 
 godot --headless --path . -s tests/test_player.gd   # casting, reactions, all 15 blends, chains, the board, lessons, saving
 godot --headless --path . -s tests/test_forest.gd   # the forest level builds and spells work on slopes
 godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
+godot --headless --path . -s tests/test_king.gd     # the Bone King's rise and fall: a gold column, burst and words where it comes up and where it falls
 godot --headless --path . -s tests/test_ring_bursts.gd   # the casting ring's bursts: a hit bursts once, perfect gold, flawless rings once
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540, hidden under the cards and end screens
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
@@ -395,7 +396,7 @@ godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbl
 
 Pictures (under xvfb; see the top of each script): `loop/shot.sh` (any screen at set
 times, with keys, mouse moves, bursts, casts and fragments), `loop/bolt_shot.gd` (bolts just after they
-leave the staff), `loop/fall_shot.gd` (skeletons falling), `loop/ring_shot.gd` (the casting
+leave the staff), `loop/fall_shot.gd` (skeletons falling), `loop/king_shot.gd` (the Bone King rising and falling), `loop/ring_shot.gd` (the casting
 ring as the bright point nears each beat, and just after it is hit dead on; a third argument is a spoken line said as the cast starts). `loop/test.sh` and `loop/shot.sh` first import the project again if a script naming a class has changed (`loop/import_if_needed.sh`): a new `class_name` is unknown until then.
 
 ## Rebuilding the playable versions
