@@ -5,7 +5,7 @@ extends RefCounted
 ## mouse. Page 0, blends: each blend is a tile with its recipe drawn as the board's own
 ## essence marks, so the page says what to put in a seal; one ever cast in a wave run
 ## (Records.blends) shows its name on its colour, the rest a "?". Page 1, reactions: each
-## way a spell turns one patch into another (Elements.reactions()), as the two patches'
+## way a spell turns one patch into another (Patches.reactions()), as the two patches'
 ## colours with an arrow; one seen in a wave run (Records.reactions) is named. The tile
 ## under the mouse says more on the line under the grid. Tab, or the tabs, switch pages.
 
@@ -48,7 +48,7 @@ static func blends() -> Array:
 
 ## The reactions in the order the page shows them.
 static func reactions() -> Array:
-	return Elements.reactions()
+	return Patches.reactions()
 
 
 ## How many tiles page `page` has, and how many of them are found.

@@ -76,7 +76,7 @@ func _initialize() -> void:
 		check("grimoire draws every tile, the hovered tile's line and Back" + at, Grimoire.blends().all(func(b): return (b + " tile") in names(front.parts)) and "grimoire note" in names(front.parts) and "back row" in names(front.parts), str(names(front.parts)))
 		check("grimoire: nothing overlaps, all on screen, names fit their tiles" + at, problems(front.parts).is_empty() and front.clipped.is_empty(), str(problems(front.parts) + front.clipped))
 		front.grimoire_page = 1   # the reactions page, all seen, the longest names showing
-		Records.reactions = Elements.reactions().map(func(r): return Records.key(r["from"], r["to"]))
+		Records.reactions = Patches.reactions().map(func(r): return Records.key(r["from"], r["to"]))
 		front._mouse = Grimoire.tile_rect(2, 1).get_center()
 		front.queue_redraw()
 		await frames(2)

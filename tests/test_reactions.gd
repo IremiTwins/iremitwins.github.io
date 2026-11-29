@@ -1,5 +1,5 @@
 extends SceneTree
-# Checks the reactions between spells and patches (world/elements.gd ZONE_CHANGES, run 101):
+# Checks the reactions between spells and patches (world/patches.gd CHANGES, run 101):
 # one table holds them all and every spell's row names real patch kinds; the reactions that
 # turn one patch into another are listed once each, with the spells that do it; in a wave
 # run a reaction seen is kept (Records.reactions), in the sandbox it is not; a reaction kept
@@ -15,15 +15,15 @@ func frames(n: int) -> void:
 func _initialize() -> void:
 	Spellbook.use_saves = false
 	var bad: Array = []
-	for spell in Elements.ZONE_CHANGES:
+	for spell in Patches.CHANGES:
 		if not Elements.INFO.has(spell):
 			bad.append(spell)
-		for from in Elements.ZONE_CHANGES[spell]:
-			var to: String = Elements.ZONE_CHANGES[spell][from]
+		for from in Patches.CHANGES[spell]:
+			var to: String = Patches.CHANGES[spell][from]
 			if not Zone.KINDS.has(from) or (to != "" and not Zone.KINDS.has(to)):
 				bad.append("%s: %s>%s" % [spell, from, to])
 	check("every reaction names a real spell and real patches", bad.is_empty(), str(bad))
-	var list := Elements.reactions()
+	var list := Patches.reactions()
 	var keys: Array = list.map(func(r): return Records.key(r["from"], r["to"]))
 	var unique := {}
 	for k in keys: unique[k] = true
@@ -41,7 +41,7 @@ func _initialize() -> void:
 		var mage: Node3D = scene.get_node("Player")
 		var spot: Vector3 = mage.global_position + Vector3(6, 0, 0)
 		var ground = Elements.ground_below(mage, spot + Vector3.UP * 3.0)
-		Elements._lay_zone(scene, "puddle", ground, 2.0)
+		Patches.lay(scene, "puddle", ground, 2.0)
 		await frames(2)
 		Elements.infuse(mage, "frost", ground + Vector3.UP * 0.3, 2.0)
 		await frames(2)

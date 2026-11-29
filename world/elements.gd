@@ -13,7 +13,6 @@ extends RefCounted
 ## Ground patches (puddle, ice, flames, magma...) live in world/zone.gd.
 
 const BURST := preload("res://spells/explosion.tscn")
-const ZONE := preload("res://world/zone.gd")
 const PILLAR := preload("res://world/pillar.gd")
 const BOULDER := preload("res://world/boulder.gd")
 const ARC := preload("res://world/arc.gd")
@@ -47,27 +46,6 @@ const INFO := {
 	"lodestone": {"name": "Lodestone", "note": "drags everything to one point", "color": Color("b48cff")},
 }
 
-## What each spell does to the patches it lands on: {spell: {patch kind: what it becomes}},
-## "" = the patch goes. One home for every reaction: infuse() applies the row before the rest
-## of what the spell does; reactions() lists the ones that turn a patch into another (the
-## grimoire shows those once found, Records.reactions). Lightning's own reaction (running
-## through water) is in _strike(); wind fanning flames is in infuse().
-const ZONE_CHANGES := {
-	"fire": {"puddle": "steam", "rain": "steam", "ice": "puddle", "mud": "", "blizzard": ""},
-	"water": {"flames": "", "magma": ""},
-	"frost": {"puddle": "ice", "rain": "blizzard", "stormpool": "ice", "mud": "ice", "flames": "", "steam": "puddle", "magma": ""},
-	"wind": {"steam": "", "rain": "", "blizzard": ""},
-	"steam": {"flames": "", "ice": "puddle", "blizzard": ""},
-	"firestorm": {"puddle": "steam", "rain": "steam", "ice": "puddle", "blizzard": "", "mud": ""},
-	"magma": {"puddle": "steam", "ice": "steam", "rain": "steam", "mud": ""},
-	"ice": {"puddle": "ice", "rain": "ice", "stormpool": "ice", "mud": "ice", "flames": "", "steam": "ice", "magma": ""},
-	"rain": {"flames": "", "magma": ""},
-	"stormpool": {"flames": ""},
-	"mud": {"flames": "", "puddle": "", "ice": ""},
-	"blizzard": {"flames": "", "puddle": "ice", "rain": "", "steam": ""},
-	"glacier": {"flames": "", "puddle": "ice"},
-}
-
 ## What two different essences become together. Keys are the two names in alphabetical order, joined by "+".
 const BLENDS := {
 	"fire+water": "steam", "fire+wind": "firestorm", "earth+fire": "magma",
@@ -86,7 +64,6 @@ const BOULDER_SPEED := 12.0   ## metres per second
 const LODESTONE_PULL := 13.0  ## the fastest a lodestone drags something, in metres per second
 const LONG_STUN := 3.0        ## seconds a thunderclap stuns for
 const CHAIN_RANGE := 6.0      ## how far lightning leaps between wet creatures, in metres
-const MAX_ZONES := 24
 
 
 ## The element two essences make together ("" if they are the same or unknown).
@@ -129,7 +106,7 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 	var world := caster.get_parent()
 	var reach := reach_of(element, radius)
 	_show_burst(world, element, center, reach)
-	var zones := _zones_touching(world, center, reach)
+	var zones := Patches.touching(world, center, reach)
 	# A floating skeleton is out of reach of a spell going off below it (creatures/hover.gd).
 	var bodies := _bodies_in(caster, center, reach).filter(func(b): return not SkeletonHover.out_of_reach(b, center))
 	# A burst centred on the mage spares the mage.
@@ -142,7 +119,7 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 		SkeletonShield.show_block(body, center)
 	var statuses := _statuses(bodies.filter(func(b): return not b in shielded))
 	var ground = ground_below(caster, center)   # null when there is no ground under it
-	_change_zones(zones, ZONE_CHANGES.get(element, {}))
+	Patches.change(zones, Patches.CHANGES.get(element, {}))
 
 	match element:
 		# --- The six essences ---
@@ -151,12 +128,12 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 				if status.ignite() == "burning":
 					status.hurt(1)
 			_shove(bodies, center, reach, FIRE_FORCE)
-			_lay_zone(world, "flames", ground, reach * 0.7)
+			Patches.lay(world, "flames", ground, reach * 0.7)
 		"water":
 			for status in statuses:
 				status.soak()
 			_shove(bodies, center, reach, WATER_FORCE)
-			_lay_zone(world, "puddle", ground, reach)
+			Patches.lay(world, "puddle", ground, reach)
 		"frost":
 			for status in statuses:
 				status.chill()
@@ -174,18 +151,18 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 		"steam":
 			for status in statuses:
 				status.chilled = 0.0
-			_lay_zone(world, "steam", ground, reach)   # the cloud does the scalding
+			Patches.lay(world, "steam", ground, reach)   # the cloud does the scalding
 		"firestorm":
 			for status in statuses:
 				if status.ignite() == "burning":
 					status.hurt(1)
 			_shove(bodies, center, reach, WIND_FORCE)
-			_lay_zone(world, "flames", ground, reach)
+			Patches.lay(world, "flames", ground, reach)
 		"magma":
 			for status in statuses:
 				status.ignite()
 				status.hurt(1)
-			_lay_zone(world, "magma", ground, reach * 0.85)
+			Patches.lay(world, "magma", ground, reach * 0.85)
 		"rupture":
 			for status in statuses:
 				status.burning = 0.0
@@ -200,32 +177,32 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 		"ice":
 			for status in statuses:
 				status.freeze()
-			_lay_zone(world, "ice", ground, reach)
+			Patches.lay(world, "ice", ground, reach)
 		"rain":
 			for status in statuses:
 				status.soak()
-			_lay_zone(world, "rain", ground, reach)
+			Patches.lay(world, "rain", ground, reach)
 		"stormpool":
 			for status in statuses:
 				status.soak()
 				status.stun(Status.STUN_TIME)
 				status.hurt(1)
-			_lay_zone(world, "stormpool", ground, reach)
+			Patches.lay(world, "stormpool", ground, reach)
 		"mud":
 			for status in statuses:
 				status.mire(1.0)
-			_lay_zone(world, "mud", ground, reach * 1.2)
+			Patches.lay(world, "mud", ground, reach * 1.2)
 		"blizzard":
 			for status in statuses:
 				status.chill()
-			_lay_zone(world, "blizzard", ground, reach)
+			Patches.lay(world, "blizzard", ground, reach)
 		"hail":
 			for status in statuses:
 				status.hurt(2)
 				status.chill()
 		"glacier":
 			_raise_pillar(world, ground, reach, statuses, true)
-			_lay_zone(world, "ice", ground, reach)
+			Patches.lay(world, "ice", ground, reach)
 		"thunderclap":
 			for status in statuses:
 				status.stun(LONG_STUN)
@@ -329,66 +306,6 @@ static func _raise_pillar(world: Node, ground, radius: float, statuses: Array, i
 			status.hurt(1)
 	place(world, pillar, ground)
 	pillar.rise_from(ground)
-
-
-# --- Ground patches -------------------------------------------------------------------------
-
-## Turns zones of some kinds into other kinds. `changes` maps a kind to what
-## it becomes; "" means it is simply gone.
-static func _change_zones(zones: Array, changes: Dictionary) -> void:
-	for zone in zones:
-		if not changes.has(zone.kind):
-			continue
-		if changes[zone.kind] == "":
-			zone.expire()
-		else:
-			if Game.mode == "waves":   # found in a wave run: kept for the grimoire
-				Records.found_reaction(zone.kind, changes[zone.kind])
-			zone.become(changes[zone.kind])
-
-
-## The reactions that turn one kind of patch into another, in ZONE_CHANGES order, each
-## once: [{"from": kind, "to": kind, "by": [spells that do it]}].
-static func reactions() -> Array:
-	var found: Array = []
-	for spell in ZONE_CHANGES:
-		for from in ZONE_CHANGES[spell]:
-			var to: String = ZONE_CHANGES[spell][from]
-			if to == "":
-				continue
-			var same: Array = found.filter(func(r): return r["from"] == from and r["to"] == to)
-			if same.is_empty():
-				found.append({"from": from, "to": to, "by": [spell]})
-			else:
-				same[0]["by"].append(spell)
-	return found
-
-
-## Leaves a patch on the ground, or tops up one of the same kind that is already there.
-static func _lay_zone(world: Node, kind: String, ground, radius: float) -> void:
-	if ground == null:
-		return
-	var existing: Array = world.get_tree().get_nodes_in_group("zone")
-	for zone in existing:
-		if zone.kind == kind and zone.global_position.distance_to(ground) < maxf(zone.radius, radius) * 0.6:
-			zone.radius = maxf(zone.radius, radius)
-			zone.become(kind)
-			return
-	if existing.size() >= MAX_ZONES:
-		existing[0].expire()
-	var zone := ZONE.new()
-	zone.kind = kind
-	zone.radius = radius
-	place(world, zone, ground)
-
-
-static func _zones_touching(world: Node, center: Vector3, radius: float) -> Array:
-	var found: Array = []
-	for zone in world.get_tree().get_nodes_in_group("zone"):
-		var flat: Vector3 = zone.global_position - center
-		if Vector2(flat.x, flat.z).length() < radius + zone.radius and absf(flat.y) < radius + 1.0:
-			found.append(zone)
-	return found
 
 
 # --- Helpers -----------------------------------------------------------------------------------

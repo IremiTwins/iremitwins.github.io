@@ -203,7 +203,7 @@ func _zone(scene: Node, kind: String, radius: float, n: int) -> void:
 	var point := cam.global_position + forward.normalized() * float(opts["ahead"]) + cam.global_basis.x * (float(opts["side"]) + n * radius * 2.5)
 	var player: Node3D = root.get_tree().get_first_node_in_group("player")
 	var world: Node = player.get_parent() if player != null else scene
-	Elements._lay_zone(world, kind, Elements.ground_below(player, point + Vector3.UP * 4.0), radius)
+	Patches.lay(world, kind, Elements.ground_below(player, point + Vector3.UP * 4.0), radius)
 
 ## The n-th nearest creature to the mage (0 = nearest), or null.
 func _nth_creature(n: int) -> Node3D:

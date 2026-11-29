@@ -10,7 +10,7 @@ extends RefCounted
 static var path := "user://records.cfg"   ## a variable only so tests can point it elsewhere
 static var best_wave := 0   ## the furthest wave ever reached
 static var blends: Array = []   ## the blends ever cast in a wave run (element names)
-static var reactions: Array = []   ## the reactions seen in a wave run, as "from>to" (Elements.reactions())
+static var reactions: Array = []   ## the reactions seen in a wave run, as "from>to" (Patches.reactions())
 static var _loaded := false
 
 
@@ -30,7 +30,7 @@ static func load_once() -> void:
 				if blend is String and Elements.BLENDS.values().has(blend) and not blend in blends:
 					blends.append(blend)
 		var seen = cfg.get_value("records", "reactions", [])
-		var known: Array = Elements.reactions().map(func(r): return key(r["from"], r["to"]))
+		var known: Array = Patches.reactions().map(func(r): return key(r["from"], r["to"]))
 		if seen is Array:
 			for reaction in seen:
 				if reaction is String and reaction in known and not reaction in reactions:
