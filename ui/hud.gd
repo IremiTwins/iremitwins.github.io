@@ -6,7 +6,10 @@ extends Control
 const INK := Color(0.93, 0.94, 0.97)
 const MUTED := Color(0.75, 0.78, 0.84)
 const MANA := Color(0.42, 0.65, 0.95)
-const ICON := 56.0
+const ICON := 64.0              ## a seal slot's box, bottom left
+const SLOT_GAP := 8.0
+const SLOT_SWITCH_TIME := 0.35  ## seconds the newly chosen slot flares after 1 to 5 or the wheel
+const SHORT := Color(0.98, 0.52, 0.45)   ## a slot's cost while there is not enough mana for it
 const SHEET_KEY := KEY_K   ## shows and hides the key sheet
 const SHEET_HINT := "keys"   ## the word beside the K key cap, top left, while the sheet is shut
 const HINT_AT := Vector2(12.0, 10.0)   ## top left corner of the hint's backing
@@ -67,6 +70,8 @@ const SHEET_ROW := 19.0           ## line height on the sheet
 var showing_keys := false   ## the key sheet is open
 var _player: Node
 var _ring_bursts := RingBursts.new()
+var _shown_slot := -1                     ## the slot chosen last frame
+var _switch_age := SLOT_SWITCH_TIME       ## seconds since the chosen slot changed
 var _font: Font
 var _backing := StyleBoxFlat.new()
 
@@ -90,6 +95,10 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 	if _player != null:
 		_ring_bursts.update(_player.cast_view(), delta)
+		_switch_age += delta
+		if _player.spellbook.active != _shown_slot:
+			_switch_age = 0.0 if _shown_slot >= 0 else SLOT_SWITCH_TIME
+			_shown_slot = _player.spellbook.active
 	queue_redraw()
 
 
@@ -117,18 +126,8 @@ func _draw() -> void:
 	var mana_text := "Mana: unlimited" if book.unlimited else "Mana %d / %d" % [int(book.mana), int(book.mana_max)]
 	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text, LABEL_SIZE, INK)
 
-	# Spell slots, above the mana bar: each seal as it was drawn.
-	var x := 20.0
-	var y: float = size.y - 58.0 - ICON - 18.0
-	for i in book.slots.size():
-		var slot: Dictionary = book.slots[i]
-		var active: bool = i == book.active
-		var box := Rect2(x, y, ICON, ICON)
-		draw_rect(box, Color(0.05, 0.06, 0.1, 0.75 if active else 0.45))
-		draw_rect(box, Color(1, 1, 1, 0.95 if active else 0.3), false, 2.0 if active else 1.0)
-		SealArt.draw(self, slot["marks"], slot["reading"], box.position, ICON / InkReader.CANVAS, 0.55, book.slots)
-		_text(box.position + Vector2(4.0, 14.0), str(i + 1), LABEL_SIZE - 1, INK if active else MUTED)
-		x += ICON + 8.0
+	var y := slots_top()
+	_draw_slots(book)
 	var chosen := book.chosen()
 	var caption: String = chosen["name"]
 	if chosen["tree"] != null:
@@ -138,7 +137,7 @@ func _draw() -> void:
 			var tick_x: float = bar.position.x + bar.size.x * minf(chosen["cost"] / book.mana_max, 1.0)
 			draw_line(Vector2(tick_x, bar.position.y - 3.0), Vector2(tick_x, bar.end.y + 3.0), Color(1, 1, 1, 0.9), 2.0)
 	_text(Vector2(20.0, y + ICON + 16.0), caption, 15, INK)
-	_draw_fragment_hint(book, Rect2(20.0 + book.active * (ICON + 8.0), y, ICON, ICON), Vector2(20.0 + book.slots.size() * (ICON + 8.0) + 8.0, y + ICON / 2.0))
+	_draw_fragment_hint(book, slot_box(book.active), Vector2(slot_box(book.slots.size() - 1).end.x + 16.0, y + ICON / 2.0))
 
 	# The latest message, fading out.
 	if _player.message_time > 0.0:
@@ -221,6 +220,36 @@ func _draw_surge(book: Spellbook) -> void:
 		var font_size := int(34.0 + 10.0 * maxf(0.25 - age, 0.0) * 4.0)
 		var width := _font.get_string_size(pop["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		_text(Vector2(size.x / 2.0 - width / 2.0, size.y * 0.5 - 96.0 - age * 26.0), pop["text"], font_size, Color(pop["color"], clampf(pop["time"] * 2.5, 0.0, 1.0)))
+
+
+## The top of the row of seal slots (above the mana bar), and slot `i`'s box.
+func slots_top() -> float:
+	return size.y - 58.0 - ICON - 18.0
+
+
+func slot_box(i: int) -> Rect2:
+	return Rect2(20.0 + i * (ICON + SLOT_GAP), slots_top(), ICON, ICON)
+
+
+## The seal slots: each seal as it was drawn, its number, its cost (red while there is not
+## enough mana, and the seal dimmed), and a flare round the chosen one just after a change.
+func _draw_slots(book: Spellbook) -> void:
+	for i in book.slots.size():
+		var slot: Dictionary = book.slots[i]
+		var active: bool = i == book.active
+		var box := slot_box(i)
+		var short: bool = slot["tree"] != null and not book.unlimited and slot["cost"] > book.mana
+		draw_rect(box, Color(0.05, 0.06, 0.1, 0.75 if active else 0.45))
+		SealArt.draw(self, slot["marks"], slot["reading"], box.position, ICON / InkReader.CANVAS, 0.3 if short else 0.55, book.slots)
+		draw_rect(box, Color(1, 1, 1, 0.95 if active else 0.3), false, 2.0 if active else 1.0)
+		_text(box.position + Vector2(5.0, 15.0), str(i + 1), LABEL_SIZE - 1, INK if active else MUTED)
+		if slot["tree"] != null:
+			var cost := str(slot["cost"])
+			var width := _font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 1).x
+			_text(box.end - Vector2(width + 5.0, 5.0), cost, LABEL_SIZE - 1, SHORT if short else INK if active else MUTED)
+	if _switch_age < SLOT_SWITCH_TIME:
+		var t := _switch_age / SLOT_SWITCH_TIME
+		draw_rect(slot_box(book.active).grow(2.0 + 7.0 * t), Color(1.0, 0.95, 0.75, 1.0 - t), false, 2.5)
 
 
 ## With a seal fragment near (wave runs): the chosen slot glows in its colour, and a line
@@ -315,7 +344,7 @@ func _draw_run() -> void:
 		var strength: float = _player.hurt_flash / 0.45
 		for edge in [Rect2(0, 0, size.x, 70), Rect2(0, size.y - 70, size.x, 70), Rect2(0, 0, 70, size.y), Rect2(size.x - 70, 0, 70, size.y)]:
 			draw_rect(edge, Color(0.9, 0.1, 0.1, 0.4 * strength))
-	var bar := Rect2(20.0, size.y - 58.0 - ICON - 18.0 - 30.0, 240.0, 14.0)
+	var bar := Rect2(20.0, slots_top() - 30.0, 240.0, 14.0)
 	draw_rect(bar, Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _player.health / float(_player.max_health), bar.size.y)), Color(0.85, 0.25, 0.25))
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)

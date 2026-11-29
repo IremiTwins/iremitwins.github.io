@@ -106,7 +106,16 @@ func _initialize() -> void:
 			var text_w: float = hud._font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.MESSAGE_SIZE).x
 			check("a spoken line sits on a backing wider than its words", line.size.x > text_w + 10.0)
 			check("...centred", absf(line.get_center().x - hud.size.x / 2.0) < 1.0, str(line))
-			check("...clear of the seal slots at the bottom", line.end.y < hud.size.y - 58.0 - hud.ICON - 18.0, str(line))
+			check("...clear of the seal slots at the bottom", line.end.y < hud.slots_top(), str(line))
+			# Seal slots: five fit left of the middle; choosing another flares it.
+			check("the five seal slots fit in the left half", hud.slot_box(4).end.x < hud.size.x / 2.0, str(hud.slot_box(4)))
+			var book: Spellbook = get_first_node_in_group("player").spellbook
+			hud._process(0.5)
+			book.active = (book.active + 1) % book.slots.size()
+			hud._process(0.016)
+			check("choosing another slot flares it", hud._switch_age < hud.SLOT_SWITCH_TIME)
+			hud._process(hud.SLOT_SWITCH_TIME)
+			check("...briefly", hud._switch_age >= hud.SLOT_SWITCH_TIME)
 		scene.queue_free()
 		await frames(5)
 	# A screen that asks for a choice hides the HUD: its spoken line sat on the cards' hint.
