@@ -123,6 +123,26 @@ func _embers(strength: float, look := {}) -> void:
 	embers.color_ramp = _fade(Color(1.0, 0.85, 0.4), Color(1.0, 0.25, 0.0, 0.0))
 
 
+## Rain streaking down over the whole area from a few metres up (rain): look's color.
+func _downpour(strength: float, look := {}) -> void:
+	var rain := _particles(clampi(int(radius * 40.0 * strength), 40, 160), 0.5, Color.WHITE, 0.055, false, false)
+	(rain.mesh as SphereMesh).height *= 10.0
+	rain.particle_flag_align_y = true
+	rain.explosiveness = 0.0   # it keeps falling for a while, not all at once
+	rain.lifetime = 0.45
+	rain.one_shot = false
+	rain.position.y = 3.5   # low enough that the streaks fall against the trees and ground, not the sky
+	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain.emission_box_extents = Vector3(radius * 1.3, 0.5, radius * 1.3)
+	rain.direction = Vector3.DOWN
+	rain.spread = 4.0
+	rain.gravity = Vector3(0, -20.0, 0)
+	rain.initial_velocity_min = 8.0
+	rain.initial_velocity_max = 10.0
+	rain.color = look.get("color", Color(0.35, 0.55, 0.95, 0.9))
+	get_tree().create_timer(0.9, false).timeout.connect(func(): if is_instance_valid(rain): rain.emitting = false)
+
+
 ## Shockwave rings racing out one after another: look's rings (2), color, reach (times the burst's, 1.6).
 func _shockwave(strength: float, look := {}) -> void:
 	var colour: Color = look.get("color", Color(1, 1, 1, 0.9))
@@ -159,7 +179,8 @@ func _plume(strength: float, look := {}) -> void:
 	puffs.color_ramp = ramp
 
 
-## look: ice (the spikes' colour), ice_glow (their glow), mist (its colour), shatter_at (0.8 s: when they shatter).
+## look: ice (the spikes' colour), ice_glow (their glow), spikes (times as many), lean (times as far
+## out they lean), mist (its colour), shatter_at (0.8 s: when they shatter).
 func _frost(strength: float, look := {}) -> void:
 	# Spikes of ice shoot out of the ground in a ring, lean outward, stand a moment, then sink.
 	var ice := StandardMaterial3D.new()
@@ -168,7 +189,7 @@ func _frost(strength: float, look := {}) -> void:
 	ice.emission_enabled = true
 	ice.emission = look.get("ice_glow", Color(0.35, 0.6, 0.9))
 	ice.roughness = 0.15
-	var count := clampi(int(radius * 3.5 * strength), 5, 14)
+	var count := clampi(int(radius * 3.5 * strength * look.get("spikes", 1.0)), 5, 24)
 	for i in count:
 		var spike := MeshInstance3D.new()
 		var cone := CylinderMesh.new()
@@ -183,7 +204,7 @@ func _frost(strength: float, look := {}) -> void:
 		var out := Vector3(cos(angle), 0, sin(angle))
 		var distance := radius * randf_range(0.25, 0.8)
 		spike.position = out * distance + Vector3.UP * (cone.height * 0.5 - 0.3)
-		spike.rotation = Vector3(out.z, 0, -out.x) * randf_range(0.2, 0.6)   # lean away from the centre
+		spike.rotation = Vector3(out.z, 0, -out.x) * randf_range(0.2, 0.6) * look.get("lean", 1.0)   # lean away from the centre
 		add_child(spike)
 		var delay := distance / radius * 0.12   # the ring of ice spreads outward
 		var tween := create_tween()
@@ -317,7 +338,8 @@ func _wind(strength: float, look := {}) -> void:
 	dust.color_ramp = _fade(look.get("dust", Color(0.9, 1.0, 0.9, 0.8)), look.get("dust_end", Color(0.9, 1.0, 0.9, 0.0)))
 
 
-## look: bolt (the strokes' colour), strokes (3), width (0.16), crackles (5 along the ground), glints (their colour).
+## look: bolt (the strokes' colour), strokes (3), width (0.16), crackles (5 along the ground),
+## crackle_width (0.06), glints (their colour).
 func _lightning(strength: float, look := {}) -> void:
 	# A bolt from the sky, three times in quick succession, each a different jagged path.
 	var top := global_position + Vector3(randf_range(-2.0, 2.0), 16.0, randf_range(-2.0, 2.0))
@@ -338,7 +360,7 @@ func _lightning(strength: float, look := {}) -> void:
 		var crackle := ARC.new()
 		crackle.from = global_position
 		crackle.to = global_position + Vector3(cos(angle), randf_range(0.0, 0.25), sin(angle)) * radius * randf_range(0.5, 1.0)
-		crackle.width = 0.06
+		crackle.width = look.get("crackle_width", 0.06)
 		crackle.color = look.get("bolt", crackle.color)
 		get_parent().add_child(crackle)
 	var glints := _particles(int(14 * strength), 0.35, look.get("glints", Color(1.0, 1.0, 0.7)), 0.05)

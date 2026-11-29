@@ -163,7 +163,7 @@ func _initialize() -> void:
 	check("steam is a white cloud: no fireball, a plume", Burst.layers("steam", ["fire", "water"]).all(func(l): return l[0] != "fire")
 		and Burst.layers("steam", ["fire", "water"]).any(func(l): return l[0] == "plume"))
 	check("firestorm is a fire whirl: the whirlwind, not fire's ball", Burst.layers("firestorm", ["fire", "wind"]).map(func(l): return l[0]) == ["wind", "embers"])
-	check("a blend with no look yet shows both essences, each a little smaller", Burst.layers("ice", ["frost", "water"]) == [["frost", Burst.BLEND_STRENGTH, {}], ["water", Burst.BLEND_STRENGTH, {}]]
+	check("a blend with no look yet shows both essences, each a little smaller", Burst.layers("mud", ["earth", "water"]) == [["earth", Burst.BLEND_STRENGTH, {}], ["water", Burst.BLEND_STRENGTH, {}]]
 		and Burst.layers("fire", []) == [["fire", 1.0, {}]])
 	var materials := func(node: Node) -> Array:
 		return node.find_children("*", "MeshInstance3D", true, false).map(func(m): return m.material_override).filter(func(m): return m is ShaderMaterial).map(func(m): return m.shader)
@@ -186,6 +186,16 @@ func _initialize() -> void:
 	await frames(2)
 	var pink: Array = player.get_parent().get_children().filter(func(c): return c.get_script() == Burst.ARC and not c in before_arcs)
 	check("plasma's lightning is pink", not pink.is_empty() and pink.all(func(a): return a.color == Burst.BLEND_LOOKS["plasma"]["layers"][0][1]["bolt"]), str(pink.size()))
+	# Run 86: ice, rain and storm pool.
+	check("ice is a dense crown of ice and one cold ring, no water column", Burst.layers("ice", ["frost", "water"]).map(func(l): return l[0]) == ["frost", "shockwave"]
+		and Burst.BLEND_LOOKS["ice"]["layers"][0][1]["spikes"] > 1.0)
+	check("rain is a downpour, no whirlwind", Burst.layers("rain", ["water", "wind"]).map(func(l): return l[0]) == ["downpour", "shockwave"])
+	check("storm pool is charged water: arcs across a splash, no bolt from the sky", Burst.layers("stormpool", ["lightning", "water"]).map(func(l): return l[0]) == ["water", "lightning"]
+		and Burst.BLEND_LOOKS["stormpool"]["layers"][1][1]["strokes"] == 0)
+	var shower := burst("rain")
+	await frames(2)
+	var streaks: Array = shower.find_children("*", "CPUParticles3D", true, false).filter(func(c): return c.direction == Vector3.DOWN and c.position.y > 2.0)
+	check("rain falls from above the burst", streaks.size() == 1, str(streaks.size()))
 	var plain := Burst.ARC.new()
 	check("plain lightning keeps its pale yellow", plain.color.r > 0.95 and plain.color.b < 0.8)
 	plain.free()
