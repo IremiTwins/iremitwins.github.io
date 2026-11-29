@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` A behaviour stamp: Return. A bolt that has landed flies back toward the mage and bursts again, one size smaller, a few steps in front of them. One row in `Seal.TRAITS`, a scroll, a picture, an example, a test.
 - `ui` Pause menu on Esc in play: resume, settings (the same panel as the title screen's), the key sheet, back to the menu. (Next items: pause menu, and settings in game.)
 - `health` Health run (run 30): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
 - `looks` Bolts in flight: a glowing head, a short trail and a light, each in the essence's colour (look at `spells/bolt.gd` first: keep it to one particle node and one light).
@@ -70,7 +69,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
-- `content` More behaviour marks (Nika asked for non-elemental ones): candidates are return (a bolt comes back to the mage, bursting again on the way), grow-over-distance (a bolt's burst is bigger the further it flew) (delay run 14, shatter run 19, pull run 24). The stamp buttons are two rows of four (`sigil/stamp_row.gd`); a ninth makes rows of five, which still fit names up to about 7 letters at 13 px; check with `tests/test_pull.gd`. One per run, each with a lesson line and a test.
+- `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Nine stamps now (delay 14, shatter 19, pull 24, return 28); a tenth fits the two rows of five. Past ten, plan a third row or a scrolling row first.
 - `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `content` Dual cast (Kiger): hold two slots and release both.
 - `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
@@ -97,6 +96,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 28: `content` Return, the ninth stamp. After it lands, the bolt flies back and bursts again, one size smaller, `return_short` (3 m) in front of the mage (new value rune `homeward`; a dart from the landing). Needs a line out (the board says so). Scroll, a U-turn picture, example "Boomerang". The stamp buttons became rows of five and four (name closer to the picture; `StampRow.title_room` is the one rule tests use). Test `tests/test_return.gd`; full tests and fuzz clean (the full run now takes about 16 minutes).
 - Run 27: `looks` The mage, first slice: a glow at the staff's gem while casting (`player/hand_glow.gd`): an orb in the spell's colour with a white-hot core, growing and throbbing as the cast fills, a flare as it goes. Drawn over the mage's own hat and body (the camera is behind them; at the hand itself it was hidden). Note for pictures: `loop/shot.sh` grabs the last drawn frame, and under xvfb a cast finishes in two or three frames, so casts are hard to catch; a capture after `RenderingServer.frame_post_draw` in a small script worked. Test `tests/test_hand_glow.gd`.
 - Run 26: `ui` Even cards. Every card after a wave says what kind it is under its title ("a new word for your seals" or "a boon for this run"; boons had none), at 15 px; card text 16 px, four lines at most (`KIND_SCROLL`, `KIND_BOON`, `KIND_SIZE`, `CARD_TEXT_SIZE`, `CARD_TEXT_LINES` in `ui/overlay.gd`). (Also the Next item on the cards' small text.) Test: `tests/test_hud.gd` checks every scroll's and boon's words fit a card.
 - Run 25: `health` Health run. `sigil/inscription.gd` 636 to 617: finding the line under the mouse and a line's place in the recipe are `InkReader.line_near` and `InkReader.line_index` (pure functions of the marks), with a new test in `tests/test_ink.gd`. Full tests and fuzz clean (654). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, menu and board at 960x540): nothing new wrong. README file list complete.

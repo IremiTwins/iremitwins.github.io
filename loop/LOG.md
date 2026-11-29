@@ -36,4 +36,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 24 | 2026-11-28 | content: Pull stamp (creatures dragged in before it goes off); stamp buttons in two rows | done | 652 pass full, fuzz clean (+pull 15) | 815 | #42 | yes (deploy confirmed in run 25) | - |
 | 25 | 2026-11-28 | health: Health run (`sigil/inscription.gd` 636 to 617: line finding to `InkReader`; every screen pictured; README) | done | 654 pass full, fuzz clean | 815 | - | no (nothing player-visible) | - |
 | 26 | 2026-11-28 | ui: Even cards (every card says scroll or boon; larger card text) | done | 656 pass | 815 | #43 | yes (deploy confirmed in run 27) | - |
-| 27 | 2026-11-29 | looks: Casting glow at the staff (spell's colour, grows, flares) | done | 663 pass (+hand_glow 7) | 815 | #44 | yes (deploy pending) | - |
+| 27 | 2026-11-29 | looks: Casting glow at the staff (spell's colour, grows, flares) | done | 663 pass (+hand_glow 7) | 815 | #44 | yes (deploy confirmed in run 28) | - |
+| 28 | 2026-11-29 | content: Return stamp (bolt flies back, bursts smaller in front of the mage) | done | 680 pass full, fuzz clean (+return 18) | 815 | #45 | yes (deploy pending) | - |
