@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `ui` First minute in Waves: a three-line intro the first time, never again.
 - `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
@@ -54,6 +53,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
+- `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
 - `feel` Camera: smoother follow, no clipping into trees, a slight pull back when running, a kick on big casts.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
@@ -86,6 +86,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 42: `content` Aura, the tenth stamp (Gio's buffs). With no line out a seal wraps the mage in its essence for `BASE_TIME` + `TIME_PER_MARK` per mark: wind `SPEED_UP` 1.35, earth halves hits (`GUARD`), water heals `HEAL` per `PULSE`, fire/frost/lightning burst round the mage every `PULSE` (sparing them); a blend gives both; a ring per essence at the mage's feet (`player/mage_aura.gd`). New rune `aura` (cost 10, so it costs more than the burst it replaces). With a line out it does nothing and the board says so. Scroll, picture, example "Second wind". Tests: `tests/test_aura.gd`; `tests/test_ink.gd` checks Aura on a burst. Full tests and fuzz clean.
 - Run 41: `ui` While the sound is off, the Volume row is dimmed (`QUIET`) and says "muted" ("sound off" ran past the panel; the layout test caught it). `fix` Tests: run 38's fragments could be walked into during `tests/test_waves.gd` and change slot 1, and `tests/test_tally.gd` passed a bare Node as a fallen skeleton (a drop then failed); flaky about one run in seven. The wave run now has `drop_chance` (the waves test sets 0) and the tally test always runs a drop.
 - Run 40: `health` Health run. `player/player.gd` 589 to 564: the dodge (tap Shift, its timers, its numbers `TAP`, `SPEED`, `SECONDS`, `REST`) moved to `player/mage_dodge.gd`; the mage keeps only `may_dodge` and `dodged` (grace, animation, sound). Full tests and fuzz clean (772). Every screen pictured: nothing new wrong. README updated.
 - Run 39: `looks` Life in the forest. Pollen in the air, the camp with its fire and the ring of old stones were already there (before the loop), so this run added the missing piece: shafts of sunlight through the trees round the clearing (`world/light_shafts.gd`, `light_shafts.gdshader`), slanted along the sun, soft at both ends, shimmering; one draw call (816). First try drew grey slabs: `INSTANCE_ID` in the fragment shader does not compile in this renderer (the material fell back to the default); now passed through a varying, and `tests/test_atmosphere.gd` guards it. Added light also came out grey; drawn as see-through colour instead.

@@ -50,4 +50,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 38 | 2026-11-29 | content: Seal fragments in wave runs (Gio) | done | 768 pass (+fragment 10) | 815 | #53 | yes (deploy confirmed in run 39) | - |
 | 39 | 2026-11-29 | looks: Shafts of sunlight through the trees (one draw call) | done | 772 pass | 816 | #54 | yes (deploy confirmed in run 40) | - |
 | 40 | 2026-11-29 | health: Health run (`player/player.gd` 589 to 564: dodge to `player/mage_dodge.gd`; every screen pictured; README) | done | 772 pass full, fuzz clean | 816 | - | no (nothing player-visible) | - |
-| 41 | 2026-11-29 | ui: Volume row dims and says muted while the sound is off; fix: two tests flaky since run 38 | done | 775 pass | 816 | #55 | yes (deploy pending) | - |
+| 41 | 2026-11-29 | ui: Volume row dims and says muted while the sound is off; fix: two tests flaky since run 38 | done | 775 pass | 816 | #55 | yes (deploy confirmed in run 42) | - |
+| 42 | 2026-11-29 | content: Aura stamp (Gio's buffs: boons by essence, no line out) | done | 807 pass full, fuzz clean (+aura 23) | 816 | #56 | yes (deploy pending) | - |
