@@ -123,6 +123,7 @@ func _ready() -> void:
 	_anim.setup($Visual/Mage/Rig/Skeleton3D)
 	spell_caster.caster = self
 	spell_caster.hand = staff_hand
+	staff_hand.add_child(HandGlow.new(self))
 	var board := get_tree().get_first_node_in_group("inscription")
 	if board != null:
 		board.sealed.connect(_on_inscription_sealed)

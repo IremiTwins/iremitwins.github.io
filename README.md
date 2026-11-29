@@ -292,6 +292,7 @@ seal, two essences blend instead.
 | `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
 | `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
+| `player/hand_glow.gd` | The glow at the staff while casting: the colour of what is cast, growing as the cast fills, a flare as it goes (`SIZE`, `GROWTH`, `LIGHT`, `FLARE`, `LIFT`). |
 | `ui/tutorial.gd` | The ten lessons. |
 | `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
@@ -336,6 +337,7 @@ godot --headless --path . -s tests/test_forest.gd   # the forest level builds an
 godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health, attacks, skeleton kinds, scrolls, boons
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540, hidden under the cards and end screens
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
+godot --headless --path . -s tests/test_hand_glow.gd   # the casting glow: hidden, then in the cast's colour, growing, gone after
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not
 godot --headless --path . -s tests/test_delay.gd       # the Delay stamp: a fuse ring, the burst a beat later where the mage stood; six stamp buttons fit
