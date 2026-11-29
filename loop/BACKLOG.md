@@ -13,12 +13,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` (run 125, health run) Largest game files after run 120: `sigil/inscription.gd` 431, `creatures/skeleton.gd` 438, `sigil/spell_caster.gd` 415, `ui/hud.gd` 413, `world/elements.gd` 380. `skeleton.gd`'s seam: the look (models, tint, rim, kind effects, headgear, the damage numbers) apart from moving and attacking.
+- `looks` A soft contact shadow under the mage and each skeleton (a dark blob decal), so they sit on the ground when the sun's shadow falls behind them.
 
 ## Next
 
 ### Looks
-- `looks` A soft contact shadow under the mage and each skeleton (a dark blob decal), so they sit on the ground when the sun's shadow falls behind them.
 - `looks` A spell landing on a creature: a small burst of its essence's colour at the hit point and the creature's outline flashing in that colour (the red hit flash for every element now).
 - `looks` The training yard (F2) (in run 120 a `loop/shot.sh keys=4.0:F2 at=6.0` picture still showed the forest: check F2 reaches the yard from the picture tool first): the same sky, light and grade as the forest, and a few props, so it does not look like a different, plainer game.
 - `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
@@ -54,6 +53,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
+- `health` Largest game files after run 125: `ui/hud.gd` 440, `sigil/inscription.gd` 436, `player/player.gd` 430, `sigil/spell_caster.gd` 416, `sigil/ink_reader.gd` 400. `hud.gd`'s seam: the slot row and its flares apart from the bars and spoken lines.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
@@ -67,6 +67,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 125: `health` Health run. `creatures/skeleton.gd` 443 to 365 lines: how a skeleton looks moved to `creatures/skeleton_look.gd` (`SkeletonLook`: its kind's model, tint, rim light, effects and shield (`dress`), the jolt of a hit (`KNOCK_*`), the floating hit numbers (now `NUMBER_RISE`, `NUMBER_TIME`, `NUMBER_FADE`), the bones and headgear it falls into). The skeleton keeps thin `_jolt`, `_crumble`, `_show_damage` (the shield calls the last). Full tests all pass; every screen pictured (menu, settings, grimoire, forest, waves, board, cards, fallen, paused, keys) and the brute and shield up close: all as before. README file table updated. Run 124's deploy confirmed.
 - Run 124: `content` Mirror, the thirteenth mark: the whole seal is cast again at the same moment, turned straight round (`Seal.MIRROR_TURN` 180°), as an Echo with no gap (`gap` 0 on the node; `spell_caster` runs Echo's copies `gap` apart, `echo_delay` when it is not set). Bolts fly ahead and behind; with no line out the two bursts land a few steps ahead and behind (`beside`); a ward with no line out too; Orbit turns both copies. Costs the seal times 2^0.75 (about 1.7), as any repeat. Scroll, stamp picture (two arrows back to back), card, words, example "Back to back" (three forking lightning bolts each way). The stamp row went five across, as planned; the board test's 90 px button rule became "the longest stamp name fits its button". Pictured the board at both sizes and a cast from above (three bolts each way). Test: `tests/test_mirror.gd` (12). The board's from-above map does not show the copy behind (it shows no Orbit or Fork either).
 - Run 123: `ui` Board feedback. Sealing the board makes the slot just written glow gold with two rings spreading (`Hud.seal_flare`, `SEALED_TIME` 0.9 s), so it shows where the seal went. While a piece is carried from the side columns, the seal's circle glows gold, thicker with a soft fill when the mouse is over the board (where letting go puts it in), pulsing (`CIRCLE_RADIUS` in `sigil/inscription.gd`). Pictured the flare and the carry (the carry by setting it directly: the picture tool's held click did not start a drag, to Next). Test: `tests/test_hud.gd` (+2 each scene).
 - Run 122: `looks` Skeletons climbing out of the ground throw up earth (`creatures/spawn_dirt.gd`, called as one starts to rise): 14 clods flung up, a low ring of dust, and a churned patch (the burst marks' cracked-earth pattern, `SIZE` 1.7 m, lingering 6 s) that counts among the level's capped ground marks. No light, sound or shake: a wave raises many at once. None for a floating wraith. Pictured from the play camera and from above. Test: `tests/test_spawn_dirt.gd` (5).

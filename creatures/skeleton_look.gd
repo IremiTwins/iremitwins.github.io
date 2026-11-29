@@ -1,0 +1,114 @@
+class_name SkeletonLook
+extends RefCounted
+## How a skeleton looks, apart from how it moves and fights (creatures/skeleton.gd): its
+## kind's model, tint, rim light, kind effects and shield; the jolt when it is hit; the
+## number that floats up from a hit; and the bones it comes apart into when it falls.
+## Split out of skeleton.gd (loop run 125).
+
+const MODELS := {
+	"Mage": preload("res://characters/skeleton/Skeleton_Mage.glb"),
+	"Rogue": preload("res://characters/skeleton/Skeleton_Rogue.glb"),
+	"Warrior": preload("res://characters/skeleton/Skeleton_Warrior.glb"),
+}
+const BONE_BURST := preload("res://creatures/bone_burst.gd")
+const PROPS := ["Hat", "Hood", "Helmet"]   ## a kind's headgear (part names in the KayKit models) falls among its bones
+const KNOCK_DISTANCE := 0.2  ## how far a hit jolts the body back from the mage, in metres (looks only)
+const KNOCK_TIME := 0.18     ## seconds the jolt takes to settle
+const NUMBER_RISE := 1.1     ## how far a hit's number floats up, in metres
+const NUMBER_TIME := 0.8     ## seconds it takes to rise
+const NUMBER_FADE := 0.35    ## seconds it takes to fade, at the end of its rise
+
+
+## Dresses skeleton `sk` as its kind (`traits`, a Skeleton.KINDS row): swaps in the kind's
+## own model if it has one, then the rim light, tint, kind effects and shield.
+static func dress(sk: Node3D, traits: Dictionary, kind: String) -> void:
+	var visual: Node3D = sk.visual
+	if traits.has("model"):   # swap the plain skeleton for this kind's own model
+		var plain := visual.get_node("Model")
+		var model: Node3D = MODELS[traits["model"]].instantiate()
+		model.transform = plain.transform
+		visual.remove_child(plain)
+		plain.free()
+		model.name = "Model"
+		visual.add_child(model)
+		sk.anim = model.get_node("AnimationPlayer")
+	RimLight.apply(visual.get_node("Model"))   # an edge of light so it stands out from the trees (characters/rim_light.gd)
+	tint(visual.get_node("Model"), traits["tint"])
+	KindFx.attach(visual, kind)   # embers, frost or a glowing core: creatures/kind_fx.gd
+	if traits.has("guard"):
+		SkeletonShield.attach(visual)   # the shield held in front of it (creatures/shield.gd)
+
+
+## Colours a model, keeping its texture (the colour multiplies it).
+static func tint(model: Node3D, color: Color) -> void:
+	if color == Color.WHITE:
+		return
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for surface in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(surface)
+			if material is StandardMaterial3D:
+				var tinted: StandardMaterial3D = material.duplicate()
+				tinted.albedo_color = color
+				mesh.set_surface_override_material(surface, tinted)
+
+
+## A hit jolts the body (`visual`, which sits at `home`) back from the mage and it settles
+## again (looks only: the skeleton itself does not move). Returns the tween, so a later hit
+## can stop it; `knock` is the one still running, if any.
+static func jolt(sk: Node3D, visual: Node3D, home: Vector3, knock: Tween) -> Tween:
+	var target := sk.get_tree().get_first_node_in_group("player") as Node3D
+	if target == null:
+		return knock
+	var away := sk.global_position - target.global_position
+	away.y = 0.0
+	if away.length() < 0.01:
+		return knock
+	if knock != null:
+		knock.kill()
+	visual.position = home + sk.global_basis.inverse() * (away.normalized() * KNOCK_DISTANCE)
+	var tween := sk.create_tween()
+	tween.tween_property(visual, "position", home, KNOCK_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	return tween
+
+
+## Fallen: the body comes apart into bones that scatter and sink (bone_burst.gd), with its
+## kind's headgear among them.
+static func crumble(sk: Node3D, visual: Node3D, color: Color) -> void:
+	visual.visible = false
+	var bones := BONE_BURST.new()
+	bones.tint = color
+	bones.size = sk.scale.x
+	var prop := headgear(visual)
+	if prop != null:   # the brute's helmet, the hexer's hat, the stalker's hood
+		bones.prop_mesh = prop.mesh
+		bones.prop_material = prop.get_active_material(0)
+		bones.prop_start = prop.global_transform
+	Elements.place(sk.get_parent(), bones, sk.global_position)
+
+
+## The part of a skeleton's model worn on the head, or null for a plain skeleton.
+static func headgear(visual: Node3D) -> MeshInstance3D:
+	for part in visual.find_children("*", "MeshInstance3D", true, false):
+		if PROPS.any(func(word): return String(part.name).ends_with("_" + word)):
+			return part
+	return null
+
+
+## A number that floats up from `at` and fades: how much that hit took (0 = "blocked",
+## below 0 = "immune").
+static func damage_number(parent: Node, at: Vector3, amount: int) -> void:
+	var number := Label3D.new()
+	number.text = str(amount) if amount > 0 else "blocked" if amount == 0 else "immune"
+	number.font_size = 96
+	number.pixel_size = (0.005 + 0.0015 * mini(amount, 4)) if amount > 0 else 0.004   # bigger hits, bigger numbers
+	number.outline_size = 24
+	number.modulate = Color(0.7, 0.72, 0.78) if amount <= 0 else Color(1.0, 0.9, 0.35) if amount < 3 else Color(1.0, 0.45, 0.25)
+	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	number.no_depth_test = true
+	number.position = at + Vector3(randf_range(-0.3, 0.3), 1.9, randf_range(-0.3, 0.3))
+	parent.add_child(number)
+	var tween := number.create_tween().set_parallel()
+	tween.tween_property(number, "position:y", number.position.y + NUMBER_RISE, NUMBER_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(number, "modulate:a", 0.0, NUMBER_FADE).set_delay(NUMBER_TIME - NUMBER_FADE)
+	tween.tween_property(number, "outline_modulate:a", 0.0, NUMBER_FADE).set_delay(NUMBER_TIME - NUMBER_FADE)
+	tween.chain().tween_callback(number.queue_free)

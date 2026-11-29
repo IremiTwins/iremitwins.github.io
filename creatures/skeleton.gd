@@ -52,24 +52,15 @@ const KINDS := {
 		"word": "The Bone King. When the ring appears, jump as it lands or get out of it."},
 }
 
-const MODELS := {
-	"Mage": preload("res://characters/skeleton/Skeleton_Mage.glb"),
-	"Rogue": preload("res://characters/skeleton/Skeleton_Rogue.glb"),
-	"Warrior": preload("res://characters/skeleton/Skeleton_Warrior.glb"),
-}
 const HEX := preload("res://creatures/hex.gd")
 const KEEP_NEAR := 8.0       ## hexers and callers back away when the mage is closer than this
 const KEEP_FAR := 13.0       ## ...and come closer when the mage is further than this
 const HEX_SPEED := 11.0      ## metres per second
 const BURST_RADIUS := 3.2
-const BONE_BURST := preload("res://creatures/bone_burst.gd")
-const KNOCK_DISTANCE := 0.2  ## how far a hit jolts the body back from the mage, in metres (looks only)
-const KNOCK_TIME := 0.18     ## seconds the jolt takes to settle
 const CRUMBLE_DELAY := 0.75  ## seconds after falling before it comes apart into bones
 const BLOCKED_TIME := 0.4    ## seconds walking into something before it goes round
 const DETOUR_TIME := 1.1     ## seconds it angles off for
 const DETOUR_ANGLE := deg_to_rad(80.0)   ## how far off straight it angles, to get round
-const PROPS := ["Hat", "Hood", "Helmet"]   ## a kind's headgear (part names in the KayKit models) falls among its bones
 
 @export var kind := "training"
 @export var hostile := false         ## true: it attacks and stays down when it falls
@@ -113,15 +104,7 @@ func _ready() -> void:
 	_visual_home = visual.position
 	var traits: Dictionary = KINDS[kind]
 	_traits = traits
-	if traits.has("model"):   # swap the plain skeleton for this kind's own model
-		var plain := $Visual/Model
-		var model: Node3D = MODELS[traits["model"]].instantiate()
-		model.transform = plain.transform
-		visual.remove_child(plain)
-		plain.free()
-		model.name = "Model"
-		visual.add_child(model)
-		anim = model.get_node("AnimationPlayer")
+	SkeletonLook.dress(self, traits, kind)   # its kind's model, tint, rim light, effects, shield
 	if kind != "training":   # a training skeleton keeps whatever the level set
 		health = traits["health"] + bonus_health
 		walk_speed = traits["speed"]
@@ -140,11 +123,6 @@ func _ready() -> void:
 	status.burn_damage = traits.get("burn_damage", 1)
 	status.hurt_by_water = traits.get("hurt_by_water", false)
 	scale = Vector3.ONE * traits["size"]
-	RimLight.apply($Visual/Model)   # an edge of light so it stands out from the trees (characters/rim_light.gd)
-	_tint(traits["tint"])
-	KindFx.attach(visual, kind)   # embers, frost or a glowing core: creatures/kind_fx.gd
-	if traits.has("guard"):
-		SkeletonShield.attach(visual)   # the shield held in front of it (creatures/shield.gd)
 	if hostile:
 		stop_distance = 1.2
 	_health_left = health
@@ -162,19 +140,6 @@ func _ready() -> void:
 		_stagger = 1.3
 		if not _traits.has("hover"):   # earth thrown up where it comes out (creatures/spawn_dirt.gd)
 			SpawnDirt.show.call_deferred(get_parent(), global_position, scale.x)
-
-
-## Colours the model, keeping its texture (the colour multiplies it).
-func _tint(color: Color) -> void:
-	if color == Color.WHITE:
-		return
-	for mesh: MeshInstance3D in $Visual/Model.find_children("*", "MeshInstance3D", true, false):
-		for surface in mesh.mesh.get_surface_count():
-			var material := mesh.get_active_material(surface)
-			if material is StandardMaterial3D:
-				var tinted: StandardMaterial3D = material.duplicate()
-				tinted.albedo_color = color
-				mesh.set_surface_override_material(surface, tinted)
 
 
 func _physics_process(delta: float) -> void:
@@ -365,64 +330,21 @@ func _respawn() -> void:
 	anim.play("Idle", 0.2)
 
 
-## A hit jolts the body back from the mage and it settles again (looks only: the
-## skeleton itself does not move).
+## A hit jolts the body back from the mage (creatures/skeleton_look.gd). A heavy kind does not budge.
 func _jolt() -> void:
-	var target := get_tree().get_first_node_in_group("player") as Node3D
-	if target == null or _traits.get("heavy", false):
-		return
-	var away := global_position - target.global_position
-	away.y = 0.0
-	if away.length() < 0.01:
-		return
-	if _knock != null:
-		_knock.kill()
-	visual.position = _visual_home + global_basis.inverse() * (away.normalized() * KNOCK_DISTANCE)
-	_knock = create_tween()
-	_knock.tween_property(visual, "position", _visual_home, KNOCK_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	if not _traits.get("heavy", false):
+		_knock = SkeletonLook.jolt(self, visual, _visual_home, _knock)
 
 
-## Fallen: the body comes apart into bones that scatter and sink (bone_burst.gd).
+## Fallen: the body comes apart into bones (creatures/skeleton_look.gd).
 func _crumble() -> void:
-	if not _down or not is_inside_tree():
-		return
-	visual.visible = false
-	var bones := BONE_BURST.new()
-	bones.tint = _traits["tint"]
-	bones.size = scale.x
-	var prop := _headgear()
-	if prop != null:   # the brute's helmet, the hexer's hat, the stalker's hood
-		bones.prop_mesh = prop.mesh
-		bones.prop_material = prop.get_active_material(0)
-		bones.prop_start = prop.global_transform
-	Elements.place(get_parent(), bones, global_position)
+	if _down and is_inside_tree():
+		SkeletonLook.crumble(self, visual, _traits["tint"])
 
 
-## The part of this kind's model worn on the head, or null for a plain skeleton.
-func _headgear() -> MeshInstance3D:
-	for part in visual.find_children("*", "MeshInstance3D", true, false):
-		if PROPS.any(func(word): return String(part.name).ends_with("_" + word)):
-			return part
-	return null
-
-
-## A number that floats up from the skeleton and fades: how much that hit took.
+## A number that floats up from the skeleton: how much that hit took (0 = blocked, -1 = immune).
 func _show_damage(amount: int) -> void:
-	var number := Label3D.new()
-	number.text = str(amount) if amount > 0 else "blocked" if amount == 0 else "immune"
-	number.font_size = 96
-	number.pixel_size = (0.005 + 0.0015 * mini(amount, 4)) if amount > 0 else 0.004   # bigger hits, bigger numbers
-	number.outline_size = 24
-	number.modulate = Color(0.7, 0.72, 0.78) if amount <= 0 else Color(1.0, 0.9, 0.35) if amount < 3 else Color(1.0, 0.45, 0.25)
-	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	number.no_depth_test = true
-	number.position = position + Vector3(randf_range(-0.3, 0.3), 1.9, randf_range(-0.3, 0.3))
-	get_parent().add_child(number)
-	var tween := number.create_tween().set_parallel()
-	tween.tween_property(number, "position:y", number.position.y + 1.1, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_property(number, "modulate:a", 0.0, 0.35).set_delay(0.45)
-	tween.tween_property(number, "outline_modulate:a", 0.0, 0.35).set_delay(0.45)
-	tween.chain().tween_callback(number.queue_free)
+	SkeletonLook.damage_number(get_parent(), position, amount)
 
 
 # --- Health ---------------------------------------------------------------------

@@ -29,7 +29,7 @@ func _initialize() -> void:
 	player = get_first_node_in_group("player")
 	var s: Node3D = nearest()
 	check("a training skeleton is there to hit", s.get_script() == Skeleton)
-	check("the tunable feel numbers are named constants", Skeleton.KNOCK_DISTANCE > 0.0 and Skeleton.CRUMBLE_DELAY > 0.0
+	check("the tunable feel numbers are named constants", SkeletonLook.KNOCK_DISTANCE > 0.0 and Skeleton.CRUMBLE_DELAY > 0.0
 		and Status.FLASH_TIME > 0.0 and Status.FLASH_COLOR.a > 0.0)
 
 	# The flash.
@@ -44,7 +44,7 @@ func _initialize() -> void:
 	await create_timer(Status.FLASH_TIME + 0.15).timeout
 	check("the flash fades away by itself", not s.status.flashing())
 	check("...leaving no colour on a skeleton in no state", overlays(s).all(func(o): return o == null), str(overlays(s)))
-	await create_timer(Skeleton.KNOCK_TIME + 0.1).timeout
+	await create_timer(SkeletonLook.KNOCK_TIME + 0.1).timeout
 	check("the body settles back where it was", (s.visual.position - home).length() < 0.01, str(s.visual.position - home))
 
 	# A flash over a state gives the state's tint back afterwards.
@@ -88,13 +88,13 @@ func _initialize() -> void:
 	brute.armour = 0
 
 	# A kind with headgear drops it among its bones (run 37); a plain skeleton has none.
-	check("a plain skeleton wears nothing on its head", s._headgear() == null)
+	check("a plain skeleton wears nothing on its head", SkeletonLook.headgear(s.visual) == null)
 	var hexer: Node3D = load("res://creatures/skeleton.tscn").instantiate()
 	hexer.kind = "hexer"
 	player.get_parent().add_child(hexer)
 	hexer.global_position = player.global_position + Vector3(4, 0, -4)
 	await frames(3)
-	check("a hexer wears a hat", hexer._headgear() != null and String(hexer._headgear().name).ends_with("_Hat"))
+	check("a hexer wears a hat", SkeletonLook.headgear(hexer.visual) != null and String(SkeletonLook.headgear(hexer.visual).name).ends_with("_Hat"))
 	var count := bone_bursts().size()
 	hexer.hurt(99)
 	await create_timer(Skeleton.CRUMBLE_DELAY + 0.1).timeout
