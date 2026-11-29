@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
 - `content` Buffs on yourself (Gio): a seal with no line out and a new mark gives the mage a timed boon of that essence.
 - `ui` First minute in Waves: a three-line intro the first time, never again.
 - `looks` Ember, frost and burster skeletons are the plain model tinted. Give each a distinct look (models from the KayKit Skeletons pack already in `characters/`, plus glow, particles, props).
@@ -87,6 +86,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 41: `ui` While the sound is off, the Volume row is dimmed (`QUIET`) and says "muted" ("sound off" ran past the panel; the layout test caught it). `fix` Tests: run 38's fragments could be walked into during `tests/test_waves.gd` and change slot 1, and `tests/test_tally.gd` passed a bare Node as a fallen skeleton (a drop then failed); flaky about one run in seven. The wave run now has `drop_chance` (the waves test sets 0) and the tally test always runs a drop.
 - Run 40: `health` Health run. `player/player.gd` 589 to 564: the dodge (tap Shift, its timers, its numbers `TAP`, `SPEED`, `SECONDS`, `REST`) moved to `player/mage_dodge.gd`; the mage keeps only `may_dodge` and `dodged` (grace, animation, sound). Full tests and fuzz clean (772). Every screen pictured: nothing new wrong. README updated.
 - Run 39: `looks` Life in the forest. Pollen in the air, the camp with its fire and the ring of old stones were already there (before the loop), so this run added the missing piece: shafts of sunlight through the trees round the clearing (`world/light_shafts.gd`, `light_shafts.gdshader`), slanted along the sun, soft at both ends, shimmering; one draw call (816). First try drew grey slabs: `INSTANCE_ID` in the fragment shader does not compile in this renderer (the material fell back to the default); now passed through a varying, and `tests/test_atmosphere.gd` guards it. Added light also came out grey; drawn as see-through colour instead.
 - Run 38: `content` Seal fragments (Gio). In a wave run a fallen skeleton leaves one at `DROP_CHANCE` (15%): a crystal in the colour of an essence the mage knows, with a halo and a ring on the ground. Walking into it adds that mark to the chosen seal for the run through the board's own rule (`SealPieces.add`), so it grows or blends; a seal that cannot take it gives `MANA_INSTEAD` (15) mana. Fades after `LIFETIME` (14 s). `world/fragment.gd`, dropped by `Waves.drop_fragment`. First pictures showed them too small and pale at 4 m; now 0.4 m with halo and ring. Test `tests/test_fragment.gd`.
