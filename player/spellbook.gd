@@ -163,6 +163,8 @@ func discover(tree) -> Array:
 		if not Elements.parts_of(element).is_empty() and not element in notes["found"]:
 			notes["found"].append(element)
 			fresh.append(element)
+	if in_run():
+		Records.cast_blends(Runes.elements_in(tree))   # blends cast in wave runs are kept between visits
 	if not fresh.is_empty():
 		changed.emit()
 		_save()

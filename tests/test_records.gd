@@ -24,6 +24,12 @@ func _initialize() -> void:
 	check("a lower wave never replaces it", Records.best() == 3, str(Records.best()))
 	Records.reached(5)
 	check("a higher one does", Records.best() == 5)
+	# Run 79: blends cast in wave runs are kept too, each once, and only real blends.
+	check("blends cast in a run are kept", Records.cast_blends(["steam", "fire", "magma"]) == 2 and Records.blends.has("steam") and not Records.blends.has("fire"))
+	check("...each only once", Records.cast_blends(["steam"]) == 0)
+	Records.blends = []
+	Records._loaded = false
+	check("...and read back next time", Records.best() == 5 and Records.blends.size() == 2, str(Records.blends))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
 
 	Spellbook.use_saves = false

@@ -30,6 +30,7 @@ const TEXT_SIZE := 17
 const FOOTER_SIZE := 17
 const HOVER_LIFT := 6.0        ## how far a card rises under the mouse
 const BEST_FORMAT := "best: wave %d"   ## on the Waves card, right of its name, once a run has been played
+const BLENDS_FORMAT := "blends: %d of %d"   ## under it: the blends ever cast in wave runs
 const BEST_SIZE := 15
 
 # Colours.
@@ -166,7 +167,10 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2) -> void:
 		if i == 0 and Records.best() > 0:   # the Waves card: the furthest wave ever reached
 			var record := BEST_FORMAT % Records.best()
 			var rw := font.get_string_size(record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE).x
-			c.draw_string(font, Vector2(box.end.x - 18.0 - rw, pic.end.y + 38.0), record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE, GOLD)
+			c.draw_string(font, Vector2(box.end.x - 18.0 - rw, pic.end.y + 30.0), record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE, GOLD)
+			var found := BLENDS_FORMAT % [Records.blends.size(), Elements.BLENDS.size()]
+			var fw := font.get_string_size(found, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE - 2).x
+			c.draw_string(font, Vector2(box.end.x - 18.0 - fw, pic.end.y + 47.0), found, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE - 2, MUTED)
 		var text := text_rect(i)
 		c.draw_multiline_string(font, text.position + lift + Vector2(0, TEXT_SIZE), entry["text"], HORIZONTAL_ALIGNMENT_LEFT, text.size.x, TEXT_SIZE, -1, MUTED)
 		c.draw_rect(box, GOLD if hover else EDGE, false, 3.0 if hover else 1.5)
