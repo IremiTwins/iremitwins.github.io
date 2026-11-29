@@ -79,7 +79,7 @@ func _initialize() -> void:
 		var summary := ", ".join(kinds.keys().map(func(k): return "%d %s" % [kinds[k], k]))
 		var outcome := ""
 		if waves.state == "fighting" and not mage.dead:   # say what is left, and where, so a stall can be looked into
-			var left: Array = waves.alive.filter(func(s): return is_instance_valid(s)).map(func(s): return "%s %.0f m (y %.1f)" % [s.kind, s.global_position.distance_to(mage.global_position), s.global_position.y - mage.global_position.y])
+			var left: Array = waves.alive.filter(func(s): return is_instance_valid(s)).map(func(s): return "%s %.0f m (y %.1f), %.0f m from the middle, moving %.1f m/s" % [s.kind, s.global_position.distance_to(mage.global_position), s.global_position.y - mage.global_position.y, Vector2(s.global_position.x, s.global_position.z).length(), Vector2(s.velocity.x, s.velocity.z).length()])
 			outcome = "  (not cleared in %ds; left: %s)" % [int(WAVE_LIMIT), ", ".join(left)]
 		print("SIM %4d | %-33s | %4.0fs | %4d | %5d | %d/%d%s%s" % [n, summary.substr(0, 33), t, health_before - mage.health, casts, maxi(mage.health, 0), mage.max_health, "  FELL" if mage.dead else "", outcome])
 		if mage.dead or outcome != "":

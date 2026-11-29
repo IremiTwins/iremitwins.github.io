@@ -66,6 +66,9 @@ const BONE_BURST := preload("res://creatures/bone_burst.gd")
 const KNOCK_DISTANCE := 0.2  ## how far a hit jolts the body back from the mage, in metres (looks only)
 const KNOCK_TIME := 0.18     ## seconds the jolt takes to settle
 const CRUMBLE_DELAY := 0.75  ## seconds after falling before it comes apart into bones
+const BLOCKED_TIME := 0.4    ## seconds walking into something before it goes round
+const DETOUR_TIME := 1.1     ## seconds it angles off for
+const DETOUR_ANGLE := deg_to_rad(80.0)   ## how far off straight it angles, to get round
 const PROPS := ["Hat", "Hood", "Helmet"]   ## a kind's headgear (part names in the KayKit models) falls among its bones
 
 @export var kind := "training"
@@ -100,6 +103,9 @@ var attack := SkeletonAttack.new(self)   ## when and how it attacks (creatures/s
 var _weave := randf() * TAU
 var _visual_home: Vector3   ## where the body sits when nothing has jolted it
 var _knock: Tween
+var _blocked := 0.0     ## seconds it has been walking into something
+var _detour := 0.0      ## seconds left of going round it
+var _detour_side := 1.0 if randf() < 0.5 else -1.0
 
 
 func _ready() -> void:
@@ -213,6 +219,7 @@ func _physics_process(delta: float) -> void:
 		if distance > 0.1:  # always face the mage
 			visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-to_target.x, -to_target.z), 6.0 * delta)
 
+	wanted = _around_obstacles(wanted, delta)
 	# Grip: how fast it can change its own speed. Low while staggered, almost none on ice.
 	var grip := 10.0 if able else 4.0
 	if status.on_ice > 0.0:
@@ -235,6 +242,25 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector3.ZERO
 		else:
 			_respawn()
+
+
+## Walking into something (a trunk, a rock) for a moment, it angles off to one side for a
+## while to get round it, then heads straight again. Skeletons walk straight at the mage, so
+## without this one could stand against a tree for good and a wave could not end.
+func _around_obstacles(wanted: Vector3, delta: float) -> Vector3:
+	if wanted.length() < 0.1:
+		_blocked = 0.0
+		return wanted
+	if _detour > 0.0:
+		_detour -= delta
+		return wanted.rotated(Vector3.UP, DETOUR_ANGLE * _detour_side)
+	var going := Vector2(velocity.x, velocity.z).length()
+	_blocked = _blocked + delta if is_on_wall() and going < wanted.length() * 0.35 else 0.0
+	if _blocked > BLOCKED_TIME:
+		_blocked = 0.0
+		_detour = DETOUR_TIME
+		_detour_side = -_detour_side   # the other way each time, so it does not keep trying the same side
+	return wanted
 
 
 # --- Attacks (creatures/skeleton_attack.gd) ---------------------------------------
