@@ -25,6 +25,16 @@ func _initialize() -> void:
 	var piece: Fragment = waves.drop_fragment(mage.global_position + Vector3(5, 0, 0))
 	check("a dropped fragment is of an essence the mage knows", piece != null and book.knows(piece.essence))
 	piece.essence = "fire"
+	# Near one, the HUD says which slot it goes into and what that becomes; nothing changes yet.
+	check("the fragment is the nearest one within NOTICE", Fragment.nearest(mage.get_tree(), piece.global_position + Vector3(1, 0, 0)) == piece)
+	check("...and none is near when far off", Fragment.nearest(mage.get_tree(), piece.global_position + Vector3(Fragment.NOTICE + 1.0, 0, 0)) == null)
+	var preview := piece.preview(book)
+	check("the preview names the chosen slot and what it becomes", preview.contains("slot 1") and preview.contains("(wide)"), preview)
+	check("...without changing the seal", book.recipes()[0] == before)
+	book.active = 1
+	check("choosing another slot changes the preview", piece.preview(book).contains("slot 2"), piece.preview(book))
+	book.active = 0
+	check("the preview's lines fit beside the slots", load("res://ui/hud.gd").FRAGMENT_SWITCH.length() <= 50 and preview.length() <= 60, preview)
 	var said := piece.take(mage)
 	var after: Dictionary = book.recipes()[0]
 	check("taking a fire fragment adds a fire mark to the chosen seal", after["fire"] == before["fire"] + 1, "%s -> %s" % [before["fire"], after["fire"]])
@@ -43,6 +53,10 @@ func _initialize() -> void:
 		more.take(mage)
 	check("a seal never holds more marks than the board allows", Seal.essence_count(book.recipes()[0]) <= SealPieces.MAX_MARKS)
 	check("...a fragment it cannot take gives mana instead", book.mana > 0.0)
+	var full: Fragment = waves.drop_fragment(mage.global_position + Vector3(5, 0, 0))
+	full.essence = "fire"
+	check("...and its preview says so", full.preview(book).contains("full") and full.would_make(book).is_empty(), full.preview(book))
+	full.queue_free()
 	# Walking into one takes it.
 	var walk: Fragment = waves.drop_fragment(mage.global_position + Vector3(8, 0, 0))
 	await frames(3)

@@ -32,9 +32,11 @@ extends SceneTree
 #          creature (0 = nearest): <seconds>:<name>[:<n>], e.g. hit=3.0:5 castat=3.2:Domino:0
 #   slow   game speed while the picture is taken, e.g. slow=0.2 so a cast or a bolt in flight
 #          lasts five times as long (the times in keys, at, cast... stay in real seconds)
+#   frag   drops a seal fragment (of an essence the mage knows) in a wave run, `ahead` metres
+#          in front of the camera and `side` to the right, at these seconds, e.g. mode=waves frag=2.5
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1"}
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1", "frag": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -75,6 +77,9 @@ func _run() -> void:
 	for part in String(opts["castat"]).split(",", false):
 		var b := part.split(":")
 		casts.append({"t": float(b[0]), "name": b[1], "at": int(b[2]) if b.size() > 2 else 0})
+	var frags: Array = []   # seconds
+	for part in String(opts["frag"]).split(",", false):
+		frags.append(float(part))
 	var says: Array = []   # {t, text}
 	for part in String(opts["say"]).split(",", false):
 		var b := part.split(":", true, 1)
@@ -117,6 +122,10 @@ func _run() -> void:
 					else:
 						caster.spell_caster.cast(tree)
 				casts.erase(c)
+		for f in frags.duplicate():
+			if t >= f:
+				_fragment()
+				frags.erase(f)
 		for sy in says.duplicate():
 			if t >= sy["t"]:
 				var mage: Node = root.get_tree().get_first_node_in_group("player")
@@ -206,3 +215,13 @@ func _send(key: String, down: bool) -> void:
 	k.physical_keycode = k.keycode
 	k.pressed = down
 	Input.parse_input_event(k)
+
+## A seal fragment on the ground in front of the camera (wave runs).
+func _fragment() -> void:
+	var waves = root.get_tree().get_first_node_in_group("waves")
+	if waves == null:
+		return
+	var cam := root.get_camera_3d()
+	var forward := -cam.global_basis.z
+	forward.y = 0.0
+	waves.drop_fragment(cam.global_position + forward.normalized() * float(opts["ahead"]) + cam.global_basis.x * float(opts["side"]))

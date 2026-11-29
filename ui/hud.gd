@@ -31,6 +31,7 @@ const LABEL_SIZE := 14
 const RING_KEYS := ["On a gem (free):   click = perfect    E more bolts    R bigger    G on yourself", "add   Z fire    X frost    C water    V wind    B lightning    N earth"]
 const RING_KEYS_SIZE := 14
 const RING_KEYS_MOST := 560.0   ## the widest a line may be, so the lines stay close under the ring
+const FRAGMENT_SWITCH := "walk in to take it, or 1 to 5 for another slot"   ## under a near fragment's line
 const LESSON_WIDTH := 400.0   ## the lesson panel, top right
 const LESSON_KEYS := "Q: open the board (the seal shows faintly)    T: hide lessons"
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
@@ -133,6 +134,7 @@ func _draw() -> void:
 			var tick_x: float = bar.position.x + bar.size.x * minf(chosen["cost"] / book.mana_max, 1.0)
 			draw_line(Vector2(tick_x, bar.position.y - 3.0), Vector2(tick_x, bar.end.y + 3.0), Color(1, 1, 1, 0.9), 2.0)
 	_text(Vector2(20.0, y + ICON + 16.0), caption, 15, INK)
+	_draw_fragment_hint(book, Rect2(20.0 + book.active * (ICON + 8.0), y, ICON, ICON), Vector2(20.0 + book.slots.size() * (ICON + 8.0) + 8.0, y + ICON / 2.0))
 
 	# The latest message, fading out.
 	if _player.message_time > 0.0:
@@ -215,6 +217,24 @@ func _draw_surge(book: Spellbook) -> void:
 		var font_size := int(34.0 + 10.0 * maxf(0.25 - age, 0.0) * 4.0)
 		var width := _font.get_string_size(pop["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		_text(Vector2(size.x / 2.0 - width / 2.0, size.y * 0.5 - 96.0 - age * 26.0), pop["text"], font_size, Color(pop["color"], clampf(pop["time"] * 2.5, 0.0, 1.0)))
+
+
+## With a seal fragment near (wave runs): the chosen slot glows in its colour, and a line
+## beside the slots (left middle at `beside`) says what that slot would become, and that
+## 1 to 5 picks another (FRAGMENT_SWITCH), so taking it is a choice.
+func _draw_fragment_hint(book: Spellbook, chosen_box: Rect2, beside: Vector2) -> void:
+	var piece := Fragment.nearest(get_tree(), _player.global_position)
+	if piece == null:
+		return
+	var colour: Color = Seal.COLORS[piece.essence]
+	var pulse := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 160.0)
+	draw_rect(chosen_box.grow(4.0), Color(0, 0, 0, 0.55), false, 5.0)
+	draw_rect(chosen_box.grow(4.0), Color(colour, pulse), false, 3.0)
+	var line := piece.preview(book)
+	var width := maxf(_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x, _font.get_string_size(FRAGMENT_SWITCH, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 1).x)
+	_box(Rect2(beside + Vector2(0.0, -22.0), Vector2(width + LABEL_PAD.x * 2.0, 44.0)))
+	_text(beside + Vector2(LABEL_PAD.x, -4.0), line, LABEL_SIZE, colour.lightened(0.45))
+	_text(beside + Vector2(LABEL_PAD.x, 15.0), FRAGMENT_SWITCH, LABEL_SIZE - 1, MUTED)
 
 
 ## Under the crosshair while a spell is being cast: the bar filling, the beats

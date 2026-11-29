@@ -11,6 +11,7 @@ const REACH := 1.3            ## metres: how close the mage must come to take it
 const LIFETIME := 14.0        ## seconds before an untaken fragment fades
 const MANA_INSTEAD := 15.0    ## mana given when the chosen seal cannot take the mark
 const SIZE := 0.4             ## metres across the crystal
+const NOTICE := 6.0           ## metres: nearer than this, the HUD says which slot it goes into and what that becomes
 
 var essence := "fire"
 var _age := 0.0
@@ -18,6 +19,7 @@ var _crystal: MeshInstance3D
 
 
 func _ready() -> void:
+	add_to_group("fragment")
 	monitoring = true
 	collision_mask = 1   # the mage's body
 	var shape := CollisionShape3D.new()
@@ -83,14 +85,42 @@ func _on_body_entered(body: Node) -> void:
 		take(body)
 
 
-## The mage takes it. Returns what was said.
-func take(mage: Node) -> String:
-	var book: Spellbook = mage.spellbook
+## The fragment nearest `at` within NOTICE, or null.
+static func nearest(tree: SceneTree, at: Vector3) -> Fragment:
+	var best: Fragment = null
+	var best_distance := NOTICE
+	for piece in tree.get_nodes_in_group("fragment"):
+		var distance: float = piece.global_position.distance_to(at)
+		if distance < best_distance and not piece.is_queued_for_deletion():
+			best = piece
+			best_distance = distance
+	return best
+
+
+## The chosen seal as taking this would leave it, or {} if it cannot take the mark.
+func would_make(book: Spellbook) -> Dictionary:
 	var recipe: Dictionary = book.recipes()[book.active].duplicate(true)
 	var before := Seal.essence_count(recipe)
 	SealPieces.add(recipe, "essence", essence, null, book.active)
+	return recipe if Seal.essence_count(recipe) > before else {}
+
+
+## The HUD's line while the mage is near: which slot it goes into and what that becomes,
+## so switching slot first (1 to 5) is a choice.
+func preview(book: Spellbook) -> String:
+	var recipe := would_make(book)
+	var what: String = Elements.INFO[essence]["name"]
+	if recipe.is_empty():
+		return "%s fragment: slot %d is full, so +%d mana" % [what, book.active + 1, int(MANA_INSTEAD)]
+	return "%s fragment: slot %d becomes %s (%s)" % [what, book.active + 1, Seal.short_name(recipe).to_lower(), Seal.SIZE_WORDS[Seal.size_index(recipe)]]
+
+
+## The mage takes it. Returns what was said.
+func take(mage: Node) -> String:
+	var book: Spellbook = mage.spellbook
+	var recipe := would_make(book)
 	var said: String
-	if Seal.essence_count(recipe) > before:
+	if not recipe.is_empty():
 		book.set_marks(book.active, InkReader.ink_for(recipe))
 		said = "Fragment of %s: slot %d is now %s." % [essence, book.active + 1, Seal.short_name(recipe).to_lower()]
 		Sound.ui(mage, "chime_blend", -6.0)
