@@ -1,0 +1,196 @@
+extends Node3D
+## The shared layers of a burst, split out of spells/explosion.gd (which adds the essences'
+## signatures on top and is what the scene uses): the tables FLARES and MARKS, the burst's
+## settings, and the layers every burst has: shock ring, light flare, ground mark, smoke,
+## and the particle, gradient and shader helpers the signatures are built from.
+
+const RING := preload("res://spells/fx/ring.gdshader")
+const FIREBALL := preload("res://spells/fx/fireball.gdshader")
+const WHIRL := preload("res://spells/fx/whirl.gdshader")
+const ARC := preload("res://world/arc.gd")
+const MARK := preload("res://spells/fx/ground_mark.gdshader")
+
+## The light's flare, per essence: peak = how much brighter than usual it starts, end = the
+## colour it cools to, time = seconds until it is out, flicker = how much it wavers (0 = steady).
+## An essence with no row: a plain flash that is out in 0.4 s.
+const FLARES := {
+	"fire": {"peak": 1.8, "end": Color(1.0, 0.22, 0.04), "time": 0.8, "flicker": 0.35},
+	"frost": {"peak": 1.5, "end": Color(0.35, 0.65, 1.0), "time": 0.55, "flicker": 0.0},
+	"water": {"peak": 1.2, "end": Color(0.2, 0.5, 1.0), "time": 0.45, "flicker": 0.0},
+	"wind": {"peak": 1.1, "end": Color(0.6, 1.0, 0.85), "time": 0.5, "flicker": 0.2},
+	"lightning": {"peak": 2.2, "end": Color(0.55, 0.65, 1.0), "time": 0.35, "flicker": 0.6},
+	"earth": {"peak": 1.1, "end": Color(0.85, 0.62, 0.38), "time": 0.6, "flicker": 0.0},
+}
+## What a burst leaves on the ground, per essence. pattern 0 = scorch with embers, 1 = rime
+## with glints, 2 = wet ground with splash spots and a sheen, 3 = grass swept flat in a
+## spiral, 4 = a burnt branching scar with a fading blue glow, 5 = cracked, churned ground
+## (see spells/fx/ground_mark.gdshader). size = times the burst's reach, glow_time =
+## seconds for the embers, glints or sheen to die, linger = seconds before it fades.
+## An essence with no row leaves no mark.
+const MARKS := {
+	"fire": {"pattern": 0, "color": Color(0.04, 0.03, 0.025, 1.0), "glow": Color(1.0, 0.4, 0.06), "size": 0.95, "glow_time": 2.5, "linger": 4.0},
+	"frost": {"pattern": 1, "color": Color(0.85, 0.94, 1.0, 0.75), "glow": Color(1.0, 1.0, 1.0), "size": 1.1, "glow_time": 3.0, "linger": 5.0},
+	"water": {"pattern": 2, "color": Color(0.07, 0.09, 0.11, 0.7), "glow": Color(0.75, 0.88, 1.0), "size": 1.7, "glow_time": 2.0, "linger": 4.0},
+	"wind": {"pattern": 3, "color": Color(0.95, 0.97, 0.78, 0.7), "glow": Color(1.0, 1.0, 1.0), "size": 1.25, "glow_time": 0.8, "linger": 3.0},
+	"lightning": {"pattern": 4, "color": Color(0.05, 0.05, 0.07, 0.85), "glow": Color(0.6, 0.8, 1.0), "size": 1.3, "glow_time": 1.2, "linger": 4.0},
+	"earth": {"pattern": 5, "color": Color(0.22, 0.15, 0.09, 0.8), "glow": Color(0.55, 0.45, 0.33), "size": 1.2, "glow_time": 0.1, "linger": 5.0},
+}
+const MARK_FADE := 1.5      ## seconds a mark takes to fade out at the end
+const MAX_MARKS := 12       ## marks on the ground at once; the oldest goes when there are more
+const GROUND := 16          ## physics layer of the level's own ground (marks lie only on that)
+
+var radius := 3.0                      ## how far the burst reaches, in metres
+var tint := Color(1.0, 0.6, 0.15)      ## its main colour
+var spark_tint := Color.WHITE          ## multiplies the spark colours (white = fire colours)
+var flash_strength := 0.5              ## how solid the flash starts out (0 to 1)
+var element := ""                      ## which element it is ("" = a plain puff: flash and sparks only)
+var life := 2.4                        ## seconds until it removes itself
+
+@onready var sparks: CPUParticles3D = $Sparks
+@onready var flash: MeshInstance3D = $Flash
+@onready var light: OmniLight3D = $Light
+
+
+# --- Shared layers ---------------------------------------------------------------------
+
+## A ring that races outward, lying flat.
+func _ring(color: Color, reach: float, time: float) -> void:
+	var ring := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2.ONE * reach * 2.0
+	ring.mesh = quad
+	var material := _shader(RING, {"tint": color})
+	ring.material_override = material
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position.y = -0.18   # bursts are centred a little above the ground; the ring hugs it
+	add_child(ring)
+	var tween := create_tween()
+	tween.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.0, 1.0, time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_callback(ring.queue_free)
+
+
+## The light flares and cools as `row` (from FLARES) says; an empty row is a plain flash.
+func _flare(row: Dictionary) -> void:
+	if row.is_empty():
+		create_tween().tween_property(light, "light_energy", 0.0, 0.4).set_ease(Tween.EASE_OUT)
+		return
+	var peak: float = light.light_energy * row["peak"]
+	var flicker: float = row["flicker"]
+	var tween := create_tween().set_parallel()
+	tween.tween_property(light, "light_color", row["end"], row["time"]).from(Color(1.0, 0.97, 0.9))
+	tween.tween_method(func(v: float): light.light_energy = peak * pow(1.0 - v, 2.0) * (1.0 + randf_range(-flicker, flicker)), 0.0, 1.0, row["time"])
+
+
+## Leaves the mark in `row` (from MARKS) on the ground under the burst, if the ground is
+## near enough. The mark belongs to the world, not the burst, so it outlives it.
+func _ground_mark(row: Dictionary) -> void:
+	if row.is_empty() or get_parent() == null:
+		return
+	var from := global_position + Vector3.UP * 0.5
+	var ray := PhysicsRayQueryParameters3D.create(from, global_position + Vector3.DOWN * (radius * 0.8 + 0.5), GROUND)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		return
+	var marks := get_tree().get_nodes_in_group("burst_mark")
+	while marks.size() >= MAX_MARKS:   # the oldest goes; out of the group now, so a burst in the same frame does not count it
+		var oldest: Node = marks.pop_front()
+		oldest.remove_from_group("burst_mark")
+		oldest.queue_free()
+	var mark := MeshInstance3D.new()
+	mark.add_to_group("burst_mark")
+	var quad := PlaneMesh.new()
+	quad.size = Vector2.ONE * radius * 2.0 * row["size"]
+	mark.mesh = quad
+	var material := _shader(MARK, {"tint": row["color"], "glow": row["glow"], "pattern": row["pattern"], "seed": randf() * 10.0, "grow": 0.0})
+	material.render_priority = -1   # under the patches the element leaves (flames, ice), not over them
+	mark.material_override = material
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(mark)
+	var up: Vector3 = hit["normal"]
+	var side := up.cross(Vector3.FORWARD).normalized() if absf(up.z) < 0.99 else Vector3.RIGHT
+	mark.global_transform = Transform3D(Basis(side, up, side.cross(up)), hit["position"] + up * 0.05)
+	var tween := mark.create_tween().set_parallel()
+	tween.tween_method(func(v: float): material.set_shader_parameter("grow", v), 0.0, 1.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_method(func(v: float): material.set_shader_parameter("heat", v), 1.0, 0.0, row["glow_time"])
+	tween.tween_method(func(v: float): material.set_shader_parameter("fade", v), 0.0, 1.0, MARK_FADE).set_delay(row["linger"])
+	tween.chain().tween_callback(mark.queue_free)
+
+
+## The row of `table` for the first of `essences` that has one, or an empty row.
+func _first_row(table: Dictionary, essences: Array) -> Dictionary:
+	for essence in essences:
+		if table.has(essence):
+			return table[essence]
+	return {}
+
+
+## Smoke in the element's colour that outlasts everything else.
+func _smoke() -> void:
+	var grey := tint.lerp(Color(0.62, 0.62, 0.64), 0.6)
+	var smoke := _particles(clampi(int(radius * 5.0), 6, 16), 1.9, grey, 0.5, false, false)
+	smoke.explosiveness = 0.85
+	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	smoke.emission_sphere_radius = radius * 0.45
+	smoke.direction = Vector3.UP
+	smoke.spread = 60.0
+	smoke.gravity = Vector3(0, 0.9, 0)
+	smoke.initial_velocity_min = 0.3
+	smoke.initial_velocity_max = 1.4
+	smoke.scale_amount_min = 0.7
+	smoke.scale_amount_max = 1.6 + radius * 0.25
+	var swell := Curve.new()   # puffs swell quickly, then thin away
+	swell.add_point(Vector2(0.0, 0.35))
+	swell.add_point(Vector2(0.25, 1.0))
+	swell.add_point(Vector2(1.0, 1.25))
+	smoke.scale_amount_curve = swell
+	smoke.color_ramp = _fade(Color(grey.r, grey.g, grey.b, 0.36), Color(grey.r, grey.g, grey.b, 0.0))
+
+
+## A one-shot puff of ball-shaped particles, already added and started.
+## `glow` = drawn additively (light) rather than as solid matter.
+func _particles(amount: int, lifetime: float, color: Color, size: float, glow := true, shrink := true) -> CPUParticles3D:
+	var particles := CPUParticles3D.new()
+	particles.amount = maxi(amount, 1)
+	particles.lifetime = lifetime
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.lifetime_randomness = 0.5
+	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if size > 0.0:
+		var ball := SphereMesh.new()
+		ball.radius = size
+		ball.height = size * 2.0
+		ball.radial_segments = 6
+		ball.rings = 3
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.vertex_color_use_as_albedo = true
+		if glow:
+			material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		ball.material = material
+		particles.mesh = ball
+		particles.color = color
+	if shrink:
+		var curve := Curve.new()
+		curve.add_point(Vector2(0.0, 1.0))
+		curve.add_point(Vector2(1.0, 0.0))
+		particles.scale_amount_curve = curve
+	add_child(particles)
+	particles.emitting = true
+	return particles
+
+
+func _fade(from: Color, to: Color) -> Gradient:
+	var gradient := Gradient.new()
+	gradient.set_color(0, from)
+	gradient.set_color(1, to)
+	return gradient
+
+
+func _shader(shader: Shader, values: Dictionary) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	for key in values:
+		material.set_shader_parameter(key, values[key])
+	return material
