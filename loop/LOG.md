@@ -112,4 +112,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 100 | 2026-11-29 | health: Health run (`player/player.gd` 479 to 404: cast timing to `player/mage_cast.gd`; every screen pictured; README) | done | 1148 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 101 | 2026-11-29 | ui/health: Reactions in one table (`ZONE_CHANGES`); wave runs keep the ones they see (grimoire page next) | done | all quick pass (+reactions 10) | 826 | - | no (nothing player-visible yet) | - |
 | 102 | 2026-11-29 | ui: The grimoire's reactions page (tabs; reactions found in wave runs); with run 101's recording | done | all quick pass (+grimoire 9, screens 2) | 826 | #98 | yes (deploy confirmed in run 103) | - |
-| 103 | 2026-11-29 | looks: A rim of light on the mage and the skeletons (the material's own rim, no extra pass) | done | all quick pass (+rim 3) | 826 | #99 | yes (deploy pending) | - |
+| 103 | 2026-11-29 | looks: A rim of light on the mage and the skeletons (the material's own rim, no extra pass) | done | all quick pass (+rim 3) | 826 | #99 | yes (deploy confirmed in run 104) | - |
+| 104 | 2026-11-29 | looks: Bolts judged from the side: a hot core over the glow, a longer tail that fades out | done | all quick pass (+bursts 2) | 826 | #100 | yes (deploy pending) | - |
