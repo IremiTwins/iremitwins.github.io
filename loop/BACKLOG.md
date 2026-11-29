@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` End of run screen: wave reached, best, kills by element, blends used, one button to go again.
 - `looks` A fallen skeleton's bones are plain sticks and a ball; let the brute's helmet, the hexer's hat and the stalker's hood drop among them (the props are separate meshes in the KayKit models).
 - `content` Seal pickups in waves (Gio): a dropped fragment that adds a mark to a seal for the run.
 - `health` Health run (run 35): full tests and fuzz; shrink the largest file (`spells/explosion.gd` 524, `world/forest.gd` 513 are next after the board and the mage); README; pictures of every screen; add what looks wrong to Next.
@@ -42,6 +41,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `fix` Ground patches (`world/zone.gd`) sit 0.04 to 0.06 m above the ground; the burst marks at that height were hidden by depth precision a few metres away and needed a lift towards the camera (`lift` in `spells/fx/ground_mark.gdshader`). Picture the patches at 10 m and give them the same lift if they flicker or vanish.
 
 ### UI and UX
+- `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `ui` Settings: the volume bar does not change when Sound is off. Dim the volume row while the sound is off so the panel shows why nothing plays.
@@ -92,6 +92,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 34: `ui` End of run. The end screen shows the run's tally under the headline (skeletons felled, seals cast, blends cast; `tally`, `count_cast`, `tally_lines` in `world/waves.gd`; the mage reports each cast), says when it is a new best, and Enter (or 1) goes again. Kills by element left out: a hit does not know its element today. `loop/shot.sh screen=<s>:fallen` shows a sample tally. Test `tests/test_tally.gd`.
 - Run 33: `feel` Screen shake. Every shake is a row in `player/camera_shake.gd` (`KICKS`: beat, hurt, surge, big_hit; bursts by `BURST_PER_METRE`, `BURST_MOST`, `BURST_FADE`; `SETTLE`), all scaled by a new Screen shake row in Settings (off to 100%, default 100% so the feel is unchanged; kept with the other settings). New: a spell's hit of `BIG_HIT` (3) or more gives a small kick (`landed_hit`, called by skeletons). The mage also had two lights per cast (an old `_glow_hand` and run 27's glow); the old one is gone and the glow's light took its strength (`LIGHT` 3.0, `LIGHT_RANGE` 4.5). `player/player.gd` 599 to 588. Settings panel a row taller. Test: `tests/test_settings.gd` 69 to 83.
 - Run 32: `ui` Lessons point at what to click. In pieces mode, while a lesson is not passed, every essence, behaviour and stamp the lesson's seal has that the board's seal lacks gets a pulsing green outline (`BoardColumns.wanted`, `point_at`; `POINT_COLOR`, `POINT_WIDTH`, `POINT_RATE`); the board redraws each frame while it pulses. Pictured for lessons 5 (Frost, Ring inside) and 10 (Fire, Delay). Test: the pieces lesson walk in `tests/test_player.gd` checks each lesson points at something and at nothing once done. Ink mode unchanged (its ghost seal already shows what to draw).
 - Run 31: `looks` Bolts in flight. The bolt already had a head, glow, tail, trail and light per essence, but all as added light, which washed to a white blob over the bright ground (pictured). Now drawn as colour: head the essence's colour lightened, glow and streak see-through colour, the trail fading in that colour (`DAYLIGHT_GLOW`, `TAIL_ALPHA`, `LIGHT_ENERGY` in `spells/bolt.gd`). Pictures: `loop/shot.sh` gains `slow=` (Engine.time_scale), and `loop/bolt_shot.gd` fires a fire, frost and lightning bolt in slow motion and captures each as it leaves the staff (shot.sh frames came too late); the head is half behind the mage's hat at that moment, so the mid-flight look is still unpictured. Test: `tests/test_bursts.gd` checks the bolt's materials.

@@ -42,4 +42,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 30 | 2026-11-29 | health: Health run (`sigil/inscription.gd` 617 to 597: stamp toggling to `InkReader`, one scroll refusal, header and hint to `BoardColumns`; every screen pictured; README) | done | 707 pass full, fuzz clean | 815 | - | no (nothing player-visible beyond the hint centring) | - |
 | 31 | 2026-11-29 | looks: Bolts drawn as colour in their essence (no white wash); shot.sh slow=, loop/bolt_shot.gd | done | 710 pass | 815 | #47 | yes (deploy confirmed in run 32) | - |
 | 32 | 2026-11-29 | ui: Lessons point at what to click (pulsing outline on wanted pieces) | done | 730 pass | 815 | #48 | yes (deploy confirmed in run 33) | - |
-| 33 | 2026-11-29 | feel: Screen shake in one table with a setting; small kick on big hits; one light per cast | done | 744 pass | 815 | #49 | yes (deploy pending) | - |
+| 33 | 2026-11-29 | feel: Screen shake in one table with a setting; small kick on big hits; one light per cast | done | 744 pass | 815 | #49 | yes (deploy confirmed in run 34) | - |
+| 34 | 2026-11-29 | ui: End-of-run tally (felled, cast, blends), new best, Enter goes again | done | 753 pass (+tally 11) | 815 | #50 | yes (deploy pending) | - |
