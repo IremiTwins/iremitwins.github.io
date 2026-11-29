@@ -28,6 +28,7 @@ const BANNER_SIZE := 24                ## the wave counter, top right
 const INTRO_SIZE := 20                 ## the first wave run's three lines
 const INTRO_GAP := 40.0
 const MESSAGE_SIZE := 18
+const MESSAGE_AT := 0.75   ## how far down the screen a spoken line sits (below the casting ring's key lines, above the slots)
 ## The HUD's labels (mana, health) are this size; slot numbers, surge, the lesson panel's
 ## last line are one smaller. The site's frame shows
 ## the HUD at 0.75, so 14 comes out near 10.5 px there.
@@ -78,6 +79,7 @@ var _ring_bursts := RingBursts.new()
 var _shown_slot := -1                     ## the slot chosen last frame
 var _switch_age := SLOT_SWITCH_TIME       ## seconds since the chosen slot changed
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
+var parts: Array = []        ## what the last frame drew, [name, Rect2], so tests/test_screens.gd can check nothing overlaps
 var _lesson := HudLesson.new()   ## the lesson panel (ui/hud_lesson.gd)
 var _font: Font
 var _backing := StyleBoxFlat.new()
@@ -112,6 +114,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	clipped.clear()
+	parts.clear()
 	if _player == null:
 		return
 	var book: Spellbook = _player.spellbook
@@ -132,8 +135,9 @@ func _draw() -> void:
 	draw_rect(bar, Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.mana / book.mana_max, bar.size.y)), MANA)
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
+	_part("mana bar", bar)
 	var mana_text := "Mana: unlimited" if book.unlimited else "Mana %d / %d" % [int(book.mana), int(book.mana_max)]
-	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), mana_text, LABEL_SIZE, INK)
+	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 3.0), mana_text, LABEL_SIZE, INK)   # 3 px up: its backing clears the surge label's
 
 	var y := slots_top()
 	_draw_slots(book)
@@ -146,6 +150,7 @@ func _draw() -> void:
 			var tick_x: float = bar.position.x + bar.size.x * minf(chosen["cost"] / book.mana_max, 1.0)
 			draw_line(Vector2(tick_x, bar.position.y - 3.0), Vector2(tick_x, bar.end.y + 3.0), Color(1, 1, 1, 0.9), 2.0)
 	_text(Vector2(20.0, y + ICON + 16.0), caption, 15, INK)
+	_part("slot caption", text_rect(Vector2(20.0, y + ICON + 16.0), caption, 15))
 	_draw_fragment_hint(book, slot_box(book.active), Vector2(slot_box(book.slots.size() - 1).end.x + 16.0, y + ICON / 2.0))
 
 	# The latest message, fading out.
@@ -153,6 +158,7 @@ func _draw() -> void:
 		var alpha: float = clampf(_player.message_time, 0.0, 1.0)
 		var line := message_rect(_player.message)
 		_box(line, alpha)
+		_part("spoken line", line)
 		_text(line.position + Vector2(BACKING_PAD.x, BACKING_PAD.y + MESSAGE_SIZE * 0.95), _player.message, MESSAGE_SIZE, Color(MESSAGE_COLOR, alpha))
 
 	_draw_keys()
@@ -163,6 +169,7 @@ func _draw_keys() -> void:
 	if not showing_keys:
 		var hint := hint_rect()
 		_box(hint)
+		_part("keys hint", hint)
 		var cap := key_cap_rect()
 		draw_rect(cap, Color(1, 1, 1, 0.12))
 		draw_rect(cap, Color(INK, 0.85), false, 1.5)
@@ -173,6 +180,7 @@ func _draw_keys() -> void:
 	var box := sheet_rect()
 	draw_rect(box, Color(0.04, 0.05, 0.09, 0.86))
 	draw_rect(box, Color(0.87, 0.64, 0.23, 0.7), false, 1.5)
+	_part("key sheet", box)
 	var at := box.position + Vector2(14.0, 26.0)
 	_text(at, "Keys", 17, Color(1.0, 0.85, 0.45))
 	at.y += 8.0
@@ -221,6 +229,7 @@ func _draw_surge(book: Spellbook) -> void:
 	draw_rect(bar, Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.surge, bar.size.y)), Color(1.0, 0.78, 0.25, glow))
 	draw_rect(bar, Color(1, 1, 1, 0.4), false, 1.0)
+	_part("surge bar", bar)
 	backed_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), LABEL_SIZE - 1, Color(1.0, 0.85, 0.4) if full else MUTED)
 	var pop: Dictionary = _player.beat_pop
 	if pop["time"] > 0.0:
@@ -228,7 +237,9 @@ func _draw_surge(book: Spellbook) -> void:
 		var age: float = 1.0 - pop["time"]
 		var font_size := int(34.0 + 10.0 * maxf(0.25 - age, 0.0) * 4.0)
 		var width := _font.get_string_size(pop["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		_text(Vector2(size.x / 2.0 - width / 2.0, size.y * 0.5 - 96.0 - age * 26.0), pop["text"], font_size, Color(pop["color"], clampf(pop["time"] * 2.5, 0.0, 1.0)))
+		var pop_at := Vector2(size.x / 2.0 - width / 2.0, size.y * 0.5 - 96.0 - age * 26.0)
+		_text(pop_at, pop["text"], font_size, Color(pop["color"], clampf(pop["time"] * 2.5, 0.0, 1.0)))
+		_part("beat words", text_rect(pop_at, pop["text"], font_size))
 
 
 ## The top of the row of seal slots (above the mana bar), and slot `i`'s box.
@@ -262,6 +273,7 @@ func _draw_slots(book: Spellbook) -> void:
 	if _switch_age < SLOT_SWITCH_TIME:
 		var t := _switch_age / SLOT_SWITCH_TIME
 		draw_rect(slot_box(book.active).grow(2.0 + 7.0 * t), Color(1.0, 0.95, 0.75, 1.0 - t), false, 2.5)
+	_part("seal slots", slot_box(0).merge(slot_box(book.slots.size() - 1)))
 
 
 ## With a seal fragment near (wave runs): the chosen slot glows in its colour, and a line
@@ -278,6 +290,7 @@ func _draw_fragment_hint(book: Spellbook, chosen_box: Rect2, beside: Vector2) ->
 	var line := piece.preview(book)
 	var width := maxf(_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x, _font.get_string_size(FRAGMENT_SWITCH, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 1).x)
 	_box(Rect2(beside + Vector2(0.0, -22.0), Vector2(width + LABEL_PAD.x * 2.0, 44.0)))
+	_part("fragment note", Rect2(beside + Vector2(0.0, -22.0), Vector2(width + LABEL_PAD.x * 2.0, 44.0)))
 	_text(beside + Vector2(LABEL_PAD.x, -4.0), line, LABEL_SIZE, colour.lightened(0.45))
 	_text(beside + Vector2(LABEL_PAD.x, 15.0), FRAGMENT_SWITCH, LABEL_SIZE - 1, MUTED)
 
@@ -334,6 +347,7 @@ func _draw_cast_bar() -> void:
 			var label_width := _font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 			_text(label_at + Vector2(-label_width / 2.0 + along.x * label_width / 2.0, 5.0), note, 13, tone)
 	_ring_bursts.draw(self, center, radius)
+	_part("casting ring", Rect2(center, Vector2.ZERO).grow(radius + 15.0))
 	# The bright point drawing the ring.
 	var head := center + Vector2.from_angle(top + sweep) * radius
 	draw_circle(head, 7.0, Color(color, 0.35))
@@ -341,7 +355,9 @@ func _draw_cast_bar() -> void:
 	if cast["surging"]:
 		draw_arc(center, radius + 15.0, 0.0, TAU, 72, Color(1.0, 0.8, 0.3, 0.6 + 0.3 * sin(Time.get_ticks_msec() / 70.0)), 2.5, true)
 	var title: String = cast["name"]
-	_text(Vector2(center.x - _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0, center.y + radius + 38.0), title, 16, Color(0.6, 0.95, 0.65) if cast["changed"] else INK)
+	var title_at := Vector2(center.x - _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0, center.y + radius + 38.0)
+	_text(title_at, title, 16, Color(0.6, 0.95, 0.65) if cast["changed"] else INK)
+	_part("cast name", text_rect(title_at, title, 16))
 	_draw_ring_keys(Vector2(center.x, center.y + radius + 62.0))
 
 
@@ -357,7 +373,9 @@ func _draw_ring_keys(top_middle: Vector2) -> void:
 	var widest := 0.0
 	for line in RING_KEYS:
 		widest = maxf(widest, _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, RING_KEYS_SIZE).x)
-	_box(Rect2(top_middle - Vector2(widest / 2.0 + LABEL_PAD.x * 1.5, RING_KEYS_SIZE + LABEL_PAD.y), Vector2(widest + LABEL_PAD.x * 3.0, line_height * RING_KEYS.size() + LABEL_PAD.y * 2.0 - 2.0)))
+	var backing := Rect2(top_middle - Vector2(widest / 2.0 + LABEL_PAD.x * 1.5, RING_KEYS_SIZE + LABEL_PAD.y), Vector2(widest + LABEL_PAD.x * 3.0, line_height * RING_KEYS.size() + LABEL_PAD.y * 2.0 - 2.0))
+	_box(backing)
+	_part("ring keys", backing)
 	for n in RING_KEYS.size():
 		var width := _font.get_string_size(RING_KEYS[n], HORIZONTAL_ALIGNMENT_LEFT, -1, RING_KEYS_SIZE).x
 		_text(Vector2(top_middle.x - width / 2.0, top_middle.y + n * line_height), RING_KEYS[n], RING_KEYS_SIZE, INK if n == 0 else MUTED)
@@ -375,6 +393,7 @@ func _draw_run() -> void:
 	draw_rect(bar, Color(0, 0, 0, 0.45))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _player.health / float(_player.max_health), bar.size.y)), Color(0.85, 0.25, 0.25))
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
+	_part("health bar", bar)
 	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], LABEL_SIZE, INK)
 	var waves := get_tree().get_first_node_in_group("waves")
 	if waves != null:
@@ -389,6 +408,7 @@ func _draw_run() -> void:
 			draw_rect(Rect2(long.position, Vector2(long.size.x * waves.boss.health_fraction(), long.size.y)), Color(0.95, 0.75, 0.25))
 			draw_rect(long, Color(1, 1, 1, 0.6), false, 1.5)
 			_text(Vector2(long.position.x, long.position.y - 6.0), "The Bone King", 16, INK)
+			_part("boss bar", long.merge(text_rect(Vector2(long.position.x, long.position.y - 6.0), "The Bone King", 16)))
 
 
 ## The first wave run's three lines, in the middle of the upper screen, fading at the end.
@@ -411,22 +431,33 @@ func key_cap_rect() -> Rect2:
 	return Rect2(HINT_AT + Vector2(10.0, 6.0), Vector2(22.0, 22.0))
 
 
-## The backing of a spoken line, centred, at 72% of the height.
+## The backing of a spoken line, centred, MESSAGE_AT of the way down.
 func message_rect(message: String) -> Rect2:
 	var width := _font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, MESSAGE_SIZE).x
 	var box_size := Vector2(width, MESSAGE_SIZE * 1.25) + BACKING_PAD * 2.0
-	return Rect2(Vector2((size.x - box_size.x) / 2.0, size.y * 0.72 - MESSAGE_SIZE - BACKING_PAD.y), box_size)
+	return Rect2(Vector2((size.x - box_size.x) / 2.0, size.y * MESSAGE_AT - MESSAGE_SIZE - BACKING_PAD.y), box_size)
 
 
 ## Where the backing of a line of text drawn at `at` (its baseline, left) lies.
 func label_rect(at: Vector2, text: String, font_size: int) -> Rect2:
+	return text_rect(at, text, font_size).grow_individual(LABEL_PAD.x, LABEL_PAD.y, LABEL_PAD.x, LABEL_PAD.y)
+
+
+## Where a line of text drawn at `at` (its baseline, left) lies, with no backing.
+func text_rect(at: Vector2, text: String, font_size: int) -> Rect2:
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	return Rect2(at + Vector2(-LABEL_PAD.x, -font_size * 0.95 - LABEL_PAD.y), Vector2(width, font_size * 1.25) + LABEL_PAD * 2.0)
+	return Rect2(at + Vector2(0.0, -font_size * 0.95), Vector2(width, font_size * 1.25))
+
+
+## Notes a part of the HUD drawn this frame (tests/test_screens.gd checks no two overlap).
+func _part(name: String, box: Rect2) -> void:
+	parts.append([name, box])
 
 
 ## Text on a small dark backing, for words over the bright world (bar labels, the wave counter).
 func backed_text(at: Vector2, text: String, font_size: int, color: Color) -> void:
 	_box(label_rect(at, text, font_size), color.a)
+	_part(text, label_rect(at, text, font_size))
 	_text(at, text, font_size, color)
 
 

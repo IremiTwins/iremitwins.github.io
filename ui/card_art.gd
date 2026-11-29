@@ -25,6 +25,11 @@ static func draw(item: CanvasItem, id: String, center: Vector2, bright := 0.0) -
 		_boon(item, id, center, lift.call(BOON))
 
 
+## The box a picture centred at `center` stays inside (the overlay keeps the card's title out of it).
+static func rect(center: Vector2) -> Rect2:
+	return Rect2(center, Vector2.ZERO).grow(SIZE + 2.0)
+
+
 ## Whether `id` has a picture of its own (every scroll and boon should).
 static func has_picture(id: String) -> bool:
 	return id in Seal.ESSENCES or id in ["row", "ward", "dot", "eye", "token"] or Seal.TRAITS.has(id) or id in BOON_SIGNS

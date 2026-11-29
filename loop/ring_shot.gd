@@ -7,6 +7,7 @@ extends SceneTree
 # Pictures land in loop/shots/<name>_<beat>_<n>.png (n = 0, 1, 2: just after, a little
 # later, later still), and <name>_<beat>_a.png just before the hit, while the bright point
 # comes up to the gem. The slot (1 to 5, default 2) should have two or more beats.
+# A third argument is a spoken line the mage says as the cast starts (to picture both at once).
 const AFTER := [0.03, 0.09, 0.17]   ## seconds of game time after a hit at which to capture
 const BEFORE := 0.12                ## seconds of game time before a beat for the "approaching" picture
 
@@ -21,6 +22,8 @@ func _initialize():
 	p.spellbook.unlimited = true
 	p.spellbook.active = (int(arg[1]) if arg.size() > 1 else 2) - 1
 	Engine.time_scale = 0.2
+	if arg.size() > 2:
+		p.say(arg[2], 30.0)
 	if not p.try_cast():
 		print("SHOT could not cast")
 		quit(1)

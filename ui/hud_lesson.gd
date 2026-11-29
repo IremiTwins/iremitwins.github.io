@@ -32,6 +32,7 @@ func draw(hud: Control, tutorial: Tutorial) -> void:
 	var box := Rect2(hud.size.x - width - 16.0, 12.0, width, 104.0)
 	hud.draw_rect(box, Color(0.05, 0.06, 0.1, 0.72))
 	hud.draw_rect(box, LESSON_EDGE, false, 1.0)
+	hud._part("lesson", box)
 	# Just passed one: a gold flare spreads from the panel and fades, and the title glows gold.
 	var t := 1.0 - _flash / LESSON_PASS_TIME
 	if _flash > 0.0:

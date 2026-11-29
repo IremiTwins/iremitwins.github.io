@@ -18,6 +18,9 @@ const KIND_SCROLL := "a new word for your seals"
 const KIND_BOON := "a boon for this run"
 const KIND_SIZE := 15
 const EDGE_RESTING := 0.65       ## how bright a card's edge is when the mouse is not on it (hovered: full)
+const PICTURE_Y := 34.0         ## a card's picture, its middle this far below the card's top (top right corner)
+const TITLE_Y := 82.0           ## a card's title (its baseline), below the picture so a long title runs clear of it
+const KIND_Y := 104.0
 const CARD_TEXT_SIZE := 16
 const CARD_TEXT_LINES := 4
 const CARD_TEXT_WIDTH := 264.0   ## the card's width less its margins
@@ -40,6 +43,8 @@ var _row := 0               ## the settings row chosen with the keys
 var _dragging := ""         ## the settings bar being dragged, if any
 var _settings_from := "menu"   ## the screen settings goes back to
 var _had_mouse := false     ## the game held the mouse last frame
+var parts: Array = []       ## what the last frame drew on the cards, end and pause screens, [name, Rect2] (tests/test_screens.gd)
+var clipped: Array = []     ## text on those screens too wide for its place
 
 
 func _ready() -> void:
@@ -264,6 +269,8 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
 		Settings.draw_panel(self, get_tree(), _mouse, _row)
 		return
+	parts.clear()
+	clipped.clear()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
 	_centred(size.y / 2.0 - 160.0 - LINE_GAP * _lines.size(), _headline, 30, INK)
 	for n in _lines.size():
@@ -278,12 +285,19 @@ func _draw() -> void:
 		draw_rect(box, Color(0.1, 0.12, 0.18, 0.97) if not hover else Color(0.16, 0.19, 0.27, 0.97))
 		draw_rect(box, edge if hover else Color(edge, EDGE_RESTING), false, 3.0 if hover else 1.5)
 		draw_string(_font, box.position + Vector2(18, 36), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, edge if hover else MUTED)
+		parts.append(["card %d" % (i + 1), _box(i)])
 		if screen == "cards":   # a picture of what it gives, in the top right corner
-			CardArt.draw(self, card["id"], box.position + Vector2(box.size.x - 40.0, 40.0), 1.0 if hover else 0.0)
-		draw_string(_font, box.position + Vector2(18, 78), card["title"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 24, edge)
+			var picture := box.position + Vector2(box.size.x - 40.0, PICTURE_Y)
+			CardArt.draw(self, card["id"], picture, 1.0 if hover else 0.0)
+			parts.append(["card %d picture" % (i + 1), CardArt.rect(picture)])
+		var title_width := _font.get_string_size(card["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		if title_width > box.size.x - 36.0:
+			clipped.append(card["title"])
+		parts.append(["card %d title" % (i + 1), Rect2(box.position + Vector2(18, TITLE_Y - 24 * 0.95), Vector2(title_width, 24 * 1.25))])
+		draw_string(_font, box.position + Vector2(18, TITLE_Y), card["title"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 24, edge)
 		var kind := kind_of(card)
 		if kind != "":
-			draw_string(_font, box.position + Vector2(18, 102), kind, HORIZONTAL_ALIGNMENT_LEFT, -1, KIND_SIZE, MUTED)
+			draw_string(_font, box.position + Vector2(18, KIND_Y), kind, HORIZONTAL_ALIGNMENT_LEFT, -1, KIND_SIZE, MUTED)
 		draw_multiline_string(_font, box.position + Vector2(18, 134), card["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_TEXT_WIDTH, CARD_TEXT_SIZE, CARD_TEXT_LINES, INK)
 	_centred(size.y / 2.0 + 160.0, _detail, 15, MUTED)
 
@@ -296,4 +310,7 @@ func kind_of(card: Dictionary) -> String:
 
 
 func _centred(y: float, text: String, font_size: int, color: Color) -> void:
-	draw_string(_font, Vector2(size.x / 2.0 - _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x / 2.0, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(_font, Vector2(size.x / 2.0 - width / 2.0, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	if text != "":
+		parts.append([text, Rect2(size.x / 2.0 - width / 2.0, y - font_size * 0.95, width, font_size * 1.25)])

@@ -323,7 +323,7 @@ seal, two essences blend instead.
 | `world/zone.gd`, `world/patch.gdshader` | Ground patches (puddle, ice, flames, magma...): what they do, and how they look (drawn lifted toward the camera so the ground never hides them). |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade, and the sun's colour and shadows (`SUN_*`). Every setting is a named number at the top of `atmosphere.gd`. |
 | `world/waves.gd`, `world/game.gd`, `world/records.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played; the furthest wave ever reached and the blends ever cast in wave runs, kept between visits in `user://records.cfg` (shown on the Waves card and the end-of-run screen). |
-| `ui/overlay.gd`, `ui/card_art.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. The HUD is hidden while one is up. Each card between waves has a picture in its corner (`card_art.gd`: a scroll shows the mark it teaches, a boon a sign). A card under the mouse rises (`Title.HOVER_LIFT`) and its edge lights up; the others rest at `EDGE_RESTING`. |
+| `ui/overlay.gd`, `ui/card_art.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. The HUD is hidden while one is up. Each card between waves has a picture in its corner (`card_art.gd`: a scroll shows the mark it teaches, a boon a sign). A card under the mouse rises (`Title.HOVER_LIFT`) and its edge lights up; the others rest at `EDGE_RESTING`. A card's picture sits at `PICTURE_Y`, above its title (`TITLE_Y`), so long titles run clear of it. |
 | `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
 | `audio/` | The sounds, the script that makes them, and `sound.gd` that plays them. |
@@ -335,7 +335,7 @@ seal, two essences blend instead.
 | `player/mage_anim.gd` | The mage's animations: which one plays, the casting-while-walking copies, the model's setup. |
 | `player/player_keys.gd` | Every key, made in code, and what the keys about the game rather than the mage do (`game_key`: mana, menu, lessons, training yard, sound, full screen). |
 | `ui/ring_bursts.gd` | What the casting ring does when a beat lands: the gem bursts (green, a perfect gold and bigger), and a flawless cast sends two gold rings out (`LIFE`, `REACH`, `PERFECT_SCALE`, `TWICE_LIFE`, `TWICE_GAP`, `TWICE_REACH`). Drawn by `ui/hud.gd`. |
-| `creatures/skeleton.gd`, `creatures/skeleton_attack.gd` (when and how each kind attacks: the wind-up, a burster's blink, the Bone King's warning ring, the attack landing), `ui/hud.gd`, `ui/hud_lesson.gd` (the lesson panel, top right in the sandbox: `LESSON_*`, its pass flare) | Targets, HUD. HUD text has a dark outline (`OUTLINE_SIZE`, `OUTLINE_ALPHA`); the K hint and the spoken lines sit on dark rounded backings (`BACKING`, `BACKING_PAD`). Seal slots (`ICON` 64 px) show their cost, red with the seal dimmed while there is not enough mana (`SHORT`), and the chosen one flares for `SLOT_SWITCH_TIME` after a change. The casting ring's gems: `GEM_SIZE`; the next one swells (`GEM_SWELL`, within `GEM_NEAR` of its beat) and glows (`GEM_HALO`); later ones are quieter (`GEM_LATER`). |
+| `creatures/skeleton.gd`, `creatures/skeleton_attack.gd` (when and how each kind attacks: the wind-up, a burster's blink, the Bone King's warning ring, the attack landing), `ui/hud.gd`, `ui/hud_lesson.gd` (the lesson panel, top right in the sandbox: `LESSON_*`, its pass flare) | Targets, HUD. HUD text has a dark outline (`OUTLINE_SIZE`, `OUTLINE_ALPHA`); the K hint and the spoken lines sit on dark rounded backings (`BACKING`, `BACKING_PAD`); a spoken line sits `MESSAGE_AT` (75%) of the way down, under the casting ring's key lines. The HUD records each part it draws (`parts`) so a test can check none overlap. Seal slots (`ICON` 64 px) show their cost, red with the seal dimmed while there is not enough mana (`SHORT`), and the chosen one flares for `SLOT_SWITCH_TIME` after a change. The casting ring's gems: `GEM_SIZE`; the next one swells (`GEM_SWELL`, within `GEM_NEAR` of its beat) and glows (`GEM_HALO`); later ones are quieter (`GEM_LATER`). |
 | `characters/` | KayKit models (CC0, Kay Lousberg): the mage and four skeletons (Minion, Mage, Rogue, Warrior). |
 | `nature/` | Forest scenery: trees, bushes, grass and rocks from KayKit's Forest Nature Pack; the camp and old stones from Kenney's Nature Kit. Both CC0 (free for anything). `world/forest.gd` lists which models are used. |
 
@@ -377,6 +377,7 @@ godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a bu
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not
 godot --headless --path . -s tests/test_delay.gd       # the Delay stamp: a fuse ring, the burst a beat later where the mage stood; six stamp buttons fit
+godot --headless --path . -s tests/test_screens.gd  # the HUD (sandbox and waves), cards, end of run and pause: all on screen, no two parts crossing, at 1280x720 and 960x540
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
 godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
 godot --headless --path . -s tests/test_bursts.gd   # burst looks: every essence's and blend's mark lies on the ground, outlive the burst, are capped; light flares
@@ -390,7 +391,7 @@ godot --headless --path . -s tests/test_fuzz.gd     # hundreds of random scribbl
 Pictures (under xvfb; see the top of each script): `loop/shot.sh` (any screen at set
 times, with keys, mouse moves, bursts, casts and fragments), `loop/bolt_shot.gd` (bolts just after they
 leave the staff), `loop/fall_shot.gd` (skeletons falling), `loop/ring_shot.gd` (the casting
-ring as the bright point nears each beat, and just after it is hit dead on).
+ring as the bright point nears each beat, and just after it is hit dead on; a third argument is a spoken line said as the cast starts).
 
 ## Rebuilding the playable versions
 
