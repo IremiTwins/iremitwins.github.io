@@ -34,6 +34,9 @@ const SHARDS := preload("res://spells/shards.gd")
 @export var pull_force := 7.0        ## how hard a Pull drags them in
 @export var pull_delay := 0.35       ## seconds between the pull and the spell going off
 @export var return_short := 3.0      ## how far in front of the mage a returning bolt stops and bursts, in metres
+@export var grow_start := 5.0        ## Grow: a bolt that flew less than this many metres lands at its usual size
+@export var grow_per_metre := 0.05   ## Grow: how much wider its burst is for each metre flown past that
+@export var grow_most := 2.0         ## Grow: the most a burst can grow (2 = twice as wide)
 
 ## The mage. Set by the player script.
 var caster: Node3D
@@ -148,6 +151,9 @@ func _run(node, env: Dictionary, delay: float) -> void:
 				_fizzle(env)
 			else:
 				caster.wrap_in(element, node.get("n", 1))
+		"grow":
+			# Bigger the further the bolt flew: every area in it is that much wider.
+			_run(kids[0], _with(env, "scale", grow_scale(env.get("flown", 0.0))), 0.0)
 		"wait":
 			# Held back a beat where it will go off, with a fuse showing where and when.
 			var held := env if env.has("held") else _with(env, "held", caster.global_position)
@@ -175,6 +181,11 @@ func _run(node, env: Dictionary, delay: float) -> void:
 				_run(kids[0], _with(env, "shift", env.get("shift", Vector3.ZERO) + shift), i * row_delay)
 
 
+## How much bigger a Grow seal bursts after its bolt flew `flown` metres (1 = its usual size).
+func grow_scale(flown: float) -> float:
+	return clampf(1.0 + (flown - grow_start) * grow_per_metre, 1.0, grow_most)
+
+
 ## Sends a bolt from one point to another. When it lands, runs `on_landing`.
 ## `grace` is how long it passes through things at the start (a chained bolt starts inside whatever was just hit).
 ## `behind`, if given, is run every few metres of the flight, as if the bolt had landed there.
@@ -188,7 +199,7 @@ func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null)
 	bolt.grace = grace
 	var essence := Runes.first_essence(on_landing)
 	bolt.tint = Elements.INFO[essence]["color"] if essence != "" else Color(0.8, 0.8, 0.9)
-	bolt.landed.connect(func(where: Vector3): _run(on_landing, _with(env, "land", where), 0.0))
+	bolt.landed.connect(func(where: Vector3): _run(on_landing, _with(_with(env, "land", where), "flown", from.distance_to(where)), 0.0))
 	if behind != null:
 		bolt.trail_gap = 2.6
 		bolt.passed.connect(func(where: Vector3): _run(behind, _with(env, "land", where), 0.0))
@@ -249,7 +260,7 @@ func _value(node, env: Dictionary):
 			return creature.global_position if creature != null else null
 		"orb", "dome", "vault", "expanse":
 			var point = _value(kids[0], env)
-			return {"pos": point, "r": Runes.R[node["r"]]["reach"]} if point != null else null
+			return {"pos": point, "r": Runes.R[node["r"]]["reach"] * env.get("scale", 1.0)} if point != null else null
 	if Runes.R[node["r"]]["out"] == "Elem":
 		return node["r"]
 	return null

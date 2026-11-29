@@ -81,6 +81,8 @@ const R := {
 	"pull": {"out": "Effect", "ins": ["Effect"], "c": 2, "l": "Pull", "slots": ["then"]},
 	# The mage is wrapped in an element for a while (player/mage_aura.gd). The node carries "n": the marks.
 	"aura": {"out": "Effect", "ins": ["Elem"], "c": 10, "l": "Aura", "slots": ["of"]},
+	# Do the input bigger the further the bolt that brought it here flew (spell_caster's grow_*).
+	"grow": {"out": "Effect", "ins": ["Effect"], "c": 2, "l": "Grow", "slots": ["then"]},
 	# Hold the input back a beat (spell_caster's wait_delay), then do it.
 	"wait": {"out": "Effect", "ins": ["Effect"], "c": 1, "l": "Wait", "slots": ["then"]},
 	"both": {"out": "Effect", "ins": ["Effect", "Effect"], "c": 0, "l": "Both", "slots": ["", "and"]},

@@ -153,7 +153,7 @@ the limits of a change (most marks, most bolts) at the top of `player/cast_chang
 
 ## Ten stamped marks
 
-Besides the six behaviours there are ten marks you stamp on (a row of
+Besides the six behaviours there are eleven marks you stamp on (a row of
 buttons on the board; in a wave run each needs its scroll):
 
 | Stamp | Does |
@@ -168,8 +168,9 @@ buttons on the board; in a wave run each needs its scroll):
 | Pull | Just before it goes off, creatures within `pull_reach` (2.5 times its reach) are dragged in to the middle (`pull_force`), a ring closing in; it goes off `pull_delay` (0.35 s) later. All three in `sigil/spell_caster.gd` |
 | Shatter | Whatever it kills (within `shatter_window`, 1 s) bursts again where it fell, one size smaller; that burst shatters again while it can still get smaller, so a three-mark seal goes three deep |
 | Delay | It waits a beat where it would go off (a ring closes in on the spot), then goes off. With no line out it goes off where you stood, not where you went. The wait is `wait_delay` in `sigil/spell_caster.gd`; the ring is `spells/fuse.gd` |
+| Grow | The further the bolt flies before it lands, the bigger everything where it lands: past `grow_start` (5 m) each metre adds `grow_per_metre` (5%) to its reach, up to `grow_most` (twice as wide). In `sigil/spell_caster.gd`. Needs a line out |
 
-Fork, Bounce, Trail and Return need a line out. On the board, E loads example seals
+Fork, Bounce, Trail, Return and Grow need a line out. On the board, E loads example seals
 to take apart (sandbox). Four essence marks now make a fourth size, vast.
 
 ## Surge
@@ -369,6 +370,7 @@ godot --headless --path . -s tests/test_fragment.gd    # seal fragments: dropped
 godot --headless --path . -s tests/test_tally.gd       # the end of a run: felled, cast and blends counted, a new best, Enter goes again
 godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc
 godot --headless --path . -s tests/test_return.gd      # the Return stamp: a smaller burst a few steps in front of the mage after the first
+godot --headless --path . -s tests/test_grow.gd        # the Grow stamp: a burst wider the further its bolt flew, up to grow_most
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not
 godot --headless --path . -s tests/test_delay.gd       # the Delay stamp: a fuse ring, the burst a beat later where the mage stood; six stamp buttons fit

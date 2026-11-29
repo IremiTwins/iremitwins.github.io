@@ -16,7 +16,7 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and ten stamped marks (TRAITS below):
+##   and eleven stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
@@ -27,6 +27,7 @@ extends RefCounted
 ##     pull      it DRAGS the creatures around it in to the middle just before it goes off
 ##     return    the bolt COMES BACK toward the mage and bursts again, smaller, in front of them
 ##     aura      with no line out it WRAPS the mage in its essence for a while (a boon)
+##     grow      the further the bolt FLIES, the bigger it bursts where it lands
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -66,6 +67,7 @@ const TRAITS := {
 	"pull": {"title": "Pull", "text": "Just before it goes off, creatures around it are dragged in to the middle. One burst, a whole crowd."},
 	"shatter": {"title": "Shatter", "text": "Whatever it kills bursts again where it fell, one size smaller, and that can kill again."},
 	"delay": {"title": "Delay", "text": "It waits a beat where it would go off, a ring closing in, then goes off. A trap, a timed blast."},
+	"grow": {"title": "Grow", "text": "The further the bolt flies before it lands, the bigger its burst, up to twice as wide. Needs a line out."},
 }
 
 ## Bursts get bigger with every essence mark: 1 = small, 2 = wide, 3 = huge, 4 or more = vast.
@@ -171,6 +173,9 @@ static func to_tree(recipe, slots: Array = [], anchor = null, chain: Array = [])
 			_placed(recipe, Runes.make("pos", [Runes.make("it")]), slots, chain)])
 	elif not arrows.is_empty():
 		var on_landing = _landing(recipe, slots, chain)
+		if recipe["grow"] and essence_count(recipe) > 0:
+			# Everything where it lands is as much bigger as the bolt flew far (spell_caster's grow_*).
+			on_landing = Runes.make("grow", [on_landing])
 		if recipe["trail"] and essence_count(recipe) > 0:
 			# What is left along the way is the plain burst: no rows, pulses or chains.
 			var behind := _burst(recipe, Runes.make("here"))
@@ -294,6 +299,7 @@ const EXAMPLES := [
 	{"name": "Boomerang", "note": "Return: out and back. It bursts where it lands, then again in front of you on the way home.", "seal": {"frost": 2, "arrows": [0.0], "return": true}},
 	{"name": "Whirlpool", "note": "Pull: the crowd is dragged in, then a wide burst of water catches them all.", "seal": {"water": 2, "arrows": [0.0], "pull": true}},
 	{"name": "Domino", "note": "Shatter on a huge bolt: each kill bursts again, smaller, and those kills burst too.", "seal": {"lightning": 3, "arrows": [0.0], "shatter": true}},
+	{"name": "Long shot", "note": "Grow: aim far. A small bolt that has flown the length of the clearing lands twice as wide.", "seal": {"fire": 1, "wind": 1, "arrows": [0.0], "grow": true}},
 	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
 ]
 
@@ -394,9 +400,11 @@ static func describe(recipe) -> String:
 		return "It wraps you in %s for %d seconds instead of bursting: %s." % [element_word(recipe), int(MageAura.BASE_TIME + MageAura.TIME_PER_MARK * essence_count(recipe)), _aura_words(recipe)]
 	if recipe["return"] and flies:
 		text += " Then it flies back toward you and bursts again, smaller."
+	if recipe["grow"] and flies and essence_count(recipe) > 0:
+		text += " The further it flies before it lands, the bigger that burst, up to twice as wide."
 	if recipe["aura"] and not arrows.is_empty():
 		text += " (Aura works only with no line out.)"
-	var idle: Array = ["fork", "bounce", "trail", "return"].filter(func(stamp): return recipe[stamp] and not flies)
+	var idle: Array = ["fork", "bounce", "trail", "return", "grow"].filter(func(stamp): return recipe[stamp] and not flies)
 	if not idle.is_empty():
 		text += " (%s needs a line out, with no ring, to do anything.)" % _capital(_list(idle))
 	return text

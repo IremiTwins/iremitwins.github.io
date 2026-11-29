@@ -132,6 +132,10 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 			var w := h * 0.75
 			item.draw_polyline(PackedVector2Array([center + Vector2(-w, -h), center + Vector2(w, -h), center + Vector2(-w, h),
 				center + Vector2(w, h), center + Vector2(-w, -h)]), color, width, true)
+		"grow":      # three rings, each bigger than the last, along the way it flies
+			item.draw_arc(center + Vector2(-h * 0.72, h * 0.45), h * 0.2, 0.0, TAU, 10, color, width, true)
+			item.draw_arc(center + Vector2(-h * 0.2, h * 0.2), h * 0.33, 0.0, TAU, 14, color, width, true)
+			item.draw_arc(center + Vector2(h * 0.45, -h * 0.2), h * 0.52, 0.0, TAU, 20, color, width, true)
 		"curse":     # a crossed-out mark
 			item.draw_line(center + Vector2(-h, -h) * 0.75, center + Vector2(h, h) * 0.75, color, width, true)
 			item.draw_line(center + Vector2(h, -h) * 0.75, center + Vector2(-h, h) * 0.75, color, width, true)
