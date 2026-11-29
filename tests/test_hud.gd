@@ -175,6 +175,16 @@ func _initialize() -> void:
 	overlay.pick(2)
 	await frames(2)
 	check("...and picking a card brings it back", status.is_visible_in_tree())
+	# Run 114: what a hit takes stays on the health bar a moment as a pale stretch, then drains away.
+	mage.health = mage.max_health
+	status._drain_health(0.1)
+	mage.health -= 3
+	status._drain_health(0.1)
+	var held: float = status._health_shown
+	for i in 30:
+		status._drain_health(0.1)
+	check("a hit's loss holds a moment on the health bar, then drains to the real health", is_equal_approx(held, mage.max_health) and is_equal_approx(status._health_shown, mage.health), "%.1f then %.1f" % [held, status._health_shown])
+	mage.health = mage.max_health
 	overlay.show_fallen(3, 4)
 	check("the end-of-run screen hides the HUD too", not status.is_visible_in_tree())
 	paused = false

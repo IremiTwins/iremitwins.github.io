@@ -35,6 +35,12 @@ const MESSAGE_AT := 0.75   ## how far down the screen a spoken line sits (below 
 const LABEL_SIZE := 14
 const FRAGMENT_SWITCH := "walk in to take it, or 1 to 5 for another slot"   ## under a near fragment's line
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
+const HEALTH := Color(0.85, 0.25, 0.25)           ## the mage's health bar
+const HEALTH_LOST := Color(1.0, 0.85, 0.75, 0.8)  ## what a hit just took, draining away after it
+const HEALTH_DRAIN := 3.0   ## points a second the pale stretch drains at, once it starts
+const HEALTH_HOLD := 0.35   ## seconds it holds before it drains
+const BOSS_NAME := "The Bone King"
+const BOSS_NAME_SIZE := 17
 ## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
 ## (a test checks every action the game sets up is on the sheet, so it stays true).
 const SHEET := [
@@ -68,6 +74,8 @@ var _player: Node
 var _ring := HudRing.new()   ## the casting ring round the crosshair (ui/hud_ring.gd)
 var _shown_slot := -1                     ## the slot chosen last frame
 var _switch_age := SLOT_SWITCH_TIME       ## seconds since the chosen slot changed
+var _health_shown := 0.0   ## the health the bar's pale stretch reaches to (drains down to the real health)
+var _health_hold := 0.0    ## seconds before it starts draining
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
 var parts: Array = []        ## what the last frame drew, [name, Rect2], so tests/test_screens.gd can check nothing overlaps
 var _lesson := HudLesson.new()   ## the lesson panel (ui/hud_lesson.gd)
@@ -95,6 +103,7 @@ func _process(delta: float) -> void:
 	if _player != null:
 		_ring.update(_player.cast_view(), delta)
 		_switch_age += delta
+		_drain_health(delta)
 		_lesson.update(get_tree().get_first_node_in_group("tutorial") as Tutorial, delta)
 		if _player.spellbook.active != _shown_slot:
 			_switch_age = 0.0 if _shown_slot >= 0 else SLOT_SWITCH_TIME
@@ -232,6 +241,19 @@ func _draw_surge(book: Spellbook) -> void:
 		_part("beat words", text_rect(pop_at, pop["text"], font_size))
 
 
+## The pale stretch on the health bar: it jumps up with a heal, holds a moment after a hit,
+## then drains down to the real health.
+func _drain_health(delta: float) -> void:
+	var real := float(_player.health)
+	if real >= _health_shown:
+		_health_shown = real
+		_health_hold = HEALTH_HOLD
+	elif _health_hold > 0.0:
+		_health_hold -= delta
+	else:
+		_health_shown = maxf(_health_shown - HEALTH_DRAIN * delta, real)
+
+
 ## The top of the row of seal slots (above the mana bar), and slot `i`'s box.
 func slots_top() -> float:
 	return size.y - 58.0 - ICON - 18.0
@@ -294,9 +316,16 @@ func _draw_run() -> void:
 		for edge in [Rect2(0, 0, size.x, 70), Rect2(0, size.y - 70, size.x, 70), Rect2(0, 0, 70, size.y), Rect2(size.x - 70, 0, 70, size.y)]:
 			draw_rect(edge, Color(0.9, 0.1, 0.1, 0.4 * strength))
 	var bar := Rect2(20.0, slots_top() - 30.0, 240.0, 14.0)
+	var most := float(_player.max_health)
 	draw_rect(bar, Color(0, 0, 0, 0.45))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _player.health / float(_player.max_health), bar.size.y)), Color(0.85, 0.25, 0.25))
-	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
+	# What was just lost stays a moment as a pale stretch that drains away after the hit.
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(_health_shown / most, 0.0, 1.0), bar.size.y)), HEALTH_LOST)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _player.health / most, bar.size.y)), HEALTH)
+	for point in range(1, _player.max_health):   # a notch for every point of health
+		var x := bar.position.x + bar.size.x * point / most
+		draw_line(Vector2(x, bar.position.y + 2.0), Vector2(x, bar.end.y - 2.0), Color(0, 0, 0, 0.5), 1.0)
+	var hit: float = clampf(_player.hurt_flash / 0.45, 0.0, 1.0)
+	draw_rect(bar.grow(hit * 2.0), Color(1, 1, 1, 0.5 + 0.5 * hit), false, 1.0 + hit * 2.0)   # it flashes when hit
 	_part("health bar", bar)
 	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], LABEL_SIZE, INK)
 	var waves := get_tree().get_first_node_in_group("waves")
@@ -307,12 +336,25 @@ func _draw_run() -> void:
 		backed_text(Vector2(size.x - _font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_SIZE).x - 24.0, 40.0), banner, BANNER_SIZE, INK)
 		# The Bone King's health, across the top.
 		if is_instance_valid(waves.boss) and waves.boss.health_fraction() > 0.0:
-			var long := Rect2(size.x / 2.0 - 230.0, 122.0, 460.0, 16.0)
-			draw_rect(long, Color(0, 0, 0, 0.55))
-			draw_rect(Rect2(long.position, Vector2(long.size.x * waves.boss.health_fraction(), long.size.y)), Color(0.95, 0.75, 0.25))
-			draw_rect(long, Color(1, 1, 1, 0.6), false, 1.5)
-			_text(Vector2(long.position.x, long.position.y - 6.0), "The Bone King", 16, INK)
-			_part("boss bar", long.merge(text_rect(Vector2(long.position.x, long.position.y - 6.0), "The Bone King", 16)))
+			_draw_boss_bar(waves.boss.health_fraction())
+
+
+## The Bone King's health across the top, on a panel like the title's: a dark backing with a
+## gold edge, its name in gold, a notch every tenth.
+func _draw_boss_bar(fraction: float) -> void:
+	var long := Rect2(size.x / 2.0 - 230.0, 122.0, 460.0, 16.0)
+	var name_at := Vector2(long.position.x, long.position.y - 8.0)
+	var panel := long.merge(text_rect(name_at, BOSS_NAME, BOSS_NAME_SIZE)).grow_individual(12.0, 8.0, 12.0, 8.0)
+	_box(panel)
+	draw_rect(panel, Color(Title.GOLD, 0.55), false, 1.5)
+	draw_rect(long, Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(long.position, Vector2(long.size.x * fraction, long.size.y)), Color(0.95, 0.75, 0.25))
+	for tenth in range(1, 10):
+		var x := long.position.x + long.size.x * tenth / 10.0
+		draw_line(Vector2(x, long.position.y + 3.0), Vector2(x, long.end.y - 3.0), Color(0, 0, 0, 0.45), 1.0)
+	draw_rect(long, Color(Title.GOLD, 0.8), false, 1.0)
+	_text(name_at, BOSS_NAME, BOSS_NAME_SIZE, Title.GOLD)
+	_part("boss bar", panel)
 
 
 ## The first wave run's three lines, in the middle of the upper screen, fading at the end.
