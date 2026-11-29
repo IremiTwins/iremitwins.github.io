@@ -80,4 +80,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 68 | 2026-11-29 | ui: Board map marks a Grow seal's burst with outward arrows | done | all quick pass (+grow 1) | 826 | #77 | yes (deploy confirmed in run 70) | - |
 | 69 | 2026-11-29 | looks: Wet marks in deep shade and on grass | checked: they read; no change | - | 826 | - | no (nothing changed) | - |
 | 70 | 2026-11-29 | health: Health run (`player/player.gd` 502 to 479: game keys to `PlayerKeys.game_key`; every screen pictured; README) | done | 950 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
-| 71 | 2026-11-29 | ui: Calmer lesson panel; a gold flare when a lesson is passed | done | all quick pass (+hud 2) | 826 | #78 | yes (deploy pending) | - |
+| 71 | 2026-11-29 | ui: Calmer lesson panel; a gold flare when a lesson is passed | done | all quick pass (+hud 2) | 826 | #78 | yes (deploy confirmed in run 72) | - |
+| 72 | 2026-11-29 | content: The best wave is kept between visits (Waves card, end screen) | done | all quick pass (+records 7) | 826 | #79 | yes (deploy pending) | - |

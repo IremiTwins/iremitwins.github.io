@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` Between runs: something kept (best wave, blends found, a cosmetic for the mage).
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
 - `health` A layout test for the HUD's lesson panel caught run 16's clipped line only by eye: extend `clipped`-style recording (as the board has) to `ui/hud.gd`'s `_text` so every HUD string that overflows its box is caught.
 - `looks` Fire's tongues of flame mostly stay inside the ball at normal distance; make them reach past it (longer, faster) or drop them.
@@ -54,6 +53,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
+- `content` Between runs, next slices: the blends found in wave runs kept too (today only the sandbox's spellbook keeps them), shown on the Waves card; then a small reward for a new best (a cosmetic for the mage: a hat band colour, a staff gem), in `world/records.gd`.
 - `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
@@ -74,6 +74,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 72: `content` The furthest wave ever reached is kept between visits: `world/records.gd` (`Records`, its own `user://records.cfg`, off when tests turn saves off), set from `world/waves.gd`'s `start_wave`. The title's Waves card shows `BEST_FORMAT` ("best: wave N") in gold once a run has been played; the end-of-run screen adds "Best ever: wave N", and "A new best!" means the best ever. First slice of "something kept between runs". Test: `tests/test_records.gd` (7).
 - Run 71: `ui` Lessons: the panel's edge is quiet (`LESSON_EDGE`, was a bright green border) and its title a softer green (`LESSON_TITLE`); passing a lesson flares a gold edge out from the panel and lights the new title gold for `LESSON_PASS_TIME` (1 s), one rule `HUD.lesson_passed`. No new pointer: the board already outlines what the lesson wants. `loop/shot.gd`: LMB/RMB press where `mouse=` put the pointer, so a picture can click board pieces. Note: the picture machine keeps a sandbox save (`~/.local/share/First 3D Game/spellbook.save`); a picture that passes a lesson or changes a slot changes it, and deleting that file puts it back to the defaults. Test: `tests/test_hud.gd` (+1 per HUD).
 - Run 70: `health` Health run. `player/player.gd` 502 to 479: the keys about the game rather than the mage (mana in the sandbox, menu, lessons, training yard, sound, full screen) moved to `PlayerKeys.game_key` in `player/player_keys.gd`; the mage asks it at the same point in its key chain. Pictured T and - working (- changes the sandbox mana limit kept in the user dir; = put it back to 60). Full tests and fuzz clean (950). Every screen pictured: nothing new wrong. README updated.
 - Run 69: `looks` Wet marks checked in deep shade (steam, in the big tree shadow in front of the mage) and on grass (water): both read as soaked ground; the tide line is darker than the shadow but reads as a wet edge, not a drawn outline. No change.
