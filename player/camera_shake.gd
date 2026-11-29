@@ -11,8 +11,10 @@ const KICKS := {
 	"hurt": 0.16,       ## the mage is hit
 	"surge": 0.25,      ## a surge cast goes
 	"big_hit": 0.07,    ## the mage's spell lands a big hit on a creature
+	"big_cast": 0.08,   ## a big seal (BIG_CAST mana or more) leaves the mage
 }
 const BIG_HIT := 3              ## damage in one hit that counts as big
+const BIG_CAST := 25            ## a seal costing this much mana or more kicks the camera as it leaves
 const BURST_PER_METRE := 0.09   ## a burst shakes this much per metre of its reach...
 const BURST_MOST := 0.3         ## ...up to this
 const BURST_FADE := 22.0        ## and not at all from this many metres away

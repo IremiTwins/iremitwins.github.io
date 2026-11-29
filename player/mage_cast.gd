@@ -82,6 +82,8 @@ func update(delta: float) -> void:
 			var again = m._spell_in_hand
 			var caster = m.spell_caster
 			m.get_tree().create_timer(0.4, false).timeout.connect(func(): caster.cast(again))
+		if m._cast_cost >= CameraShake.BIG_CAST:   # a big seal leaving gives the camera a kick
+			m.shaker.kick("big_cast")
 		if m._surging:
 			m.shaker.kick("surge")
 			Sound.at(m.get_parent(), "lightning", m.global_position + Vector3.UP, 0.0, 0.7)

@@ -133,6 +133,7 @@ func _scatter_trees() -> void:
 		places.append([])
 	var trunks := StaticBody3D.new()   # one body carries every trunk's collider
 	trunks.name = "Trunks"
+	trunks.collision_layer = 1 | 16   # 16: the camera stops at a trunk instead of passing into the tree
 	add_child(trunks)
 	var tries := 0
 	var placed := 0

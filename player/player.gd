@@ -53,6 +53,9 @@ signal died
 @export var max_health := 10               ## in a wave run; outside one the mage cannot be hurt
 
 const HURT_GRACE := 0.7   ## seconds after being hit during which nothing else can hit
+const BASE_FOV := 70.0     ## the camera's field of view, in degrees
+const RUN_FOV := 6.0       ## how much wider it opens while running (0 = not at all)
+const FOV_EASE := 4.0      ## how quickly it opens and closes (higher = quicker)
 @export var beat_surge := 0.07             ## how much of the surge one beat fills
 
 @export_group("Camera")
@@ -371,6 +374,9 @@ func _process(delta: float) -> void:
 	var jitter := shaker.step(delta)
 	camera.h_offset = _camera_side + jitter.x
 	camera.v_offset = jitter.y
+	# Running, the view widens a little, as if the camera were pulled back by the speed.
+	var running: bool = Input.is_action_pressed("run") and Vector2(velocity.x, velocity.z).length() > walk_speed * 1.1
+	camera.fov = lerpf(camera.fov, BASE_FOV + (RUN_FOV if running else 0.0), 1.0 - exp(-FOV_EASE * delta))
 
 
 ## Shows a line of text on the HUD for a few seconds.
