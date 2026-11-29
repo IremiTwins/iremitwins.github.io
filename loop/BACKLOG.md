@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Health run (run 90): full tests, every screen pictured, README. Largest game files after run 85: `player/player.gd` 479, `ui/hud.gd` 476, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `world/forest.gd` 431. Next seam: the HUD's casting ring (`_draw_cast_bar`, `_draw_ring_keys`, `beat_note`, about 80 lines) as `ui/hud_ring.gd`, like `ui/hud_lesson.gd`.
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 - `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
@@ -31,6 +30,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
+- `ui` The casting ring sits over the mage's hat (the crosshair is just above the mage), so the ring and its gems are read against the purple hat, not the scene (pictured in run 90). Try the ring a little higher (`RING_RADIUS` and the centre in `ui/hud_ring.gd`) or a faint dark disc behind it; check the key lines and spoken line still clear (`tests/test_screens.gd`).
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
@@ -58,6 +58,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
+- `health` Largest game files after run 90: `player/player.gd` 479, `sigil/ink_reader.gd` 464, `spells/explosion.gd` 456, `sigil/seal.gd` 452, `world/forest.gd` 431. Next seam: `spells/explosion.gd`'s extra blend layers (`_embers`, `_downpour`, `_shockwave`, `_pull`, `_plume`) as `spells/burst_extras.gd`, so the essences' six signatures stay in one file.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
@@ -70,6 +71,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 90: `health` Health run. `ui/hud.gd` 476 to 380: the casting ring (its constants `RING_*` and `GEM_*`, the gems and notes, the cast's name, the key lines, `beat_note`, and the ring's bursts) moved to `ui/hud_ring.gd` (`HudRing`, drawn with the HUD's fonts and text helpers, like `HudLesson`). The first pictures had no HUD at all: a new `class_name` is unknown until the project is imported again, so `loop/import_if_needed.sh` now does that from `loop/test.sh` and `loop/shot.sh` when a class script has changed. `loop/shot.gd` says `cast=` shows no ring. Full tests and fuzz clean (1073). Every screen pictured (menu, settings, sandbox with lesson, a cast with the ring at both sizes, waves with intro, board pieces/ink/waves, cards, end of run, pause, key sheet, menu and board at 960x540): one new thing, the ring over the mage's hat (to Next). README: the new file and the import step.
 - Run 89: `ui` `health` The title and settings screens are in `tests/test_screens.gd`. `Title.draw`, `Title.draw_backdrop`, `Settings.draw_button` and `Settings.draw_panel` take the overlay's `parts` (and `clipped`) and record what they draw (`Title.text_box`); the overlay clears them on every screen. Checked: the title with a best wave and blends found, settings from the title and from a pause, both sizes. It found one: the name's box crossed the tagline's by a hair (the g of Big), so the tagline is 2 px lower (`TAGLINE_GAP` in `ui/title.gd`). Pictured at both sizes. Not published (a 2 px move). Test: `tests/test_screens.gd` (50 to 78).
 - Run 88: `looks` Glacier, boulder and lodestone each read as their own thing; all fifteen blends now have a `BLEND_LOOKS` row (runs 83 to 88). Glacier: a tall tower of upright deep-blue ice (`_frost` takes `tall` and `stand`: 1.9 times as tall, stands 1.25 s) with ice chunks thrown up. Boulder: big dark rocks (`_earth` takes `chunk`, 0.5 m) and one dust ring, no whirlwind (first try's grey rocks washed pale in the sun). Lodestone: glowing stones dragged in from a ring to the middle (new `_pull`: ring emission with inward `radial_accel`) over six violet arcs, no bolt from the sky. Pictured before and after, and in slow motion. Draw calls unchanged. Test: `tests/test_bursts.gd` (+6; every blend has a look; the fallback is checked with a made-up name).
 - Run 87: `looks` Mud, blizzard and hail each read as their own thing. `BLEND_LOOKS` rows: mud is water's splash in sludge colours (a brown column that slumps, heavy slow gobs) with dark wet clods and almost no dust, a dull flare; blizzard is the whirl drawn solid in pale blue-white with snow flurrying down (`_downpour` now takes `fall`, `stretch`, `size`, `spread`: slow round flakes), no ice spikes; hail is ice stones pelting down (fast, short white streaks; first try, big round stones, looked like floating bubbles) with two cold rings, no bolt from the sky. Magma's comment put back above its row. Pictured before and after. Draw calls unchanged. Test: `tests/test_bursts.gd` (+5; the no-look example is now glacier).

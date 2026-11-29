@@ -32,6 +32,7 @@ extends SceneTree
 #          say=2.0:Skeletons are coming screen=2.2:cards
 #   cast   the mage casts an example seal (Seal.EXAMPLES, by name) at a time, straight
 #          through the spell caster, no board or mana: <seconds>:<name>, e.g. cast=3.0:Fuse
+#          (no casting ring, as the beats are skipped; for the ring, keys=4.0:LMB slow=0.3)
 #   castat as cast, but what the seal does where its bolt lands happens on the n-th nearest
 #          creature (0 = nearest): <seconds>:<name>[:<n>], e.g. hit=3.0:5 castat=3.2:Domino:0
 #   slow   game speed while the picture is taken, e.g. slow=0.2 so a cast or a bolt in flight

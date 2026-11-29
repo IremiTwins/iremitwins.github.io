@@ -17,6 +17,7 @@ if [ "${1:-quick}" = quick ] || [ "${1:-}" = full ]; then
     case " $SUITES fuzz " in *" $n "*) ;; *) SUITES="$SUITES $n" ;; esac
   done
 fi
+bash loop/import_if_needed.sh
 bad=0
 for s in $SUITES; do
   log="/tmp/test_$s.log"

@@ -45,12 +45,12 @@ func _initialize() -> void:
 		check(path.get_file() + ": a wave run starts with empty slots, and the HUD says how to fill one", Spellbook.RUN_SEALS.any(func(s): return s.is_empty())
 			and hud.EMPTY_CAPTION.contains("Q") and hud.EMPTY_RING > 0.0 and hud.EMPTY_RING < 1.0)
 		# Run 63: a hit gem has no small label (the big words say it); a miss says why.
-		check(path.get_file() + ": a hit gem has no label beside it, a miss says why", hud.beat_note({"state": "hit", "label": "perfect"}) == ""
-			and hud.beat_note({"state": "missed", "label": "early"}) == "early" and hud.beat_note({"state": "open", "label": ""}) == "")
+		check(path.get_file() + ": a hit gem has no label beside it, a miss says why", HudRing.beat_note({"state": "hit", "label": "perfect"}) == ""
+			and HudRing.beat_note({"state": "missed", "label": "early"}) == "early" and HudRing.beat_note({"state": "open", "label": ""}) == "")
 		# Run 58: the gems on the casting ring are bigger, the next one swells and glows as the
 		# bright point comes, and fits inside the ring's groove side to side.
-		check(path.get_file() + ": the ring's gems are big enough to see and the next one swells", hud.GEM_SIZE >= 8.0 and hud.GEM_SWELL > 0.0 and hud.GEM_LATER < 1.0)
-		check(path.get_file() + ": the next gem's glow stays near the ring", hud.GEM_HALO < hud.RING_RADIUS * 0.5)
+		check(path.get_file() + ": the ring's gems are big enough to see and the next one swells", HudRing.GEM_SIZE >= 8.0 and HudRing.GEM_SWELL > 0.0 and HudRing.GEM_LATER < 1.0)
+		check(path.get_file() + ": the next gem's glow stays near the ring", HudRing.GEM_HALO < HudRing.RING_RADIUS * 0.5)
 		hud._unhandled_input(_key(KEY_K))
 		check(path.get_file() + ": K opens the key sheet", hud.showing_keys)
 		hud._unhandled_input(_key(KEY_K))
@@ -79,7 +79,7 @@ func _initialize() -> void:
 			check("the board's small text is 13 px", Inscription_SMALL() >= 13)
 			var tiny := RegEx.create_from_string("(_text\\(|_para\\(|draw_string\\(|draw_multiline_string\\().*, (8|9|10|11)(,|\\))")
 			var offenders: Array = []
-			for script_path in ["res://ui/hud.gd", "res://ui/overlay.gd", "res://ui/title.gd", "res://ui/settings.gd", "res://sigil/inscription.gd", "res://sigil/board_columns.gd", "res://sigil/stamp_row.gd", "res://sigil/seal_map.gd"]:
+			for script_path in ["res://ui/hud.gd", "res://ui/hud_ring.gd", "res://ui/overlay.gd", "res://ui/title.gd", "res://ui/settings.gd", "res://sigil/inscription.gd", "res://sigil/board_columns.gd", "res://sigil/stamp_row.gd", "res://sigil/seal_map.gd"]:
 				var lines := FileAccess.get_file_as_string(script_path).split("\n")
 				for n in lines.size():
 					if tiny.search(lines[n]) != null:
@@ -117,9 +117,9 @@ func _initialize() -> void:
 			card_screen.screen = was_screen
 			card_screen.free()
 			# The two lines under the casting ring: each short enough, and every beat key on them.
-			for line in hud.RING_KEYS:
-				check("ring key line '%s' is short enough" % line.substr(0, 16), hud._font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.RING_KEYS_SIZE).x <= hud.RING_KEYS_MOST)
-			var ring_text: String = " ".join(hud.RING_KEYS) + " "
+			for line in HudRing.RING_KEYS:
+				check("ring key line '%s' is short enough" % line.substr(0, 16), hud._font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, HudRing.RING_KEYS_SIZE).x <= HudRing.RING_KEYS_MOST)
+			var ring_text: String = " ".join(HudRing.RING_KEYS) + " "
 			for action in ["beat_fire", "beat_frost", "beat_water", "beat_wind", "beat_lightning", "beat_earth", "beat_more", "beat_bigger", "beat_self"]:
 				var key := OS.get_keycode_string(InputMap.action_get_events(action)[0].physical_keycode)
 				check("the ring's key lines name %s's key (%s)" % [action, key], ring_text.contains(" " + key + " "))

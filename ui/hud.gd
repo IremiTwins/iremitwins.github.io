@@ -33,16 +33,6 @@ const MESSAGE_AT := 0.75   ## how far down the screen a spoken line sits (below 
 ## last line are one smaller. The site's frame shows
 ## the HUD at 0.75, so 14 comes out near 10.5 px there.
 const LABEL_SIZE := 14
-const RING_RADIUS := 54.0   ## the casting ring round the crosshair, in pixels
-const GEM_SIZE := 9.0       ## a beat's gem on the ring, half its length in pixels
-const GEM_SWELL := 6.0      ## how much bigger the next gem grows as the bright point comes up to it
-const GEM_NEAR := 0.35      ## seconds before (and after) a beat in which its gem swells and glows
-const GEM_HALO := 13.0      ## the glow round the next gem at its brightest, in pixels
-const GEM_LATER := 0.6      ## how solid the gems after the next one are (they wait their turn)
-## The two lines under the casting ring (K has the full list); on a dark backing, at this size.
-const RING_KEYS := ["On a gem (free):   click = perfect    E more bolts    R bigger    G on yourself", "add   Z fire    X frost    C water    V wind    B lightning    N earth"]
-const RING_KEYS_SIZE := 14
-const RING_KEYS_MOST := 560.0   ## the widest a line may be, so the lines stay close under the ring
 const FRAGMENT_SWITCH := "walk in to take it, or 1 to 5 for another slot"   ## under a near fragment's line
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
 ## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
@@ -75,7 +65,7 @@ const SHEET_ROW := 19.0           ## line height on the sheet
 
 var showing_keys := false   ## the key sheet is open
 var _player: Node
-var _ring_bursts := RingBursts.new()
+var _ring := HudRing.new()   ## the casting ring round the crosshair (ui/hud_ring.gd)
 var _shown_slot := -1                     ## the slot chosen last frame
 var _switch_age := SLOT_SWITCH_TIME       ## seconds since the chosen slot changed
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
@@ -103,7 +93,7 @@ func _process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 	if _player != null:
-		_ring_bursts.update(_player.cast_view(), delta)
+		_ring.update(_player.cast_view(), delta)
 		_switch_age += delta
 		_lesson.update(get_tree().get_first_node_in_group("tutorial") as Tutorial, delta)
 		if _player.spellbook.active != _shown_slot:
@@ -121,7 +111,7 @@ func _draw() -> void:
 
 	_draw_health_bars()
 	_lesson.draw(self, get_tree().get_first_node_in_group("tutorial") as Tutorial)
-	_draw_cast_bar()
+	_ring.draw(self, _player.cast_view())
 	_draw_surge(book)
 	_draw_run()
 
@@ -293,92 +283,6 @@ func _draw_fragment_hint(book: Spellbook, chosen_box: Rect2, beside: Vector2) ->
 	_part("fragment note", Rect2(beside + Vector2(0.0, -22.0), Vector2(width + LABEL_PAD.x * 2.0, 44.0)))
 	_text(beside + Vector2(LABEL_PAD.x, -4.0), line, LABEL_SIZE, colour.lightened(0.45))
 	_text(beside + Vector2(LABEL_PAD.x, 15.0), FRAGMENT_SWITCH, LABEL_SIZE - 1, MUTED)
-
-
-## Under the crosshair while a spell is being cast: the bar filling, the beats
-## along it, and which keys do what on a beat.
-func _draw_cast_bar() -> void:
-	var cast: Dictionary = _player.cast_view()
-	var center := size / 2.0
-	var radius := RING_RADIUS
-	if cast.is_empty():
-		_ring_bursts.draw(self, center, radius)   # a hit's burst and the "cast twice" rings play out after the cast
-		return
-	# The cast is a seal drawing itself around the crosshair: a ring that
-	# closes clockwise from the top, in the colour of what is being cast.
-	# Beats are gems set in the ring. Press as the bright point crosses one.
-	var top := -PI / 2.0
-	var color: Color = cast["color"]
-	var gold := Color(0.87, 0.64, 0.23)
-	var sweep: float = TAU * cast["progress"]
-	draw_arc(center, radius, 0.0, TAU, 72, Color(0, 0, 0, 0.45), 9.0, true)        # the groove the ring runs in
-	draw_arc(center, radius + 6.5, 0.0, TAU, 72, Color(gold, 0.55), 1.2, true)       # fine gold rims, like a drawn seal
-	draw_arc(center, radius - 6.5, 0.0, TAU, 72, Color(gold, 0.55), 1.2, true)
-	for tick in 24:                                                                  # small marks round the outside
-		var out := Vector2.from_angle(top + TAU * tick / 24.0)
-		draw_line(center + out * (radius + 8.0), center + out * (radius + (12.0 if tick % 6 == 0 else 10.0)), Color(gold, 0.5), 1.0, true)
-	if sweep > 0.01:
-		draw_arc(center, radius, top, top + sweep, maxi(int(sweep * 12.0), 4), Color(color, 0.95), 5.0, true)
-	var next: int = cast["beats"].find_custom(func(b): return b["state"] == "open")
-	for i in cast["beats"].size():
-		var beat: Dictionary = cast["beats"][i]
-		var at: float = top + TAU * beat["at"] / cast["length"]
-		var half: float = TAU * cast["window"] / cast["length"]
-		var open: bool = beat["state"] == "open"
-		var is_next: bool = i == next
-		var tone := Color(1.0, 0.85, 0.3) if open else Color(0.45, 0.95, 0.55) if beat["state"] == "hit" else Color(0.5, 0.5, 0.56)
-		var near: float = 1.0 - clampf(absf(cast["progress"] * cast["length"] - beat["at"]) / GEM_NEAR, 0.0, 1.0) if is_next else 0.0
-		# The stretch of ring where a press counts (lighting up as the point comes), and a
-		# diamond-shaped gem in the middle of it. Gems after the next one wait, quieter.
-		var solid := 1.0 if is_next or not open else GEM_LATER
-		draw_arc(center, radius, at - half, at + half, 10, Color(tone, (0.55 + 0.4 * near) * solid if open else 0.8), 9.0, true)
-		var spot := center + Vector2.from_angle(at) * radius
-		var gem := GEM_SIZE + GEM_SWELL * near
-		if is_next and near > 0.0:
-			draw_circle(spot, GEM_HALO * (0.6 + 0.4 * near), Color(tone, 0.28 * near))
-		var along := Vector2.from_angle(at)
-		var across := along.orthogonal()
-		var diamond := PackedVector2Array([spot + along * gem, spot + across * gem * 0.7, spot - along * gem, spot - across * gem * 0.7, spot + along * gem])
-		draw_colored_polygon(diamond.slice(0, 4), Color(tone, solid))
-		draw_polyline(diamond, Color(1, 1, 0.92, 0.5 + 0.5 * near) if is_next else Color(0, 0, 0, 0.6), 1.6 if is_next else 1.2, true)
-		var note := beat_note(beat)
-		if note != "":
-			var label_at := center + along * (radius + 26.0)
-			var label_width := _font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			_text(label_at + Vector2(-label_width / 2.0 + along.x * label_width / 2.0, 5.0), note, 13, tone)
-	_ring_bursts.draw(self, center, radius)
-	_part("casting ring", Rect2(center, Vector2.ZERO).grow(radius + 15.0))
-	# The bright point drawing the ring.
-	var head := center + Vector2.from_angle(top + sweep) * radius
-	draw_circle(head, 7.0, Color(color, 0.35))
-	draw_circle(head, 4.0, Color.WHITE)
-	if cast["surging"]:
-		draw_arc(center, radius + 15.0, 0.0, TAU, 72, Color(1.0, 0.8, 0.3, 0.6 + 0.3 * sin(Time.get_ticks_msec() / 70.0)), 2.5, true)
-	var title: String = cast["name"]
-	var title_at := Vector2(center.x - _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0, center.y + radius + 38.0)
-	_text(title_at, title, 16, Color(0.6, 0.95, 0.65) if cast["changed"] else INK)
-	_part("cast name", text_rect(title_at, title, 16))
-	_draw_ring_keys(Vector2(center.x, center.y + radius + 62.0))
-
-
-## The words beside a beat's gem: a miss says why ("early", "late", "no scroll for water");
-## a hit says nothing there, since the big words above the ring already say what it did.
-static func beat_note(beat: Dictionary) -> String:
-	return "" if beat["state"] == "hit" else String(beat["label"])
-
-
-## RING_KEYS, centred under `top_middle`, the two lines on one dark backing.
-func _draw_ring_keys(top_middle: Vector2) -> void:
-	var line_height := RING_KEYS_SIZE * 1.35
-	var widest := 0.0
-	for line in RING_KEYS:
-		widest = maxf(widest, _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, RING_KEYS_SIZE).x)
-	var backing := Rect2(top_middle - Vector2(widest / 2.0 + LABEL_PAD.x * 1.5, RING_KEYS_SIZE + LABEL_PAD.y), Vector2(widest + LABEL_PAD.x * 3.0, line_height * RING_KEYS.size() + LABEL_PAD.y * 2.0 - 2.0))
-	_box(backing)
-	_part("ring keys", backing)
-	for n in RING_KEYS.size():
-		var width := _font.get_string_size(RING_KEYS[n], HORIZONTAL_ALIGNMENT_LEFT, -1, RING_KEYS_SIZE).x
-		_text(Vector2(top_middle.x - width / 2.0, top_middle.y + n * line_height), RING_KEYS[n], RING_KEYS_SIZE, INK if n == 0 else MUTED)
 
 
 ## In a wave run: the mage's health, the wave, and red at the edges when hit.
