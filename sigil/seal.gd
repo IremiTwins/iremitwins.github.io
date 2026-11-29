@@ -16,7 +16,7 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and eleven stamped marks (TRAITS below):
+##   and twelve stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
@@ -28,6 +28,7 @@ extends RefCounted
 ##     return    the bolt COMES BACK toward the mage and bursts again, smaller, in front of them
 ##     aura      with no line out it WRAPS the mage in its essence for a while (a boon)
 ##     grow      the further the bolt FLIES, the bigger it bursts where it lands
+##     scatter   where it lands, five smaller bursts POP UP in a ring around it, one after another
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -68,7 +69,11 @@ const TRAITS := {
 	"shatter": {"title": "Shatter", "text": "Whatever it kills bursts again where it fell, one size smaller, and that can kill again."},
 	"delay": {"title": "Delay", "text": "It waits a beat where it would go off, a ring closing in, then goes off. A trap, a timed blast."},
 	"grow": {"title": "Grow", "text": "The further the bolt flies before it lands, the bigger its burst, up to twice as wide. Needs a line out."},
+	"scatter": {"title": "Scatter", "text": "After it lands, five smaller bursts pop up in a ring around it, one after another. Needs a line out."},
 }
+
+## Where Scatter's five smaller bursts go around the spot, in degrees from the aim (spell_caster's orbit_reach away).
+const SCATTER_TURNS := [0.0, 72.0, 144.0, 216.0, 288.0]
 
 ## Bursts get bigger with every essence mark: 1 = small, 2 = wide, 3 = huge, 4 or more = vast.
 const SIZE_RUNES := ["orb", "dome", "vault", "expanse"]
@@ -240,6 +245,15 @@ static func _landing(recipe: Dictionary, slots: Array, chain: Array):
 		parts.append(fan)
 	if recipe["bounce"]:
 		parts.append(Runes.make("bounce", [_placed(recipe, Runes.make("here"), slots, chain)]))
+	if recipe["scatter"] and essence_count(recipe) > 0:
+		# A moment after it lands, five smaller bursts pop up in a ring around the spot (no other stamps, no chains).
+		var smaller := _shrunk(recipe)
+		for stamp in TRAITS:
+			smaller[stamp] = false
+		smaller["tokens"] = []
+		var ring := Runes.make("echo", [_placed(smaller, Runes.make("beside", [Runes.make("here")]), slots, chain)])
+		ring["turns"] = SCATTER_TURNS.duplicate()
+		parts[0] = Runes.make("then", [parts[0], ring])
 	if recipe["return"]:
 		# One bolt back from where it landed, bursting smaller a few steps short of the mage.
 		var back := _shrunk(recipe)
@@ -299,6 +313,7 @@ const EXAMPLES := [
 	{"name": "Boomerang", "note": "Return: out and back. It bursts where it lands, then again in front of you on the way home.", "seal": {"frost": 2, "arrows": [0.0], "return": true}},
 	{"name": "Whirlpool", "note": "Pull: the crowd is dragged in, then a wide burst of water catches them all.", "seal": {"water": 2, "arrows": [0.0], "pull": true}},
 	{"name": "Domino", "note": "Shatter on a huge bolt: each kill bursts again, smaller, and those kills burst too.", "seal": {"lightning": 3, "arrows": [0.0], "shatter": true}},
+	{"name": "Firework", "note": "Scatter: one bolt, then a ring of five smaller bursts around where it lands. Add dots and the ring pulses too.", "seal": {"fire": 2, "arrows": [0.0], "scatter": true}},
 	{"name": "Long shot", "note": "Grow: aim far. A small bolt that has flown the length of the clearing lands twice as wide.", "seal": {"fire": 1, "wind": 1, "arrows": [0.0], "grow": true}},
 	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
 ]
@@ -400,11 +415,13 @@ static func describe(recipe) -> String:
 		return "It wraps you in %s for %d seconds instead of bursting: %s." % [element_word(recipe), int(MageAura.BASE_TIME + MageAura.TIME_PER_MARK * essence_count(recipe)), _aura_words(recipe)]
 	if recipe["return"] and flies:
 		text += " Then it flies back toward you and bursts again, smaller."
+	if recipe["scatter"] and flies and essence_count(recipe) > 0:
+		text += " A moment after it lands, five smaller bursts pop up in a ring around it."
 	if recipe["grow"] and flies and essence_count(recipe) > 0:
 		text += " The further it flies before it lands, the bigger that burst, up to twice as wide."
 	if recipe["aura"] and not arrows.is_empty():
 		text += " (Aura works only with no line out.)"
-	var idle: Array = ["fork", "bounce", "trail", "return", "grow"].filter(func(stamp): return recipe[stamp] and not flies)
+	var idle: Array = ["fork", "bounce", "trail", "return", "grow", "scatter"].filter(func(stamp): return recipe[stamp] and not flies)
 	if not idle.is_empty():
 		text += " (%s needs a line out, with no ring, to do anything.)" % _capital(_list(idle))
 	return text

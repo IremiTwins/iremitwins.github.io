@@ -153,7 +153,7 @@ the limits of a change (most marks, most bolts) at the top of `player/cast_chang
 
 ## Ten stamped marks
 
-Besides the six behaviours there are eleven marks you stamp on (a row of
+Besides the six behaviours there are twelve marks you stamp on (a row of
 buttons on the board; in a wave run each needs its scroll):
 
 | Stamp | Does |
@@ -169,8 +169,9 @@ buttons on the board; in a wave run each needs its scroll):
 | Shatter | Whatever it kills (within `shatter_window`, 1 s) bursts again where it fell, one size smaller; that burst shatters again while it can still get smaller, so a three-mark seal goes three deep |
 | Delay | It waits a beat where it would go off (a ring closes in on the spot), then goes off. With no line out it goes off where you stood, not where you went. The wait is `wait_delay` in `sigil/spell_caster.gd`; the ring is `spells/fuse.gd` |
 | Grow | The further the bolt flies before it lands, the bigger everything where it lands: past `grow_start` (5 m) each metre adds `grow_per_metre` (5%) to its reach, up to `grow_most` (twice as wide). In `sigil/spell_caster.gd`. Needs a line out |
+| Scatter | A moment after the bolt lands (`then_delay`), five smaller bursts pop up one after another in a ring around the spot, `orbit_reach` (3.5 m) out (`Seal.SCATTER_TURNS`). Dots carry over to them. Needs a line out |
 
-Fork, Bounce, Trail, Return and Grow need a line out. On the board, E loads example seals
+Fork, Bounce, Trail, Return, Grow and Scatter need a line out. On the board, E loads example seals
 to take apart (sandbox). Four essence marks now make a fourth size, vast.
 
 ## Surge
@@ -300,7 +301,7 @@ seal, two essences blend instead.
 | `sigil/inscription.gd` | The drawing board (UI only). |
 | `sigil/board_mouse.gd` | Pieces mode on the board: what a click, a drag or a right click does (pick a piece up and drop it in, turn a line, take a piece out) and which side-column piece is under the mouse. |
 | `sigil/board_columns.gd` | The board's drawing around the circle: the header (slot, lesson, keys), the essences on the left, the six behaviours on the right, their boxes (in a wave run a locked one shows only its dimmed name, and each column says once `LOCKED_NOTE`), the hint on an empty board, and the reading under it (what the seal will do, cost, notes). |
-| `sigil/stamp_row.gd` | The board's stamp buttons (one per `Seal.TRAITS` entry, in `ROWS` rows (three: room for twelve), narrowing to fit; `title_room`) and the line beneath them. |
+| `sigil/stamp_row.gd` | The board's stamp buttons (one per `Seal.TRAITS` entry, in `ROWS` rows (three rows of four: full at twelve), narrowing to fit; `title_room`) and the line beneath them. |
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
@@ -371,6 +372,7 @@ godot --headless --path . -s tests/test_tally.gd       # the end of a run: felle
 godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc
 godot --headless --path . -s tests/test_return.gd      # the Return stamp: a smaller burst a few steps in front of the mage after the first
 godot --headless --path . -s tests/test_grow.gd        # the Grow stamp: a burst wider the further its bolt flew, up to grow_most
+godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a burst, then five smaller ones in a ring round it
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not
 godot --headless --path . -s tests/test_delay.gd       # the Delay stamp: a fuse ring, the burst a beat later where the mage stood; six stamp buttons fit

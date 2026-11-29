@@ -132,6 +132,10 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 			var w := h * 0.75
 			item.draw_polyline(PackedVector2Array([center + Vector2(-w, -h), center + Vector2(w, -h), center + Vector2(-w, h),
 				center + Vector2(w, h), center + Vector2(-w, -h)]), color, width, true)
+		"scatter":   # a dot with five smaller dots in a ring around it
+			item.draw_circle(center, maxf(h * 0.22, 1.0), color)
+			for k in 5:
+				item.draw_circle(center + Vector2.from_angle(TAU * k / 5.0 - PI / 2.0) * h * 0.78, maxf(h * 0.15, 1.0), color)
 		"grow":      # three rings, each bigger than the last, along the way it flies
 			item.draw_arc(center + Vector2(-h * 0.72, h * 0.45), h * 0.2, 0.0, TAU, 10, color, width, true)
 			item.draw_arc(center + Vector2(-h * 0.2, h * 0.2), h * 0.33, 0.0, TAU, 14, color, width, true)
