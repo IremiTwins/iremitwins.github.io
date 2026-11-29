@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
 
 ## Next
@@ -83,6 +82,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 59: `ui` `loop/shot.gd` takes `mouse=<seconds>:<x>:<y>` (in the 1280x720 canvas at any window size). Title card and Settings hovers pictured: they work. The between-waves cards were the weak one: scroll cards are always gold-edged, so a hovered scroll card differed only by a lighter fill. Now the card under the mouse rises by `Title.HOVER_LIFT` (one home for that number), its edge and number light up, and resting edges are quieter (`EDGE_RESTING` 0.65 in `ui/overlay.gd`); also on the pause and end-of-run cards. Test: `tests/test_hud.gd` (+1).
 - Run 58: `looks` Casting ring, second slice: gems bigger (`GEM_SIZE` 9, was 7); the next open gem swells by `GEM_SWELL` (6, was 4) within `GEM_NEAR` (0.35 s) of its beat, gets a light outline and a glow (`GEM_HALO`), and its press window lights up; gems after it wait quieter (`GEM_LATER` 0.6). No key letter in the gem (too small to read; the keys line under the ring says it). `loop/ring_shot.gd` now also takes `<name>_<beat>_a.png` just before each beat. Test: `tests/test_hud.gd` (+2 per HUD).
 - Run 57: `content` Grow, the eleventh stamp (Nika asked for more non-elemental marks). The further the bolt flies before it lands, the bigger everything where it lands: new rune `grow` wraps the landing; the bolt carries how far it flew (`flown` in the spell's env) and every area inside is scaled by `SpellCaster.grow_scale` (`grow_start` 5 m, `grow_per_metre` 0.05, `grow_most` 2.0). Needs a line out; no ring. Button and picture (three rings, growing), scroll (`Spellbook.WORDS`), words in `Seal.describe`, example "Long shot". Site page text lists it. Full tests and fuzz clean (916). Test: `tests/test_grow.gd` (16).
 - Run 56: `ui` Stamps in three rows of four wider buttons (`StampRow.ROWS` 3, was 2), so names read more easily and there is room for two more stamps; paid for by the "from above" map, 34 px shorter (`MAP_HEIGHT` 144, was 178), so the reading under the board did not move. The biggest example still fits in the map. First slice of the next behaviour mark. Pictured sandbox and waves, 1280x720 and 960x540. Test: `tests/test_board_layout.gd` (+2 per board: room for one more stamp, rows end above the line beneath).
