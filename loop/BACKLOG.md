@@ -13,18 +13,22 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `content` A flyer that only bolts reach (second of the two new foes): a skeleton mage that hovers a couple of metres up, out of reach of bursts on the ground, and throws hexes like a hexer; a bolt flying into it hits. A `hover` trait in KINDS; it bobs; when it falls it drops to the ground.
+- `health` Health run (run 110): full tests, every screen pictured, README. Largest game files after run 105: `sigil/seal.gd` 452, `world/elements.gd` 450, `world/forest.gd` 431, `sigil/spell_caster.gd` 415, `sigil/inscription.gd` 409. `elements.gd`'s seam: the reaction table and its helpers (`ZONE_CHANGES`, `reactions()`, `_change_zones`, `_lay_zone`, `_zones_touching`) as `world/reactions.gd`.
+- `ui` Wave HUD, first slice: a clear "wave cleared" beat (big words and a chime as the last skeleton falls, before the cards) and the wave counter's "n left" easier to read.
+- `feel` Camera, second slice: a smoother follow (the pivot eases after the mage instead of being fixed to it), behind a constant, default gentle; check it still aims true (the crosshair is where bolts fly).
+- `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 
 ## Next
 
 
 ### Looks
-- `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 
 
 
 ### UI and UX
+- `ui` Wave HUD, later slices: health as hearts or a proper bar; the boss bar styled like the title's panels.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
-- `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
 - `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
@@ -32,7 +36,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
-- `feel` Camera, second slice: a smoother follow (the pivot eases after the mage instead of being fixed to it), behind a constant, default gentle; check it still aims true (the crosshair is where bolts fly).
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
@@ -41,7 +44,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Content
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
-- `content` A flyer that only bolts reach (second of the two new foes).
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
@@ -50,7 +52,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 105: `sigil/seal.gd` 452, `world/elements.gd` 450, `world/forest.gd` 431, `sigil/spell_caster.gd` 415, `sigil/inscription.gd` 409. `elements.gd`'s seam: the reaction table and its helpers (`ZONE_CHANGES`, `reactions()`, `_change_zones`, `_lay_zone`, `_zones_touching`) as `world/reactions.gd`.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
