@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` More behaviour marks (Nika asked for non-elemental ones): next candidate grow-over-distance (a bolt's burst is bigger the further it flew). Ten stamps; run 56 made room (three rows of four, two spare). The stamp needs: a `Seal.TRAITS` row, its picture in `SealArt.stamp`, a scroll (`Spellbook.WORDS`), what it does where the bolt lands, words in `Seal.describe`, tests, and `loop/test.sh full` after touching `sigil/seal.gd`.
 - `looks` The casting ring, second slice (run 49 did the bursts): clearer gems (bigger, a key letter hint inside the next open gem?) and a stronger look while the bright point nears one. Picture with `loop/ring_shot.gd`.
 - `ui` Title screen: cards rise and turn gold under the mouse, but `loop/shot.sh` cannot move the mouse, so the hover has never been pictured. Add `mouse=<seconds>:<x>:<y>` to `loop/shot.gd` and picture it.
 - `looks` Shatter shards in pale colours (lightning yellow, frost white) are lost among the burst's own sparks; give the shards a dark edge or a contrasting core, and picture a fire Shatter seal (add an example with fire) to compare.
@@ -35,6 +34,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
+- `ui` Board map ("from above"): a Grow seal's burst is drawn at its usual size; add a faint dashed ring at `grow_most` so the board shows it can get bigger.
+- `looks` Grow's stamp picture (three rings, growing) reads like a chain link at the size it has inside the circle; picture it at both sizes and try rings spaced further apart, or rings with a line through them.
 - `fix` Board: with the biggest example (E to "Everything"), the reading takes three lines and the example's note under the cost sits at the very bottom of the 1280x720 screen, half cut off (pictured in run 56; it was so before). The layout test checks widths, not the bottom edge: add a check that the reading's last line ends above the screen's bottom, then make room (shorter description for big seals, or the note beside the cost).
 - `ui` Casting ring: the small label beside a hit gem ("perfect, bigger", green) sits on the mage's hat with no outline or backing and says what the big pop above already says (pictured in run 55 with `loop/ring_shot.gd`). Give it the HUD's outline, or drop it on a hit and keep it only for misses ("early", "late").
 - `ui` Wave HUD: slots 3 to 5 start as plain empty boxes (pictured in run 55); show they are empty and how to fill them (a faint dash, or "Q" on the chosen empty slot).
@@ -62,6 +63,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
+- `content` More behaviour marks: one spare button is left (three rows of four). Candidates: split-on-kill, a seal that leaves its burst as a lingering ring, a bolt that slows creatures it passes. Past twelve, the board needs another plan (a fourth row would push the reading down).
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
 - `content` A second boss on wave 10.
@@ -82,6 +84,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 57: `content` Grow, the eleventh stamp (Nika asked for more non-elemental marks). The further the bolt flies before it lands, the bigger everything where it lands: new rune `grow` wraps the landing; the bolt carries how far it flew (`flown` in the spell's env) and every area inside is scaled by `SpellCaster.grow_scale` (`grow_start` 5 m, `grow_per_metre` 0.05, `grow_most` 2.0). Needs a line out; no ring. Button and picture (three rings, growing), scroll (`Spellbook.WORDS`), words in `Seal.describe`, example "Long shot". Site page text lists it. Full tests and fuzz clean (916). Test: `tests/test_grow.gd` (16).
 - Run 56: `ui` Stamps in three rows of four wider buttons (`StampRow.ROWS` 3, was 2), so names read more easily and there is room for two more stamps; paid for by the "from above" map, 34 px shorter (`MAP_HEIGHT` 144, was 178), so the reading under the board did not move. The biggest example still fits in the map. First slice of the next behaviour mark. Pictured sandbox and waves, 1280x720 and 960x540. Test: `tests/test_board_layout.gd` (+2 per board: room for one more stamp, rows end above the line beneath).
 - Run 55: `health` Health run. `player/player.gd` 574 to 502: the beats of a cast moved to `player/mage_beats.gd` (`MageBeats`: the beat list, `press`, `change`, `pass_by`; how many beats a cast gets is now a table, `BEATS_BY_LENGTH`). The tuning numbers stay on the mage in the Inspector; `_beat_press` stays as a one-line call so keys, tests and `loop/ring_shot.gd` are unchanged (tests now read `p.beats.list`). Full tests and fuzz clean (883). Every screen pictured (menu, settings, sandbox, waves, key sheet, cards, end of run, pause, board pieces and ink, waves at 960x540, casting ring): two things added to Next (the ring's small hit label, empty wave slots). README: the new file, the board's locked note, the wet marks' tide line.
 - Run 54: `ui` Board in a wave run: locked rows no longer each say "scroll not found" in gold (nine lines at the start). They show only their dimmed name, centred in the row (`LOCKED_DROP`), and each column says once `LOCKED_NOTE` ("Dimmed: find them in waves."): right-aligned beside the behaviours header (`BEHAVIOURS_HEADER`), above the hint on the left. A locked "Chain a slot:" drops its colon. Sandbox unchanged. Pictured pieces and ink, 1280x720 and 960x540. Test: `tests/test_board_layout.gd` (+2: the note fits beside the header; it shows in waves).
