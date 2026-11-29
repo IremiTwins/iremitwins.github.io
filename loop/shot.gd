@@ -43,9 +43,12 @@ extends SceneTree
 #          game's 1280x720 canvas whatever the window size, e.g. mode=menu mouse=2.5:210:360 (a
 #          title card's hover). The mouse stays there for the pictures after it, and LMB/RMB
 #          in keys= press there (without mouse=, they press in the middle of the window).
+#   zone   timed ground patches (world/zone.gd), comma separated: <seconds>:<kind>[:<radius>],
+#          laid on the ground where fx bursts go (ahead, side), e.g. zone=2.5:puddle,2.5:ice:2.0
+#          (two at once go side by side, 2.5 radius apart)
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1", "frag": "", "mouse": ""}
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1", "frag": "", "mouse": "", "zone": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -72,6 +75,10 @@ func _run() -> void:
 		var b := part.split(":")
 		bursts.append({"t": float(b[0]), "element": b[1], "radius": float(b[2]) if b.size() > 2 else 3.0})
 	var screens: Array = []   # {t, which}
+	var zones: Array = []   # {t, kind, radius}
+	for part in String(opts["zone"]).split(",", false):
+		var b := part.split(":")
+		zones.append({"t": float(b[0]), "kind": b[1], "radius": float(b[2]) if b.size() > 2 else 2.5})
 	for part in String(opts["screen"]).split(",", false):
 		var b := part.split(":")
 		screens.append({"t": float(b[0]), "which": b[1]})
@@ -118,6 +125,12 @@ func _run() -> void:
 			if t >= b["t"]:
 				_burst(scene, b["element"], b["radius"])
 				bursts.erase(b)
+		var laid := 0
+		for z in zones.duplicate():
+			if t >= z["t"]:
+				_zone(scene, z["kind"], z["radius"], laid)
+				laid += 1
+				zones.erase(z)
 		for h in hits.duplicate():
 			if t >= h["t"]:
 				_hit(h["damage"], h["n"])
@@ -180,6 +193,16 @@ func _burst(scene: Node, element: String, radius: float) -> void:
 	var center: Vector3 = (ground if ground != null else point) + Vector3.UP * 0.2
 	var world: Node = player.get_parent() if player != null else scene
 	Elements._show_burst(world, element, center, radius)
+
+## Lays a ground patch where fx bursts go; the n-th laid in one frame goes n * 2.5 radii to the right.
+func _zone(scene: Node, kind: String, radius: float, n: int) -> void:
+	var cam := root.get_camera_3d()
+	var forward := -cam.global_basis.z
+	forward.y = 0.0
+	var point := cam.global_position + forward.normalized() * float(opts["ahead"]) + cam.global_basis.x * (float(opts["side"]) + n * radius * 2.5)
+	var player: Node3D = root.get_tree().get_first_node_in_group("player")
+	var world: Node = player.get_parent() if player != null else scene
+	Elements._lay_zone(world, kind, Elements.ground_below(player, point + Vector3.UP * 4.0), radius)
 
 ## The n-th nearest creature to the mage (0 = nearest), or null.
 func _nth_creature(n: int) -> Node3D:

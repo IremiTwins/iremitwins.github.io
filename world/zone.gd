@@ -19,17 +19,22 @@ const MAX_RADIUS := 8.0
 ##   slide     ...slide as on ice                    mire     ...can barely walk
 ##   chill_every / hurt_every / zap_every   every this many ticks, chill / hurt (1) / shock them
 ##   scald     hurt each creature once, when it first comes in
+##   look      how the patch is drawn (one of LOOKS; world/patch.gdshader says what each looks like)
 const KINDS := {
-	"puddle": {"life": 16.0, "color": Color(0.2, 0.45, 0.95, 0.5), "wet": true},
-	"ice": {"life": 14.0, "color": Color(0.8, 0.93, 1.0, 0.75), "slide": true},
-	"flames": {"life": 4.5, "color": Color(1.0, 0.42, 0.08, 0.4), "flecks": "up", "fleck_color": Color(1.0, 0.6, 0.2, 0.8), "ignite": true},
-	"steam": {"life": 6.0, "color": Color(0.95, 0.95, 1.0, 0.22), "flecks": "up", "fleck_color": Color(1, 1, 1, 0.35), "scald": true, "hurt_every": 5},
-	"magma": {"life": 9.0, "color": Color(1.0, 0.3, 0.05, 0.85), "flecks": "up", "fleck_color": Color(1.0, 0.75, 0.2, 0.9), "ignite": true, "mire": true, "hurt_every": 3},
-	"rain": {"life": 10.0, "color": Color(0.25, 0.4, 0.75, 0.3), "flecks": "down", "fleck_color": Color(0.5, 0.7, 1.0, 0.7), "wet": true},
-	"stormpool": {"life": 5.0, "color": Color(0.35, 0.5, 1.0, 0.6), "flecks": "up", "fleck_color": Color(1.0, 0.95, 0.5, 0.9), "wet": true, "zap_every": 3},
-	"mud": {"life": 12.0, "color": Color(0.36, 0.25, 0.14, 0.9), "mire": true},
-	"blizzard": {"life": 7.0, "color": Color(0.85, 0.93, 1.0, 0.3), "flecks": "down", "fleck_color": Color(1, 1, 1, 0.85), "chill_every": 4},
+	"puddle": {"look": "water", "life": 16.0, "color": Color(0.2, 0.45, 0.95, 0.5), "wet": true},
+	"ice": {"look": "ice", "life": 14.0, "color": Color(0.8, 0.93, 1.0, 0.75), "slide": true},
+	"flames": {"look": "fire", "life": 4.5, "color": Color(1.0, 0.42, 0.08, 0.4), "flecks": "up", "fleck_color": Color(1.0, 0.6, 0.2, 0.8), "ignite": true},
+	"steam": {"look": "mist", "life": 6.0, "color": Color(0.95, 0.95, 1.0, 0.22), "flecks": "up", "fleck_color": Color(1, 1, 1, 0.35), "scald": true, "hurt_every": 5},
+	"magma": {"look": "magma", "life": 9.0, "color": Color(1.0, 0.3, 0.05, 0.85), "flecks": "up", "fleck_color": Color(1.0, 0.75, 0.2, 0.9), "ignite": true, "mire": true, "hurt_every": 3},
+	"rain": {"look": "rain", "life": 10.0, "color": Color(0.22, 0.38, 0.78, 0.45), "flecks": "down", "fleck_color": Color(0.5, 0.7, 1.0, 0.7), "wet": true},
+	"stormpool": {"look": "charged", "life": 5.0, "color": Color(0.35, 0.5, 1.0, 0.6), "flecks": "up", "fleck_color": Color(1.0, 0.95, 0.5, 0.9), "wet": true, "zap_every": 3},
+	"mud": {"look": "mud", "life": 12.0, "color": Color(0.36, 0.25, 0.14, 0.9), "mire": true},
+	"blizzard": {"look": "mist", "life": 7.0, "color": Color(0.85, 0.93, 1.0, 0.3), "flecks": "down", "fleck_color": Color(1, 1, 1, 0.85), "chill_every": 4},
 }
+## The looks world/patch.gdshader can draw, in the order of its `look` numbers.
+const LOOKS := ["water", "rain", "charged", "ice", "fire", "magma", "mist", "mud"]
+const PATCH_SIZE := 2.3   ## the patch's square, times the radius (its soft, wandering edge sits near the radius)
+
 ## Zones that lightning runs through to everyone standing in them.
 const CONDUCTORS := ["puddle", "steam", "rain", "stormpool"]
 
@@ -54,8 +59,8 @@ func _ready() -> void:
 	add_child(collider)
 
 	_material.shader = preload("res://world/patch.gdshader")
-	_disc.mesh = CylinderMesh.new()
-	_disc.mesh.height = 0.02
+	_material.set_shader_parameter("seed", randf() * 10.0)
+	_disc.mesh = PlaneMesh.new()
 	_disc.mesh.material = _material
 	_disc.position.y = 0.04
 	_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -159,9 +164,9 @@ func _refresh_look() -> void:
 	var rules: Dictionary = KINDS[kind]
 	_shape.radius = radius
 	_shape.height = 2.0
-	_disc.mesh.top_radius = radius
-	_disc.mesh.bottom_radius = radius
+	_disc.mesh.size = Vector2.ONE * radius * PATCH_SIZE
 	_material.set_shader_parameter("tint", rules["color"])
+	_material.set_shader_parameter("look", LOOKS.find(rules["look"]))
 	var flecks: String = rules.get("flecks", "")
 	_flecks.emitting = flecks != ""
 	_flecks.visible = flecks != ""
