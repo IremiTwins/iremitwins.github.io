@@ -42,6 +42,7 @@ const SMALL := 13
 ## stamped marks sit in a row of buttons under the behaviours (sigil/stamp_row.gd).
 const AIM_STEP := 15.0    ## dragged lines snap to this many degrees
 const READING_GAP := 30.0  ## from the board's bottom to the reading under it
+const CIRCLE_RADIUS := 118.0   ## the tidy circle pieces sit in, in canvas units (as InkReader.ink_for lays it)
 const READING_LINES := 3   ## a description longer than this under the board goes full width, lower down
 
 
@@ -397,6 +398,14 @@ func _draw() -> void:
 	var hint := BoardColumns.empty_hint(self)
 	if hint != "":
 		_text(origin + Vector2(side / 2.0 - _font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0, side - 14.0), hint, 14, MUTED)
+	if _mode == "pieces" and not _carry.is_empty():   # carrying a piece: the circle glows where to drop it
+		var middle: Vector2 = _to_screen(_seal_center())
+		var reach := CIRCLE_RADIUS * unit
+		var over := _on_canvas(_to_canvas(_mouse))   # let go anywhere on the board and it goes in
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 140.0)
+		draw_arc(middle, reach, 0.0, TAU, 64, Color(Title.GOLD, (0.55 if over else 0.25) + 0.2 * pulse), 6.0 if over else 3.0, true)
+		if over:
+			draw_circle(middle, reach, Color(Title.GOLD, 0.06))
 	if _mode == "pieces" and not _carry.is_empty():   # the piece in hand follows the mouse
 		if _carry["kind"] == "essence":
 			SealArt.glyph(self, _carry["value"], _mouse, 30.0, Color(Seal.COLORS[_carry["value"]], 0.8), 2.6)

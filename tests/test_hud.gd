@@ -175,6 +175,11 @@ func _initialize() -> void:
 	overlay.pick(2)
 	await frames(2)
 	check("...and picking a card brings it back", status.is_visible_in_tree())
+	# Run 123: sealing the board makes the slot just written glow gold for a moment.
+	status.seal_flare(2)
+	check("a seal just written makes its slot glow", status._sealed_slot == 2 and status._sealed_age < status.SEALED_TIME)
+	status._process(status.SEALED_TIME + 0.1)
+	check("...for a moment only", status._sealed_age >= status.SEALED_TIME)
 	# Run 114: what a hit takes stays on the health bar a moment as a pale stretch, then drains away.
 	mage.health = mage.max_health
 	status._drain_health(0.1)

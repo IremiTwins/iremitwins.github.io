@@ -9,6 +9,7 @@ const MANA := Color(0.42, 0.65, 0.95)
 const ICON := 64.0              ## a seal slot's box, bottom left
 const SLOT_GAP := 8.0
 const SLOT_SWITCH_TIME := 0.35  ## seconds the newly chosen slot flares after 1 to 5 or the wheel
+const SEALED_TIME := 0.9        ## seconds a slot glows gold, with two rings spreading, after a seal is written into it
 const EMPTY_CAPTION := "Empty: Q draws a seal here"   ## under the slots while the chosen slot holds nothing
 const EMPTY_RING := 0.3   ## how solid the dashed circle in an empty slot is (a seal waiting to be drawn)
 const SHORT := Color(0.98, 0.52, 0.45)   ## a slot's cost while there is not enough mana for it
@@ -74,6 +75,8 @@ var _player: Node
 var _ring := HudRing.new()   ## the casting ring round the crosshair (ui/hud_ring.gd)
 var _shown_slot := -1                     ## the slot chosen last frame
 var _switch_age := SLOT_SWITCH_TIME       ## seconds since the chosen slot changed
+var _sealed_age := SEALED_TIME            ## seconds since a seal was written into _sealed_slot
+var _sealed_slot := 0
 var _health_shown := 0.0   ## the health the bar's pale stretch reaches to (drains down to the real health)
 var _health_hold := 0.0    ## seconds before it starts draining
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
@@ -103,6 +106,7 @@ func _process(delta: float) -> void:
 	if _player != null:
 		_ring.update(_player.cast_view(), delta)
 		_switch_age += delta
+		_sealed_age += delta
 		_drain_health(delta)
 		_lesson.update(get_tree().get_first_node_in_group("tutorial") as Tutorial, delta)
 		if _player.spellbook.active != _shown_slot:
@@ -241,6 +245,12 @@ func _draw_surge(book: Spellbook) -> void:
 		_part("beat words", text_rect(pop_at, pop["text"], font_size))
 
 
+## A seal was just written into `slot` (the board was sealed): it glows gold for a moment.
+func seal_flare(slot: int) -> void:
+	_sealed_slot = slot
+	_sealed_age = 0.0
+
+
 ## The pale stretch on the health bar: it jumps up with a heal, holds a moment after a hit,
 ## then drains down to the real health.
 func _drain_health(delta: float) -> void:
@@ -285,6 +295,14 @@ func _draw_slots(book: Spellbook) -> void:
 	if _switch_age < SLOT_SWITCH_TIME:
 		var t := _switch_age / SLOT_SWITCH_TIME
 		draw_rect(slot_box(book.active).grow(2.0 + 7.0 * t), Color(1.0, 0.95, 0.75, 1.0 - t), false, 2.5)
+	if _sealed_age < SEALED_TIME and _sealed_slot < book.slots.size():   # a seal just written: its slot glows gold
+		var t := _sealed_age / SEALED_TIME
+		var box := slot_box(_sealed_slot)
+		draw_rect(box, Color(Title.GOLD, 0.35 * (1.0 - t)))
+		for ring in 2:
+			var grow := (t * 1.4 - ring * 0.25)
+			if grow > 0.0 and grow < 1.0:
+				draw_rect(box.grow(3.0 + 14.0 * grow), Color(Title.GOLD, 0.9 * (1.0 - grow)), false, 3.0 - grow * 2.0)
 	_part("seal slots", slot_box(0).merge(slot_box(book.slots.size() - 1)))
 
 
