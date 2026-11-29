@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Board, later slices: a clear "sealed" confirmation and drag feedback.
 - `content` Mirror, the thirteenth mark (`loop/MARKS_PLAN.md`): the whole seal cast again at the same moment, aimed straight behind you.
 
 ## Next
@@ -55,6 +54,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
+- `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
 - `health` Largest game files after run 120: `sigil/inscription.gd` 431, `creatures/skeleton.gd` 438, `sigil/spell_caster.gd` 415, `ui/hud.gd` 413, `world/elements.gd` 380. `skeleton.gd`'s seam: the look (models, tint, rim, kind effects, headgear, the damage numbers) apart from moving and attacking.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
@@ -68,6 +68,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 123: `ui` Board feedback. Sealing the board makes the slot just written glow gold with two rings spreading (`Hud.seal_flare`, `SEALED_TIME` 0.9 s), so it shows where the seal went. While a piece is carried from the side columns, the seal's circle glows gold, thicker with a soft fill when the mouse is over the board (where letting go puts it in), pulsing (`CIRCLE_RADIUS` in `sigil/inscription.gd`). Pictured the flare and the carry (the carry by setting it directly: the picture tool's held click did not start a drag, to Next). Test: `tests/test_hud.gd` (+2 each scene).
 - Run 122: `looks` Skeletons climbing out of the ground throw up earth (`creatures/spawn_dirt.gd`, called as one starts to rise): 14 clods flung up, a low ring of dust, and a churned patch (the burst marks' cracked-earth pattern, `SIZE` 1.7 m, lingering 6 s) that counts among the level's capped ground marks. No light, sound or shake: a wave raises many at once. None for a floating wraith. Pictured from the play camera and from above. Test: `tests/test_spawn_dirt.gd` (5).
 - Run 121: `content` Planned the behaviour marks past twelve (`loop/MARKS_PLAN.md`). The stamp row already lays out `ceil(count / 3)` across, so fifteen fit the same three rows at five across: no fourth row, no paging; measured, every name fits (49.6 px of room, longest 47). Three marks, one per run with other work between: Mirror (the seal again, aimed behind you), Comet (drops from above, past shields), Siphon (kills give back mana). Listed for Nika to change. Nothing in the game changed.
 - Run 120: `health` Health run. `world/forest.gd` 432 to 343: the campfire (flames, flickering light, now a looping tween instead of the level's `_process`) and the drifting pollen moved to `world/ambience.gd` (`Ambience`); they use none of the forest's random numbers, so the scenery is the same (the camp pictured before and after). Full tests and fuzz clean (38 suites). Every screen pictured: nothing new wrong (the F2 yard picture showed the forest; noted on the yard item). README: the new file.
