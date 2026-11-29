@@ -134,7 +134,12 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 	# A burst centred on the mage spares the mage.
 	if spare or center.distance_to(caster.global_position) < 0.5:
 		bodies.erase(caster)
-	var statuses := _statuses(bodies)
+	# A shield skeleton facing the spell blocks it (creatures/shield.gd): no harm and no
+	# burning, chilling or soaking, though a shove still moves it. Lightning comes from the sky.
+	var shielded: Array = [] if element == "lightning" else bodies.filter(func(b): return SkeletonShield.blocks(b, center))
+	for body in shielded:
+		SkeletonShield.show_block(body, center)
+	var statuses := _statuses(bodies.filter(func(b): return not b in shielded))
 	var ground = ground_below(caster, center)   # null when there is no ground under it
 	_change_zones(zones, ZONE_CHANGES.get(element, {}))
 

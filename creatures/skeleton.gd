@@ -25,6 +25,7 @@ signal fell(skeleton: Node)
 ##   ranged       it keeps its distance and throws hexes       calls   it keeps its distance and raises this many skeletons at a time
 ##   weave        it runs in a zigzag                           bursts  it blows up when it reaches the mage, and when it falls
 ##   slam         it hits everything on the ground this far around it      heavy   shoves barely move it
+##   guard        it carries a shield: spells landing in front of it are blocked (creatures/shield.gd)
 const KINDS := {
 	"training": {"health": 6, "speed": 1.0, "damage": 0, "size": 1.0, "tint": Color.WHITE},
 	"minion": {"health": 3, "speed": 2.3, "damage": 1, "size": 1.0, "tint": Color.WHITE},
@@ -42,6 +43,8 @@ const KINDS := {
 		"word": "Bursters blow up when they reach you, and when they fall. Drop them among the others."},
 	"caller": {"health": 8, "speed": 1.8, "damage": 0, "size": 1.15, "tint": Color(1.0, 0.6, 1.5), "model": "Mage", "calls": 2, "windup": 1.2,
 		"word": "A caller raises more skeletons for as long as it stands. Bring it down first."},
+	"shield": {"health": 5, "speed": 1.9, "damage": 1, "size": 1.1, "tint": Color(1.05, 0.95, 0.8), "guard": true,
+		"word": "Shield skeletons block spells from the front. Hit them from the side, from behind or from above, or shove them first."},
 	"king": {"health": 30, "speed": 1.8, "damage": 3, "size": 2.2, "tint": Color(1.3, 1.0, 0.5), "model": "Warrior", "armour": 1, "slam": 4.5, "heavy": true, "windup": 1.1,
 		"word": "The Bone King. When the ring appears, jump as it lands or get out of it."},
 }
@@ -131,6 +134,8 @@ func _ready() -> void:
 	RimLight.apply($Visual/Model)   # an edge of light so it stands out from the trees (characters/rim_light.gd)
 	_tint(traits["tint"])
 	KindFx.attach(visual, kind)   # embers, frost or a glowing core: creatures/kind_fx.gd
+	if traits.has("guard"):
+		SkeletonShield.attach(visual)   # the shield held in front of it (creatures/shield.gd)
 	if hostile:
 		stop_distance = 1.2
 	_health_left = health

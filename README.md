@@ -95,6 +95,7 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
 | Hexer (pointed hat), from wave 3 | 3 | 1 | Stays back and throws a slow bolt every few seconds. Step aside, or stand behind a pillar or rock. |
 | Stalker (hood), from wave 4 | 2 | 1 | Very fast, runs in a zigzag, strikes quickly. Ice, mud and freezes slow it. |
 | Burster (green), from wave 5 | 2 | 2 | Blows up when it reaches you and when it falls, hurting everything close by (3 to other skeletons). |
+| Shield (carries a round shield), from wave 4 | 5 | 1 | Blocks any spell landing in front of it (within 70 degrees of where it faces): no harm, no burning, chilling or soaking. Hit it from the side, from behind, or on top of it; lightning, from the sky, gets through; a shove still moves it and drops its guard while it staggers (`creatures/shield.gd`). |
 | Caller (purple hat), from wave 6 | 8 | 0 | Stays back and raises two plain skeletons every 7 seconds. |
 | Bone King (gold, huge), every 5th wave | 30, then +12 each time | 3 | Armoured. Slams the ground: a ring warns for a second (a bright edge at its reach, cracks glowing, a fill spreading out that reaches the edge as it lands; `creatures/slam_ring.gdshader`), then everything standing in it is hit. Jump as it lands, or leave the ring. Raises three skeletons at two thirds and one third health. Shoves barely move it. |
 

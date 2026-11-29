@@ -129,6 +129,7 @@ static func lineup(number: int, rng: RandomNumberGenerator, words: Array = Spell
 		"hexer": clampf((number - 2) * 0.05, 0.0, 0.15),
 		"stalker": clampf((number - 3) * 0.05, 0.0, 0.14),
 		"burster": clampf((number - 4) * 0.05, 0.0, 0.12),
+		"shield": clampf((number - 3) * 0.05, 0.0, 0.14),
 	}
 	for i in mini(2 + number * 2, 22):
 		var roll := rng.randf()
