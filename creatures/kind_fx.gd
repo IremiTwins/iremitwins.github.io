@@ -5,6 +5,7 @@ extends RefCounted
 ## skeleton). A row per kind; a kind with no row has none.
 ##   ember     sparks and embers rising off it, its bones glowing like coals
 ##   frost     flakes of frost drifting down off it, its bones glowing cold
+##   wraith    pale wisps trailing down from it as it floats, its bones glowing faintly blue
 ##   burster   a glowing green core in its chest that swells and throbs: it is about to go
 
 const FX := {
@@ -12,6 +13,8 @@ const FX := {
 		"rise": 1.8, "spread": 25.0, "box": Vector3(0.3, 0.7, 0.25), "glow": Color(1.0, 0.35, 0.05)},
 	"frost": {"amount": 40, "life": 1.6, "color": Color(1.0, 1.0, 1.0), "end": Color(0.55, 0.8, 1.0, 0.0), "size": 0.09,
 		"rise": -0.6, "spread": 60.0, "box": Vector3(0.35, 0.7, 0.3), "glow": Color(0.35, 0.6, 1.0)},
+	"wraith": {"amount": 36, "life": 1.4, "color": Color(0.8, 0.9, 1.0, 0.7), "end": Color(0.45, 0.6, 1.0, 0.0), "size": 0.14,
+		"rise": -1.4, "spread": 25.0, "box": Vector3(0.25, 0.35, 0.25), "glow": Color(0.35, 0.5, 1.0)},
 }
 const GLOW := 0.45                          ## how strongly an ember's or frost's bones glow
 const CORE_COLOR := Color(0.55, 1.0, 0.3)   ## the burster's core

@@ -130,7 +130,8 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 	var reach := reach_of(element, radius)
 	_show_burst(world, element, center, reach)
 	var zones := _zones_touching(world, center, reach)
-	var bodies := _bodies_in(caster, center, reach)
+	# A floating skeleton is out of reach of a spell going off below it (creatures/hover.gd).
+	var bodies := _bodies_in(caster, center, reach).filter(func(b): return not SkeletonHover.out_of_reach(b, center))
 	# A burst centred on the mage spares the mage.
 	if spare or center.distance_to(caster.global_position) < 0.5:
 		bodies.erase(caster)

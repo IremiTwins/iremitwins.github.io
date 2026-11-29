@@ -14,6 +14,7 @@ const SPAWN_NEAR := 17.0       ## skeletons climb out of the ground between thes
 const SPAWN_FAR := 21.0
 const HEAL_PER_WAVE := 1
 const BOSS_EVERY := 5          ## the Bone King comes on every wave that divides by this
+const AWKWARD_MOST := 0.85      ## at most this share of a wave is awkward kinds (brutes, embers...); the rest are plain
 ## The very first wave run shows these three lines before wave 1, with a longer pause; never again.
 const INTRO := [
 	"Skeletons climb out of the ground in waves. Keep them off you.",
@@ -130,7 +131,16 @@ static func lineup(number: int, rng: RandomNumberGenerator, words: Array = Spell
 		"stalker": clampf((number - 3) * 0.05, 0.0, 0.14),
 		"burster": clampf((number - 4) * 0.05, 0.0, 0.12),
 		"shield": clampf((number - 3) * 0.05, 0.0, 0.14),
+		"wraith": clampf((number - 4) * 0.04, 0.0, 0.12),
 	}
+	# Together they may take at most AWKWARD_MOST of the wave; past that they are all scaled
+	# down alike, so every kind still comes (the ones tried last were crowded out before).
+	var total := 0.0
+	for kind: String in chances:
+		total += chances[kind]
+	if total > AWKWARD_MOST:
+		for kind: String in chances:
+			chances[kind] *= AWKWARD_MOST / total
 	for i in mini(2 + number * 2, 22):
 		var roll := rng.randf()
 		var chosen := "minion"

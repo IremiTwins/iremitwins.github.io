@@ -25,6 +25,7 @@ signal fell(skeleton: Node)
 ##   ranged       it keeps its distance and throws hexes       calls   it keeps its distance and raises this many skeletons at a time
 ##   weave        it runs in a zigzag                           bursts  it blows up when it reaches the mage, and when it falls
 ##   slam         it hits everything on the ground this far around it      heavy   shoves barely move it
+##   hover        it floats above the ground, out of reach of spells going off below it (creatures/hover.gd)
 ##   guard        it carries a shield: spells landing in front of it are blocked (creatures/shield.gd)
 const KINDS := {
 	"training": {"health": 6, "speed": 1.0, "damage": 0, "size": 1.0, "tint": Color.WHITE},
@@ -45,6 +46,8 @@ const KINDS := {
 		"word": "A caller raises more skeletons for as long as it stands. Bring it down first."},
 	"shield": {"health": 5, "speed": 1.9, "damage": 1, "size": 1.1, "tint": Color(1.05, 0.95, 0.8), "guard": true,
 		"word": "Shield skeletons block spells from the front. Hit them from the side, from behind or from above, or shove them first."},
+	"wraith": {"health": 3, "speed": 2.0, "damage": 1, "size": 1.0, "tint": Color(0.75, 0.9, 1.35), "model": "Mage", "ranged": true, "hover": true, "windup": 0.8,
+		"word": "Wraiths float out of reach of spells on the ground. Hit them with a bolt."},
 	"king": {"health": 30, "speed": 1.8, "damage": 3, "size": 2.2, "tint": Color(1.3, 1.0, 0.5), "model": "Warrior", "armour": 1, "slam": 4.5, "heavy": true, "windup": 1.1,
 		"word": "The Bone King. When the ring appears, jump as it lands or get out of it."},
 }
@@ -167,7 +170,10 @@ func _tint(color: Color) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
+	var hovering: bool = _traits.has("hover") and not _down
+	if hovering:   # floats over the ground until it falls (creatures/hover.gd)
+		SkeletonHover.lift(self, delta)
+	elif not is_on_floor():
 		velocity.y -= gravity * delta
 	_stagger = maxf(_stagger - delta, 0.0)
 	var able := not _down and _stagger <= 0.0 and status.can_move()
@@ -211,7 +217,7 @@ func _physics_process(delta: float) -> void:
 	var grip := 10.0 if able else 4.0
 	if status.on_ice > 0.0:
 		grip = 0.6
-	if is_on_floor() or wanted != Vector3.ZERO:
+	if is_on_floor() or wanted != Vector3.ZERO or hovering:
 		velocity.x = move_toward(velocity.x, wanted.x, grip * delta)
 		velocity.z = move_toward(velocity.z, wanted.z, grip * delta)
 	move_and_slide()
