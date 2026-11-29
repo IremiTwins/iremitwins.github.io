@@ -163,7 +163,7 @@ func _initialize() -> void:
 	check("steam is a white cloud: no fireball, a plume", Burst.layers("steam", ["fire", "water"]).all(func(l): return l[0] != "fire")
 		and Burst.layers("steam", ["fire", "water"]).any(func(l): return l[0] == "plume"))
 	check("firestorm is a fire whirl: the whirlwind, not fire's ball", Burst.layers("firestorm", ["fire", "wind"]).map(func(l): return l[0]) == ["wind", "embers"])
-	check("a blend with no look yet shows both essences, each a little smaller", Burst.layers("mud", ["earth", "water"]) == [["earth", Burst.BLEND_STRENGTH, {}], ["water", Burst.BLEND_STRENGTH, {}]]
+	check("a blend with no look yet shows both essences, each a little smaller", Burst.layers("glacier", ["earth", "frost"]) == [["earth", Burst.BLEND_STRENGTH, {}], ["frost", Burst.BLEND_STRENGTH, {}]]
 		and Burst.layers("fire", []) == [["fire", 1.0, {}]])
 	var materials := func(node: Node) -> Array:
 		return node.find_children("*", "MeshInstance3D", true, false).map(func(m): return m.material_override).filter(func(m): return m is ShaderMaterial).map(func(m): return m.shader)
@@ -196,6 +196,21 @@ func _initialize() -> void:
 	await frames(2)
 	var streaks: Array = shower.find_children("*", "CPUParticles3D", true, false).filter(func(c): return c.direction == Vector3.DOWN and c.position.y > 2.0)
 	check("rain falls from above the burst", streaks.size() == 1, str(streaks.size()))
+	# Run 87: mud, blizzard and hail.
+	check("mud is a brown splash: its column is brown, not water's blue", Burst.layers("mud", ["earth", "water"]).map(func(l): return l[0]) == ["water", "earth"]
+		and Burst.BLEND_LOOKS["mud"]["layers"][0][1]["column"].r > Burst.BLEND_LOOKS["mud"]["layers"][0][1]["column"].b)
+	check("blizzard is a white whirl with snow falling, no ice spikes", Burst.layers("blizzard", ["frost", "wind"]).map(func(l): return l[0]) == ["wind", "downpour"])
+	check("hail is ice stones pelting down, no bolt from the sky and no spikes", Burst.layers("hail", ["frost", "lightning"]).map(func(l): return l[0]) == ["downpour", "shockwave"])
+	var snow := burst("blizzard")
+	var stones := burst("hail")
+	await frames(2)
+	var falling := func(node: Node) -> Array:
+		return node.find_children("*", "CPUParticles3D", true, false).filter(func(c): return c.direction == Vector3.DOWN and c.position.y > 2.0)
+	var flakes: Array = falling.call(snow)
+	var ice: Array = falling.call(stones)
+	check("blizzard's snow falls slower and lives longer than hail's stones", flakes.size() == 1 and ice.size() == 1
+		and flakes[0].initial_velocity_max < ice[0].initial_velocity_max and flakes[0].lifetime > ice[0].lifetime)
+	check("snowflakes are round, not rain's streaks", flakes.size() == 1 and absf((flakes[0].mesh as SphereMesh).height - (flakes[0].mesh as SphereMesh).radius * 2.0) < 0.01)
 	var plain := Burst.ARC.new()
 	check("plain lightning keeps its pale yellow", plain.color.r > 0.95 and plain.color.b < 0.8)
 	plain.free()

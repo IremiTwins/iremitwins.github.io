@@ -123,22 +123,25 @@ func _embers(strength: float, look := {}) -> void:
 	embers.color_ramp = _fade(Color(1.0, 0.85, 0.4), Color(1.0, 0.25, 0.0, 0.0))
 
 
-## Rain streaking down over the whole area from a few metres up (rain): look's color.
+## Something falling over the whole area from a few metres up: rain by default; blizzard's
+## snow and hail's ice stones are the same with other look keys. look: color, fall (times as
+## fast, 1), stretch (how long each piece is, times its width, 10), size (0.055), spread (4 degrees).
 func _downpour(strength: float, look := {}) -> void:
-	var rain := _particles(clampi(int(radius * 40.0 * strength), 40, 160), 0.5, Color.WHITE, 0.055, false, false)
-	(rain.mesh as SphereMesh).height *= 10.0
+	var fall: float = look.get("fall", 1.0)
+	var rain := _particles(clampi(int(radius * 40.0 * strength), 40, 160), 0.5, Color.WHITE, look.get("size", 0.055), false, false)
+	(rain.mesh as SphereMesh).height *= look.get("stretch", 10.0)
 	rain.particle_flag_align_y = true
 	rain.explosiveness = 0.0   # it keeps falling for a while, not all at once
-	rain.lifetime = 0.45
+	rain.lifetime = 0.45 / fall   # slower pieces live longer, so they still reach the ground
 	rain.one_shot = false
 	rain.position.y = 3.5   # low enough that the streaks fall against the trees and ground, not the sky
 	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	rain.emission_box_extents = Vector3(radius * 1.3, 0.5, radius * 1.3)
 	rain.direction = Vector3.DOWN
-	rain.spread = 4.0
-	rain.gravity = Vector3(0, -20.0, 0)
-	rain.initial_velocity_min = 8.0
-	rain.initial_velocity_max = 10.0
+	rain.spread = look.get("spread", 4.0)
+	rain.gravity = Vector3(0, -20.0, 0) * fall
+	rain.initial_velocity_min = 8.0 * fall
+	rain.initial_velocity_max = 10.0 * fall
 	rain.color = look.get("color", Color(0.35, 0.55, 0.95, 0.9))
 	get_tree().create_timer(0.9, false).timeout.connect(func(): if is_instance_valid(rain): rain.emitting = false)
 

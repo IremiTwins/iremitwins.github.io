@@ -65,7 +65,6 @@ const BLEND_LOOKS := {
 	# A fire whirl: the whirlwind in flame colours, flinging embers out as it spins.
 	"firestorm": {"layers": [["wind", {"tint": Color(1.0, 0.42, 0.06, 0.9), "solid": true, "dust": Color(1.0, 0.7, 0.25, 0.95), "dust_end": Color(0.95, 0.2, 0.0, 0.0)}], ["embers", {"count": 30, "spread": 80.0, "speed": 4.0}]],
 		"flare": {"peak": 1.3, "end": Color(1.0, 0.35, 0.05), "time": 0.7, "flicker": 0.3}},
-	# Molten rock: a low ball of lava with a dark crust, glowing clods flung up, dark smoke rolling out.
 	# Heat and cold tearing apart: lilac ice bursting out and shattering at once, and a hard double shockwave.
 	"rupture": {"layers": [["frost", {"ice": Color(0.93, 0.82, 1.0, 0.9), "ice_glow": Color(0.7, 0.45, 0.95), "mist": Color(0.95, 0.85, 1.0, 0.5), "shatter_at": 0.25}], ["shockwave", {"color": Color(0.95, 0.8, 1.0, 0.95), "rings": 2, "reach": 1.8}]],
 		"flare": {"peak": 2.0, "end": Color(0.8, 0.6, 1.0), "time": 0.45, "flicker": 0.1}, "sparks": Color(0.95, 0.8, 1.0)},
@@ -80,7 +79,17 @@ const BLEND_LOOKS := {
 	"rain": {"layers": [["downpour", {}], ["shockwave", {"color": Color(0.55, 0.75, 1.0, 0.7), "rings": 3, "reach": 1.4}]]},
 	# Charged water: a blue splash with arcs crackling across it, no bolt from the sky.
 	"stormpool": {"layers": [["water", {"column": Color(0.4, 0.65, 1.0, 0.5)}], ["lightning", {"strokes": 0, "crackles": 9, "crackle_width": 0.1, "bolt": Color(0.65, 0.85, 1.0), "glints": Color(0.7, 0.9, 1.0)}]]},
+	# Molten rock: a low ball of lava with a dark crust, glowing clods flung up, dark smoke rolling out.
 	"magma": {"layers": [["fire", {"hot": Color(1.0, 0.62, 0.12), "cool": Color(0.3, 0.04, 0.01), "size": 0.8, "rise": 0.1}], ["earth", {"stone": Color(0.55, 0.16, 0.04), "stone_glow": Color(1.0, 0.35, 0.04), "dust": Color(0.22, 0.17, 0.15, 0.85)}]]},
+	# A thick brown splash: a column of sludge that slumps, heavy gobs, wet clods, hardly any dust.
+	"mud": {"layers": [["water", {"column": Color(0.36, 0.24, 0.12, 0.92), "drops": Color(0.42, 0.29, 0.15, 1.0), "drops_end": Color(0.3, 0.2, 0.1, 0.6), "drop_speed": 0.7, "ripple": Color(0.45, 0.32, 0.18, 0.7)}], ["earth", {"stone": Color(0.24, 0.15, 0.08), "dust": Color(0.4, 0.3, 0.2, 0.3)}]],
+		"flare": {"peak": 1.0, "end": Color(0.7, 0.55, 0.35), "time": 0.5, "flicker": 0.0}, "sparks": Color(0.5, 0.36, 0.2)},
+	# A whiteout: a white whirl full of snow, flakes drifting down over the whole area (no ice spikes).
+	"blizzard": {"layers": [["wind", {"tint": Color(0.8, 0.9, 1.0, 0.95), "solid": true, "dust": Color(1.0, 1.0, 1.0, 1.0), "dust_end": Color(0.8, 0.9, 1.0, 0.0)}], ["downpour", {"color": Color(1.0, 1.0, 1.0, 0.95), "fall": 0.3, "stretch": 1.0, "size": 0.09, "spread": 25.0}]],
+		"flare": {"peak": 1.2, "end": Color(0.75, 0.88, 1.0), "time": 0.6, "flicker": 0.15}, "sparks": Color(0.95, 0.98, 1.0)},
+	# A barrage: ice stones pelting down hard over the area, a cold crack of rings where they land.
+	"hail": {"layers": [["downpour", {"color": Color(0.9, 0.97, 1.0, 1.0), "fall": 1.3, "stretch": 3.0, "size": 0.06}], ["shockwave", {"color": Color(0.75, 0.9, 1.0, 0.9), "rings": 2, "reach": 1.3}]],
+		"flare": {"peak": 1.8, "end": Color(0.6, 0.8, 1.0), "time": 0.35, "flicker": 0.4}, "sparks": Color(0.85, 0.95, 1.0)},
 }
 const MARK_FADE := 1.5      ## seconds a mark takes to fade out at the end
 const MAX_MARKS := 12       ## marks on the ground at once; the oldest goes when there are more
