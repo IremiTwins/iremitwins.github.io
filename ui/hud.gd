@@ -27,6 +27,7 @@ const MESSAGE_SIZE := 18
 ## last line are one smaller. The site's frame shows
 ## the HUD at 0.75, so 14 comes out near 10.5 px there.
 const LABEL_SIZE := 14
+const RING_RADIUS := 54.0   ## the casting ring round the crosshair, in pixels
 ## The two lines under the casting ring (K has the full list); on a dark backing, at this size.
 const RING_KEYS := ["On a gem (free):   click = perfect    E more bolts    R bigger    G on yourself", "add   Z fire    X frost    C water    V wind    B lightning    N earth"]
 const RING_KEYS_SIZE := 14
@@ -65,6 +66,7 @@ const SHEET_ROW := 19.0           ## line height on the sheet
 
 var showing_keys := false   ## the key sheet is open
 var _player: Node
+var _ring_bursts := RingBursts.new()
 var _font: Font
 var _backing := StyleBoxFlat.new()
 
@@ -83,9 +85,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		showing_keys = not showing_keys
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
+	if _player != null:
+		_ring_bursts.update(_player.cast_view(), delta)
 	queue_redraw()
 
 
@@ -241,13 +245,14 @@ func _draw_fragment_hint(book: Spellbook, chosen_box: Rect2, beside: Vector2) ->
 ## along it, and which keys do what on a beat.
 func _draw_cast_bar() -> void:
 	var cast: Dictionary = _player.cast_view()
+	var center := size / 2.0
+	var radius := RING_RADIUS
 	if cast.is_empty():
+		_ring_bursts.draw(self, center, radius)   # a hit's burst and the "cast twice" rings play out after the cast
 		return
 	# The cast is a seal drawing itself around the crosshair: a ring that
 	# closes clockwise from the top, in the colour of what is being cast.
 	# Beats are gems set in the ring. Press as the bright point crosses one.
-	var center := size / 2.0
-	var radius := 54.0
 	var top := -PI / 2.0
 	var color: Color = cast["color"]
 	var gold := Color(0.87, 0.64, 0.23)
@@ -278,6 +283,7 @@ func _draw_cast_bar() -> void:
 			var label_at := center + along * (radius + 26.0)
 			var label_width := _font.get_string_size(beat["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 			_text(label_at + Vector2(-label_width / 2.0 + along.x * label_width / 2.0, 5.0), beat["label"], 13, tone)
+	_ring_bursts.draw(self, center, radius)
 	# The bright point drawing the ring.
 	var head := center + Vector2.from_angle(top + sweep) * radius
 	draw_circle(head, 7.0, Color(color, 0.35))
