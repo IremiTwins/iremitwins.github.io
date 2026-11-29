@@ -13,10 +13,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
 - `looks` Skeletons climbing out of the ground throw up earth: clods and a ring of dust where each comes up (now they rise out of a bare floor), and a dark churned patch left behind that fades.
 - `ui` Board, later slices: a clear "sealed" confirmation and drag feedback.
-- `content` The first new behaviour mark from run 121's plan.
+- `content` Mirror, the thirteenth mark (`loop/MARKS_PLAN.md`): the whole seal cast again at the same moment, aimed straight behind you.
 
 ## Next
 
@@ -47,6 +46,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
+- `content` Comet, the fourteenth mark (`loop/MARKS_PLAN.md`): the bolt arcs high and drops from above, over cover and past shields.
+- `content` Siphon, the fifteenth mark (`loop/MARKS_PLAN.md`): each creature it kills gives back mana.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
@@ -68,6 +69,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 121: `content` Planned the behaviour marks past twelve (`loop/MARKS_PLAN.md`). The stamp row already lays out `ceil(count / 3)` across, so fifteen fit the same three rows at five across: no fourth row, no paging; measured, every name fits (49.6 px of room, longest 47). Three marks, one per run with other work between: Mirror (the seal again, aimed behind you), Comet (drops from above, past shields), Siphon (kills give back mana). Listed for Nika to change. Nothing in the game changed.
 - Run 120: `health` Health run. `world/forest.gd` 432 to 343: the campfire (flames, flickering light, now a looping tween instead of the level's `_process`) and the drifting pollen moved to `world/ambience.gd` (`Ambience`); they use none of the forest's random numbers, so the scenery is the same (the camp pictured before and after). Full tests and fuzz clean (38 suites). Every screen pictured: nothing new wrong (the F2 yard picture showed the forest; noted on the yard item). README: the new file.
 - Run 119: `health` Why held keys in `loop/shot.sh` barely moved the mage: they did move it, but under software rendering a frame takes about 0.4 s and Godot runs at most 8 physics steps a frame, so the game ran at about a third of real time (a 2.5 s hold walked about 1 m). `loop/shot.gd` now sets `Engine.max_physics_steps_per_frame` to 60, so its times are real (the same hold walks about 5 m), and every SHOT line ends with where the mage stands. Casting on the move pictured for the first time (W held, a click: the ring up while walking). Forest baseline unchanged (826 draw calls). Nothing in the game changed; not published.
 - Run 118: `fix` Skeletons got stuck: they walk straight at the mage, and the simulator's mage, backed into the trees, left a minion pressed against a trunk 14 m from the middle for good (speed 0, free to move), so the wave never ended. Now one that has walked into something (`is_on_wall`, going under a third of its speed) for `BLOCKED_TIME` (0.4 s) angles off `DETOUR_ANGLE` (80 degrees) for `DETOUR_TIME` (1.1 s), the other way each time (`_around_obstacles` in `creatures/skeleton.gd`). Simulator after (seeds 1 to 3, run's own seals): no stalls; it reaches wave 4 or 5. Test: `tests/test_detour.gd` (a wall in the way; it fails without the detour).
