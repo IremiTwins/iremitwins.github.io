@@ -6,6 +6,7 @@ extends RefCounted
 
 const SCALE := 8.5            ## map pixels per metre in the world
 const LOOK_DISTANCE := 5.0    ## how far a line out carries a seal on the map, in metres
+const GROW_ARROW := 9.0      ## a Grow seal's burst: how far its little outward arrows reach past the circle, in pixels
 const CHAIN_REACH := 6.0      ## how far a chained seal's line out carries it, in metres
 const YOU := Color("f07ba3")  ## the little triangle that is the mage
 const PANEL := Color(0.07, 0.08, 0.12, 0.96)
@@ -93,6 +94,14 @@ static func _burst(item: CanvasItem, center: Vector2, recipe: Dictionary, dashed
 	else:
 		item.draw_circle(center, radius, Color(color, 0.16))
 		item.draw_arc(center, radius, 0.0, TAU, 40, color, 1.6, true)
+	# Grow: four small arrows pointing out from the burst, since it lands bigger the further it flies.
+	if recipe["grow"] and not recipe["arrows"].is_empty() and not recipe["ward"]:
+		for k in 4:
+			var out := Vector2.from_angle(TAU * k / 4.0 + PI / 4.0)
+			var tip := center + out * (radius + GROW_ARROW)
+			item.draw_line(center + out * (radius + 2.0), tip, color, 1.4, true)
+			item.draw_line(tip, tip - out.rotated(0.6) * 4.0, color, 1.4, true)
+			item.draw_line(tip, tip - out.rotated(-0.6) * 4.0, color, 1.4, true)
 
 
 static func _text(item: CanvasItem, font: Font, at: Vector2, text: String, font_size: int, color: Color) -> void:

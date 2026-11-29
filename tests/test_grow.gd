@@ -28,6 +28,7 @@ func _initialize() -> void:
 	var still := Seal.recipe({"fire": 1, "grow": true})
 	check("with no line out it says it needs one", Seal.describe(still).contains("needs a line out"))
 	check("...and does not grow", Runes.find(Seal.to_tree(still), "grow") == null)
+	check("the board's map marks a growing burst with arrows pointing out", SealMap.GROW_ARROW > 0.0)
 	check("with a ring it does not grow either", Runes.find(Seal.to_tree(Seal.recipe({"fire": 1, "arrows": [0.0], "ward": true, "grow": true})), "grow") == null)
 
 	Game.mode = "sandbox"
