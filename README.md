@@ -407,6 +407,8 @@ times, with keys, mouse moves, bursts, casts and fragments), `loop/bolt_shot.gd`
 leave the staff), `loop/fall_shot.gd` (skeletons falling), `loop/king_shot.gd` (the Bone King rising and falling), `loop/clear_shot.gd` (the end of a wave), `loop/kind_shot.gd` (any kind of skeleton up close), `loop/ring_shot.gd` (the casting
 ring as the bright point nears each beat, and just after it is hit dead on; a third argument is a spoken line said as the cast starts). `loop/test.sh` and `loop/shot.sh` first import the project again if a script naming a class has changed (`loop/import_if_needed.sh`): a new `class_name` is unknown until then.
 
+**Wave simulator.** `godot --headless --path . -s loop/sim_waves.gd -- loadout=start|strong waves=15 seed=1` plays a wave run with a bot (it aims the camera at the nearest skeleton, casts slot 1, shoves with slot 2 when one is close, backs away inside 6 m, takes the first card or, with `start`, a boon) and prints each wave's kinds, time to clear, health lost and casts. No beats and no board, so it is a weak player: use it to compare before and after a balance change, not as the difficulty itself.
+
 ## Rebuilding the playable versions
 
 The web build's page is `web/shell.html` (the Web preset's custom HTML shell): the game's own loading screen, with the name, a seal that fills as the files load, and tips (`TIPS`, `TIP_SECONDS`; keep them true). The boot screen after it is dark with no logo (`application/boot_splash` in `project.godot`). `python3 loop/web_loading_shot.py` pictures the page while it loads, served slowly.
