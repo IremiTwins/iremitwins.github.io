@@ -59,7 +59,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 75: `sigil/inscription.gd` 480, `player/player.gd` 479, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `ui/hud.gd` 484. Next seam: the board's key handling, or the HUD's lesson panel and intro as their own file.
+- `health` Largest game files after run 80: `sigil/inscription.gd` 480, `player/player.gd` 479, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `ui/hud.gd` 445. Next seam: the board's key handling (`_input`, about 65 lines) as its own file.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 - `health` Under load (tests running beside it) `loop/shot.sh` drops key presses at 2.5 s; 4.0 s was safe. Say so at the top of `loop/shot.gd`.
@@ -71,6 +71,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 80: `health` Health run. `ui/hud.gd` 484 to 445: the lesson panel (its constants, the pass flare and its rule `lesson_passed`) moved to `ui/hud_lesson.gd` (`HudLesson`, made by the HUD, drawn with the HUD's fonts and text helpers so clipped text is still recorded). Full tests and fuzz clean (967). Every screen pictured, a lesson pass included: nothing new wrong. README: the new file.
 - Run 79: `content` Blends cast in wave runs are kept between visits (`Records.blends`, `Records.cast_blends`, called from `Spellbook.discover` in a run; only real blends, each once), and the Waves card shows `BLENDS_FORMAT` ("blends: N of 15") under the best wave. Test: `tests/test_records.gd` (+3).
 - Run 78: `ui` Each card between waves has a picture in its top right corner (`ui/card_art.gd`, `CardArt.draw`): a scroll shows the mark it teaches as the board draws it (essence glyph in a seal ring, behaviour mark, stamp picture), a boon a sign (heart, heart and plus, filled vessel, fast-forward, wave, target, motion lines); brighter under the mouse. Keys and mouse were already shown ("1, 2 or 3, or click"; hover lift from run 59). Test: `tests/test_hud.gd` (+1: every scroll and boon has a picture).
 - Run 77: `looks` A Trail bolt's first burst waits until the bolt has flown past that burst's own reach plus `trail_clear` (1 m) (`SpellCaster.trail_reach`; `trail_start` and the first-drop rule in `spells/bolt.gd`); before, it dropped one gap from the hand and engulfed the mage ("Wildfire" filled the screen). Pictured before and after. Test: `tests/test_player.gd` (+1).

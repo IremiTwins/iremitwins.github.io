@@ -38,8 +38,8 @@ func _initialize() -> void:
 			check(path.get_file() + ": every lesson fits its panel", lesson_cut.is_empty(), str(lesson_cut))
 		# Run 71: passing a lesson flares the panel gold (moving on to a later lesson); the first
 		# lesson shown, or the same one, does not.
-		check(path.get_file() + ": a lesson passed flares the panel, and only then", hud.lesson_passed(0, 1) and not hud.lesson_passed(-1, 0)
-			and not hud.lesson_passed(2, 2) and not hud.lesson_passed(3, -1) and hud.LESSON_PASS_TIME > 0.0)
+		check(path.get_file() + ": a lesson passed flares the panel, and only then", HudLesson.lesson_passed(0, 1) and not HudLesson.lesson_passed(-1, 0)
+			and not HudLesson.lesson_passed(2, 2) and not HudLesson.lesson_passed(3, -1) and HudLesson.LESSON_PASS_TIME > 0.0)
 		# Run 67: an empty slot (a wave run starts with three) shows a dashed circle, and when it is
 		# chosen the line under the slots says how to fill it.
 		check(path.get_file() + ": a wave run starts with empty slots, and the HUD says how to fill one", Spellbook.RUN_SEALS.any(func(s): return s.is_empty())
@@ -124,8 +124,8 @@ func _initialize() -> void:
 				var key := OS.get_keycode_string(InputMap.action_get_events(action)[0].physical_keycode)
 				check("the ring's key lines name %s's key (%s)" % [action, key], ring_text.contains(" " + key + " "))
 			# The lesson panel: every lesson's title, instructions and the keys line fit inside it.
-			var room: float = hud.LESSON_WIDTH - 24.0
-			check("the lesson panel's keys line fits", hud._font.get_string_size(hud.LESSON_KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE - 1).x <= room)
+			var room: float = HudLesson.LESSON_WIDTH - 24.0
+			check("the lesson panel's keys line fits", hud._font.get_string_size(HudLesson.LESSON_KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE - 1).x <= room)
 			var too_long: Array = []
 			for i in Tutorial.LESSONS.size():
 				var title := "Lesson %d of %d: %s" % [i + 1, Tutorial.LESSONS.size(), Tutorial.LESSONS[i]["title"]]

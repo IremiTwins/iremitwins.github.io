@@ -43,12 +43,6 @@ const RING_KEYS := ["On a gem (free):   click = perfect    E more bolts    R big
 const RING_KEYS_SIZE := 14
 const RING_KEYS_MOST := 560.0   ## the widest a line may be, so the lines stay close under the ring
 const FRAGMENT_SWITCH := "walk in to take it, or 1 to 5 for another slot"   ## under a near fragment's line
-const LESSON_WIDTH := 400.0   ## the lesson panel, top right
-const LESSON_KEYS := "Q: open the board (the seal shows faintly)    T: hide lessons"
-const LESSON_EDGE := Color(0.7, 0.74, 0.82, 0.35)   ## the lesson panel's edge: quiet, so the game stays in front
-const LESSON_TITLE := Color(0.72, 0.9, 0.72)       ## the lesson's title
-const LESSON_PASS_TIME := 1.0   ## seconds a passed lesson's gold flare lasts round the panel
-const LESSON_PASS := Color(1.0, 0.85, 0.4)
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
 ## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
 ## (a test checks every action the game sets up is on the sheet, so it stays true).
@@ -84,8 +78,7 @@ var _ring_bursts := RingBursts.new()
 var _shown_slot := -1                     ## the slot chosen last frame
 var _switch_age := SLOT_SWITCH_TIME       ## seconds since the chosen slot changed
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
-var _lesson_seen := -1        ## the lesson the panel showed last frame (-1 = none yet)
-var _lesson_flash := 0.0      ## seconds of a passed lesson's flare left
+var _lesson := HudLesson.new()   ## the lesson panel (ui/hud_lesson.gd)
 var _font: Font
 var _backing := StyleBoxFlat.new()
 
@@ -110,10 +103,7 @@ func _process(delta: float) -> void:
 	if _player != null:
 		_ring_bursts.update(_player.cast_view(), delta)
 		_switch_age += delta
-		var tutorial := get_tree().get_first_node_in_group("tutorial") as Tutorial
-		var lesson := tutorial.index() if tutorial != null and tutorial.running() else -1
-		_lesson_flash = LESSON_PASS_TIME if lesson_passed(_lesson_seen, lesson) else maxf(_lesson_flash - delta, 0.0)
-		_lesson_seen = lesson
+		_lesson.update(get_tree().get_first_node_in_group("tutorial") as Tutorial, delta)
 		if _player.spellbook.active != _shown_slot:
 			_switch_age = 0.0 if _shown_slot >= 0 else SLOT_SWITCH_TIME
 			_shown_slot = _player.spellbook.active
@@ -127,7 +117,7 @@ func _draw() -> void:
 	var book: Spellbook = _player.spellbook
 
 	_draw_health_bars()
-	_draw_lesson()
+	_lesson.draw(self, get_tree().get_first_node_in_group("tutorial") as Tutorial)
 	_draw_cast_bar()
 	_draw_surge(book)
 	_draw_run()
@@ -399,35 +389,6 @@ func _draw_run() -> void:
 			draw_rect(Rect2(long.position, Vector2(long.size.x * waves.boss.health_fraction(), long.size.y)), Color(0.95, 0.75, 0.25))
 			draw_rect(long, Color(1, 1, 1, 0.6), false, 1.5)
 			_text(Vector2(long.position.x, long.position.y - 6.0), "The Bone King", 16, INK)
-
-
-## Top right: the lesson the mage is on.
-func _draw_lesson() -> void:
-	var tutorial := get_tree().get_first_node_in_group("tutorial") as Tutorial
-	if tutorial == null or not tutorial.running():
-		return
-	var lesson := tutorial.current()
-	var width := LESSON_WIDTH
-	var box := Rect2(size.x - width - 16.0, 12.0, width, 104.0)
-	draw_rect(box, Color(0.05, 0.06, 0.1, 0.72))
-	draw_rect(box, LESSON_EDGE, false, 1.0)
-	# Just passed one: a gold flare spreads from the panel and fades, and the title glows gold.
-	var t := 1.0 - _lesson_flash / LESSON_PASS_TIME
-	if _lesson_flash > 0.0:
-		draw_rect(box.grow(2.0 + 10.0 * t), Color(LESSON_PASS, 1.0 - t), false, 3.0 * (1.0 - t) + 1.0)
-	var at := box.position + Vector2(12.0, 22.0)
-	var title_colour := LESSON_TITLE.lerp(LESSON_PASS, 1.0 - t) if _lesson_flash > 0.0 else LESSON_TITLE
-	_text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, Tutorial.LESSONS.size(), lesson["title"]], 16, title_colour, width - 24.0)
-	var instruction := tutorial.instruction()
-	if _font.get_multiline_string_size(instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13).y > _font.get_multiline_string_size(instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3).y + 1.0:
-		clipped.append(instruction)   # more than its three lines
-	draw_multiline_string(_font, at + Vector2(0, 20.0), instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3, INK)
-	_text(box.position + Vector2(12.0, box.size.y - 9.0), LESSON_KEYS, LABEL_SIZE - 1, MUTED, width - 24.0)
-
-
-## Whether the lesson shown moved on to a later one (a pass), from `seen` last frame to `now`.
-static func lesson_passed(seen: int, now: int) -> bool:
-	return seen >= 0 and now > seen
 
 
 ## The first wave run's three lines, in the middle of the upper screen, fading at the end.
