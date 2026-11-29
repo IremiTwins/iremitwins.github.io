@@ -29,6 +29,8 @@ const TITLE_SIZE := 26
 const TEXT_SIZE := 17
 const FOOTER_SIZE := 17
 const HOVER_LIFT := 6.0        ## how far a card rises under the mouse
+const BEST_FORMAT := "best: wave %d"   ## on the Waves card, right of its name, once a run has been played
+const BEST_SIZE := 15
 
 # Colours.
 const INK := Color(0.95, 0.95, 0.97)
@@ -161,6 +163,10 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2) -> void:
 		var dw := font.get_string_size(digit, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		c.draw_string(font, disc + Vector2(-dw / 2.0, 6.5), digit, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
 		c.draw_string(font, Vector2(box.position.x + 18.0, pic.end.y + 40.0), entry["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, GOLD if hover else INK)
+		if i == 0 and Records.best() > 0:   # the Waves card: the furthest wave ever reached
+			var record := BEST_FORMAT % Records.best()
+			var rw := font.get_string_size(record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE).x
+			c.draw_string(font, Vector2(box.end.x - 18.0 - rw, pic.end.y + 38.0), record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE, GOLD)
 		var text := text_rect(i)
 		c.draw_multiline_string(font, text.position + lift + Vector2(0, TEXT_SIZE), entry["text"], HORIZONTAL_ALIGNMENT_LEFT, text.size.x, TEXT_SIZE, -1, MUTED)
 		c.draw_rect(box, GOLD if hover else EDGE, false, 3.0 if hover else 1.5)

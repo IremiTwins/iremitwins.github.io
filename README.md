@@ -322,7 +322,7 @@ seal, two essences blend instead.
 | `world/light_shafts.gd`, `light_shafts.gdshader` | Shafts of sunlight through the trees round the clearing, slanted with the sun, shimmering; one draw call (`COUNT`, `STRENGTH`). |
 | `world/zone.gd`, `world/patch.gdshader` | Ground patches (puddle, ice, flames, magma...): what they do, and how they look (drawn lifted toward the camera so the ground never hides them). |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |
-| `world/waves.gd`, `world/game.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played. |
+| `world/waves.gd`, `world/game.gd`, `world/records.gd` | The wave run: what comes in each wave, the cards between waves; which mode is being played; the furthest wave ever reached, kept between visits in `user://records.cfg` (shown on the Waves card and the end-of-run screen). |
 | `ui/overlay.gd` | The screens that pause the game: the title, settings, the cards and the end-of-run screen. The HUD is hidden while one is up. A card under the mouse rises (`Title.HOVER_LIFT`) and its edge lights up; the others rest at `EDGE_RESTING`. |
 | `ui/title.gd`, `ui/menu/` | The title screen's layout, its card pictures, and the camera and light on the mage behind it. |
 | `ui/settings.gd` | The settings: their values and file, and the panel's layout and drawing. |
@@ -372,6 +372,7 @@ godot --headless --path . -s tests/test_tally.gd       # the end of a run: felle
 godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc
 godot --headless --path . -s tests/test_return.gd      # the Return stamp: a smaller burst a few steps in front of the mage after the first
 godot --headless --path . -s tests/test_grow.gd        # the Grow stamp: a burst wider the further its bolt flew, up to grow_most
+godot --headless --path . -s tests/test_records.gd     # the best wave is kept in its own file, read back, never lowered
 godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a burst, then five smaller ones in a ring round it
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not

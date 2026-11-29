@@ -57,9 +57,10 @@ func offer_cards(cards: Array) -> void:
 
 
 func show_fallen(wave: int, best: int, lines: Array = []) -> void:
-	var headline := "You fell on wave %d." % wave + ("  A new best!" if wave >= best and wave > 1 else "")
+	var ever := maxi(Records.best(), best)
+	var headline := "You fell on wave %d." % wave + ("  A new best!" if wave >= ever and wave > 1 else "")
 	_show("fallen", [{"id": "again", "title": "Again", "text": "Start a new run from wave 1. (Enter)"}, {"id": "menu", "title": "Menu", "text": "Back to choosing waves or sandbox."}],
-		headline, "Furthest this session: wave %d.     1 or 2, Enter, or click." % best)
+		headline, "Furthest this session: wave %d.   Best ever: wave %d.     1 or 2, Enter, or click." % [best, ever])
 	_lines = lines
 
 

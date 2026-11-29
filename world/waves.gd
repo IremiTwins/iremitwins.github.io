@@ -91,6 +91,7 @@ func banner() -> String:
 func start_wave() -> void:
 	wave += 1
 	Game.best_wave = maxi(Game.best_wave, wave)
+	Records.reached(wave)   # kept between visits (world/records.gd)
 	state = "fighting"
 	alive = []
 	Sound.ui(self, "chime_lesson", -6.0, 0.7)
