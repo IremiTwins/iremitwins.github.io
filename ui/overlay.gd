@@ -165,7 +165,7 @@ func _settings_input(event: InputEvent) -> void:
 			return
 		for i in rows.size():
 			var id: String = rows[i]
-			if id in ["volume", "look"] and Settings.bar_hit(i).has_point(event.position):
+			if id in Settings.BARS and Settings.bar_hit(i).has_point(event.position):
 				_row = i
 				_dragging = id
 				Settings.set_value(id, Settings.value_at(id, event.position.x))

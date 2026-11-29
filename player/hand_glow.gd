@@ -1,14 +1,14 @@
 class_name HandGlow
 extends Node3D
-## A glow in the mage's casting hand while a spell is being cast: the colour of what is
+## A glow in the mage's casting hand while a spell is being cast (the one light of a cast): the colour of what is
 ## being cast, growing as the cast fills, beating gently, and a bright flare as it goes.
 ## Sits on the staff hand (player/player.gd adds it); reads the mage's cast_view() and
 ## changes nothing.
 
 const SIZE := 0.28            ## the glowing ball at the start of a cast, metres
 const GROWTH := 1.6           ## how much bigger it is by the end of the cast
-const LIGHT := 1.4            ## the light at the end of a cast
-const LIGHT_RANGE := 2.6
+const LIGHT := 3.0            ## the light at the end of a cast (lights the mage and the ground)
+const LIGHT_RANGE := 4.5
 const FLARE := 3.0            ## the light the moment the spell goes
 const FLARE_TIME := 0.22      ## seconds the flare takes to die
 const BEAT := 9.0             ## how fast it throbs while casting (radians a second)

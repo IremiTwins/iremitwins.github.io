@@ -63,7 +63,7 @@ func _initialize() -> void:
 		if Settings.KEYS.has(id):
 			label_w += 12.0 + font.get_string_size(Settings.KEYS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE - 3).x
 		check("'%s' label ends before its control" % id, Settings.LABEL_X + label_w + 12.0 < Settings.CONTROL_X, "%.0f" % label_w)
-		var widest := font.get_string_size("100%" if id == "volume" else "3.00x", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE).x
+		var widest := font.get_string_size("3.00x" if id == "look" else "100%", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE).x
 		check("'%s' value fits in the panel" % id, Settings.bar_rect(i).end.x + 22.0 + widest < panel.end.x)
 	var hint_w := font.get_string_size(Settings.HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.HINT_SIZE).x
 	check("the hint sits below the panel", Settings.hint_y() - Settings.HINT_SIZE > panel.end.y and Settings.hint_y() < view.size.y)
@@ -145,6 +145,24 @@ func _initialize() -> void:
 		key(overlay, KEY_DOWN)
 	key(overlay, KEY_ENTER)
 	check("Enter on Back returns to the menu", overlay.screen == "menu")
+
+	# Screen shake: a bar from off to full, and every shake in the game follows it.
+	var shake_row := Settings.ROWS.find("shake")
+	check("there is a Screen shake row, at full by default", shake_row >= 0 and Settings.shake == Settings.SHAKE_DEFAULT)
+	Settings.set_value("shake", 0.0)
+	var shaker := CameraShake.new()
+	shaker.kick("hurt")
+	shaker.burst(4.0, 1.0)
+	check("with it off, nothing shakes", shaker.amount == 0.0)
+	check("...and the panel says Off", Settings.value_text(self, "shake") == "Off")
+	Settings.set_value("shake", 0.5)
+	shaker.kick("hurt")
+	check("at half, a kick is half as hard", is_equal_approx(shaker.amount, CameraShake.KICKS["hurt"] * 0.5), str(shaker.amount))
+	Settings.set_value("shake", Settings.SHAKE_DEFAULT)
+	var big := CameraShake.new()
+	big.kick("big_hit")
+	check("a big hit gives a small kick", big.amount > 0.0 and big.amount < CameraShake.KICKS["surge"])
+	check("...and the shake dies away", big.step(1.0).length() >= 0.0 and big.amount == 0.0)
 
 	# M in play is the same switch: the panel shows what M did, and M undoes the panel.
 	var m := InputEventAction.new()

@@ -42,7 +42,7 @@ time. Its words, layout and the camera behind it are named numbers at the top of
 
 The **Settings** button under the cards (or S) opens a panel in their place: volume,
 sound on/off (the same switch as M in play), mouse look speed (0.25x to 3x) and full
-screen, or from the pause screen. Arrow keys or the mouse; Esc or Back returns to where it was opened from. Volume, sound on/off and look
+screen, or from the pause screen: volume, sound on/off, mouse look speed, screen shake (off to full; every shake in the game follows it) and full screen. Arrow keys or the mouse; Esc or Back returns to where it was opened from. Volume, sound on/off and look
 speed are kept in `user://settings.cfg`, apart from the
 spellbook's save, so they hold in wave runs too; full screen is not kept (a browser
 only allows it straight after a click). Sound off used to be a spellbook note; an old
@@ -295,7 +295,8 @@ seal, two essences blend instead.
 | `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
 | `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
-| `player/hand_glow.gd` | The glow at the staff while casting: the colour of what is cast, growing as the cast fills, a flare as it goes (`SIZE`, `GROWTH`, `LIGHT`, `FLARE`, `LIFT`). |
+| `player/hand_glow.gd` | The glow at the staff while casting, and the cast's one light: the colour of what is cast, growing as the cast fills, a flare as it goes (`SIZE`, `GROWTH`, `LIGHT`, `FLARE`, `LIFT`). |
+| `player/camera_shake.gd` | Every camera shake, one row each (`KICKS`: beat, hurt, surge, big hit; bursts by size and distance), all scaled by the Screen shake setting. |
 | `ui/tutorial.gd` | The ten lessons. |
 | `world/forest.gd`, `foliage.gdshader` | Builds the forest level: ground, trees, rocks, bushes, grass, flowers; makes them sway. |
 | `world/atmosphere.gd`, `sky.gdshader` | The forest's sky, clouds, fog, tonemapping and colour grade. Every setting is a named number at the top of `atmosphere.gd`. |

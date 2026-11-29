@@ -112,7 +112,7 @@ var _spell_in_hand = null  ## the spell being cast right now
 var _slot_in_hand := 0     ## the slot it came from
 var _was_on_floor := true
 var _stride := 0.0         ## metres walked since the last footstep sound
-var _shake := 0.0          ## how hard the camera is shaking right now, in metres
+var shaker := CameraShake.new()   ## how hard the camera shakes (player/camera_shake.gd)
 var _camera_side := 0.7    ## the camera's normal offset to the right
 var _anim: MageAnim        ## picks and plays the mage's animations (player/mage_anim.gd)
 
@@ -309,7 +309,6 @@ func try_cast(with_surge := false) -> bool:
 	var forward := -camera_pivot.global_basis.z
 	_aim_direction = Vector3(forward.x, 0.0, forward.z).normalized()
 	_anim.play_cast("Spellcasting")   # gathering the spell, until it is time for the gesture
-	_glow_hand()
 	Sound.at(get_parent(), "cast_burst", global_position + Vector3.UP, -4.0)
 	return true
 
@@ -349,7 +348,7 @@ func _beat_press(kind: String, value = null) -> void:
 	# surge fills, and the screen says so. Each one in a row rings higher.
 	var hits := _beats.filter(func(b): return b["state"] == "hit").size()
 	gain_surge(beat_surge)
-	_shake = maxf(_shake, 0.05)
+	shaker.kick("beat")
 	Sound.ui(self, "ui_seal", -3.0, 1.1 + 0.25 * hits)
 	_pop(result[1].to_upper() + "!", Color(1.0, 0.88, 0.4))
 	# Every beat of a cast with two or more: the whole spell is cast a second time, for nothing.
@@ -430,7 +429,7 @@ func _update_cast(delta: float) -> void:
 			var again = _spell_in_hand
 			get_tree().create_timer(0.4, false).timeout.connect(func(): spell_caster.cast(again))
 		if _surging:
-			_shake = maxf(_shake, 0.25)
+			shaker.kick("surge")
 			Sound.at(get_parent(), "lightning", global_position + Vector3.UP, 0.0, 0.7)
 		for element in spellbook.discover(_spell_in_hand):
 			var parts := Elements.parts_of(element)
@@ -492,7 +491,7 @@ func hurt(amount: int, _from: Node = null) -> void:
 	if not _casting and health > 0:
 		_anim.play_once("Hit_A", 0.3, 1.4)   # a flinch
 	hurt_flash = 0.45
-	_shake = maxf(_shake, 0.16)
+	shaker.kick("hurt")
 	Sound.at(get_parent(), "hit", global_position + Vector3.UP, 2.0, 0.6, 0.05)
 	if health > 0:
 		return
@@ -528,32 +527,22 @@ func _step_sounds(delta: float, falling_speed: float) -> void:
 		Sound.at(get_parent(), "step", global_position, -9.0 if pace < 2.5 else -5.0, 1.0, 0.18)
 
 
-## A light in the mage's hands for the length of the cast, in the spell's colour.
-func _glow_hand() -> void:
-	var element := Seal.element_of(_cast_recipe)
-	var glow := OmniLight3D.new()
-	glow.light_color = Elements.INFO[element]["color"] if element != "" else Color(0.8, 0.8, 0.9)
-	glow.omni_range = 4.5
-	glow.light_energy = 0.0
-	glow.position = Vector3(0, 1.25, 0) + _aim_direction * 0.55
-	add_child(glow)
-	var tween := glow.create_tween()
-	tween.tween_property(glow, "light_energy", 3.5, _cast_length)
-	tween.tween_property(glow, "light_energy", 0.0, cast_recovery + 0.15)
-	tween.tween_callback(glow.queue_free)
-
-
 ## Shakes the camera for a burst of this size at this place. Close and big shakes hard; far away, not at all.
 func shake(burst_radius: float, where: Vector3) -> void:
-	var distance := global_position.distance_to(where)
-	_shake = maxf(_shake, clampf(burst_radius * 0.09 * (1.0 - distance / 22.0), 0.0, 0.3))
+	shaker.burst(burst_radius, global_position.distance_to(where))
+
+
+## A creature took `amount` in one hit: a big one gives a small kick.
+func landed_hit(amount: int) -> void:
+	if amount >= CameraShake.BIG_HIT:
+		shaker.kick("big_hit")
 
 
 func _process(delta: float) -> void:
 	# The camera sits a little to the right of the mage; a shake jitters it about that spot and dies away.
-	_shake = move_toward(_shake, 0.0, delta * 0.7)
-	camera.h_offset = _camera_side + randf_range(-1.0, 1.0) * _shake
-	camera.v_offset = randf_range(-1.0, 1.0) * _shake
+	var jitter := shaker.step(delta)
+	camera.h_offset = _camera_side + jitter.x
+	camera.v_offset = jitter.y
 
 
 ## Shows a line of text on the HUD for a few seconds.

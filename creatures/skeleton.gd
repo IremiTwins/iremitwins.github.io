@@ -360,6 +360,7 @@ func hurt(amount: int = 1) -> void:
 	_jolt()
 	# Hurting things fills the mage's surge; finishing one off fills it more.
 	get_tree().call_group("player", "gain_surge", 0.03 * amount + (0.05 if _health_left <= 0 else 0.0))
+	get_tree().call_group("player", "landed_hit", amount)
 	Sound.at(get_parent(), "hit", global_position + Vector3.UP, -2.0, 1.0, 0.15)
 	if _health_left <= 0:
 		_fall()

@@ -19,15 +19,18 @@ const LOOK_DEFAULT := 1.0     ## mouse look speed, times the mage's own (mouse_s
 const LOOK_MIN := 0.25
 const LOOK_MAX := 3.0
 const LOOK_STEP := 0.25
+const SHAKE_DEFAULT := 1.0    ## screen shake, times the shakes in player/camera_shake.gd (0 = none)
+const SHAKE_STEP := 0.25
 
-const ROWS := ["volume", "sound", "look", "fullscreen", "back"]
-const LABELS := {"volume": "Volume", "sound": "Sound", "look": "Mouse look speed", "fullscreen": "Full screen", "back": "Back"}
+const ROWS := ["volume", "sound", "look", "shake", "fullscreen", "back"]
+const LABELS := {"volume": "Volume", "sound": "Sound", "look": "Mouse look speed", "shake": "Screen shake", "fullscreen": "Full screen", "back": "Back"}
+const BARS := ["volume", "look", "shake"]   ## rows that are a bar to drag
 const KEYS := {"sound": "M"}               ## a key that does the same in play, shown small after the label
 const SWITCHES := ["sound", "fullscreen"]  ## rows that are an on/off switch, not a bar
 const HINT := "Up and Down choose, Left and Right change, Esc goes back. Or use the mouse."
 
 # Layout, in the 1280x720 canvas (the site's 960x540 frame shows it at 0.75).
-const PANEL := Rect2(64.0, 200.0, 624.0, 376.0)   ## where the two mode cards are on the title screen, a row taller
+const PANEL := Rect2(64.0, 190.0, 624.0, 426.0)   ## where the two mode cards are on the title screen, a row taller
 const ROW_TOP := 74.0          ## first row's top, from the panel's top
 const ROW_HEIGHT := 56.0
 const LABEL_X := 28.0
@@ -48,6 +51,7 @@ const TRACK := Color(0.22, 0.25, 0.34)
 
 static var volume := VOLUME_DEFAULT
 static var look := LOOK_DEFAULT
+static var shake := SHAKE_DEFAULT
 static var sound := true   ## false: every sound is off (M in play, or the Sound row)
 static var _loaded := false
 
@@ -62,6 +66,7 @@ static func load_once() -> void:
 		if cfg.load(PATH) == OK:
 			volume = clampf(float(cfg.get_value("settings", "volume", VOLUME_DEFAULT)), 0.0, 1.0)
 			look = clampf(float(cfg.get_value("settings", "look", LOOK_DEFAULT)), LOOK_MIN, LOOK_MAX)
+			shake = clampf(float(cfg.get_value("settings", "shake", SHAKE_DEFAULT)), 0.0, 1.0)
 		if cfg.has_section_key("settings", "sound"):
 			sound = bool(cfg.get_value("settings", "sound", true))
 		else:
@@ -87,6 +92,7 @@ static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("settings", "volume", volume)
 	cfg.set_value("settings", "look", look)
+	cfg.set_value("settings", "shake", shake)
 	cfg.set_value("settings", "sound", sound)
 	cfg.save(PATH)
 
@@ -113,6 +119,8 @@ static func set_value(id: String, value: float) -> void:
 			apply_volume()
 		"look":
 			look = clampf(snappedf(value, 0.05), LOOK_MIN, LOOK_MAX)
+		"shake":
+			shake = clampf(snappedf(value, 0.05), 0.0, 1.0)
 	save()
 
 
@@ -127,6 +135,10 @@ static func step(tree: SceneTree, id: String, direction: int) -> bool:
 			var before := look
 			set_value(id, look + direction * LOOK_STEP)
 			return look != before
+		"shake":
+			var before := shake
+			set_value(id, shake + direction * SHAKE_STEP)
+			return shake != before
 		"sound":
 			toggle_sound()
 			return true
@@ -156,6 +168,8 @@ static func fraction(id: String) -> float:
 			return volume
 		"look":
 			return inverse_lerp(LOOK_MIN, LOOK_MAX, look)
+		"shake":
+			return shake
 	return 0.0
 
 
@@ -163,7 +177,7 @@ static func fraction(id: String) -> float:
 static func value_at(id: String, x: float) -> float:
 	var bar := bar_rect(ROWS.find(id))
 	var t := clampf((x - bar.position.x) / bar.size.x, 0.0, 1.0)
-	return t if id == "volume" else lerpf(LOOK_MIN, LOOK_MAX, t)
+	return lerpf(LOOK_MIN, LOOK_MAX, t) if id == "look" else t
 
 
 static func value_text(tree: SceneTree, id: String) -> String:
@@ -172,6 +186,8 @@ static func value_text(tree: SceneTree, id: String) -> String:
 			return "%d%%" % roundi(volume * 100.0)
 		"look":
 			return "%.2fx" % look
+		"shake":
+			return "Off" if shake <= 0.0 else "%d%%" % roundi(shake * 100.0)
 		"sound", "fullscreen":
 			return "On" if is_on(tree, id) else "Off"
 	return ""
