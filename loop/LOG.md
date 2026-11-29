@@ -81,4 +81,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 69 | 2026-11-29 | looks: Wet marks in deep shade and on grass | checked: they read; no change | - | 826 | - | no (nothing changed) | - |
 | 70 | 2026-11-29 | health: Health run (`player/player.gd` 502 to 479: game keys to `PlayerKeys.game_key`; every screen pictured; README) | done | 950 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
 | 71 | 2026-11-29 | ui: Calmer lesson panel; a gold flare when a lesson is passed | done | all quick pass (+hud 2) | 826 | #78 | yes (deploy confirmed in run 72) | - |
-| 72 | 2026-11-29 | content: The best wave is kept between visits (Waves card, end screen) | done | all quick pass (+records 7) | 826 | #79 | yes (deploy pending) | - |
+| 72 | 2026-11-29 | content: The best wave is kept between visits (Waves card, end screen) | done | all quick pass (+records 7) | 826 | #79 | yes (deploy confirmed in run 73) | - |
+| 73 | 2026-11-29 | looks: Delay's fuse shows the whole area, and a wider, taller ring | done | all quick pass (+delay 1) | 826 | #80 | yes (deploy pending) | - |
