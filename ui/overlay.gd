@@ -278,6 +278,8 @@ func _draw() -> void:
 		draw_rect(box, Color(0.1, 0.12, 0.18, 0.97) if not hover else Color(0.16, 0.19, 0.27, 0.97))
 		draw_rect(box, edge if hover else Color(edge, EDGE_RESTING), false, 3.0 if hover else 1.5)
 		draw_string(_font, box.position + Vector2(18, 36), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, edge if hover else MUTED)
+		if screen == "cards":   # a picture of what it gives, in the top right corner
+			CardArt.draw(self, card["id"], box.position + Vector2(box.size.x - 40.0, 40.0), 1.0 if hover else 0.0)
 		draw_string(_font, box.position + Vector2(18, 78), card["title"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 24, edge)
 		var kind := kind_of(card)
 		if kind != "":

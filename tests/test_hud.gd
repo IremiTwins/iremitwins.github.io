@@ -105,6 +105,10 @@ func _initialize() -> void:
 				if whole > shown + 1.0 or 134.0 + shown > 230.0:
 					cards_cut.append(card_text)
 			check("every scroll's and boon's words fit on a card", cards_cut.is_empty(), str(cards_cut))
+			# Run 78: every scroll and boon has a picture of its own on its card.
+			var no_picture: Array = Spellbook.WORDS.keys().filter(func(w): return not CardArt.has_picture(w))
+			no_picture += Waves.BOONS.keys().filter(func(b): return not CardArt.has_picture(b))
+			check("every scroll and boon has a picture on its card", no_picture.is_empty(), str(no_picture))
 			var was_screen: String = card_screen.screen
 			card_screen.screen = "cards"
 			# Run 59: the card under the mouse rises like a title card; the others' edges rest quieter.
