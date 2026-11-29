@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Board, first slice of tooltips: hovering a piece or stamp shows its full words in a small panel by the mouse (now only the short line under each), and the cost line says what one size bigger would cost.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 
@@ -62,6 +61,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 116: `ui` The board's cost line says what a click would cost (`BoardColumns.cost_preview`, which tries the click on a copy of the recipe through `SealPieces.add`): over an essence, piece, stamp or chain key, "with Frost, 11"; with nothing under the mouse, "one size bigger, 10"; nothing for a word not found yet in a wave run, or when a click would not change the cost. Pieces mode only. Floating tooltips were not added: stamps already show their full words under the row when hovered, and pieces show two lines each. Pictured. Test: `tests/test_board_layout.gd` (+6, both sizes).
 - Run 115: `health` `fix` Health run. `sigil/seal.gd` 452 to 331: a seal in plain words (`describe`, `short_name` and their helpers) moved to `sigil/seal_words.gd` (`SealWords`); 36 calls updated. Every screen pictured; it found one: at 960x540 with a blend on the board (an example), the left column runs longer and its "Blends found" line touched the reading run 107 moved up. The left column now records where it ends (`left_bottom`) and the reading starts `READING_GAP` below the lower of it and the board. Full tests and fuzz clean (1208, 37 suites). README: the new file. Tests: `tests/test_board_layout.gd` (+2: the reading never runs into the left column, every example, both sizes).
 - Run 114: `ui` Wave HUD bars. The mage's health bar has a notch per point; when hit its edge flashes (with `hurt_flash`) and the lost points stay as a pale stretch for `HEALTH_HOLD` (0.35 s), then drain at `HEALTH_DRAIN` (3 a second); a heal jumps it up. The Bone King's bar (`_draw_boss_bar`) is on a dark rounded panel with a gold edge like the title's, its name in the title's gold, a notch every tenth. Pictured at both sizes with the King hurt and the mage just hit. Test: `tests/test_hud.gd` (+1).
 - Run 113: `looks` Drifting clouds: dropped, see Blocked (no way found that is free and keeps the sun where its light comes from).
