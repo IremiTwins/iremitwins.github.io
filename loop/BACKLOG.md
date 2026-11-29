@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Seal slots on the HUD: bigger, with cost and a ready state; mouse wheel change shown clearly.
 - `content` Dual cast (Kiger): hold two slots and release both.
 
 ## Next
@@ -83,6 +82,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 51: `ui` Seal slots: 64 px (`ICON`, was 56), each with its cost in the bottom right corner; while there is not enough mana the cost is red (`SHORT`) and the seal dimmed; choosing another (1 to 5, wheel) flares it for `SLOT_SWITCH_TIME` (0.35 s). Slot layout is one rule (`slots_top`, `slot_box` in `ui/hud.gd`), used by the slots, the health bar and the fragment note. The flare is too short for `loop/shot.sh` to catch; checked by test. (Sandbox mana max kept in the user dir: pictures pressed - and = to test this; put back to 60.) Test: `tests/test_hud.gd` (slots fit, flare comes and goes).
 - Run 50: `health` Health run. `sigil/inscription.gd` 592 to 479: pieces mode's mouse (add, remove, take out under the mouse, turn a dragged line, which side piece is under the mouse, the click and drag handler) moved to `sigil/board_mouse.gd` (`BoardMouse`, called with the board), tests call it there. Full tests and fuzz clean (874). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, pause, board and waves at 960x540): one thing added to Next (the gap above the board's reading). README names every script, the new file and the picture scripts.
 - Run 49: `looks` The casting ring, first slice. A hit beat's gem bursts: a white flash, a ring racing out and sparks thrown outward; green for a plain hit, gold and 1.5 times bigger for a perfect. A flawless cast (every beat of two or more) sends two gold rings out from the whole ring, 0.18 s apart: the two casts. `ui/ring_bursts.gd` (its own list, so bursts play out after the cast); `ui/hud.gd` draws it (`RING_RADIUS`). New picture script `loop/ring_shot.gd` (hits each beat dead on in slow motion and captures just after). Clearer gems left for a second slice (in Next). Test: `tests/test_ring_bursts.gd` (12).
 - Run 48: `content` Fragments say where they go. Within `NOTICE` (6 m, `world/fragment.gd`) of a fragment the chosen slot gets a pulsing outline in its essence's colour, and a backed two-line note right of the slots says "<Essence> fragment: slot n becomes <seal> (<size>)" (or that it is full and gives mana) and `FRAGMENT_SWITCH` ("walk in to take it, or 1 to 5 for another slot", `ui/hud.gd`). First placed above the slots, it covered the wave run's health bar; moved beside them. `Fragment.nearest`, `would_make`, `preview`; `take` uses `would_make`. `loop/shot.sh` gains `frag=<seconds>`. Test: `tests/test_fragment.gd` 10 to 17.

@@ -331,7 +331,7 @@ seal, two essences blend instead.
 | `player/mage_anim.gd` | The mage's animations: which one plays, the casting-while-walking copies, the model's setup. |
 | `player/player_keys.gd` | Every key, made in code. |
 | `ui/ring_bursts.gd` | What the casting ring does when a beat lands: the gem bursts (green, a perfect gold and bigger), and a flawless cast sends two gold rings out (`LIFE`, `REACH`, `PERFECT_SCALE`, `TWICE_LIFE`, `TWICE_GAP`, `TWICE_REACH`). Drawn by `ui/hud.gd`. |
-| `creatures/skeleton.gd`, `ui/hud.gd` | Targets, HUD. HUD text has a dark outline (`OUTLINE_SIZE`, `OUTLINE_ALPHA`); the K hint and the spoken lines sit on dark rounded backings (`BACKING`, `BACKING_PAD`). |
+| `creatures/skeleton.gd`, `ui/hud.gd` | Targets, HUD. HUD text has a dark outline (`OUTLINE_SIZE`, `OUTLINE_ALPHA`); the K hint and the spoken lines sit on dark rounded backings (`BACKING`, `BACKING_PAD`). Seal slots (`ICON` 64 px) show their cost, red with the seal dimmed while there is not enough mana (`SHORT`), and the chosen one flares for `SLOT_SWITCH_TIME` after a change. |
 | `characters/` | KayKit models (CC0, Kay Lousberg): the mage and four skeletons (Minion, Mage, Rogue, Warrior). |
 | `nature/` | Forest scenery: trees, bushes, grass and rocks from KayKit's Forest Nature Pack; the camp and old stones from Kenney's Nature Kit. Both CC0 (free for anything). `world/forest.gd` lists which models are used. |
 
