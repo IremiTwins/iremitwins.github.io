@@ -160,6 +160,8 @@ func _ready() -> void:
 	if hostile:   # it climbs out of the ground before it can do anything
 		anim.play("Spawn_Ground")
 		_stagger = 1.3
+		if not _traits.has("hover"):   # earth thrown up where it comes out (creatures/spawn_dirt.gd)
+			SpawnDirt.show.call_deferred(get_parent(), global_position, scale.x)
 
 
 ## Colours the model, keeping its texture (the colour multiplies it).
