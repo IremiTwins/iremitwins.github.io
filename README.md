@@ -73,6 +73,10 @@ unlocked, mana is yours to set, and the lessons run here.
   touches your sandbox seals.
 - Every fifth wave the **Bone King** comes with half the usual crowd. Its
   health shows across the top of the screen.
+- A fallen skeleton sometimes (`DROP_CHANCE`, 15%) leaves a **seal fragment**, a
+  crystal glowing in an essence you know. Walk into it and the chosen seal gains
+  a mark of that essence for the run (bigger, or a blend); a seal that cannot take
+  it gives mana instead. It fades after a while (`world/fragment.gd`).
 - When you fall, the end screen shows the wave, whether it is a new best, and
   the run's tally: skeletons felled, seals cast, and the blends you cast. Enter
   or 1 goes again (`tally` in `world/waves.gd`).
@@ -345,6 +349,7 @@ godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540, hidden under the cards and end screens
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_hand_glow.gd   # the casting glow: hidden, then in the cast's colour, growing, gone after
+godot --headless --path . -s tests/test_fragment.gd    # seal fragments: dropped, a mark added (or a blend), mana when full, fade
 godot --headless --path . -s tests/test_tally.gd       # the end of a run: felled, cast and blends counted, a new best, Enter goes again
 godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc
 godot --headless --path . -s tests/test_return.gd      # the Return stamp: a smaller burst a few steps in front of the mage after the first

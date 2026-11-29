@@ -173,6 +173,8 @@ static func Skeleton_KINDS() -> Dictionary:
 func _on_skeleton_fell(skeleton: Node) -> void:
 	alive.erase(skeleton)
 	tally["felled"] += 1
+	if _rng.randf() < Fragment.DROP_CHANCE:
+		drop_fragment(skeleton.global_position)
 	if state != "fighting" or not alive.is_empty():
 		return
 	mage.heal(HEAL_PER_WAVE)
@@ -224,6 +226,18 @@ func chose(id: String) -> void:
 			book.run_while_casting = true
 	state = "break"
 	break_left = BREAK
+
+
+## Leaves a seal fragment at `where`, of an essence the mage has a word for.
+func drop_fragment(where: Vector3) -> Fragment:
+	var known: Array = Elements.ESSENCES.filter(func(e): return mage.spellbook.knows(e))
+	if known.is_empty():
+		return null
+	var piece := Fragment.new()
+	piece.essence = known[_rng.randi() % known.size()]
+	var ground = Elements.ground_below(mage, where + Vector3.UP * 2.0)
+	Elements.place(get_parent(), piece, ground if ground != null else where)
+	return piece
 
 
 ## The mage cast a seal (player/player.gd says so as it goes).

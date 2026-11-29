@@ -1,0 +1,103 @@
+class_name Fragment
+extends Area3D
+## A seal fragment (an idea of Gio's): a fallen skeleton sometimes leaves one, glowing in
+## an essence's colour. Walking into it adds a mark of that essence to the chosen seal for
+## the rest of the run (so a fire bolt becomes a wide fire bolt, or blends into steam).
+## A seal that cannot take the mark (four marks, or two other essences already) gives
+## mana back instead. Wave runs only (world/waves.gd drops them). It fades if left.
+
+const DROP_CHANCE := 0.15     ## the share of fallen skeletons that leave one
+const REACH := 1.3            ## metres: how close the mage must come to take it
+const LIFETIME := 14.0        ## seconds before an untaken fragment fades
+const MANA_INSTEAD := 15.0    ## mana given when the chosen seal cannot take the mark
+const SIZE := 0.4             ## metres across the crystal
+
+var essence := "fire"
+var _age := 0.0
+var _crystal: MeshInstance3D
+
+
+func _ready() -> void:
+	monitoring = true
+	collision_mask = 1   # the mage's body
+	var shape := CollisionShape3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = REACH
+	shape.shape = ball
+	add_child(shape)
+	var gem := PrismMesh.new()
+	gem.size = Vector3(SIZE, SIZE * 1.6, SIZE)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Seal.COLORS[essence].lightened(0.25)
+	gem.material = material
+	_crystal = MeshInstance3D.new()
+	_crystal.mesh = gem
+	_crystal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_crystal)
+	# A soft halo round it and a ring on the ground, so it reads from across the clearing.
+	var halo_mesh := SphereMesh.new()
+	halo_mesh.radius = SIZE * 1.3
+	halo_mesh.height = SIZE * 2.6
+	var halo_material := StandardMaterial3D.new()
+	halo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	halo_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo_material.albedo_color = Color(Seal.COLORS[essence], 0.25)
+	halo_mesh.material = halo_material
+	var halo := MeshInstance3D.new()
+	halo.mesh = halo_mesh
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_crystal.add_child(halo)
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = REACH * 0.55
+	ring_mesh.outer_radius = REACH * 0.62
+	ring_mesh.material = halo_material.duplicate()
+	ring_mesh.material.albedo_color = Color(Seal.COLORS[essence], 0.6)
+	var ring := MeshInstance3D.new()
+	ring.mesh = ring_mesh
+	ring.position.y = 0.05
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ring)
+	var light := OmniLight3D.new()
+	light.light_color = Seal.COLORS[essence]
+	light.light_energy = 2.4
+	light.omni_range = 2.5
+	light.position.y = 0.6
+	add_child(light)
+	body_entered.connect(_on_body_entered)
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	_crystal.position.y = 0.7 + 0.12 * sin(_age * 3.0)
+	_crystal.rotation.y = _age * 2.0
+	var left := LIFETIME - _age
+	if left < 2.0:   # fades out at the end, blinking
+		_crystal.visible = fmod(_age, 0.25) < 0.17
+	if left <= 0.0:
+		queue_free()
+
+
+func _on_body_entered(body: Node) -> void:
+	if body.is_in_group("player"):
+		take(body)
+
+
+## The mage takes it. Returns what was said.
+func take(mage: Node) -> String:
+	var book: Spellbook = mage.spellbook
+	var recipe: Dictionary = book.recipes()[book.active].duplicate(true)
+	var before := Seal.essence_count(recipe)
+	SealPieces.add(recipe, "essence", essence, null, book.active)
+	var said: String
+	if Seal.essence_count(recipe) > before:
+		book.set_marks(book.active, InkReader.ink_for(recipe))
+		said = "Fragment of %s: slot %d is now %s." % [essence, book.active + 1, Seal.short_name(recipe).to_lower()]
+		Sound.ui(mage, "chime_blend", -6.0)
+	else:
+		book.mana = minf(book.mana + MANA_INSTEAD, book.mana_max)
+		said = "Fragment of %s: slot %d is full, so it gives mana instead." % [essence, book.active + 1]
+		Sound.ui(mage, "ui_click", -4.0)
+	mage.say(said)
+	queue_free()
+	return said
