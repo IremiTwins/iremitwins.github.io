@@ -7,7 +7,12 @@ const COUNT := 28             ## how many shards
 const SPEED := 6.5            ## how fast they fly out, metres per second
 const LIFE := 0.8             ## seconds a shard lasts
 const FLASH := 2.6            ## the crack of light, at its brightest
-const SHARD := Vector3(0.1, 0.3, 0.06)   ## a shard's size, metres
+const SHARD := Vector3(0.13, 0.38, 0.07)   ## a shard's size, metres
+## A share of the shards are dark, so they read against the burst's own bright sparks
+## (pale essences like lightning and frost were lost among them); the rest keep the
+## essence's own colour.
+const DARK := Color(0.09, 0.08, 0.11)
+const DARK_SHARE := 0.4
 
 var color := Color(0.43, 0.84, 0.77)
 
@@ -36,9 +41,17 @@ func _ready() -> void:
 	shards.particle_flag_align_y = true
 	shards.scale_amount_min = 0.6
 	shards.scale_amount_max = 1.4
+	# Each shard is either dark or the essence's colour (picked once), and all fade out together.
+	var tones := Gradient.new()
+	tones.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	tones.set_offset(0, 0.0)
+	tones.set_color(0, DARK)
+	tones.set_offset(1, DARK_SHARE)
+	tones.set_color(1, color)
+	shards.color_initial_ramp = tones
 	var fade := Gradient.new()
-	fade.set_color(0, color.lerp(Color.WHITE, 0.5))
-	fade.set_color(1, Color(color, 0.0))
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1, 1, 1, 0.0))
 	shards.color_ramp = fade
 	shards.position.y = 0.6
 	add_child(shards)

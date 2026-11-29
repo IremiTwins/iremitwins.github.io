@@ -65,6 +65,9 @@ func _initialize() -> void:
 		await create_timer(0.6, false).timeout
 		check("the spell fells the creature", fell_at[0] != null)
 		check("...and shards fly out of it (the shatter's look)", made_shards.size() >= 1)
+		# Run 61: some shards are dark so pale essences' shards read against the burst's sparks.
+		var shards_script := preload("res://spells/shards.gd")
+		check("...some of them dark, the rest in the essence's colour", shards_script.DARK.get_luminance() < 0.2 and shards_script.DARK_SHARE > 0.0 and shards_script.DARK_SHARE < 1.0)
 		check("...and a second burst goes off", made.size() >= start + 2, "%d then %d" % [start, made.size()])
 		if fell_at[0] != null and made.size() >= start + 2:
 			var one: Node3D = made[start]
