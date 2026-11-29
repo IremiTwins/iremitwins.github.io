@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 
@@ -21,6 +20,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### Looks
+- `looks` Rim light on characters so they read against the trees: not as a second light (an extra pass per object in the browser renderer); try a rim term in the characters' material (a shader overlay on the KayKit models), and picture skeletons against dark trees.
 - `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
@@ -71,6 +71,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 81: `looks` Warmer sun and softer shadows: the sun's colour, energy, shadow blur and opacity are set from `world/atmosphere.gd` (`SUN_COLOR`, `SUN_ENERGY`, `SUN_SHADOW_BLUR` 1.6, `SUN_SHADOW_OPACITY` 0.92; `Atmosphere.light_sun`), not the scene file. Draw calls unchanged. Rim light split off to Next. Test: `tests/test_atmosphere.gd` (+1).
 - Run 80: `health` Health run. `ui/hud.gd` 484 to 445: the lesson panel (its constants, the pass flare and its rule `lesson_passed`) moved to `ui/hud_lesson.gd` (`HudLesson`, made by the HUD, drawn with the HUD's fonts and text helpers so clipped text is still recorded). Full tests and fuzz clean (967). Every screen pictured, a lesson pass included: nothing new wrong. README: the new file.
 - Run 79: `content` Blends cast in wave runs are kept between visits (`Records.blends`, `Records.cast_blends`, called from `Spellbook.discover` in a run; only real blends, each once), and the Waves card shows `BLENDS_FORMAT` ("blends: N of 15") under the best wave. Test: `tests/test_records.gd` (+3).
 - Run 78: `ui` Each card between waves has a picture in its top right corner (`ui/card_art.gd`, `CardArt.draw`): a scroll shows the mark it teaches as the board draws it (essence glyph in a seal ring, behaviour mark, stamp picture), a boon a sign (heart, heart and plus, filled vessel, fast-forward, wave, target, motion lines); brighter under the mouse. Keys and mouse were already shown ("1, 2 or 3, or click"; hover lift from run 59). Test: `tests/test_hud.gd` (+1: every scroll and boon has a picture).

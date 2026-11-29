@@ -90,3 +90,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 78 | 2026-11-29 | ui: Pictures on the cards between waves (the mark a scroll teaches; a sign for a boon) | done | all quick pass (+hud 1) | 826 | #82 | yes (deploy confirmed in run 79) | - |
 | 79 | 2026-11-29 | content: Blends cast in wave runs kept between visits; count on the Waves card | done | all quick pass (+records 3) | 826 | #83 | yes (deploy confirmed in run 80) | - |
 | 80 | 2026-11-29 | health: Health run (`ui/hud.gd` 484 to 445: lesson panel to `ui/hud_lesson.gd`; every screen pictured; README) | done | 967 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
+| 81 | 2026-11-29 | looks: Warmer sun, softer shadow edges | done | all quick pass (+atmosphere 1) | 826 | #84 | yes (deploy pending) | - |
