@@ -51,6 +51,9 @@ func _initialize() -> void:
 		# bright point comes, and fits inside the ring's groove side to side.
 		check(path.get_file() + ": the ring's gems are big enough to see and the next one swells", HudRing.GEM_SIZE >= 8.0 and HudRing.GEM_SWELL > 0.0 and HudRing.GEM_LATER < 1.0)
 		check(path.get_file() + ": the next gem's glow stays near the ring", HudRing.GEM_HALO < HudRing.RING_RADIUS * 0.5)
+		# Run 96: a soft dark band under the ring, so it reads over the mage's hat; the middle, where you aim, stays clear.
+		check(path.get_file() + ": the ring has a soft band under it that leaves the middle clear", HudRing.RING_SHADE > 0.0 and HudRing.RING_SHADE < 0.6
+			and HudRing.RING_RADIUS - (HudRing.RING_SHADE_WIDTH + 8.0) / 2.0 > 20.0)
 		hud._unhandled_input(_key(KEY_K))
 		check(path.get_file() + ": K opens the key sheet", hud.showing_keys)
 		hud._unhandled_input(_key(KEY_K))

@@ -12,6 +12,8 @@ const GEM_SWELL := 6.0      ## how much bigger the next gem grows as the bright 
 const GEM_NEAR := 0.35      ## seconds before (and after) a beat in which its gem swells and glows
 const GEM_HALO := 13.0      ## the glow round the next gem at its brightest, in pixels
 const GEM_LATER := 0.6      ## how solid the gems after the next one are (they wait their turn)
+const RING_SHADE := 0.3     ## how dark the soft band under the ring is, so it reads over the mage's hat or bright sky (0 = none)
+const RING_SHADE_WIDTH := 30.0   ## that band's width in pixels; the middle, where you aim, stays clear
 ## The two lines under the casting ring (K has the full list); on a dark backing, at this size.
 const RING_KEYS := ["On a gem (free):   click = perfect    E more bolts    R bigger    G on yourself", "add   Z fire    X frost    C water    V wind    B lightning    N earth"]
 const RING_KEYS_SIZE := 14
@@ -40,6 +42,9 @@ func draw(hud: Control, cast: Dictionary) -> void:
 	var color: Color = cast["color"]
 	var gold := Color(0.87, 0.64, 0.23)
 	var sweep: float = TAU * cast["progress"]
+	if RING_SHADE > 0.0:   # a soft dark band under it all, so the ring reads whatever is behind it
+		hud.draw_arc(center, radius, 0.0, TAU, 72, Color(0, 0, 0, RING_SHADE * 0.5), RING_SHADE_WIDTH + 8.0, true)
+		hud.draw_arc(center, radius, 0.0, TAU, 72, Color(0, 0, 0, RING_SHADE), RING_SHADE_WIDTH, true)
 	hud.draw_arc(center, radius, 0.0, TAU, 72, Color(0, 0, 0, 0.45), 9.0, true)        # the groove the ring runs in
 	hud.draw_arc(center, radius + 6.5, 0.0, TAU, 72, Color(gold, 0.55), 1.2, true)       # fine gold rims, like a drawn seal
 	hud.draw_arc(center, radius - 6.5, 0.0, TAU, 72, Color(gold, 0.55), 1.2, true)
@@ -76,7 +81,7 @@ func draw(hud: Control, cast: Dictionary) -> void:
 			var label_width: float = hud._font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 			hud._text(label_at + Vector2(-label_width / 2.0 + along.x * label_width / 2.0, 5.0), note, 13, tone)
 	_bursts.draw(hud, center, radius)
-	hud._part("casting ring", Rect2(center, Vector2.ZERO).grow(radius + 15.0))
+	hud._part("casting ring", Rect2(center, Vector2.ZERO).grow(radius + maxf(15.0, (RING_SHADE_WIDTH + 8.0) / 2.0)))
 	# The bright point drawing the ring.
 	var head := center + Vector2.from_angle(top + sweep) * radius
 	hud.draw_circle(head, 7.0, Color(color, 0.35))
