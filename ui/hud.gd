@@ -31,6 +31,11 @@ const MESSAGE_SIZE := 18
 ## the HUD at 0.75, so 14 comes out near 10.5 px there.
 const LABEL_SIZE := 14
 const RING_RADIUS := 54.0   ## the casting ring round the crosshair, in pixels
+const GEM_SIZE := 9.0       ## a beat's gem on the ring, half its length in pixels
+const GEM_SWELL := 6.0      ## how much bigger the next gem grows as the bright point comes up to it
+const GEM_NEAR := 0.35      ## seconds before (and after) a beat in which its gem swells and glows
+const GEM_HALO := 13.0      ## the glow round the next gem at its brightest, in pixels
+const GEM_LATER := 0.6      ## how solid the gems after the next one are (they wait their turn)
 ## The two lines under the casting ring (K has the full list); on a dark backing, at this size.
 const RING_KEYS := ["On a gem (free):   click = perfect    E more bolts    R bigger    G on yourself", "add   Z fire    X frost    C water    V wind    B lightning    N earth"]
 const RING_KEYS_SIZE := 14
@@ -294,20 +299,28 @@ func _draw_cast_bar() -> void:
 		draw_line(center + out * (radius + 8.0), center + out * (radius + (12.0 if tick % 6 == 0 else 10.0)), Color(gold, 0.5), 1.0, true)
 	if sweep > 0.01:
 		draw_arc(center, radius, top, top + sweep, maxi(int(sweep * 12.0), 4), Color(color, 0.95), 5.0, true)
-	for beat in cast["beats"]:
+	var next: int = cast["beats"].find_custom(func(b): return b["state"] == "open")
+	for i in cast["beats"].size():
+		var beat: Dictionary = cast["beats"][i]
 		var at: float = top + TAU * beat["at"] / cast["length"]
 		var half: float = TAU * cast["window"] / cast["length"]
 		var open: bool = beat["state"] == "open"
+		var is_next: bool = i == next
 		var tone := Color(1.0, 0.85, 0.3) if open else Color(0.45, 0.95, 0.55) if beat["state"] == "hit" else Color(0.5, 0.5, 0.56)
-		# The stretch of ring where a press counts, and a diamond-shaped gem in the middle of it.
-		draw_arc(center, radius, at - half, at + half, 10, Color(tone, 0.55 if open else 0.8), 9.0, true)
+		var near: float = 1.0 - clampf(absf(cast["progress"] * cast["length"] - beat["at"]) / GEM_NEAR, 0.0, 1.0) if is_next else 0.0
+		# The stretch of ring where a press counts (lighting up as the point comes), and a
+		# diamond-shaped gem in the middle of it. Gems after the next one wait, quieter.
+		var solid := 1.0 if is_next or not open else GEM_LATER
+		draw_arc(center, radius, at - half, at + half, 10, Color(tone, (0.55 + 0.4 * near) * solid if open else 0.8), 9.0, true)
 		var spot := center + Vector2.from_angle(at) * radius
-		var near: float = 1.0 - clampf(absf(cast["progress"] * cast["length"] - beat["at"]) / 0.35, 0.0, 1.0)
-		var gem := 7.0 + (4.0 * near if open else 0.0)   # it swells as the bright point comes up to it
+		var gem := GEM_SIZE + GEM_SWELL * near
+		if is_next and near > 0.0:
+			draw_circle(spot, GEM_HALO * (0.6 + 0.4 * near), Color(tone, 0.28 * near))
 		var along := Vector2.from_angle(at)
 		var across := along.orthogonal()
-		draw_colored_polygon(PackedVector2Array([spot + along * gem, spot + across * gem * 0.7, spot - along * gem, spot - across * gem * 0.7]), tone)
-		draw_polyline(PackedVector2Array([spot + along * gem, spot + across * gem * 0.7, spot - along * gem, spot - across * gem * 0.7, spot + along * gem]), Color(0, 0, 0, 0.6), 1.2, true)
+		var diamond := PackedVector2Array([spot + along * gem, spot + across * gem * 0.7, spot - along * gem, spot - across * gem * 0.7, spot + along * gem])
+		draw_colored_polygon(diamond.slice(0, 4), Color(tone, solid))
+		draw_polyline(diamond, Color(1, 1, 0.92, 0.5 + 0.5 * near) if is_next else Color(0, 0, 0, 0.6), 1.6 if is_next else 1.2, true)
 		if beat["label"] != "":
 			var label_at := center + along * (radius + 26.0)
 			var label_width := _font.get_string_size(beat["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x

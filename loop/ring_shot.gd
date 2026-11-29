@@ -5,8 +5,10 @@ extends SceneTree
 #   xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --path . --resolution 1280x720 \
 #     --rendering-driver opengl3 --audio-driver Dummy -s loop/ring_shot.gd -- <name> [slot]
 # Pictures land in loop/shots/<name>_<beat>_<n>.png (n = 0, 1, 2: just after, a little
-# later, later still). The slot (1 to 5, default 2) should have two or more beats.
+# later, later still), and <name>_<beat>_a.png just before the hit, while the bright point
+# comes up to the gem. The slot (1 to 5, default 2) should have two or more beats.
 const AFTER := [0.03, 0.09, 0.17]   ## seconds of game time after a hit at which to capture
+const BEFORE := 0.12                ## seconds of game time before a beat for the "approaching" picture
 
 func _initialize():
 	Game.mode = "sandbox"
@@ -25,6 +27,11 @@ func _initialize():
 		return
 	print("SHOT beats: %d, cast %.2f s" % [p.beats.list.size(), p._cast_length])
 	for b in p.beats.list.size():
+		while p._cast_time < p.beats.list[b]["at"] - BEFORE:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://loop/shots/%s_%d_a.png" % [tag, b])
+		print("SHOT %s_%d_a.png  approaching" % [tag, b])
 		while p._cast_time < p.beats.list[b]["at"]:
 			await process_frame
 		p._beat_press("perfect")

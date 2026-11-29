@@ -22,6 +22,10 @@ func _initialize() -> void:
 		var labels := scene.find_children("*", "Label", true, false).filter(func(l): return l.text.contains("WASD"))
 		check(path.get_file() + ": no lines of controls across the top of the screen", labels.is_empty())
 		check(path.get_file() + ": the key sheet is shut at the start", not hud.showing_keys)
+		# Run 58: the gems on the casting ring are bigger, the next one swells and glows as the
+		# bright point comes, and fits inside the ring's groove side to side.
+		check(path.get_file() + ": the ring's gems are big enough to see and the next one swells", hud.GEM_SIZE >= 8.0 and hud.GEM_SWELL > 0.0 and hud.GEM_LATER < 1.0)
+		check(path.get_file() + ": the next gem's glow stays near the ring", hud.GEM_HALO < hud.RING_RADIUS * 0.5)
 		hud._unhandled_input(_key(KEY_K))
 		check(path.get_file() + ": K opens the key sheet", hud.showing_keys)
 		hud._unhandled_input(_key(KEY_K))
