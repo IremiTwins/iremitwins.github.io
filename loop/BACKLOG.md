@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Wet marks (water, steam, mud, storm pool) got a tide line in run 53 and read in sun now; picture them on grass and in deep shade, where the tide line may look like a drawn outline, and soften it there only if it does.
 - `ui` Lessons: a calmer panel, a pointer at the thing to click, a small celebration on each pass.
 - `content` Between runs: something kept (best wave, blends found, a cosmetic for the mage).
 - `looks` The Fuse example's bolt lands far off (the gaze reaches 40 m), so its ring is small on screen; picture a delayed seal at 8 to 10 m and thicken `RING_WIDTH` in `spells/fuse.gd` if it does not read.
@@ -76,6 +75,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 69: `looks` Wet marks checked in deep shade (steam, in the big tree shadow in front of the mage) and on grass (water): both read as soaked ground; the tide line is darker than the shadow but reads as a wet edge, not a drawn outline. No change.
 - Run 68: `ui` The board's "from above" map marks a Grow seal's burst with four small outward arrows (`SealMap.GROW_ARROW`): it lands bigger the further it flies. A dashed ring at twice the size would spill out of the map for big seals. Pictured with "Long shot". Test: `tests/test_grow.gd` (+1).
 - Run 67: `ui` Empty seal slots (a wave run starts with three) show a faint dashed circle (`EMPTY_RING`), brighter on the chosen one, and the line under the slots reads `EMPTY_CAPTION` ("Empty: Q draws a seal here") instead of "Empty". In `ui/hud.gd`. Pictured at both sizes. Test: `tests/test_hud.gd` (+1 per HUD).
 - Run 66: `looks` Grow's picture (`SealArt.stamp`, "grow") is now a wedge widening from a point to an arc, with a second arc inside; the three growing rings read like a chain link in the circle. Pictured on the board at both sizes.
