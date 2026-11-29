@@ -13,13 +13,17 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `looks` Rim light on characters so they read against the trees: not as a second light (an extra pass per object in the browser renderer); try a rim term in the characters' material (a shader overlay on the KayKit models), and picture skeletons against dark trees.
+- `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
+- `health` Health run (run 105): full tests, shrink the largest file (`sigil/ink_reader.gd` 464: see Next for its seam), every screen pictured, README.
+- `content` A shielded skeleton (first of the two new foes): a big shield in front, so spells from the front are blocked; it must be flanked, shoved or hit from above. Its own model from KayKit (a skeleton with a shield, if the pack has one), a row in `creatures/skeleton.gd` KINDS. The flyer is a later item.
+- `ui` Board: the reading under the circle ("A bolt flies where you look...") starts about 50 px below the circle with nothing between (pictured in run 50, both sizes); start it closer or use the gap. Tried in run 52 (reading at the width of the left column and board, 26 px under the board): reads well, but the longest example ("Everything") then needs five lines at 16 px and the board layout test fails; it would need a shorter description for big seals, or the reading full width once it runs past three lines.
+- `feel` Camera: smoother follow, no clipping into trees, a slight pull back when running, a kick on big casts.
 
 ## Next
 
 
 ### Looks
-- `looks` Rim light on characters so they read against the trees: not as a second light (an extra pass per object in the browser renderer); try a rim term in the characters' material (a shader overlay on the KayKit models), and picture skeletons against dark trees.
-- `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
 
 
@@ -32,21 +36,19 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
-- `ui` Board: the reading under the circle ("A bolt flies where you look...") starts about 50 px below the circle with nothing between (pictured in run 50, both sizes); start it closer or use the gap. Tried in run 52 (reading at the width of the left column and board, 26 px under the board): reads well, but the longest example ("Everything") then needs five lines at 16 px and the board layout test fails; it would need a shorter description for big seals, or the reading full width once it runs past three lines.
 
 ### Feel and balance
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
-- `feel` Camera: smoother follow, no clipping into trees, a slight pull back when running, a kick on big casts.
 - `health` A headless wave simulator (`tests/sim_waves.gd`): scripted seals against waves 1 to 15, printing a table of time to clear and health lost. Balance is untuned; this gives numbers to tune by.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
 - `feel` The board pauses the fight in wave mode. Try slow motion instead behind a constant; default stays pause until Nika says.
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
+- `content` A flyer that only bolts reach (second of the two new foes).
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
-- `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
 - `content` A second boss on wave 10.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
