@@ -115,6 +115,7 @@ func _ready() -> void:
 	PlayerKeys.setup()
 	_anim = MageAnim.new(self, anim, visual)
 	_anim.setup($Visual/Mage/Rig/Skeleton3D)
+	RimLight.apply(visual)   # an edge of light so the mage stands out (characters/rim_light.gd)
 	spell_caster.caster = self
 	spell_caster.hand = staff_hand
 	staff_hand.add_child(HandGlow.new(self))

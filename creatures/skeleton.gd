@@ -128,6 +128,7 @@ func _ready() -> void:
 	status.burn_damage = traits.get("burn_damage", 1)
 	status.hurt_by_water = traits.get("hurt_by_water", false)
 	scale = Vector3.ONE * traits["size"]
+	RimLight.apply($Visual/Model)   # an edge of light so it stands out from the trees (characters/rim_light.gd)
 	_tint(traits["tint"])
 	KindFx.attach(visual, kind)   # embers, frost or a glowing core: creatures/kind_fx.gd
 	if hostile:
