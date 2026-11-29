@@ -168,8 +168,9 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			_run(kids[1], env, then_delay)
 		"echo":
 			var turns := Runes.echo_turns(node)
+			var gap: float = node.get("gap", echo_delay)   # Mirror's copies go off together
 			for i in turns.size():
-				_run(kids[0], _with(env, "turn", env.get("turn", 0.0) + turns[i]), i * echo_delay)
+				_run(kids[0], _with(env, "turn", env.get("turn", 0.0) + turns[i]), i * gap)
 		"pulse":
 			for i in Runes.repeats(node):
 				_run(kids[0], env, i * pulse_delay)

@@ -81,6 +81,8 @@ static func describe(recipe) -> String:
 		text += " Whatever it kills bursts again, smaller."
 	if recipe["delay"]:
 		text += " Delayed: each burst waits a beat first."
+	if recipe["mirror"] and not (recipe["aura"] and arrows.is_empty() and not recipe["ward"]):
+		text += " Mirrored: all of it is cast again at the same moment, straight behind you."
 	if recipe["orbit"]:
 		text += " All of this happens %d times over, turning a full circle around you." % Runes.ORBIT_STEPS
 	if recipe["aura"] and arrows.is_empty() and not recipe["ward"] and Seal.essence_count(recipe) > 0:

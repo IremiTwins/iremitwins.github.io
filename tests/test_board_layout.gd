@@ -51,9 +51,14 @@ func _initialize() -> void:
 			# Each stamp's hover text.
 			var cut: Array = []
 			var right: Vector2 = board._board_origin() + Vector2(board._board_side() + board.GAP, board.BEHAVIOURS_TOP)
-			# Run 56: three rows of stamps; run 64 filled them (twelve). Each button stays wide enough to read.
+			# Run 56: three rows of stamps; run 124 went five across (thirteen). Each button stays wide
+			# enough for the longest stamp name at its own size.
 			var n := Seal.TRAITS.size()
-			check(where + ": every stamp button is wide enough to read (%d stamps)" % n, StampRow.box(right, 0, board.RIGHT_WIDTH).size.x >= 90.0, "%.0f px" % StampRow.box(right, 0, board.RIGHT_WIDTH).size.x)
+			var longest := 0.0
+			for stamp in Seal.TRAITS:
+				longest = maxf(longest, board._font.get_string_size(Seal.TRAITS[stamp]["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, StampRow.TITLE_SIZE).x)
+			var room := StampRow.title_room(StampRow.box(right, 0, board.RIGHT_WIDTH))
+			check(where + ": every stamp name fits its button (%d stamps)" % n, longest <= room, "%.0f > %.0f px" % [longest, room])
 			var last := StampRow.box(right, n - 1, board.RIGHT_WIDTH)
 			check(where + ": the stamp rows end above the line beneath them", last.end.y < StampRow.beneath(right).y - 8.0, "%.0f" % last.end.y)
 			for i in Seal.TRAITS.size():

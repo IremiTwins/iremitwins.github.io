@@ -132,6 +132,14 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 			var w := h * 0.75
 			item.draw_polyline(PackedVector2Array([center + Vector2(-w, -h), center + Vector2(w, -h), center + Vector2(-w, h),
 				center + Vector2(w, h), center + Vector2(-w, -h)]), color, width, true)
+		"mirror":    # two arrows back to back, pointing apart, either side of a line
+			item.draw_line(center + Vector2(0, -h), center + Vector2(0, h), color, width * 0.8, true)
+			for side in [-1.0, 1.0]:
+				var base := center + Vector2(side * h * 0.25, 0)
+				var tip := center + Vector2(side * h * 1.05, 0)
+				item.draw_line(base, tip, color, width, true)
+				item.draw_line(tip, tip + Vector2(-side * h * 0.38, -h * 0.36), color, width, true)
+				item.draw_line(tip, tip + Vector2(-side * h * 0.38, h * 0.36), color, width, true)
 		"scatter":   # a dot with five smaller dots in a ring around it
 			item.draw_circle(center, maxf(h * 0.22, 1.0), color)
 			for k in 5:

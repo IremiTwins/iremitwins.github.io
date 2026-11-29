@@ -16,7 +16,7 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and twelve stamped marks (TRAITS below):
+##   and thirteen stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
@@ -29,6 +29,7 @@ extends RefCounted
 ##     aura      with no line out it WRAPS the mage in its essence for a while (a boon)
 ##     grow      the further the bolt FLIES, the bigger it bursts where it lands
 ##     scatter   where it lands, five smaller bursts POP UP in a ring around it, one after another
+##     mirror    the whole seal is cast TWICE at the same moment: once ahead, once straight behind you
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -70,10 +71,14 @@ const TRAITS := {
 	"delay": {"title": "Delay", "text": "It waits a beat where it would go off, a ring closing in, then goes off. A trap, a timed blast."},
 	"grow": {"title": "Grow", "text": "The further the bolt flies before it lands, the bigger its burst, up to twice as wide. Needs a line out."},
 	"scatter": {"title": "Scatter", "text": "After it lands, five smaller bursts pop up in a ring around it, one after another. Needs a line out."},
+	"mirror": {"title": "Mirror", "text": "The whole seal is cast twice at once: once the way you aim, once straight behind you."},
 }
 
 ## Where Scatter's five smaller bursts go around the spot, in degrees from the aim (spell_caster's orbit_reach away).
 const SCATTER_TURNS := [0.0, 72.0, 144.0, 216.0, 288.0]
+
+## Where Mirror's second copy is aimed, in degrees from the first (straight behind).
+const MIRROR_TURN := 180.0
 
 ## Bursts get bigger with every essence mark: 1 = small, 2 = wide, 3 = huge, 4 or more = vast.
 const SIZE_RUNES := ["orb", "dome", "vault", "expanse"]
@@ -173,7 +178,8 @@ static func to_tree(recipe, slots: Array = [], anchor = null, chain: Array = [])
 		spell["n"] = essence_count(recipe)
 		return spell
 	if recipe["ward"]:
-		var where = target if not arrows.is_empty() else (Runes.make("seek", [at]) if recipe["eye"] else at)
+		var near = Runes.make("beside", [at]) if recipe["mirror"] else at
+		var where = target if not arrows.is_empty() else (Runes.make("seek", [near]) if recipe["eye"] else near)
 		spell = Runes.make("ward", [Runes.make(WARD_AREA, [where]),
 			_placed(recipe, Runes.make("pos", [Runes.make("it")]), slots, chain)])
 	elif not arrows.is_empty():
@@ -188,13 +194,18 @@ static func to_tree(recipe, slots: Array = [], anchor = null, chain: Array = [])
 		else:
 			spell = Runes.make("dart", [at, target, on_landing]) if chained else Runes.make("bolt", [target, on_landing])
 	else:
-		# No line out: it happens at the mage (or, orbiting, a few steps out from the mage).
-		var where = Runes.make("beside", [at]) if recipe["orbit"] else at
+		# No line out: it happens at the mage (or, orbiting or mirrored, a few steps out from the mage).
+		var where = Runes.make("beside", [at]) if recipe["orbit"] or recipe["mirror"] else at
 		spell = _placed(recipe, Runes.make("seek", [where]) if recipe["eye"] else where, slots, chain)
 	# Several lines out, or one that doesn't point straight ahead: repeat once per line, turned its way.
 	if arrows.size() > 1 or (arrows.size() == 1 and absf(arrows[0]) > 0.5):
 		spell = Runes.make("echo", [spell])
 		spell["turns"] = arrows.duplicate()
+	if recipe["mirror"]:
+		# All of it again at the same moment, turned straight round (spell_caster runs both with no gap).
+		spell = Runes.make("echo", [spell])
+		spell["turns"] = [0.0, MIRROR_TURN]
+		spell["gap"] = 0.0
 	if recipe["orbit"]:
 		spell = Runes.make("orbit", [spell])
 		spell["n"] = Runes.ORBIT_STEPS
@@ -315,6 +326,7 @@ const EXAMPLES := [
 	{"name": "Domino", "note": "Shatter on a huge bolt: each kill bursts again, smaller, and those kills burst too.", "seal": {"lightning": 3, "arrows": [0.0], "shatter": true}},
 	{"name": "Firework", "note": "Scatter: one bolt, then a ring of five smaller bursts around where it lands. Add dots and the ring pulses too.", "seal": {"fire": 2, "arrows": [0.0], "scatter": true}},
 	{"name": "Long shot", "note": "Grow: aim far. A small bolt that has flown the length of the clearing lands twice as wide.", "seal": {"fire": 1, "wind": 1, "arrows": [0.0], "grow": true}},
+	{"name": "Back to back", "note": "Mirror: three forking bolts ahead and the same three straight behind, all at once. Nothing gets round you.", "seal": {"lightning": 2, "arrows": [-30.0, 0.0, 30.0], "fork": true, "mirror": true}},
 	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
 ]
 
