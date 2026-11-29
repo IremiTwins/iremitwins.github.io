@@ -1,0 +1,58 @@
+extends SceneTree
+# Checks the pause screen: it stops the world and offers to go on, settings or the menu;
+# settings opened from it comes back to it; Esc or 1 goes on; and letting go of the mouse
+# pauses only when the game held it, nothing else is up and the world is running.
+#   godot --headless --path . -s tests/test_pause.gd
+var failures := 0
+func check(label: String, ok: bool, detail := "") -> void:
+	print(("PASS  " if ok else "FAIL  ") + label + ("" if ok else "  " + detail))
+	if not ok: failures += 1
+func frames(n: int) -> void:
+	for i in n: await process_frame
+func key(overlay: Node, code: Key) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.pressed = true
+	overlay._input(e)
+
+func _initialize() -> void:
+	Spellbook.use_saves = false
+	var Overlay = load("res://ui/overlay.gd")
+	# When letting go of the mouse pauses (the mouse cannot be held headless, so the rule is checked on its own).
+	check("letting go of the mouse in play pauses", Overlay.should_pause(true, false, false, false, false))
+	check("...not if the game never held it", not Overlay.should_pause(false, false, false, false, false))
+	check("...not while a screen is up", not Overlay.should_pause(true, false, true, false, false))
+	check("...not when the board opens (it lets the mouse go itself)", not Overlay.should_pause(true, false, false, true, false))
+	check("...not when already paused", not Overlay.should_pause(true, false, false, false, true))
+	check("...and holding on does not", not Overlay.should_pause(true, true, false, false, false))
+
+	Game.mode = "sandbox"
+	var scene: Node = load("res://forest.tscn").instantiate()
+	root.add_child(scene)
+	await frames(10)
+	var overlay = scene.get_node("Overlay/Screen")
+	check("a sandbox opens with no screen up", overlay.screen == "" and not paused)
+	overlay.pause()
+	check("pause stops the world and shows the pause screen", overlay.screen == "paused" and paused and overlay.visible)
+	check("...with go on, settings and menu", overlay._choices.map(func(c): return c["id"]) == ["resume", "settings", "menu"])
+	check("...and hides the HUD", not get_first_node_in_group("hud").visible)
+	key(overlay, KEY_2)
+	check("2 opens the settings, still paused", overlay.screen == "settings" and paused)
+	key(overlay, KEY_ESCAPE)
+	check("Esc in the settings goes back to the pause screen", overlay.screen == "paused")
+	key(overlay, KEY_ESCAPE)
+	check("Esc on the pause screen goes on", overlay.screen == "" and not paused and not overlay.visible)
+	check("...and the HUD is back", get_first_node_in_group("hud").visible)
+	overlay.pause()
+	key(overlay, KEY_1)
+	check("1 goes on too", overlay.screen == "" and not paused)
+	# The menu's own settings still come back to the menu.
+	overlay._show("menu", Title.CARDS, "", "")
+	overlay.open_settings()
+	overlay.close_settings()
+	check("settings from the title screen still return to it", overlay.screen == "menu")
+
+	scene.queue_free()
+	await frames(5)
+	print("pause: %d failures" % failures)
+	quit(1 if failures > 0 else 0)

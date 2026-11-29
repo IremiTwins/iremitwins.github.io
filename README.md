@@ -15,7 +15,7 @@ The Windows exe in Nika's Battlestation folder is a snapshot from 2026-11-11.
 |---|---|
 | WASD / arrows, Shift, Space | move, run, jump |
 | Tap Shift | dodge: a quick hop the way you are moving (backwards if standing still). Nothing can hurt you during it. Not while casting; 0.9 s between dodges. |
-| Mouse | look (click the game first; Esc frees the mouse) |
+| Mouse | look (click the game first; Esc lets go of it and pauses) |
 | Left click or F | cast the chosen seal at the crosshair |
 | 1 to 5, mouse wheel | choose a spell slot |
 | Q | open the inscription board for the chosen slot |
@@ -42,12 +42,14 @@ time. Its words, layout and the camera behind it are named numbers at the top of
 
 The **Settings** button under the cards (or S) opens a panel in their place: volume,
 sound on/off (the same switch as M in play), mouse look speed (0.25x to 3x) and full
-screen. Arrow keys or the mouse; Esc or Back returns. Volume, sound on/off and look
+screen, or from the pause screen. Arrow keys or the mouse; Esc or Back returns to where it was opened from. Volume, sound on/off and look
 speed are kept in `user://settings.cfg`, apart from the
 spellbook's save, so they hold in wave runs too; full screen is not kept (a browser
 only allows it straight after a click). Sound off used to be a spellbook note; an old
 save's note is read once and carried over. Ranges and steps are named numbers at the top
 of `ui/settings.gd`.
+
+**Pause.** Letting go of the mouse in play (Esc, or the browser taking the pointer back) stops the fight and shows a pause screen: go on (1 or Esc), settings (2), or back to the menu (3). It is in `ui/overlay.gd` (`PAUSE_CHOICES`, `should_pause`).
 
 **Sandbox** is the game as it was: nothing fights back, every word is
 unlocked, mana is yours to set, and the lessons run here.
@@ -339,6 +341,7 @@ godot --headless --path . -s tests/test_waves.gd    # the wave run: menu, health
 godot --headless --path . -s tests/test_hud.gd      # the HUD: no control text by default, K key sheet true and fits at 960x540, hidden under the cards and end screens
 godot --headless --path . -s tests/test_atmosphere.gd # the forest's sky and air: static sky, fog matches the horizon, tonemap, grade
 godot --headless --path . -s tests/test_hand_glow.gd   # the casting glow: hidden, then in the cast's colour, growing, gone after
+godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc
 godot --headless --path . -s tests/test_return.gd      # the Return stamp: a smaller burst a few steps in front of the mage after the first
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not

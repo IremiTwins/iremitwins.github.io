@@ -4,6 +4,8 @@ extends Control
 ##   settings      volume, mouse look speed, full screen; from the menu (ui/settings.gd)
 ##   the cards     one of three, after each wave
 ##   the end       when the mage falls in a wave run
+##   paused        resume, settings or the menu; when the mouse is let go in play (Esc, or
+##                 a browser giving the pointer back), so the fight never runs on unseen
 ## While one is up the world is paused and the HUD is hidden (its spoken line would sit on
 ## the cards' hint). Pick with the mouse or the number keys.
 
@@ -18,8 +20,13 @@ const KIND_SIZE := 15
 const CARD_TEXT_SIZE := 16
 const CARD_TEXT_LINES := 4
 const CARD_TEXT_WIDTH := 264.0   ## the card's width less its margins
+const PAUSE_CHOICES := [
+	{"id": "resume", "title": "Go on", "text": "Back to it. Click the game to look around again."},
+	{"id": "settings", "title": "Settings", "text": "Volume, sound, mouse look speed, full screen."},
+	{"id": "menu", "title": "Menu", "text": "Back to the title: waves or sandbox."},
+]
 
-var screen := ""            ## "" | "menu" | "settings" | "cards" | "fallen"
+var screen := ""            ## "" | "menu" | "settings" | "cards" | "fallen" | "paused"
 var _choices: Array = []    ## the cards on show
 var _headline := ""
 var _detail := ""
@@ -27,6 +34,8 @@ var _mouse := Vector2(-1, -1)
 var _font: Font
 var _row := 0               ## the settings row chosen with the keys
 var _dragging := ""         ## the settings bar being dragged, if any
+var _settings_from := "menu"   ## the screen settings goes back to
+var _had_mouse := false     ## the game held the mouse last frame
 
 
 func _ready() -> void:
@@ -48,6 +57,17 @@ func show_fallen(wave: int, best: int) -> void:
 		"You fell on wave %d." % wave, "Furthest this session: wave %d.     1 or 2, or click." % best)
 
 
+## Stops the fight and offers to go on, change settings, or go back to the menu.
+func pause() -> void:
+	_show("paused", PAUSE_CHOICES, "Paused", "Esc or 1 to go on.     1, 2 or 3, or click.")
+
+
+## Whether letting go of the mouse should pause: only when the game held it a moment ago,
+## nothing else is up (a screen, the board), and the world is running.
+static func should_pause(had_mouse: bool, has_mouse: bool, screen_up: bool, board_open: bool, paused: bool) -> bool:
+	return had_mouse and not has_mouse and not screen_up and not board_open and not paused
+
+
 func _show(which: String, choices: Array, headline: String, detail: String) -> void:
 	screen = which
 	_choices = choices
@@ -63,6 +83,11 @@ func _show(which: String, choices: Array, headline: String, detail: String) -> v
 
 
 func _process(_delta: float) -> void:
+	var has_mouse := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var board := get_tree().get_first_node_in_group("inscription")
+	if should_pause(_had_mouse, has_mouse, screen != "", board != null and board.visible, get_tree().paused):
+		pause()
+	_had_mouse = has_mouse
 	# In a browser, grabbing the mouse is granted late (on the first click or key), so a grab asked
 	# for before this screen came up can land after it. Keep the pointer free while a screen is up.
 	if screen != "" and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
@@ -84,6 +109,9 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()   # nothing behind the screen should react (done first: picking can reload the level)
 	if screen == "settings":
 		_settings_input(event)
+		return
+	if screen == "paused" and _pressed(event, KEY_ESCAPE):
+		pick(0)
 		return
 	if event is InputEventMouseMotion:
 		_mouse = event.position
@@ -109,6 +137,7 @@ func _pressed(event: InputEvent, key: Key) -> bool:
 
 
 func open_settings() -> void:
+	_settings_from = screen if screen != "settings" else _settings_from
 	screen = "settings"
 	_row = 0
 	Sound.ui(self, "ui_open", -6.0)
@@ -116,7 +145,7 @@ func open_settings() -> void:
 
 
 func close_settings() -> void:
-	screen = "menu"
+	screen = _settings_from
 	_dragging = ""
 	Sound.ui(self, "ui_click", -6.0)
 	queue_redraw()
@@ -176,6 +205,9 @@ func _activate(id: String) -> void:
 func pick(i: int) -> void:
 	var id: String = _choices[i]["id"]
 	var was := screen
+	if was == "paused" and id == "settings":   # stays paused; Back returns here
+		open_settings()
+		return
 	screen = ""
 	hide()
 	get_tree().call_group("hud", "show")
@@ -193,6 +225,10 @@ func pick(i: int) -> void:
 		"fallen":
 			Game.mode = "waves" if id == "again" else ""
 			get_tree().reload_current_scene()
+		"paused":
+			if id == "menu":
+				Game.mode = ""
+				get_tree().change_scene_to_file("res://forest.tscn")
 
 
 func _draw() -> void:
@@ -202,7 +238,10 @@ func _draw() -> void:
 		Title.draw(self, size, _mouse)
 		return
 	if screen == "settings":
-		Title.draw_backdrop(self, size)
+		if _settings_from == "menu":
+			Title.draw_backdrop(self, size)
+		else:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
 		Settings.draw_panel(self, get_tree(), _mouse, _row)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))

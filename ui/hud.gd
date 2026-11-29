@@ -34,7 +34,7 @@ const SHEET := [
 	["WASD or arrows", "move", ["move_forward", "move_back", "move_left", "move_right"]],
 	["Shift", "run (tap: dodge)", ["run"]],
 	["Space", "jump", ["jump"]],
-	["Mouse", "look (click the game first, Esc frees it)", []],
+	["Mouse", "look (click the game first; Esc pauses)", []],
 	["Left click or F", "cast the chosen seal at the crosshair", ["cast"]],
 	["1 to 5, mouse wheel", "choose a seal", ["slot_1", "slot_2", "slot_3", "slot_4", "slot_5"]],
 	["Q", "open the board and change the seal", ["inscribe"]],

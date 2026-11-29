@@ -21,7 +21,7 @@ extends SceneTree
 #   side   how far to the right of the crosshair they go, in metres (default 0; the mage
 #          stands in front of the crosshair, so 3 or so keeps the burst in view)
 #   screen opens an overlay screen at a time: <seconds>:cards (the wave's three cards)
-#          or <seconds>:fallen (end of run), e.g. mode=waves screen=2.0:cards at=2.5
+#          or <seconds>:fallen (end of run) or <seconds>:paused, e.g. mode=waves screen=2.0:cards at=2.5
 #   hit    timed hits on creatures, comma separated: <seconds>:<damage>[:<n>], hurting the
 #          n-th nearest creature to the mage (0 = nearest, the default), e.g. hit=2.5:2,3.0:9
 #   say    a spoken line from the mage at a time: <seconds>:<text> (no commas), e.g.
@@ -180,6 +180,8 @@ func _screen(which: String) -> void:
 		return
 	if which == "cards" and waves != null:
 		overlay.offer_cards(waves.cards())
+	elif which == "paused":
+		overlay.pause()
 	elif which == "fallen":
 		overlay.show_fallen(3, 4)
 	else:
