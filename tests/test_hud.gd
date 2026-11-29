@@ -82,6 +82,8 @@ func _initialize() -> void:
 			check("every scroll's and boon's words fit on a card", cards_cut.is_empty(), str(cards_cut))
 			var was_screen: String = card_screen.screen
 			card_screen.screen = "cards"
+			# Run 59: the card under the mouse rises like a title card; the others' edges rest quieter.
+			check("cards under the mouse stand out: a lift and a brighter edge", Title.HOVER_LIFT > 0.0 and card_screen.EDGE_RESTING < 1.0)
 			check("a scroll card and a boon card each say what kind they are", card_screen.kind_of({"scroll": true}) == card_screen.KIND_SCROLL and card_screen.kind_of({}) == card_screen.KIND_BOON)
 			card_screen.screen = was_screen
 			card_screen.free()

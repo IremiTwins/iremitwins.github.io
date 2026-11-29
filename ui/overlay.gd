@@ -17,6 +17,7 @@ const GOLD := Color(1.0, 0.85, 0.45)
 const KIND_SCROLL := "a new word for your seals"
 const KIND_BOON := "a boon for this run"
 const KIND_SIZE := 15
+const EDGE_RESTING := 0.65       ## how bright a card's edge is when the mouse is not on it (hovered: full)
 const CARD_TEXT_SIZE := 16
 const CARD_TEXT_LINES := 4
 const CARD_TEXT_WIDTH := 264.0   ## the card's width less its margins
@@ -268,12 +269,14 @@ func _draw() -> void:
 		_centred(size.y / 2.0 - 150.0 - LINE_GAP * (_lines.size() - 1 - n), _lines[n], LINE_SIZE, MUTED)
 	for i in _choices.size():
 		var card: Dictionary = _choices[i]
+		var hover := _box(i).has_point(_mouse)
+		# Under the mouse a card rises a little, as on the title screen, and its edge and number light up.
 		var box := _box(i)
-		var hover := box.has_point(_mouse)
+		box.position.y -= Title.HOVER_LIFT if hover else 0.0
 		var edge := GOLD if card.get("scroll", false) else Color(0.55, 0.75, 1.0)
 		draw_rect(box, Color(0.1, 0.12, 0.18, 0.97) if not hover else Color(0.16, 0.19, 0.27, 0.97))
-		draw_rect(box, edge, false, 3.0 if hover else 1.5)
-		draw_string(_font, box.position + Vector2(18, 36), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MUTED)
+		draw_rect(box, edge if hover else Color(edge, EDGE_RESTING), false, 3.0 if hover else 1.5)
+		draw_string(_font, box.position + Vector2(18, 36), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, edge if hover else MUTED)
 		draw_string(_font, box.position + Vector2(18, 78), card["title"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 24, edge)
 		var kind := kind_of(card)
 		if kind != "":

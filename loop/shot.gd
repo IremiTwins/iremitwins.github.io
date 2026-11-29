@@ -34,9 +34,12 @@ extends SceneTree
 #          lasts five times as long (the times in keys, at, cast... stay in real seconds)
 #   frag   drops a seal fragment (of an essence the mage knows) in a wave run, `ahead` metres
 #          in front of the camera and `side` to the right, at these seconds, e.g. mode=waves frag=2.5
+#   mouse  moves the mouse to a point at a time: <seconds>:<x>:<y>, comma separated, in the
+#          game's 1280x720 canvas whatever the window size, e.g. mode=menu mouse=2.5:210:360 (a
+#          title card's hover). The mouse stays there for the pictures after it.
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1", "frag": ""}
+var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1", "frag": "", "mouse": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -77,6 +80,9 @@ func _run() -> void:
 	for part in String(opts["castat"]).split(",", false):
 		var b := part.split(":")
 		casts.append({"t": float(b[0]), "name": b[1], "at": int(b[2]) if b.size() > 2 else 0})
+	for part in String(opts["mouse"]).split(",", false):
+		var b := part.split(":")
+		events.append({"t": float(b[0]), "down": true, "key": "MOVE", "at": Vector2(float(b[1]), float(b[2]))})
 	var frags: Array = []   # seconds
 	for part in String(opts["frag"]).split(",", false):
 		frags.append(float(part))
@@ -97,7 +103,10 @@ func _run() -> void:
 		last = now
 		for e in events.duplicate():
 			if t >= e["t"]:
-				_send(e["key"], e["down"])
+				if e["key"] == "MOVE":
+					_move_mouse(e["at"])
+				else:
+					_send(e["key"], e["down"])
 				events.erase(e)
 		for b in bursts.duplicate():
 			if t >= b["t"]:
@@ -201,6 +210,14 @@ func _screen(which: String) -> void:
 		overlay.show_fallen(3, 4, w.tally_lines() if w != null else [])
 	else:
 		print("ERROR shot: unknown screen ", which)
+
+## Moves the mouse to `at`, a point in the game's 1280x720 canvas.
+func _move_mouse(at: Vector2) -> void:
+	var m := InputEventMouseMotion.new()
+	m.position = at * Vector2(root.size) / Vector2(1280.0, 720.0)
+	Input.warp_mouse(m.position)
+	Input.parse_input_event(m)
+
 
 func _send(key: String, down: bool) -> void:
 	if key == "LMB" or key == "RMB":
