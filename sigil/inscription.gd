@@ -122,7 +122,7 @@ func _close(keep: bool) -> void:
 	# In a wave run a seal can only use the words the mage has found scrolls for.
 	var missing: Array = _book.unknown_in(_reading["recipe"]) if keep else []
 	if not missing.is_empty():
-		_status = "You have not found the scroll for %s yet. Take it out, or press Esc." % " or ".join(missing.map(func(word): return _word_name(word)))
+		_status = "You have not found the scroll for %s yet. Take it out, or press Esc." % " or ".join(missing.map(func(word): return SealPieces.word_name(word)))
 		Sound.ui(self, "ui_error", -8.0)
 		queue_redraw()
 		return
@@ -183,18 +183,20 @@ func _angle_at(p: Vector2) -> float:
 
 
 ## What a locked word is called on the board.
-func _word_name(word: String) -> String:
-	return {"row": "a line through", "ward": "a ring inside", "dot": "dots", "eye": "the eye", "token": "chaining"}.get(word, word)
+## True (and says why, with a buzz) if the mage has not found the scroll for `word` yet.
+func _refuse_unknown(word: String) -> bool:
+	if _book.knows(word):
+		return false
+	_status = "You have not found the scroll for %s yet." % SealPieces.word_name(word)
+	Sound.ui(self, "ui_error", -8.0)
+	queue_redraw()
+	return true
 
 
 ## Adds one piece to the seal. `at` is where it was dropped on the canvas (null if it was only clicked).
 ## What a piece may add is decided by SealPieces; this only checks scrolls and updates the board.
 func _add_piece(kind: String, value = null, at = null) -> void:
-	var word: String = value if kind in ["essence", "stamp"] else kind
-	if not _book.knows(word):
-		_status = "You have not found the scroll for %s yet." % _word_name(word)
-		Sound.ui(self, "ui_error", -8.0)
-		queue_redraw()
+	if _refuse_unknown(value if kind in ["essence", "stamp"] else kind):
 		return
 	var before := _recipe.duplicate(true)
 	var aim = _angle_at(at) if kind == "arrow" and at != null and at.distance_to(_seal_center()) > 40.0 else null
@@ -290,23 +292,13 @@ func _stamp_at(screen: Vector2) -> String:
 
 ## Ink mode: a stamp button puts its mark into the drawing, or takes it out again.
 func _toggle_stamp_ink(trait_name: String) -> void:
-	if not _book.knows(trait_name):
-		_status = "You have not found the scroll for %s yet." % trait_name
-		Sound.ui(self, "ui_error", -8.0)
-		queue_redraw()
+	if _refuse_unknown(trait_name):
 		return
 	_remember()
-	var had := _marks.filter(func(mark): return mark["k"] == "stamp" and mark["name"] == trait_name)
-	if had.is_empty():
-		var count := _marks.filter(func(mark): return mark["k"] == "stamp").size()
-		var ring = _reading["ring"]
-		var middle: Vector2 = ring["c"] if ring != null else Vector2(200, 208)
-		var reach: float = ring["r"] if ring != null else 118.0
-		_marks.append(InkReader.stamp(trait_name, middle + Vector2((count - 2) * 30.0, reach * 0.76)))
-		_status = "%s: %s" % [Seal.TRAITS[trait_name]["title"], Seal.TRAITS[trait_name]["text"]]
-	else:
-		_marks = _marks.filter(func(mark): return not (mark["k"] == "stamp" and mark["name"] == trait_name))
-		_status = "%s taken out." % Seal.TRAITS[trait_name]["title"]
+	var had := _marks.size()
+	_marks = InkReader.toggle_stamp(_marks, _reading["ring"], trait_name)
+	var title: String = Seal.TRAITS[trait_name]["title"]
+	_status = ("%s: %s" % [title, Seal.TRAITS[trait_name]["text"]]) if _marks.size() > had else "%s taken out." % title
 	Sound.ui(self, "ui_click", -4.0)
 	_reread()
 
@@ -562,14 +554,7 @@ func _draw() -> void:
 
 	clipped.clear()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.86))
-	if _lesson >= 0:
-		var lesson: Dictionary = Tutorial.LESSONS[_lesson]
-		_text(layout + Vector2(0, -44), "Slot %d   Lesson %d of %d: %s" % [_slot + 1, _lesson + 1, Tutorial.LESSONS.size(), lesson["title"]], 20, GOOD, full_width)
-		_text(layout + Vector2(0, -27), ("Done: Enter seals it.   " + lesson["why"]) if _lesson_passed() else lesson["place" if _mode == "pieces" else "do"], 14, INK if not _lesson_passed() else GOOD, full_width)
-	else:
-		_text(layout + Vector2(0, -38), "Inscription: slot %d" % (_slot + 1), 24, INK)
-	_text(layout + Vector2(0, -8), ("Click or drag: add a piece    Right click: take one out    Tab: draw by hand instead" if _mode == "pieces"
-		else "Left mouse: draw    Right click: erase a mark    1-5: chain a slot    Tab: use pieces instead") + "    Z: undo    X: clear    E: examples    - = 0: mana    Enter or Q: seal    Esc: cancel", 13, MUTED, full_width)
+	BoardColumns.draw_header(self, layout, full_width)
 
 	BoardColumns.draw_essences(self, layout)
 
@@ -580,19 +565,14 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array(_stroke.map(_to_screen)), Color(INK, 0.8), 3.0, true)
 	if _settle_time > 0.0 and _settling.size() >= 2:
 		draw_polyline(PackedVector2Array(_settling.map(_to_screen)), Color(INK, 0.6 * _settle_time / 0.7), 3.0, true)
-	if _mode == "pieces":
-		if Seal.essence_count(_recipe) == 0 and _recipe["tokens"].is_empty():
-			_text(origin + Vector2(side / 2.0 - 118.0, side - 14.0), "Click an essence on the left to begin", 14, MUTED)
-		if not _carry.is_empty():   # the piece in hand follows the mouse
-			if _carry["kind"] == "essence":
-				SealArt.glyph(self, _carry["value"], _mouse, 30.0, Color(Seal.COLORS[_carry["value"]], 0.8), 2.6)
-			else:
-				draw_circle(_mouse, 7.0, Color(Seal.COLORS.get(_carry["kind"], INK), 0.8))
-	elif _marks.is_empty() and _stroke.is_empty():
-		if _lesson >= 0:
-			_text(origin + Vector2(side / 2.0 - 92.0, side - 14.0), "Trace the faint seal, circle first", 14, MUTED)
+	var hint := BoardColumns.empty_hint(self)
+	if hint != "":
+		_text(origin + Vector2(side / 2.0 - _font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0, side - 14.0), hint, 14, MUTED)
+	if _mode == "pieces" and not _carry.is_empty():   # the piece in hand follows the mouse
+		if _carry["kind"] == "essence":
+			SealArt.glyph(self, _carry["value"], _mouse, 30.0, Color(Seal.COLORS[_carry["value"]], 0.8), 2.6)
 		else:
-			_text(origin + Vector2(side / 2.0 - 78.0, side / 2.0), "Draw a circle to begin", 16, MUTED)
+			draw_circle(_mouse, 7.0, Color(Seal.COLORS.get(_carry["kind"], INK), 0.8))
 	_text(origin + Vector2(side / 2.0 - 60.0, 17.0), "up = where you look", SMALL, Color(MUTED, 0.7))
 
 	var right := origin + Vector2(side + GAP, 0)

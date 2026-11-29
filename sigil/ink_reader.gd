@@ -260,6 +260,18 @@ static func line_near(marks: Array, roles: Dictionary, p: Vector2) -> Dictionary
 	return {}
 
 
+## `marks` with the stamp `trait_name` taken out if it is there, or put in (in a row along
+## the bottom of `ring`, the seal's circle from read(), or of the canvas without one).
+static func toggle_stamp(marks: Array, ring, trait_name: String) -> Array:
+	var is_it := func(mark): return mark["k"] == "stamp" and mark["name"] == trait_name
+	if marks.any(is_it):
+		return marks.filter(func(mark): return not is_it.call(mark))
+	var count := marks.filter(func(mark): return mark["k"] == "stamp").size()
+	var middle: Vector2 = ring["c"] if ring != null else Vector2(200, 208)
+	var reach: float = ring["r"] if ring != null else 118.0
+	return marks + [stamp(trait_name, middle + Vector2((count - 2) * 30.0, reach * 0.76))]
+
+
 ## A chained seal: slot number `slot` (counting from 0) stamped at `at`.
 static func token(slot: int, at: Vector2) -> Dictionary:
 	return with_id({"k": "token", "slot": slot, "c": at})

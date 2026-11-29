@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Health run (run 30): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
 - `looks` Bolts in flight: a glowing head, a short trail and a light, each in the essence's colour (look at `spells/bolt.gd` first: keep it to one particle node and one light).
 - `ui` Lessons: while a lesson wants a piece, give that piece (essence row, behaviour row or stamp button) a soft pulsing outline on the board, so "click Delay" points at Delay. (Part of the calmer-lessons item.)
 - `feel` Screen shake as one named constant (a scale on every shake, default small) and a tiny shake when a big hit lands. Left out of run 6; `player/player.gd` was split in run 10 (now about 600 lines), so the shake could move to its own small file with the camera.
@@ -81,7 +80,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Health
 - `health` `spells/explosion.gd` is 512 lines: split the six signatures from the shared layers before it passes 600.
-- `health` `sigil/inscription.gd` is 617 lines after run 25 (largest game file; `player/player.gd` 598 next): seams left are the ink stamp toggle (`_toggle_stamp_ink`, could live with `sigil/stamp_row.gd`) and the pieces-mode mouse (`_pieces_mouse`, `_turn_grabbed`).
+- `health` `player/player.gd` is 599 lines, now the largest game file (`sigil/inscription.gd` 597 after run 30): next seam is the dodge and movement (`_physics_process` movement, `_dodge*`) into `player/mage_move.gd`.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `ui` Board: the left column's "More marks: bigger (up to 4)..." wraps with a lone last word, and the gap above "Blends found" is wide; tidy the left column's spacing.
@@ -95,6 +94,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 30: `health` Health run. `sigil/inscription.gd` 617 to 597 (under 600): ink stamping is `InkReader.toggle_stamp` (tested in `tests/test_ink.gd`), the three "scroll not found" refusals are one `_refuse_unknown` (names from `SealPieces.word_name`), and the header and the empty-board hint moved to `BoardColumns` (the hint is now centred under the circle). Full tests and fuzz clean (707). Every screen pictured (menu, settings, sandbox, waves, board pieces/ink/waves, key sheet, cards, end of run, pause, board at 960x540): nothing new wrong. README updated.
 - Run 29: `ui` Pause screen. Letting go of the mouse in play (Esc, or the browser taking the pointer back) pauses: go on (1 or Esc), settings (2, the same panel; Back returns to the pause screen), menu (3). The rule for when it pauses is one function (`should_pause` in `ui/overlay.gd`: only when the game held the mouse, no screen or board is up, the world runs). Key sheet and page text say Esc pauses. `loop/shot.sh` `screen=<s>:paused`. (Also the Next items on a pause menu and settings in game; the key sheet from the pause screen is left out: K works in play.) Test `tests/test_pause.gd`.
 - Run 28: `content` Return, the ninth stamp. After it lands, the bolt flies back and bursts again, one size smaller, `return_short` (3 m) in front of the mage (new value rune `homeward`; a dart from the landing). Needs a line out (the board says so). Scroll, a U-turn picture, example "Boomerang". The stamp buttons became rows of five and four (name closer to the picture; `StampRow.title_room` is the one rule tests use). Test `tests/test_return.gd`; full tests and fuzz clean (the full run now takes about 16 minutes).
 - Run 27: `looks` The mage, first slice: a glow at the staff's gem while casting (`player/hand_glow.gd`): an orb in the spell's colour with a white-hot core, growing and throbbing as the cast fills, a flare as it goes. Drawn over the mage's own hat and body (the camera is behind them; at the hand itself it was hidden). Note for pictures: `loop/shot.sh` grabs the last drawn frame, and under xvfb a cast finishes in two or three frames, so casts are hard to catch; a capture after `RenderingServer.frame_post_draw` in a small script worked. Test `tests/test_hand_glow.gd`.

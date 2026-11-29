@@ -92,6 +92,11 @@ static func remove(recipe: Dictionary, kind: String, value = null, index := -1) 
 	return recipe != before
 
 
+## How the board names a word in "you have not found the scroll for ...".
+static func word_name(word: String) -> String:
+	return {"row": "a line through", "ward": "a ring inside", "dot": "dots", "eye": "the eye", "token": "chaining"}.get(word, word)
+
+
 ## What adding `rune` made of the seal: its element, or the blend it now makes.
 ## Both ways of working (pieces and ink) say this the same way.
 static func essence_note(recipe: Dictionary, rune: String) -> String:

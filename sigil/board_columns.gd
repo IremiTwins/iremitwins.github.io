@@ -149,3 +149,24 @@ static func draw_reading(board: Control, at: Vector2, width: float) -> void:
 		y += 18.0
 	if board._status != "":
 		board._para(at + Vector2(0, y), board._status, 13, board.MUTED, width, 2)
+
+
+## Above everything: the slot (and the lesson, if one is running) and the keys.
+static func draw_header(board: Control, layout: Vector2, full_width: float) -> void:
+	if board._lesson >= 0:
+		var lesson: Dictionary = Tutorial.LESSONS[board._lesson]
+		board._text(layout + Vector2(0, -44), "Slot %d   Lesson %d of %d: %s" % [board._slot + 1, board._lesson + 1, Tutorial.LESSONS.size(), lesson["title"]], 20, board.GOOD, full_width)
+		board._text(layout + Vector2(0, -27), ("Done: Enter seals it.   " + lesson["why"]) if board._lesson_passed() else lesson["place" if board._mode == "pieces" else "do"], 14, board.INK if not board._lesson_passed() else board.GOOD, full_width)
+	else:
+		board._text(layout + Vector2(0, -38), "Inscription: slot %d" % (board._slot + 1), 24, board.INK)
+	board._text(layout + Vector2(0, -8), ("Click or drag: add a piece    Right click: take one out    Tab: draw by hand instead" if board._mode == "pieces"
+		else "Left mouse: draw    Right click: erase a mark    1-5: chain a slot    Tab: use pieces instead") + "    Z: undo    X: clear    E: examples    - = 0: mana    Enter or Q: seal    Esc: cancel", 13, board.MUTED, full_width)
+
+
+## What an empty board says to do first ("" once something is on it).
+static func empty_hint(board: Control) -> String:
+	if board._mode == "pieces":
+		return "Click an essence on the left to begin" if Seal.essence_count(board._recipe) == 0 and board._recipe["tokens"].is_empty() else ""
+	if not board._marks.is_empty() or not board._stroke.is_empty():
+		return ""
+	return "Trace the faint seal, circle first" if board._lesson >= 0 else "Draw a circle to begin"

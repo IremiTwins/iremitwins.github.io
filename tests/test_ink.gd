@@ -228,5 +228,15 @@ func _initialize() -> void:
 	check("each line out and row is found under its middle, with its place in the recipe", found_lines.size() == 3 and found_lines.all(func(f): return f[1] == f[2]) and found_lines.filter(func(f): return f[0] == "arrows").size() == 2, str(found_lines))
 	check("...and nothing is found far from every line", InkReader.line_near(lined, read_lines["roles"], Vector2(-500, -500)).is_empty())
 
+	# Stamping in ink mode (run 30 moved it here): a stamp goes in once, and a second press takes it out.
+	var plain := InkReader.ink_for(Seal.recipe({"fire": 1}))
+	var plain_read := InkReader.read(plain)
+	var with_delay := InkReader.toggle_stamp(plain, plain_read["ring"], "delay")
+	check("a stamp button puts its stamp into an ink seal", InkReader.read(with_delay)["recipe"]["delay"] and with_delay.size() == plain.size() + 1)
+	var both := InkReader.toggle_stamp(with_delay, plain_read["ring"], "orbit")
+	check("...a second stamp sits beside it, and both count", InkReader.read(both)["recipe"]["delay"] and InkReader.read(both)["recipe"]["orbit"])
+	var back_out := InkReader.toggle_stamp(both, plain_read["ring"], "delay")
+	check("...pressing it again takes it out, and only it", not InkReader.read(back_out)["recipe"]["delay"] and InkReader.read(back_out)["recipe"]["orbit"])
+
 	print("FAILURES: ", failures)
 	quit(failures)
