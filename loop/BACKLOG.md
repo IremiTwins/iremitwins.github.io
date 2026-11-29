@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Wildfire (Trail) cast at ground a few metres ahead fills the screen with fire round the mage (pictured in run 75). Find whether the trail drops a burst right at the hand; if so, start dropping past `trail_gap` from the mage, so the mage's own trail does not hide the view.
 - `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
 - `content` Between runs, next slices: the blends found in wave runs kept too (today only the sandbox's spellbook keeps them), shown on the Waves card; then a small reward for a new best (a cosmetic for the mage: a hat band colour, a staff gem), in `world/records.gd`.
 - `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
@@ -73,6 +72,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 77: `looks` A Trail bolt's first burst waits until the bolt has flown past that burst's own reach plus `trail_clear` (1 m) (`SpellCaster.trail_reach`; `trail_start` and the first-drop rule in `spells/bolt.gd`); before, it dropped one gap from the hand and engulfed the mage ("Wildfire" filled the screen). Pictured before and after. Test: `tests/test_player.gd` (+1).
 - Run 75: `health` Health run. `sigil/spell_caster.gd` 460 to 403: the runes that answer a question (gaze, landing, ahead, beside, homeward, nearest creature, the four sizes, Grow's scale) moved to `sigil/rune_values.gd` (`RuneValues.of(caster, node, env)`); the caster keeps a one-line `_value`. Full tests and fuzz clean (962). Every screen pictured; one thing to Next (Wildfire fills the view with fire round the mage). README: the new file.
 - Run 74: `health` The HUD records text that does not fit its box (`clipped`, cleared each frame; `_text` takes a width, as the board's does), used for the lesson panel's title, keys line and three-line instruction. `tests/test_hud.gd` walks all ten lessons through the panel in both scenes and fails on anything cut (checked: it fails with the panel at half width).
 - Run 73: `looks` Delay's fuse: a faint disc in the essence's colour shows the whole area that will burst for the full wait (`AREA_ALPHA`), and the closing ring's band is wider (`RING_WIDTH` 0.14, was 0.09) and stands taller (`RING_HEIGHT`), in `spells/fuse.gd`. Pictured with "Fuse" on a skeleton about 8 m off: before, a faint thin line; after, a clear tinted area with a ring. Test: `tests/test_delay.gd` (+1).

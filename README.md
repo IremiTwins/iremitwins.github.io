@@ -160,7 +160,7 @@ buttons on the board; in a wave run each needs its scroll):
 |---|---|
 | Fork | Where the bolt lands it splits into three smaller bolts that fly on |
 | Bounce | After landing it jumps to the next nearest creature, three times |
-| Trail | The bolt leaves its burst every few steps of its path |
+| Trail | The bolt leaves its burst every few steps of its path, starting once it is clear of the mage (`trail_clear` past its own reach) |
 | Orbit | The spell goes off eight times, turning a full circle round you. With no line out, the bursts circle you and spare you |
 | Curse | It sticks to the nearest creature and goes off when that creature falls |
 | Aura | With no line out it wraps the mage in its essence for a while (6 s plus 2 per mark) instead of bursting: wind speeds you, earth halves hits, water heals, fire, frost and lightning burst round you (sparing you); a blend gives both boons. `player/mage_aura.gd` (Gio's idea) |
