@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Pause menu on Esc in play: resume, settings (the same panel as the title screen's), the key sheet, back to the menu. (Next items: pause menu, and settings in game.)
 - `health` Health run (run 30): full tests and fuzz; shrink the largest file; README up to date; pictures of every screen; add what looks wrong to Next.
 - `looks` Bolts in flight: a glowing head, a short trail and a light, each in the essence's colour (look at `spells/bolt.gd` first: keep it to one particle node and one light).
 - `ui` Lessons: while a lesson wants a piece, give that piece (essence row, behaviour row or stamp button) a soft pulsing outline on the board, so "click Delay" points at Delay. (Part of the calmer-lessons item.)
@@ -96,6 +95,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 29: `ui` Pause screen. Letting go of the mouse in play (Esc, or the browser taking the pointer back) pauses: go on (1 or Esc), settings (2, the same panel; Back returns to the pause screen), menu (3). The rule for when it pauses is one function (`should_pause` in `ui/overlay.gd`: only when the game held the mouse, no screen or board is up, the world runs). Key sheet and page text say Esc pauses. `loop/shot.sh` `screen=<s>:paused`. (Also the Next items on a pause menu and settings in game; the key sheet from the pause screen is left out: K works in play.) Test `tests/test_pause.gd`.
 - Run 28: `content` Return, the ninth stamp. After it lands, the bolt flies back and bursts again, one size smaller, `return_short` (3 m) in front of the mage (new value rune `homeward`; a dart from the landing). Needs a line out (the board says so). Scroll, a U-turn picture, example "Boomerang". The stamp buttons became rows of five and four (name closer to the picture; `StampRow.title_room` is the one rule tests use). Test `tests/test_return.gd`; full tests and fuzz clean (the full run now takes about 16 minutes).
 - Run 27: `looks` The mage, first slice: a glow at the staff's gem while casting (`player/hand_glow.gd`): an orb in the spell's colour with a white-hot core, growing and throbbing as the cast fills, a flare as it goes. Drawn over the mage's own hat and body (the camera is behind them; at the hand itself it was hidden). Note for pictures: `loop/shot.sh` grabs the last drawn frame, and under xvfb a cast finishes in two or three frames, so casts are hard to catch; a capture after `RenderingServer.frame_post_draw` in a small script worked. Test `tests/test_hand_glow.gd`.
 - Run 26: `ui` Even cards. Every card after a wave says what kind it is under its title ("a new word for your seals" or "a boon for this run"; boons had none), at 15 px; card text 16 px, four lines at most (`KIND_SCROLL`, `KIND_BOON`, `KIND_SIZE`, `CARD_TEXT_SIZE`, `CARD_TEXT_LINES` in `ui/overlay.gd`). (Also the Next item on the cards' small text.) Test: `tests/test_hud.gd` checks every scroll's and boon's words fit a card.
