@@ -13,17 +13,20 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `looks` Wildfire (Trail) cast at ground a few metres ahead fills the screen with fire round the mage (pictured in run 75). Find whether the trail drops a burst right at the hand; if so, start dropping past `trail_gap` from the mage, so the mage's own trail does not hide the view.
+- `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
+- `content` Between runs, next slices: the blends found in wave runs kept too (today only the sandbox's spellbook keeps them), shown on the Waves card; then a small reward for a new best (a cosmetic for the mage: a hat band colour, a staff gem), in `world/records.gd`.
+- `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
+- `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
+- `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 
 ## Next
 
 
 ### Looks
-- `looks` Wildfire (Trail) cast at ground a few metres ahead fills the screen with fire round the mage (pictured in run 75). Find whether the trail drops a burst right at the hand; if so, start dropping past `trail_gap` from the mage, so the mage's own trail does not hide the view.
 - `looks` Picture a bolt mid-flight from the side (a camera placed off the mage's shoulder in `loop/bolt_shot.gd`), and judge the head size and trail length from that.
-- `looks` The fifteen blends: each should read as its own thing, not two effects at once. Three per run.
 - `looks` Ground patches (puddle, ice, flames, steam, magma, mud, blizzard): proper shaders with soft edges instead of flat discs.
 - `looks` Clouds that drift: the sky is still on purpose (a static sky is baked into the lighting once). Try a slow drift on a separate cloud layer only if it costs nothing in the browser.
-- `looks` Lighting: warmer sun, softer shadow edges, rim light on characters so they read against the trees.
 - `looks` The Bone King's entrance, slam warning ring and death, made into an event.
 - `looks` A loading page for the web build (custom HTML shell: name, progress bar, a tip) instead of Godot's default.
 
@@ -32,7 +35,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### UI and UX
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Wave HUD: health as hearts or a proper bar, wave number and count left, boss bar styling, a clear "wave cleared" beat.
-- `ui` Cards between waves: art per card, what it does in one line, keyboard and mouse both obvious.
 - `ui` Board: hover tooltips on every piece, live cost with what it would cost one size up, a clear "sealed" confirmation, drag feedback.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` A grimoire: the fifteen blends and the reactions found so far, shown as a page that fills in ("Blends found: 0 of 15" deserves a home).
@@ -51,7 +53,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Shader and effect warm-up at load so the first cast of each kind does not hitch in the browser.
 
 ### Content
-- `content` Between runs, next slices: the blends found in wave runs kept too (today only the sandbox's spellbook keeps them), shown on the Waves card; then a small reward for a new best (a cosmetic for the mage: a hat band colour, a staff gem), in `world/records.gd`.
 - `content` More behaviour marks past twelve: the stamp rows are full (three of four). Plan first, as its own run: a fourth row costs the reading another 30 px (the run 62 test will say if it fits), or stamps could page (a small arrow on the row). Candidates: a bolt that slows what it passes, a burst that leaves a lingering ring.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Two more foes with their own models: a shielded one that must be flanked or shoved, a flyer that only bolts reach.
@@ -62,7 +63,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Health
 - `health` Largest game files after run 75: `sigil/inscription.gd` 480, `player/player.gd` 479, `sigil/ink_reader.gd` 464, `sigil/seal.gd` 452, `ui/hud.gd` 484. Next seam: the board's key handling, or the HUD's lesson panel and intro as their own file.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
-- `health` Tests for the HUD and overlay screens: every screen builds and nothing overlaps at 960x540. (The board has one now: `tests/test_board_layout.gd`; the cards, end-of-run and lesson panels do not.)
 - `health` `loop/shot.sh keys=4.0:W:2.5` does not move the mage (before and after run 10 alike; presses like Q, K, F work), so casting on the move has never been pictured. Find why held movement keys do nothing there.
 - `health` Under load (tests running beside it) `loop/shot.sh` drops key presses at 2.5 s; 4.0 s was safe. Say so at the top of `loop/shot.gd`.
 
