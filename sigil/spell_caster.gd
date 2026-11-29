@@ -33,6 +33,7 @@ const SHARDS := preload("res://spells/shards.gd")
 @export var pull_reach := 2.5        ## a Pull drags in creatures within this many times the burst's reach
 @export var pull_force := 7.0        ## how hard a Pull drags them in
 @export var pull_delay := 0.35       ## seconds between the pull and the spell going off
+@export var return_short := 3.0      ## how far in front of the mage a returning bolt stops and bursts, in metres
 
 ## The mage. Set by the player script.
 var caster: Node3D
@@ -214,6 +215,16 @@ func _value(node, env: Dictionary):
 			if middle == null:
 				return null
 			return middle + env["aim"].rotated(Vector3.UP, -deg_to_rad(env.get("turn", 0.0))) * orbit_reach + Vector3.UP * 0.3
+		"homeward":
+			var out = _value(kids[0], env)
+			if out == null:
+				return null
+			var home: Vector3 = caster.global_position
+			var back: Vector3 = out - home
+			back.y = 0.0
+			if back.length() <= return_short:
+				return home + back * 0.5 + Vector3.UP * 0.3
+			return home + back.normalized() * return_short + Vector3.UP * 0.3
 		"spot":
 			var base = _value(kids[0], env)
 			return base + env.get("shift", Vector3.ZERO) if base != null else null

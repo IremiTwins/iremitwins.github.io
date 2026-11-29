@@ -16,7 +16,7 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and eight stamped marks (TRAITS below):
+##   and nine stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
@@ -25,6 +25,7 @@ extends RefCounted
 ##     delay     it WAITS a beat where it would go off (a fuse ring closes in), then goes
 ##     shatter   whatever it KILLS bursts again, smaller, where it fell
 ##     pull      it DRAGS the creatures around it in to the middle just before it goes off
+##     return    the bolt COMES BACK toward the mage and bursts again, smaller, in front of them
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -59,6 +60,7 @@ const TRAITS := {
 	"trail": {"title": "Trail", "text": "The bolt leaves its burst all along its path, not only at the end. Needs a line out."},
 	"orbit": {"title": "Orbit", "text": "The spell goes off eight times, turning a full circle around you."},
 	"curse": {"title": "Curse", "text": "It sticks to the nearest creature and goes off when that creature falls."},
+	"return": {"title": "Return", "text": "After it lands, the bolt flies back and bursts again, smaller, in front of you. Needs a line out."},
 	"pull": {"title": "Pull", "text": "Just before it goes off, creatures around it are dragged in to the middle. One burst, a whole crowd."},
 	"shatter": {"title": "Shatter", "text": "Whatever it kills bursts again where it fell, one size smaller, and that can kill again."},
 	"delay": {"title": "Delay", "text": "It waits a beat where it would go off, a ring closing in, then goes off. A trap, a timed blast."},
@@ -226,6 +228,12 @@ static func _landing(recipe: Dictionary, slots: Array, chain: Array):
 		parts.append(fan)
 	if recipe["bounce"]:
 		parts.append(Runes.make("bounce", [_placed(recipe, Runes.make("here"), slots, chain)]))
+	if recipe["return"]:
+		# One bolt back from where it landed, bursting smaller a few steps short of the mage.
+		var back := _shrunk(recipe)
+		for stamp in ["fork", "bounce", "return", "curse"]:
+			back[stamp] = false
+		parts.append(Runes.make("dart", [Runes.make("here"), Runes.make("homeward", [Runes.make("here")]), _placed(back, Runes.make("here"), slots, chain)]))
 	return _all(parts)
 
 
@@ -275,6 +283,7 @@ const EXAMPLES := [
 	{"name": "Thunder garden", "note": "A seeking ward that sets off rows of lightning, over and over.", "seal": {"lightning": 4, "ward": true, "eye": true, "rows": [90.0], "dots": 4, "arrows": [0.0]}},
 	{"name": "Fuse", "note": "Delay with a line out: the bolt lands, a ring closes in, then it bursts. Lure them onto it.", "seal": {"fire": 2, "arrows": [0.0], "delay": true}},
 	{"name": "Ripple mine", "note": "Delay with no line out and dots: step away before it goes, then it pulses where you stood.", "seal": {"water": 1, "lightning": 1, "delay": true, "dots": 2}},
+	{"name": "Boomerang", "note": "Return: out and back. It bursts where it lands, then again in front of you on the way home.", "seal": {"frost": 2, "arrows": [0.0], "return": true}},
 	{"name": "Whirlpool", "note": "Pull: the crowd is dragged in, then a wide burst of water catches them all.", "seal": {"water": 2, "arrows": [0.0], "pull": true}},
 	{"name": "Domino", "note": "Shatter on a huge bolt: each kill bursts again, smaller, and those kills burst too.", "seal": {"lightning": 3, "arrows": [0.0], "shatter": true}},
 	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
@@ -373,7 +382,9 @@ static func describe(recipe) -> String:
 		text += " Delayed: each burst waits a beat first."
 	if recipe["orbit"]:
 		text += " All of this happens %d times over, turning a full circle around you." % Runes.ORBIT_STEPS
-	var idle: Array = ["fork", "bounce", "trail"].filter(func(stamp): return recipe[stamp] and not flies)
+	if recipe["return"] and flies:
+		text += " Then it flies back toward you and bursts again, smaller."
+	var idle: Array = ["fork", "bounce", "trail", "return"].filter(func(stamp): return recipe[stamp] and not flies)
 	if not idle.is_empty():
 		text += " (%s needs a line out, with no ring, to do anything.)" % _capital(_list(idle))
 	return text

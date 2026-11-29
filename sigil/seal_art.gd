@@ -102,6 +102,15 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 		"orbit":     # a ring with something going round it
 			item.draw_arc(center, h * 0.8, 0.0, TAU, 20, color, width, true)
 			item.draw_circle(center + Vector2(h * 0.8, 0).rotated(-0.8), maxf(h * 0.26, 1.0), color)
+		"return":    # a U-turn: up, over, and back down
+			var r := h * 0.45
+			var top := center + Vector2(0, -h * 0.2)
+			item.draw_line(center + Vector2(-r, h), top + Vector2(-r, 0), color, width, true)
+			item.draw_arc(top, r, PI, TAU, 10, color, width, true)
+			var tip := center + Vector2(r, h * 0.7)
+			item.draw_line(top + Vector2(r, 0), tip, color, width, true)
+			item.draw_line(tip, tip + Vector2(-h * 0.3, -h * 0.32), color, width, true)
+			item.draw_line(tip, tip + Vector2(h * 0.3, -h * 0.32), color, width, true)
 		"pull":      # arrows pointing in to a dot
 			item.draw_circle(center, maxf(h * 0.2, 1.0), color)
 			for k in 4:

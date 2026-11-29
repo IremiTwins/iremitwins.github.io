@@ -73,7 +73,7 @@ func _initialize() -> void:
 	var font := ThemeDB.fallback_font
 	for i in Seal.TRAITS.size():
 		var title: String = Seal.TRAITS[Seal.TRAITS.keys()[i]]["title"]
-		check("'%s' fits on its button" % title, font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, StampRow.TITLE_SIZE).x < StampRow.box(right, i, 400.0).size.x - 36.0)
+		check("'%s' fits on its button" % title, font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, StampRow.TITLE_SIZE).x <= StampRow.title_room(StampRow.box(right, i, 400.0)))
 		if i > 0:
 			check("buttons %d and %d do not overlap" % [i - 1, i], not StampRow.box(right, i - 1, 400.0).intersects(StampRow.box(right, i, 400.0)))
 

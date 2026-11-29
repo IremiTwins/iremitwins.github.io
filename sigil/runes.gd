@@ -26,6 +26,8 @@ const R := {
 	"spot": {"out": "Pt", "ins": ["Pt"], "c": 0, "l": "Spot", "slots": ["along the row from"]},
 	# A few steps out from a point, the way the spell is currently turned (what an orbiting burst circles on).
 	"beside": {"out": "Pt", "ins": ["Pt"], "c": 0, "l": "Beside", "slots": [""]},
+	# A few steps short of the mage, on the way back from a point (where a returning bolt ends).
+	"homeward": {"out": "Pt", "ins": ["Pt"], "c": 0, "l": "Homeward", "slots": ["from"]},
 	# Creatures.
 	"self": {"out": "Ent", "ins": [], "c": 0, "l": "Self"},
 	"it": {"out": "Ent", "ins": [], "c": 0, "l": "Intruder", "need": "ward"},
