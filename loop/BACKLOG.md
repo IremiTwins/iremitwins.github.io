@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 165 (health run 175): `sigil/ink_reader.gd` 400, `player/player.gd` 391, `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371. `player.gd`'s seam: the step sounds, landing and footprints (`_step_sounds`) and the hurt and fall handling apart from the rest.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 
 ## Next
@@ -44,6 +43,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 175: `sigil/ink_reader.gd` 400, `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `player/player.gd` 361. `ink_reader.gd`'s seam: reading strokes into marks apart from tidying marks into the circle (`ink_for`).
 - `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
 - `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (about 5 minutes in runs 160 to 170) (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
@@ -57,6 +57,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 175: `health` Health run. From `player/player.gd` (398 to 361): footsteps, the landing thump and footprints to `MageMove.steps` (`player/mage_move.gd`), and being hurt to `player/mage_hurt.gd` (`MageHurt.hurt`; `player.hurt` passes on). Full tests all pass, fuzz clean. Every screen pictured (board with an example, a wave run's board at 960x540, keys, cards, waves, the yard, menu, grimoire, settings, fallen, paused at 960x540, running): all as before. README updated. Run 173's deploy confirmed. Not published (nothing to see).
 - Run 174: `content` A second arena, the plan (`loop/ARENA_PLAN.md`): frozen ruins recommended over a cavern (it reuses the forest builder and keeps the browser as fast; a cavern needs walls, a roof for the camera and many lights), chosen with A on the title like C for the hero, in five slices (a biome table with no visible change; the ruins' ground and models; their air; choosing them; a different fight, Nika's call). Slices 1 to 4 put in Next under Content. Four questions for Nika. Nothing in the game changed.
 - Run 173: `looks` Grass leans away from the hero walking through it (`world/model_foliage.gdshader`: `part`, `lean`; the forest gives the grass `GRASS_PART` 1.1 m, trees, bushes and rocks 0): within `part` of the hero's place (a global shader uniform `hero_position`, declared in `project.godot`, set by the player each frame) and on its level, each blade bends out and down by `lean` per metre of its height. No draw calls added (833); the web build compiles it. Pictured the mage in the grass before and after (a tuft beside it splays out). Also dropped a Next item: the trees and grass already sway in the wind (`sway`, since before the loop). Test: `tests/test_grass.gd` (4). Run 172's deploy confirmed.
 - Run 172: `feel` Hit-stop (`player/hit_stop.gd`, `HitStop.hit` from `player.landed_hit` at `CameraShake.BIG_HIT` 3 or more): `Engine.time_scale` goes to `SCALE` 0.05 of what it was for `SECONDS` 0.06 s of real time (a timer that ignores the time scale) and back; a hit during a stop does not lengthen it; nothing while paused. Off when headless, so the tests and the simulator, which count frames, are unchanged. It cannot be seen in a picture (the picture tool's frames are slower than the stop); pictured a big hit and the moment after, the game going on. Listed for Nika. Test: `tests/test_hit_stop.gd` (7). Run 171's deploy confirmed.

@@ -285,28 +285,9 @@ func _tutorial() -> Tutorial:
 	return get_tree().get_first_node_in_group("tutorial") as Tutorial
 
 
-## Hurts the mage. Only in a wave run: in the sandbox nothing can.
-func hurt(amount: int, _from: Node = null) -> void:
-	if not spellbook.in_run() or dead or _grace > 0.0 or amount <= 0:
-		return
-	if knight != null and knight.blocks(_from):   # the Knight's shield takes it
-		knight.on_block(_from)
-		return
-	amount = aura.guarded(amount)
-	health = maxi(health - amount, 0)
-	_grace = HURT_GRACE
-	if not _casting and health > 0:
-		_anim.play_once("Hit_A", 0.3, 1.4)   # a flinch
-	hurt_flash = 0.45
-	shaker.kick("hurt")
-	Sound.at(get_parent(), "hit", global_position + Vector3.UP, 2.0, 0.6, 0.05)
-	if health > 0:
-		return
-	dead = true
-	_casting = false
-	_anim.play_death()
-	Sound.at(get_parent(), "bones", global_position, 0.0, 0.7)
-	died.emit()
+## Hurts the mage. Only in a wave run: in the sandbox nothing can (player/mage_hurt.gd).
+func hurt(amount: int, from: Node = null) -> void:
+	MageHurt.hurt(self, amount, from)
 
 
 func heal(amount: int) -> void:
@@ -316,24 +297,6 @@ func heal(amount: int) -> void:
 ## Shoves the mage. Called by spells that land near the mage.
 func apply_push(impulse: Vector3) -> void:
 	velocity += impulse
-
-
-## Footsteps (one every stride, quicker when running) and the thump of landing.
-func _step_sounds(delta: float, falling_speed: float) -> void:
-	if is_on_floor() and not _was_on_floor and falling_speed > 2.0:
-		Sound.at(get_parent(), "land", global_position, clampf(falling_speed - 10.0, -8.0, 0.0))
-	_was_on_floor = is_on_floor()
-	if footprints != null:
-		footprints.follow(delta, global_position, velocity, is_on_floor(), dodging.left > 0.0)
-	var pace := Vector2(velocity.x, velocity.z).length()
-	if not is_on_floor() or pace < 0.5:
-		_stride = 0.0
-		return
-	_stride += pace * delta
-	var stride_length := 0.85 if pace < 2.5 else 1.5
-	if _stride >= stride_length:
-		_stride = 0.0
-		Sound.at(get_parent(), "step", global_position, -9.0 if pace < 2.5 else -5.0, 1.0, 0.18)
 
 
 ## Shakes the camera for a burst of this size at this place. Close and big shakes hard; far away, not at all.

@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## Footprints and scuffs in the dirt where the mage (or the Knight) runs and dodges, fading
 ## away (run 162). One MultiMesh for all of them, so the whole trail is one draw call; the
 ## oldest print is reused when there are MAX. The player passes its movement each physics
-## frame (`follow`, from `_step_sounds` in player/player.gd): running leaves a print every
+## frame (`follow`, from `MageMove.steps` in player/mage_move.gd): running leaves a print every
 ## PRINT_EVERY metres, left and right in turn; a dodge leaves long scuffs. Walking leaves none.
 ## Drawn with player/footprint.gdshader, like the contact shadow.
 

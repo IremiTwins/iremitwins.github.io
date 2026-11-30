@@ -40,7 +40,7 @@ static func step(m: CharacterBody3D, delta: float) -> void:
 
 	var falling_speed: float = -m.velocity.y
 	m.move_and_slide()
-	m._step_sounds(delta, falling_speed)
+	steps(m, delta, falling_speed)
 
 	# Landing: a short crouch after a real fall (hardly any after a hop while running).
 	if m.is_on_floor() and m._air_time > 0.3 and not m._casting and m.dodging.left <= 0.0:
@@ -61,3 +61,22 @@ static func step(m: CharacterBody3D, delta: float) -> void:
 	if m.global_position.y < -20.0:
 		m.global_position = m._spawn_position
 		m.velocity = Vector3.ZERO
+
+
+## Footsteps (one every stride, quicker when running), the thump of landing, and the prints
+## the hero leaves (player/footprints.gd). Moved from player/player.gd in run 175.
+static func steps(m: CharacterBody3D, delta: float, falling_speed: float) -> void:
+	if m.is_on_floor() and not m._was_on_floor and falling_speed > 2.0:
+		Sound.at(m.get_parent(), "land", m.global_position, clampf(falling_speed - 10.0, -8.0, 0.0))
+	m._was_on_floor = m.is_on_floor()
+	if m.footprints != null:
+		m.footprints.follow(delta, m.global_position, m.velocity, m.is_on_floor(), m.dodging.left > 0.0)
+	var pace := Vector2(m.velocity.x, m.velocity.z).length()
+	if not m.is_on_floor() or pace < 0.5:
+		m._stride = 0.0
+		return
+	m._stride += pace * delta
+	var stride_length := 0.85 if pace < 2.5 else 1.5
+	if m._stride >= stride_length:
+		m._stride = 0.0
+		Sound.at(m.get_parent(), "step", m.global_position, -9.0 if pace < 2.5 else -5.0, 1.0, 0.18)
