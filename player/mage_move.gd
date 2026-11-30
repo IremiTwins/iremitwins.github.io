@@ -24,8 +24,11 @@ static func step(m: CharacterBody3D, delta: float) -> void:
 
 	# Speed up / slow down smoothly towards the wanted velocity.
 	# While casting the mage can walk but not run (unless a boon says otherwise).
-	var may_run: bool = not m._casting or m.spellbook.run_while_casting
+	var shield_up: bool = m.knight != null and m.knight.blocking
+	var may_run: bool = (not m._casting or m.spellbook.run_while_casting) and not shield_up
 	var speed: float = (m.run_speed if Input.is_action_pressed("run") and may_run else m.walk_speed) * m.aura.speed()
+	if shield_up:   # behind the shield the Knight only edges along
+		speed *= Knight.BLOCK_SLOW
 	var accel: float = m.acceleration if m.is_on_floor() else m.air_acceleration
 	var wanted: Vector3 = direction * speed
 	m.dodging.update(delta, direction)
@@ -45,10 +48,10 @@ static func step(m: CharacterBody3D, delta: float) -> void:
 	m._air_time = 0.0 if m.is_on_floor() else m._air_time + delta
 
 	# Turn the body: towards the target while casting, otherwise towards travel.
-	var face: Vector3 = m._aim_direction if m._casting else m.facing() if m.knight != null and m.knight.swinging else m.dodging.facing() if m.dodging.left > 0.0 else direction
+	var face: Vector3 = m._aim_direction if m._casting else m.facing() if m.knight != null and (m.knight.swinging or m.knight.blocking) else m.dodging.facing() if m.dodging.left > 0.0 else direction
 	if face.length() > 0.01:
 		var target_yaw: float = atan2(-face.x, -face.z)
-		var turn: float = m.turn_speed * (2.0 if m._casting or (m.knight != null and m.knight.swinging) else 1.0)
+		var turn: float = m.turn_speed * (2.0 if m._casting or (m.knight != null and (m.knight.swinging or m.knight.blocking)) else 1.0)
 		m.visual.rotation.y = lerp_angle(m.visual.rotation.y, target_yaw, minf(turn * delta, 1.0))
 
 	m.casting.update(delta)

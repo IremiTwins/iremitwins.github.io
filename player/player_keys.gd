@@ -17,6 +17,7 @@ static func setup() -> void:
 	_add_action("jump", [KEY_SPACE])
 	_add_action("cast", [KEY_F], [MOUSE_BUTTON_LEFT])
 	_add_action("surge_cast", [KEY_H], [MOUSE_BUTTON_RIGHT])
+	_add_action("block", [], [MOUSE_BUTTON_RIGHT])   # the Knight's shield (player/knight.gd)
 	_add_action("inscribe", [KEY_Q])
 	_add_action("mana_down", [KEY_MINUS, KEY_KP_SUBTRACT])
 	_add_action("mana_up", [KEY_EQUAL, KEY_KP_ADD])

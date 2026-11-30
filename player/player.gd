@@ -14,7 +14,8 @@ extends CharacterBody3D
 ##   M                   sound on / off
 ##   While the cast bar fills, on a beat:
 ##     the cast button again   perfect: mana back, faster, one size bigger
-##   Right click or H        cast with a full surge: free, whatever it costs
+##   Right click or H        cast with a full surge: free, whatever it costs (the Knight: H;
+##                           its right click raises the shield, player/knight.gd)
 ##     Z X C V B N             add fire / frost / water / wind / lightning / earth
 ##     E  R  G                 more bolts / bigger / on yourself
 ##   Mouse               look around (click the window to capture the mouse, Esc to release)
@@ -117,6 +118,7 @@ var _anim: MageAnim        ## picks and plays the mage's animations (player/mage
 
 func _ready() -> void:
 	PlayerKeys.setup()
+	Settings.load_once()   # the saved hero, before the body is chosen (the HUD reads the rest later)
 	if Settings.hero == "knight":   # the Knight in the mage's place, sword and shield in hand
 		knight = Knight.new(self)
 		staff_hand = Knight.dress(self)
@@ -175,6 +177,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_beat_press("perfect")
 		else:
 			try_cast()
+	elif knight != null and event.is_action("block"):
+		knight.shield_held = event.is_pressed()   # the Knight's right click is the shield; H still surge-casts
 	elif event.is_action_pressed("surge_cast"):
 		if not _casting:
 			try_cast(true)
@@ -239,7 +243,7 @@ func gain_surge(amount: float) -> void:
 	var was_full: bool = spellbook.surge >= 1.0
 	spellbook.surge = minf(spellbook.surge + amount, 1.0)
 	if spellbook.surge >= 1.0 and not was_full:
-		say("Surge is full. Right click casts the chosen seal for nothing, whatever it costs.", 6.0)
+		say("Surge is full. %s casts the chosen seal for nothing, whatever it costs." % ("H" if knight != null else "Right click"), 6.0)
 		Sound.ui(self, "chime_blend", -5.0, 0.8)
 
 
@@ -280,6 +284,9 @@ func _tutorial() -> Tutorial:
 ## Hurts the mage. Only in a wave run: in the sandbox nothing can.
 func hurt(amount: int, _from: Node = null) -> void:
 	if not spellbook.in_run() or dead or _grace > 0.0 or amount <= 0:
+		return
+	if knight != null and knight.blocks(_from):   # the Knight's shield takes it
+		knight.on_block(_from)
 		return
 	amount = aura.guarded(amount)
 	health = maxi(health - amount, 0)

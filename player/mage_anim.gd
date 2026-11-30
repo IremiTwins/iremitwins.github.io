@@ -22,7 +22,10 @@ const LEGS := {
 }
 const CAST_ANIMS := ["Spellcasting", "Spellcast_Shoot", "Spellcast_Raise", "Spellcast_Long"]
 ## How fast each cast animation is played (the last two are slow, so they are sped up to fit).
-const CAST_SPEED := {"Spellcasting": 1.0, "Spellcast_Shoot": 1.0, "Spellcast_Raise": 2.4, "Spellcast_Long": 2.6}
+const CAST_SPEED := {"Spellcasting": 1.0, "Spellcast_Shoot": 1.0, "Spellcast_Raise": 2.4, "Spellcast_Long": 2.6, "Blocking": 1.0}
+## Poses held for as long as they last, the legs walking under them: the gathering cast, and
+## the Knight's raised shield (only the Knight has "Blocking"; player/knight.gd).
+const HELD := ["Spellcasting", "Blocking"]
 
 var body: CharacterBody3D   ## the player
 var anim: AnimationPlayer
@@ -40,8 +43,9 @@ func _init(player: CharacterBody3D, player_anim: AnimationPlayer, player_visual:
 ## One-time setup of the imported Mage model.
 func setup(skeleton: Node) -> void:
 	# These animations should repeat for as long as they are playing.
-	for anim_name in ["Idle", "Walking_A", "Running_A", "Jump_Idle"]:
-		anim.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+	for anim_name in ["Idle", "Walking_A", "Running_A", "Jump_Idle", "Blocking"]:
+		if anim.has_animation(anim_name):
+			anim.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 	_make_cast_walks()
 	# The older model came with every prop attached at once: keep the staff only.
 	for prop in ["handslot_r/1H_Wand", "handslot_l/Spellbook", "handslot_l/Spellbook_open"]:
@@ -105,6 +109,12 @@ func update(delta: float, casting: bool) -> void:
 	_busy = maxf(_busy - delta, 0.0)
 	if _busy > 0.0:
 		return  # a landing, flinch or dodge is playing
+	if body.knight != null and body.knight.blocking:   # the shield held up, the legs walking under it
+		var held: String = "Blocking" + _legs()
+		anim.speed_scale = 1.0
+		if anim.current_animation != held:
+			anim.play(held, 0.12)
+		return
 
 	var ground_speed := Vector2(body.velocity.x, body.velocity.z).length()
 	var target := "Idle"
@@ -158,7 +168,7 @@ func _update_cast_legs() -> void:
 ## The copies are named cast + legs, such as "Spellcast_ShootWalk".
 func _make_cast_walks() -> void:
 	var library := anim.get_animation_library("")
-	for base: String in CAST_ANIMS:
+	for base: String in CAST_ANIMS + (["Blocking"] if library.has_animation("Blocking") else []):
 		# How fast the cast is played, so the legs can be slowed to match and step at their own pace.
 		var cast_speed: float = CAST_SPEED[base]
 		for legs: String in LEGS:
@@ -167,8 +177,8 @@ func _make_cast_walks() -> void:
 			var walk := anim.get_animation(LEGS[legs][0])
 			var pace: float = LEGS[legs][1] / cast_speed   # leg seconds per second of this animation
 			var made: Animation = anim.get_animation(base).duplicate(true)
-			if base == "Spellcasting":
-				# The gathering pose is held for as long as the cast takes: keep its last pose
+			if base in HELD:
+				# The gathering pose (or the shield) is held for as long as the cast takes: keep its last pose
 				# and loop the legs under it.
 				made.length = walk.length / pace
 				made.loop_mode = Animation.LOOP_LINEAR
@@ -177,7 +187,7 @@ func _make_cast_walks() -> void:
 				var from := walk.find_track(made.track_get_path(track), made.track_get_type(track))
 				if _is_leg(bone) and from >= 0:
 					_tile_keys(made, track, walk, from, pace)
-				elif base == "Spellcasting":
+				elif base in HELD:
 					_hold_last_key(made, track)
 			library.add_animation(base + legs, made)
 

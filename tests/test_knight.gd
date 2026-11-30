@@ -2,7 +2,8 @@ extends SceneTree
 # Checks the Knight, first slice (player/knight.gd): with Settings.hero "knight" the player is
 # the Adventurers 2.0 Knight with sword and shield, moving with the shared animations; a left
 # click swings the sword instead of casting, three swings make a combo, the third hardest, and
-# a swing hits what is in front within reach, not what is behind.
+# a swing hits what is in front within reach, not what is behind. Slice 2: holding the right
+# mouse button raises the shield, which takes hits from in front (not behind) and slows the Knight.
 #   godot --headless --path . -s tests/test_knight.gd
 const Skeleton = preload("res://creatures/skeleton.gd")
 var failures := 0
@@ -50,8 +51,53 @@ func _initialize() -> void:
 	p.knight.swing()
 	await create_timer(Knight.HIT_AT + 0.1, false).timeout
 	check("the third swing of a combo hits hardest", front._health_left == 50 - Knight.DAMAGE[2], str(front._health_left))
+	# Slice 2: the shield on the right mouse button.
+	check("the shield has its animations", RigAnims.library(RigAnims.KNIGHT).has_animation("Blocking") and RigAnims.library(RigAnims.KNIGHT).has_animation("Block_Hit"))
+	await create_timer(Knight.SWING_TIME + 0.1, false).timeout
+	p.knight.shield_held = true
+	await frames(3)
+	check("holding right click raises the shield", p.knight.blocking)
+	check("...in its pose", p.anim.current_animation.begins_with("Blocking"), p.anim.current_animation)
+	check("...with walking legs made for it", p.anim.has_animation("BlockingWalk") and p.anim.has_animation("BlockingBack"))
+	Game.mode = "waves"   # only a wave run can hurt the hero
+	p._grace = 0.0
+	var hp: int = p.health
+	p.hurt(3, front)
+	check("a hit from in front is blocked", p.health == hp, "%d -> %d" % [hp, p.health])
+	p.hurt(3, back)
+	check("...one from behind is not", p.health == hp - 3, "%d -> %d" % [hp, p.health])
+	p.health = hp
+	p._grace = 0.0
+	Game.mode = "sandbox"
+	front.global_position += Vector3(40.0, 0.0, 40.0)   # out of the way while walking
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	await frames(40)
+	var pace := Vector2(p.velocity.x, p.velocity.z).length()
+	check("behind the shield the Knight only edges along, even running", pace > 0.3 and pace <= p.walk_speed * Knight.BLOCK_SLOW + 0.05, str(pace))
+	p.knight.shield_held = false
+	await frames(40)
+	pace = Vector2(p.velocity.x, p.velocity.z).length()
+	check("...and runs again with it down", pace > p.walk_speed, str(pace))
+	Input.action_release("move_forward")
+	Input.action_release("run")
+	await frames(30)
+	front.global_position = p.global_position + p.facing() * 1.6
+	Game.mode = "waves"
+	p._grace = 0.0
+	p.hurt(3, front)
+	check("with the shield down, a hit from in front hurts", p.health == hp - 3, "%d -> %d" % [hp, p.health])
+	Game.mode = "sandbox"
+	check("H is the Knight's surge; right click is on the key sheet as the shield", InputMap.action_has_event("surge_cast", _key(KEY_H)) and preload("res://ui/hud.gd").SHEET.any(func(r): return "block" in r[2]))
 	Settings.hero = "mage"
 	scene.queue_free()
 	await frames(5)
 	print("knight: %d failures" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _key(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	return e

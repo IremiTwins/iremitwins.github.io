@@ -4,8 +4,11 @@ extends RefCounted
 ## second hero, chosen on the title screen with C (Settings.hero). This first slice is the
 ## body and the sword: KayKit's Adventurers 2.0 Knight with a sword and a shield, moving as the
 ## mage does (the same shared animations), and a left click swings the sword instead of casting:
-## three swings make a combo, the third the hardest. Seals are still there for a full surge
-## (right click); the shield and seals that charge the sword come next.
+## three swings make a combo, the third the hardest. Slice 2 (run 151): holding the right
+## mouse button raises the shield: a hit or a hex from in front (within BLOCK_ARC) does
+## nothing but shove the Knight back a little, and the Knight edges along at BLOCK_SLOW,
+## facing the crosshair. Seals are still there for a full surge (H); seals that charge the
+## sword come next.
 
 const MODEL := preload("res://characters/knight/Knight.glb")
 const SWORD := preload("res://characters/knight/sword_1handed.gltf")
@@ -19,11 +22,17 @@ const DAMAGE := [2, 2, 3]    ## what each swing of the combo does; the third hit
 const PUSH := [2.0, 2.0, 6.0]   ## how hard each swing shoves what it hits
 const STEEL := Color(0.85, 0.9, 1.0)   ## a sword hit's flash and bits (creatures/status.gd hit_tint)
 const SWINGS := ["Sword_1", "Sword_2", "Sword_3"]   ## the combo's animations (RigAnims.KNIGHT)
+const BLOCK_ARC := 140.0     ## degrees across in front of the Knight that the raised shield covers
+const BLOCK_SLOW := 0.5      ## walking speed behind the shield, as a share of walking (no running)
+const BLOCK_SHOVE := 3.0     ## how hard a blocked hit still pushes the Knight back
+const BLOCK_SPARK := Color(1.0, 0.82, 0.45)   ## the bits off the shield when it takes a hit
 
 var mage: CharacterBody3D    ## the player (it is still the player script; the knight is its body and sword)
 var _combo := 0              ## which swing comes next, 0 to 2
 var _since := 99.0           ## seconds since the last swing started
 var swinging := false
+var shield_held := false     ## the right mouse button is down (player.gd)
+var blocking := false        ## the shield is up: held, and not mid-swing or casting
 
 
 func _init(player: CharacterBody3D) -> void:
@@ -62,6 +71,7 @@ func update(delta: float) -> void:
 	_since += delta
 	if _since > SWING_TIME:
 		swinging = false
+	blocking = shield_held and not swinging and not mage.dead and not mage._casting
 
 
 ## A left click: the next swing of the combo, if the last one is over. Returns true if it swung.
@@ -98,3 +108,24 @@ func _strike(which: int) -> void:
 			status.hurt(DAMAGE[which])
 		if creature.has_method("apply_push"):
 			creature.apply_push(to.normalized() * PUSH[which])
+
+
+## True if the raised shield takes a hit from `from` (a creature, or a hex in flight): it must
+## be up, and `from` in front of where the Knight looks, within BLOCK_ARC.
+func blocks(from: Node) -> bool:
+	if not blocking or not from is Node3D:
+		return false
+	var to: Vector3 = (from as Node3D).global_position - mage.global_position
+	to.y = 0.0
+	return to.length() < 0.3 or rad_to_deg(mage.facing().angle_to(to.normalized())) <= BLOCK_ARC / 2.0
+
+
+## The shield took a hit: a jolt in the arm, sparks off the shield, a clang, a small shove back.
+func on_block(from: Node) -> void:
+	mage._anim.play_once("Block_Hit", 0.3, 1.5)
+	SkeletonLook.hit_spark(mage, BLOCK_SPARK)
+	Sound.at(mage.get_parent(), "hit", mage.global_position + Vector3.UP, -2.0, 1.6, 0.05)
+	mage.shaker.kick("beat")
+	var away: Vector3 = mage.global_position - (from as Node3D).global_position
+	away.y = 0.0
+	mage.apply_push(away.normalized() * BLOCK_SHOVE if away.length() > 0.01 else Vector3.ZERO)

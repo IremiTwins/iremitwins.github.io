@@ -48,6 +48,7 @@ const SHEET := [
 	["1 to 5, mouse wheel", "choose a seal", ["slot_1", "slot_2", "slot_3", "slot_4", "slot_5"]],
 	["Q", "open the board and change the seal", ["inscribe"]],
 	["Right click or H", "with a full surge: cast it free", ["surge_cast"]],
+	["Knight: right click", "hold the shield up (surge: H)", ["block"]],
 	["", "", []],
 	["While casting, on a gem:", "", []],
 	["click again", "perfect: mana back, faster, bigger", []],
