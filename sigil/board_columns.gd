@@ -204,7 +204,7 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 		y += 36.0
 	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book, help_at(board, at))
 	for k in Seal.TRAITS.size():
-		point_at(board, StampRow.box(at, k, board.RIGHT_WIDTH), {"kind": "stamp", "value": Seal.TRAITS.keys()[k]}, wants)
+		point_at(board, StampRow.box(at, k, board.RIGHT_WIDTH), {"kind": "stamp", "value": StampRow.order()[k]}, wants)
 
 
 ## The line of help for the essence or behaviour under the mouse (either mode), or "".

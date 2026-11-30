@@ -66,6 +66,13 @@ func _initialize() -> void:
 				cut += await redraw()
 			board._mouse = Vector2(-1, -1)
 			check(where + ": every stamp's hover text fits under the stamps", cut.is_empty(), str(cut))
+			# Run 156: the stamps in groups, each in one; the line naming the groups fits the column.
+			check(where + ": every stamp is in exactly one group, and has a button", Seal.TRAITS.keys().all(func(st): return StampRow.GROUPS.filter(func(g): return st in g[2]).size() == 1)
+				and StampRow.order().size() == Seal.TRAITS.size())
+			var legend := 0.0
+			for g in StampRow.GROUPS:
+				legend += StampRow.SWATCH + 4.0 + board._font.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, board.SMALL).x + StampRow.LEGEND_GAP
+			check(where + ": the groups' names fit on one line", legend - StampRow.LEGEND_GAP <= board.RIGHT_WIDTH, "%.0f" % legend)
 			# Each lesson, before and after it is passed.
 			cut = []
 			var tutorial: Tutorial = get_first_node_in_group("tutorial")
@@ -129,7 +136,7 @@ func _initialize() -> void:
 				var stamped: String = BoardColumns.cost_preview(board, Seal.cost(board._recipe, board._recipes(), board._slot))
 				check(where + ": with nothing under the mouse, the cost line says what one size bigger costs", plain.begins_with("; one size bigger, "), plain)
 				check(where + ": over an essence, what the seal would cost with it", frost.begins_with("; with Frost, "), frost)
-				check(where + ": over a stamp, what it would cost stamped", stamped.begins_with("; with " + Seal.TRAITS[Seal.TRAITS.keys()[0]]["title"]), stamped)
+				check(where + ": over a stamp, what it would cost stamped", stamped.begins_with("; with " + Seal.TRAITS[StampRow.order()[0]]["title"]), stamped)
 				board._mouse = Vector2(-1, -1)
 				var widest := Rect2()
 				for ex in Seal.EXAMPLES:
