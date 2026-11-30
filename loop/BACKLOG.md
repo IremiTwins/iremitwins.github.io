@@ -13,12 +13,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` The training yard (F2) (in run 120 a `loop/shot.sh keys=4.0:F2 at=6.0` picture still showed the forest: check F2 reaches the yard from the picture tool first): the same sky, light and grade as the forest, and a few props, so it does not look like a different, plainer game.
+- `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
 
 ## Next
 
 ### Looks
-- `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
 
 
 ### Looks
@@ -64,6 +63,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 132: `looks` The training yard looks like the forest's game. F2 works in the game; the picture tool's F2 had shown the forest because `loop/shot.gd` adds the scene under the root instead of making it the current scene (pictures of the yard use `scene=res://main.tscn`). The yard's WorldEnvironment now runs `world/atmosphere.gd` (the forest's sky, sun, fog and grade; the scene's own sky and environment are gone), the floor is packed earth turning to grass past `CLEAR` (13 m) with a faint one-metre grid (`GRID`), the steps, platform and wall are laid stone (`world/yard_stone.gdshader`, world-space courses), and `world/yard.gd` sets a ring of 26 of the forest's trees and 10 rocks between `RING_NEAR` 27 m and `RING_FAR` 37 m. Pictured before and after beside the forest. Yard draw calls 481 to about 450 to 550; the forest's unchanged. Test: `tests/test_yard.gd` (6).
 - Run 131: `content` Siphon, the fifteenth mark: a `siphon` rune around the seal's effect (in `_placed`, kept on a Shatter's shards) watches the creatures in reach as it goes off (like Shatter); each that falls within `siphon_window` (1.5 s) gives `Runes.SIPHON_MANA` (2) back, once per creature (a `siphoned` mark on it, so Orbit, Mirror and dots do not count it again), and a blue spark flies from it to the mage (`spells/mana_spark.gd`, made bigger after the first picture). Costs 3 (the rune). Scroll, stamp picture (a drop with an arrow in), card, words, example "Leech" (Siphon and Shatter on a huge bolt). The three planned marks are all in: the stamp rows are full at fifteen, five across. Pictured the board at both sizes and a kill with its spark from the side. Test: `tests/test_siphon.gd` (11).
 - Run 130: `health` Health run. `ui/hud.gd` 440 to 375 lines: the seal slots moved to `ui/hud_slots.gd` (`HudSlots`: each slot's seal, number and cost, `SHORT`, the change flare `SLOT_SWITCH_TIME`, the gold glow `SEALED_TIME`, the note beside them near a fragment `FRAGMENT_SWITCH`), drawn through the HUD like `HudRing`; `Hud.seal_flare` passes on. Tests moved to the new names. Full tests all pass (fuzz about 12 minutes). Every screen pictured (menu, settings, grimoire, forest, waves, board, cards, fallen, paused, keys, a fragment's note, 960x540): all as before. README file table updated. Run 129's deploy confirmed.
 - Run 129: `ui` A Bright flashes setting (`Settings.flashes`, 25% to full, `FLASHES_MIN`, `FLASHES_STEP`; saved with the others): `Settings.flash(x)` scales a hit's flash (`creatures/status.gd`), a burst's light and lightning's strokes (`spells/explosion.gd`; the flare follows from the light), ice shattering (`spells/shards.gd`) and the casting flare (`player/hand_glow.gd`). Default full. The settings rows went from 56 to 47 px tall so seven fit the same panel. Pictured the settings at both sizes. Test: `tests/test_flashes.gd` (8); `tests/test_settings.gd` and `tests/test_screens.gd` pass.
