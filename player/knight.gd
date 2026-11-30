@@ -88,7 +88,10 @@ func update(delta: float) -> void:
 	_since += delta
 	if _since > SWING_TIME:
 		swinging = false
+	var was_blocking := blocking
 	blocking = shield_held and not swinging and not mage.dead and not mage._casting
+	if blocking and not was_blocking:
+		_lesson("block")
 	if mage.dodging.left > 0.0:
 		_bowl()
 
@@ -96,6 +99,7 @@ func update(delta: float) -> void:
 ## A dash starts (player.dodged): the shield goes up in front for it.
 func dashed() -> void:
 	_bowled.clear()
+	_lesson("dash")
 	mage._anim.play_once("Blocking", MageDodge.SECONDS, 1.0)
 	Sound.at(mage.get_parent(), "earth", mage.global_position, -10.0, 1.5)
 
@@ -130,6 +134,8 @@ func swing() -> bool:
 	_since = 0.0
 	swinging = true
 	var which := _combo
+	if which == SWINGS.size() - 1:
+		_lesson("combo")
 	var element := charge_element if charges_left > 0 else ""
 	if element != "":
 		charges_left -= 1
@@ -162,7 +168,17 @@ func charge() -> bool:
 	_glow(info["color"])
 	Sound.at(mage.get_parent(), "cast_burst", mage.global_position + Vector3.UP, -6.0, 1.3)
 	mage.say("%s on the sword: the next %d swings." % [info["name"], CHARGES], 2.5)
+	_lesson("charge")
 	return true
+
+
+## Tells the lessons the Knight did `action` (ui/tutorial.gd); a passed one says so with a chime.
+func _lesson(action: String) -> void:
+	var tutorial: Tutorial = mage._tutorial() if mage.has_method("_tutorial") else null
+	var news := tutorial.did(action) if tutorial != null else ""
+	if news != "":
+		mage.say(news, 6.0)
+		Sound.ui(mage, "chime_lesson", -4.0)
 
 
 ## The blade glows `color` (an unlit layer over the sword's own look: additive washed out in

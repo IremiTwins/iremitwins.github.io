@@ -103,7 +103,7 @@ func open(book: Spellbook, slot: int) -> void:
 	# The board always opens on the slot's own seal, so work is never lost. During a
 	# lesson, the lesson's seal is shown faintly whenever the circle is empty.
 	_tutorial = get_tree().get_first_node_in_group("tutorial") as Tutorial
-	_lesson = _tutorial.index() if _tutorial != null and _tutorial.running() else -1
+	_lesson = _tutorial.board_lesson() if _tutorial != null else -1
 	_ghost_marks = []
 	if _lesson >= 0:
 		_ghost_marks = InkReader.ink_for(_tutorial.example(slot))

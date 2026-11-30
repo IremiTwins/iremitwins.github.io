@@ -65,6 +65,21 @@ const LESSONS := [
 		"seal": {"fire": 1, "delay": true}},
 ]
 
+## The Knight's own lessons (run 167): it has no seals to draw, so each is passed by doing it once
+## (Knight calls did() with the lesson's id). Kept in the spellbook's note "knight_lesson".
+const KNIGHT_LESSONS := [
+	{"id": "combo", "title": "Three swings make a combo",
+		"do": "Left click three times in a row, quickly. The third swing hits hardest."},
+	{"id": "block", "title": "Hold the shield up",
+		"do": "Hold the right mouse button. Hits and hexes from in front do nothing; you walk slowly behind it."},
+	{"id": "charge", "title": "A seal on the sword",
+		"do": "Press E: the chosen seal's element goes on the sword for three swings. Then swing."},
+	{"id": "dash", "title": "Dash, shield first",
+		"do": "Tap Shift: the Knight dashes behind the shield and bowls over whatever it meets."},
+]
+const KEYS := "Q: open the board (the seal shows faintly)    T: hide lessons"   ## the lesson panel's last line
+const KNIGHT_KEYS := "T: hide lessons"
+
 var book: Spellbook
 
 
@@ -72,13 +87,38 @@ func _ready() -> void:
 	add_to_group("tutorial")
 
 
-## The number of the lesson the mage is on, counting from 0 (LESSONS.size() once they are all done).
+## Whether the hero is the Knight, who has lessons of its own.
+static func knight() -> bool:
+	return Settings.hero == "knight"
+
+
+## The lessons for the hero being played.
+func lessons() -> Array:
+	return KNIGHT_LESSONS if knight() else LESSONS
+
+
+## The note that keeps how far through them the hero is.
+func _note() -> String:
+	return "knight_lesson" if knight() else "lesson"
+
+
+## The lesson panel's line of keys.
+func keys() -> String:
+	return KNIGHT_KEYS if knight() else KEYS
+
+
+## The number of the lesson the hero is on, counting from 0 (lessons().size() once they are all done).
 func index() -> int:
-	return clampi(book.notes["lesson"], 0, LESSONS.size()) if book != null else 0
+	return clampi(book.notes[_note()], 0, lessons().size()) if book != null else 0
+
+
+## The lesson the board shows (-1: none; the Knight's lessons are not about seals).
+func board_lesson() -> int:
+	return index() if running() and not knight() else -1
 
 
 func finished() -> bool:
-	return index() >= LESSONS.size()
+	return index() >= lessons().size()
 
 
 ## True while there is a lesson to show.
@@ -87,11 +127,13 @@ func running() -> bool:
 
 
 func current() -> Dictionary:
-	return LESSONS[index()]
+	return lessons()[index()]
 
 
 ## What the current lesson asks for, in terms of the way the mage makes seals.
 func instruction() -> String:
+	if knight():
+		return current()["do"]
 	return current()["place" if book.notes.get("board", "pieces") == "pieces" else "do"]
 
 
@@ -125,7 +167,7 @@ static func passes(lesson: int, recipe) -> bool:
 ## Call when a seal has been sealed on the board. Returns what to tell the
 ## mage ("" if the seal did not pass the lesson, or no lesson is running).
 func seal_drawn(recipe) -> String:
-	if not running() or not passes(index(), recipe):
+	if knight() or not running() or not passes(index(), recipe):
 		return ""
 	book.set_note("lesson", index() + 1)
 	if finished():
@@ -133,11 +175,22 @@ func seal_drawn(recipe) -> String:
 	return "Lesson %d done. Left click to cast it. Press Q for the next: %s." % [index(), current()["title"].to_lower()]
 
 
+## The Knight did `action` ("combo", "block", "charge", "dash"). Returns what to tell it ("" if
+## that is not the lesson it is on).
+func did(action: String) -> String:
+	if not knight() or not running() or current()["id"] != action:
+		return ""
+	book.set_note(_note(), index() + 1)
+	if finished():
+		return "That was the Knight's last lesson. Now take the sword to the waves (F1, then 1)."
+	return "Lesson %d done. Next: %s." % [index(), current()["title"].to_lower()]
+
+
 ## T: put the lessons away, bring them back, or (once finished) start them again.
 ## Returns what to tell the mage.
 func toggle() -> String:
 	if finished():
-		book.set_note("lesson", 0)
+		book.set_note(_note(), 0)
 		book.set_note("lessons_hidden", false)
 		return "Lessons started again from the first."
 	book.set_note("lessons_hidden", not book.notes["lessons_hidden"])

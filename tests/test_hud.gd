@@ -132,7 +132,7 @@ func _initialize() -> void:
 				check("the ring's key lines name %s's key (%s)" % [action, key], ring_text.contains(" " + key + " "))
 			# The lesson panel: every lesson's title, instructions and the keys line fit inside it.
 			var room: float = HudLesson.LESSON_WIDTH - 24.0
-			check("the lesson panel's keys line fits", hud._font.get_string_size(HudLesson.LESSON_KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE - 1).x <= room)
+			check("the lesson panel's keys line fits", hud._font.get_string_size(Tutorial.KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.LABEL_SIZE - 1).x <= room)
 			var too_long: Array = []
 			for i in Tutorial.LESSONS.size():
 				var title := "Lesson %d of %d: %s" % [i + 1, Tutorial.LESSONS.size(), Tutorial.LESSONS[i]["title"]]

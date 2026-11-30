@@ -6,7 +6,6 @@ extends RefCounted
 ## frame and draw() when it draws, passing itself for fonts and text.
 
 const LESSON_WIDTH := 400.0   ## the lesson panel, top right
-const LESSON_KEYS := "Q: open the board (the seal shows faintly)    T: hide lessons"
 const LESSON_EDGE := Color(Look.EDGE, 0.3)   ## the lesson panel's edge: the game's edge (ui/look.gd), quiet, so the game stays in front
 const LESSON_FILL := Color(Look.CARD, 0.72)  ## its fill: the game's card, see-through
 const LESSON_TITLE := Color(0.72, 0.9, 0.72)       ## the lesson's title
@@ -40,12 +39,12 @@ func draw(hud: Control, tutorial: Tutorial) -> void:
 		hud.draw_rect(box.grow(2.0 + 10.0 * t), Color(LESSON_PASS, 1.0 - t), false, 3.0 * (1.0 - t) + 1.0)
 	var at := box.position + Vector2(12.0, 22.0)
 	var title_colour := LESSON_TITLE.lerp(LESSON_PASS, 1.0 - t) if _flash > 0.0 else LESSON_TITLE
-	hud._text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, Tutorial.LESSONS.size(), lesson["title"]], 16, title_colour, width - 24.0)
+	hud._text(at, "Lesson %d of %d: %s" % [tutorial.index() + 1, tutorial.lessons().size(), lesson["title"]], 16, title_colour, width - 24.0)
 	var instruction := tutorial.instruction()
 	if hud._font.get_multiline_string_size(instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13).y > hud._font.get_multiline_string_size(instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3).y + 1.0:
 		hud.clipped.append(instruction)   # more than its three lines
 	hud.draw_multiline_string(hud._font, at + Vector2(0, 20.0), instruction, HORIZONTAL_ALIGNMENT_LEFT, width - 24.0, 13, 3, hud.INK)
-	hud._text(box.position + Vector2(12.0, box.size.y - 9.0), LESSON_KEYS, hud.LABEL_SIZE - 1, hud.MUTED, width - 24.0)
+	hud._text(box.position + Vector2(12.0, box.size.y - 9.0), tutorial.keys(), hud.LABEL_SIZE - 1, hud.MUTED, width - 24.0)
 
 
 ## Whether the lesson shown moved on to a later one (a pass), from `seen` last frame to `now`.
