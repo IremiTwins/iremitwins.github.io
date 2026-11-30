@@ -1,4 +1,5 @@
 extends SceneTree
+const Atmosphere := preload("res://world/atmosphere.gd")
 # Checks the biome table (world/biomes.gd, run 177; loop/ARENA_PLAN.md slice 1): the forest is
 # its first row, with everything world/forest.gd builds from, and the level builds from it.
 #   godot --headless --path . -s tests/test_biomes.gd
@@ -10,7 +11,7 @@ func frames(n: int) -> void:
 	for i in n: await physics_frame
 
 const KEYS := ["name", "ground", "trees", "tree_count", "leaf_shades", "rocks", "rock_count", "bushes",
-	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient"]
+	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient", "air", "motes"]
 
 func _initialize() -> void:
 	check("the forest is the place built by default", Biomes.current == "forest" and Biomes.now() == Biomes.FOREST)
@@ -25,6 +26,15 @@ func _initialize() -> void:
 	var fallback := Biomes.now()
 	Biomes.current = was
 	check("an unknown place falls back to the forest", fallback == Biomes.FOREST)
+	# Run 179: the air and what drifts in it.
+	check("the forest's air is the atmosphere's own (no overrides)", Biomes.FOREST["air"].is_empty() and Biomes.FOREST["motes"] == "pollen")
+	Biomes.current = "frozen_ruins"
+	var cold := Atmosphere.build()
+	check("the ruins' air is colder: their fog and sky, thicker fog", cold.fog_light_color == Biomes.FROZEN_RUINS["air"]["sky_horizon"] and cold.fog_density > Atmosphere.FOG_DENSITY)
+	Biomes.current = "forest"
+	var warm := Atmosphere.build()
+	check("...and the forest's is as it was", warm.fog_light_color == Atmosphere.SKY_HORIZON and is_equal_approx(warm.fog_density, Atmosphere.FOG_DENSITY))
+	check("snow falls in the ruins, pollen drifts in the forest", Biomes.FROZEN_RUINS["motes"] == "snow" and Ambience.SNOW["gravity"].y < 0.0 and Ambience.POLLEN["gravity"] == Vector3.ZERO)
 	var text := FileAccess.get_file_as_string("res://world/forest.gd")
 	check("the level keeps no lists of its own (one home: the biome)", not text.contains("const TREE_MODELS") and not text.contains("const LEAF_SHADES") and text.contains("Biomes.now()"))
 	Spellbook.use_saves = false

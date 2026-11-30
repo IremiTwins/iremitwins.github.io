@@ -48,18 +48,23 @@ func _ready() -> void:
 
 ## Gives a sun the warm colour and soft shadows above.
 static func light_sun(sun: DirectionalLight3D) -> void:
-	sun.light_color = SUN_COLOR
-	sun.light_energy = SUN_ENERGY
+	sun.light_color = air("sun_color", SUN_COLOR)
+	sun.light_energy = air("sun_energy", SUN_ENERGY)
 	sun.shadow_blur = SUN_SHADOW_BLUR
 	sun.shadow_opacity = SUN_SHADOW_OPACITY
+
+## One of the place's air values (world/biomes.gd "air"), or the forest's (the constants above).
+static func air(key: String, forest):
+	return Biomes.now().get("air", {}).get(key, forest)
+
 
 static func build() -> Environment:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/sky.gdshader")
-	mat.set_shader_parameter("top_color", SKY_TOP)
-	mat.set_shader_parameter("horizon_color", SKY_HORIZON)
-	mat.set_shader_parameter("ground_color", SKY_GROUND)
-	mat.set_shader_parameter("cloud_cover", CLOUD_COVER)
+	mat.set_shader_parameter("top_color", air("sky_top", SKY_TOP))
+	mat.set_shader_parameter("horizon_color", air("sky_horizon", SKY_HORIZON))
+	mat.set_shader_parameter("ground_color", air("sky_ground", SKY_GROUND))
+	mat.set_shader_parameter("cloud_cover", air("cloud_cover", CLOUD_COVER))
 	mat.set_shader_parameter("cloud_scale", CLOUD_SCALE)
 	var sky := Sky.new()
 	sky.sky_material = mat
@@ -69,7 +74,7 @@ static func build() -> Environment:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = AMBIENT
+	env.ambient_light_color = air("ambient", AMBIENT)
 	env.ambient_light_energy = AMBIENT_ENERGY
 
 	env.tonemap_mode = TONEMAP
@@ -82,8 +87,8 @@ static func build() -> Environment:
 	env.glow_hdr_threshold = GLOW_THRESHOLD
 
 	env.fog_enabled = true
-	env.fog_light_color = SKY_HORIZON
-	env.fog_density = FOG_DENSITY
+	env.fog_light_color = air("sky_horizon", SKY_HORIZON)
+	env.fog_density = air("fog_density", FOG_DENSITY)
 	env.fog_sky_affect = FOG_SKY_AFFECT
 	env.fog_sun_scatter = FOG_SUN_SCATTER
 	env.fog_height = FOG_HEIGHT
@@ -91,7 +96,7 @@ static func build() -> Environment:
 
 	env.adjustment_enabled = true
 	env.adjustment_contrast = CONTRAST
-	env.adjustment_saturation = SATURATION
+	env.adjustment_saturation = air("saturation", SATURATION)
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array(GRADE.map(func(r): return r[0]))
 	g.colors = PackedColorArray(GRADE.map(func(r): return r[1]))

@@ -23,6 +23,8 @@ const FOREST := {
 	"petals": [Color(0.95, 0.9, 0.4), Color(0.9, 0.5, 0.75), Color(0.95, 0.95, 1.0)],
 	"flower_count": 260,
 	"ambient": "ambient_forest",   ## the loop of sound behind it all
+	"air": {},                     ## world/atmosphere.gd's sky, fog and light, where they differ (none: the forest is its default)
+	"motes": "pollen",             ## what drifts round the hero (world/ambience.gd): "pollen" or "snow"
 }
 
 ## Run 178 (loop/ARENA_PLAN.md slice 2): the same ground in deep winter. Snow, bare trees, more
@@ -45,6 +47,12 @@ const FROZEN_RUINS := {
 	"petals": [Color(0.9, 0.95, 1.0)],
 	"flower_count": 0,
 	"ambient": "ambient_forest",
+	"air": {   ## run 179 (slice 3): a pale winter sky, thicker cold fog, a white low sun
+		"sky_top": Color(0.42, 0.53, 0.7), "sky_horizon": Color(0.84, 0.87, 0.92), "sky_ground": Color(0.6, 0.62, 0.66),
+		"cloud_cover": 0.68, "fog_density": 0.016, "ambient": Color(0.7, 0.76, 0.88),
+		"sun_color": Color(0.92, 0.94, 1.0), "sun_energy": 1.15, "saturation": 0.92,
+	},
+	"motes": "snow",
 }
 
 const ALL := {"forest": FOREST, "frozen_ruins": FROZEN_RUINS}

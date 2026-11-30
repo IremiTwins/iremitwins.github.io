@@ -1,9 +1,16 @@
 class_name Ambience
 extends RefCounted
 ## The forest's small life, split out of world/forest.gd: the campfire by the clearing (licks
-## of flame and a warm light that flickers) and the pollen drifting in the light round the mage.
+## of flame and a warm light that flickers) and the pollen drifting in the light round the mage
+## (snow falling instead, in the frozen ruins).
 
 const FIRE_ENERGY := 1.6   ## the campfire light's brightness, before its flicker
+## What drifts round the hero: pollen in the forest's light, or snow falling in the ruins
+## (world/biomes.gd "motes", run 179). Sizes in metres, speeds in metres a second.
+const POLLEN := {"amount": 70, "lifetime": 7.0, "box": Vector3(14, 2.5, 14), "height": 2.5, "direction": Vector3(1, 0.2, 0.3),
+	"spread": 60.0, "gravity": Vector3.ZERO, "speed": [0.1, 0.5], "size": 0.025, "color": Color(1.0, 0.97, 0.75, 0.75)}
+const SNOW := {"amount": 320, "lifetime": 6.0, "box": Vector3(16, 1.0, 16), "height": 7.0, "direction": Vector3(0.4, -1.0, 0.2),
+	"spread": 25.0, "gravity": Vector3(0, -0.4, 0), "speed": [0.5, 1.1], "size": 0.05, "color": Color(0.97, 0.98, 1.0, 0.9)}
 
 
 ## A campfire: a few licks of flame and a warm light that flickers.
@@ -58,35 +65,39 @@ static func motes(tree: SceneTree) -> void:
 	var mage := tree.get_first_node_in_group("player") as Node3D
 	if mage == null:
 		return
+	var snow: bool = Biomes.now().get("motes", "pollen") == "snow"
+	var look: Dictionary = SNOW if snow else POLLEN
 	var motes := CPUParticles3D.new()
-	motes.amount = 70
-	motes.lifetime = 7.0
-	motes.preprocess = 7.0    # already in the air when the level starts
+	motes.name = "Snow" if snow else "Pollen"
+	motes.amount = look["amount"]
+	motes.lifetime = look["lifetime"]
+	motes.preprocess = look["lifetime"]    # already in the air when the level starts
 	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	motes.emission_box_extents = Vector3(14, 2.5, 14)
-	motes.position.y = 2.5
-	motes.direction = Vector3(1, 0.2, 0.3)
-	motes.spread = 60.0
-	motes.gravity = Vector3.ZERO
-	motes.initial_velocity_min = 0.1
-	motes.initial_velocity_max = 0.5
+	motes.emission_box_extents = look["box"]
+	motes.position.y = look["height"]
+	motes.direction = look["direction"]
+	motes.spread = look["spread"]
+	motes.gravity = look["gravity"]
+	motes.initial_velocity_min = look["speed"][0]
+	motes.initial_velocity_max = look["speed"][1]
 	var speck := SphereMesh.new()
-	speck.radius = 0.025
-	speck.height = 0.05
+	speck.radius = look["size"]
+	speck.height = look["size"] * 2.0
 	speck.radial_segments = 4
 	speck.rings = 2
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_MIX if snow else BaseMaterial3D.BLEND_MODE_ADD   # added white is lost on snow
 	material.vertex_color_use_as_albedo = true
 	speck.material = material
 	motes.mesh = speck
+	var color: Color = look["color"]
 	var fade := Gradient.new()   # they fade in and out rather than popping
-	fade.set_color(0, Color(1.0, 0.97, 0.75, 0.0))
-	fade.add_point(0.25, Color(1.0, 0.97, 0.75, 0.75))
-	fade.add_point(0.75, Color(1.0, 0.97, 0.75, 0.75))
-	fade.set_color(fade.get_point_count() - 1, Color(1.0, 0.97, 0.75, 0.0))
+	fade.set_color(0, Color(color, 0.0))
+	fade.add_point(0.25, color)
+	fade.add_point(0.75, color)
+	fade.set_color(fade.get_point_count() - 1, Color(color, 0.0))
 	motes.color_ramp = fade
 	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mage.add_child(motes)
