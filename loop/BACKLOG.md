@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` The board's map playback: Orbit's eight and Mirror's copies play one after another (a long loop); play copies cast at the same moment together.
 - `health` `loop/shot.sh scene=res://main.tscn keys=4.0:F2` prints a SCRIPT ERROR ("scene_file_path" on a null instance) in run 160, in the code before the run too; the yard still pictures. Find it in `loop/shot.gd`'s F2 path.
 
 ## Next
@@ -45,6 +44,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` `sigil/seal_map.gd` grew to 431 lines with the playback (runs 164, 168, 169): move playing it (`beats`, `play_length`, `playing`, `play`, `_play_step`, `_along` and their constants) to `sigil/seal_play.gd`.
 - `health` `player/player_keys.gd` reads `get_tree().current_scene.scene_file_path` for F2; under `loop/shot.gd` (which adds the scene under the root) `current_scene` is null: that is the SCRIPT ERROR in the yard pictures (run 160 item). Check for null, or find the level another way.
 - `health` Largest game files after run 165: `sigil/ink_reader.gd` 400, `player/player.gd` 391, `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371. `player.gd`'s seam: the step sounds, landing and footprints (`_step_sounds`) and the hurt and fall handling apart from the rest.
 - `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
@@ -61,6 +61,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 169: `ui` The board's map plays together what happens at the same moment: each step carries a beat (`Pen.beat`, `last`; `SealMap.beats` groups them); every line out flies on one beat and bursts on the next; Fork's and Return's bolts fly as it lands and burst after; Scatter's ring goes off as it lands; Mirror's copy starts on the first's beat; Orbit's turns follow one another (as `orbit_delay` casts them); a chained seal starts after. A beat lasts its longest step (`_beat_length`). Pictured the fan of forking frost bolts over six moments (the three bursts, then all nine of the fork's, flash together). Test: `tests/test_seal_map.gd` (+5). Run 168's deploy confirmed.
 - Run 168: `ui` The board's map shows Trail (`SealMap._trail`, `Pen.drop`): `TRAIL_DROPS` (2) half-size bursts at `TRAIL_FADE` evenly along each flight that has Trail (not a Comet's), recorded on the flight's step so they flash as the playing bolt passes them. Evenly, not at the spell's real spacing: the map's flight (`LOOK_DISTANCE` 5 m) is shorter than the spell's first drop in the world (its burst's reach plus `trail_clear`), so the true spacing showed none. Pictured Wildfire before and after. Test: `tests/test_seal_map.gd` (+5). Run 167's deploy confirmed.
 - Run 167: `content` (George's Knight) The Knight's own lessons (`Tutorial.KNIGHT_LESSONS`): playing the Knight in the sandbox shows four lessons instead of the seal lessons (`lessons()`, `knight()`), each passed by doing it once (`did(action)`, called from `Knight._lesson`): the third swing of a combo, raising the shield, E charging the sword, a dash. Kept in the spellbook's new note `knight_lesson` (old saves read as 0); the board shows the Knight no seal lesson (`board_lesson`); the panel's last line is only T (`keys()`); T starts them again. The mage's lessons are untouched. Pictured the first lesson, and the second after a combo (the gold flare and "Lesson 1 done"), and 960x540. Test: `tests/test_knight_lessons.gd` (15). Run 166's deploy confirmed.
 - Run 166: `fix` Skeletons of a wave rise apart (`Waves._free_spot`, `spot_clear`): each spot on the ring is kept `SPAWN_GAP` 1.5 m from those already up (`BOSS_ROOM` 2 m more round a boss, or for one) and `SCENERY_ROOM` 0.6 m clear of trunks, rocks and props (a sphere query on layer 16, the ground left out), trying up to `SPAWN_TRIES` 8 places. The probe from run 163 (12 boss waves): before, the King was shoved up to 0.38 m and others 0.52 m in two frames; with skeletons apart only, the King still 0.86 m (it was rising inside trees and rocks); with both, nothing moved. Pictured a wave run. Test: `tests/test_waves.gd` (+3). Run 164's deploy confirmed.
