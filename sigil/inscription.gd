@@ -350,48 +350,7 @@ func _undo() -> void:
 # --- Drawing the board ----------------------------------------------------------------
 
 func _draw() -> void:
-	var side := _board_side()
-	var layout := _layout_origin()
-	var origin := _board_origin()
-	var unit := side / InkReader.CANVAS
-	var full_width := LEFT_WIDTH + GAP + side + GAP + RIGHT_WIDTH
-
-	clipped.clear()
-	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
-	BoardColumns.draw_header(self, layout, full_width)
-
-	BoardColumns.draw_essences(self, layout)
-
-	Look.panel(self, Rect2(origin, Vector2(side, side)))
-	SealArt.draw(self, _marks, _reading, origin, unit, 1.0, _book.slots)
-	if _stroke.size() >= 2:
-		draw_polyline(PackedVector2Array(_stroke.map(_to_screen)), Color(INK, 0.8), 3.0, true)
-	if _settle_time > 0.0 and _settling.size() >= 2:
-		draw_polyline(PackedVector2Array(_settling.map(_to_screen)), Color(INK, 0.6 * _settle_time / 0.7), 3.0, true)
-	var hint := BoardColumns.empty_hint(self)
-	if hint != "":
-		_text(origin + Vector2(side / 2.0 - _font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0, side - 14.0), hint, 14, MUTED)
-	if _mode == "pieces" and not _carry.is_empty():   # carrying a piece: the circle glows where to drop it
-		var middle: Vector2 = _to_screen(_seal_center())
-		var reach := CIRCLE_RADIUS * unit
-		var over := _on_canvas(_to_canvas(_mouse))   # let go anywhere on the board and it goes in
-		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 140.0)
-		draw_arc(middle, reach, 0.0, TAU, 64, Color(Title.GOLD, (0.55 if over else 0.25) + 0.2 * pulse), 6.0 if over else 3.0, true)
-		if over:
-			draw_circle(middle, reach, Color(Title.GOLD, 0.06))
-	if _mode == "pieces" and not _carry.is_empty():   # the piece in hand follows the mouse
-		if _carry["kind"] == "essence":
-			SealArt.glyph(self, _carry["value"], _mouse, 30.0, Color(Seal.COLORS[_carry["value"]], 0.8), 2.6)
-		else:
-			draw_circle(_mouse, 7.0, Color(Seal.COLORS.get(_carry["kind"], INK), 0.8))
-	_text(origin + Vector2(side / 2.0 - 60.0, 17.0), "up = where you look", SMALL, Color(MUTED, 0.7))
-
-	var right := origin + Vector2(side + GAP, 0)
-	SealCard.draw(self, Rect2(right, Vector2(RIGHT_WIDTH - MAP_WIDTH - GAP_CARD, MAP_HEIGHT)))
-	SealMap.draw(self, _font, Rect2(right + Vector2(RIGHT_WIDTH - MAP_WIDTH, 0), Vector2(MAP_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())
-	BoardColumns.draw_behaviours(self, right + Vector2(0, BEHAVIOURS_TOP))
-	var place := reading_place(layout, full_width)
-	BoardColumns.draw_reading(self, place.position, place.size.x)
+	BoardDraw.draw(self)
 
 
 ## One line of text. With a width, text that would not fit is noted in `clipped`
