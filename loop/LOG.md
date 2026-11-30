@@ -146,3 +146,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 134 | 2026-11-30 | bug (Nika): Boulder's burst no longer looks like a stone pillar (no smoke, faint ball) | done | all quick pass (+bursts 2) | 833 | #121 | yes (deploy confirmed in run 135) | - |
 | 135 | 2026-11-30 | bug (Nika): every effect warmed up under the title so the first one does not stall; health: board keys split out, every screen pictured | done | full pass (+warm_up 9) | 833 | #122 | yes (deploy confirmed in run 136) | - |
 | 136 | 2026-11-30 | content (Nika): Characters plan from the new KayKit packs (newer models, new enemies, a Knight, multiplayer) | done | quick tests not needed (a plan; nothing changed) | 833 | - | no (nothing player-visible) | - |
+| 137 | 2026-11-30 | feel (Nika): Bigger seals hit harder: a burst's hits times 1, 1.5, 2, 3 by size | done | all quick pass (+power 9) | 833 | #123 | yes (deploy pending) | - |
