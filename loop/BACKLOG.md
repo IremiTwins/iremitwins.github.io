@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` (George's Knight, slice 4) A dash (Shift tap) into a crowd, knocking them back; the Knight's own lines on the K sheet and the title's card pictures for it.
 - `ui` (`loop/BOARD_PLAN.md` slice F) One look for every panel: the title screen's dark cards with a gold edge for the board, the seal's card, settings and the grimoire (a shared theme: fonts, panel style, colours per essence), so they read as one game.
 
 ## Next
@@ -41,6 +40,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
+- `content` The title's card pictures when playing the Knight (both still show the mage); the Knight's own lesson or two (left click swings, right click blocks, E charges, Shift dashes).
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
@@ -62,6 +62,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 157: `content` (George's Knight, slice 4) The Knight's dodge is a dash (`Knight.dashed`, `_bowl`): tap Shift, forwards when standing still (`MageDodge.start` turns a still Knight's dash to `facing()`), `DASH_BOOST` 1.35 times the dodge's speed, the shield held in front (`Blocking`); whatever comes within `DASH_REACH` 1.1 m is hurt (`DASH_DAMAGE` 1) and thrown aside (`DASH_PUSH`), once each per dash. A Knight row on the key sheet; the game page says it. Not done from the slice: the title's card pictures for the Knight (to Next). Pictured mid-dash (no before picture: the old hop was the mage's). Test: `tests/test_knight.gd` (+3). Run 156's deploy confirmed. The PC was not connected at the end of this run: the report note has no row for it.
 - Run 156: `ui` (`loop/BOARD_PLAN.md` slice C) The stamps in groups by what they do (`StampRow.GROUPS`, `order()`): In flight (fork, bounce, trail, return, grow, scatter, comet), Where and when (orbit, mirror, delay, curse, pull), On a kill (shatter, siphon), On you (aura), in that order across the three rows; each button has its group's colour down its left edge (`EDGE_WIDTH`), the line beneath names the colours (`_legend`) above a shorter `HINT`, and over a stamp it says its group too (a locked one gives only its first sentence, so it fits). Pictured before and after, hovering, and 960x540. Test: `tests/test_board_layout.gd` (+4). Deploy of run 154 confirmed. The GitHub tools changed this run: pull requests are now opened and merged with `gh api`.
 - Run 154: `content` (George's Knight, slice 3) E charges the sword with the chosen seal's element (`Knight.charge`, a `charge` action on E, which is also "more bolts" only while casting): `CHARGE_COST` 8 mana whatever the seal's size or stamps, for `CHARGES` 3 swings; the blade shows the element's colour (`BLADE_GLOW`, an unlit layer over the sword: additive washed out in daylight), and each charged swing that hits sets off a small burst of it in front (`CHARGE_RADIUS` 1, `CHARGE_AHEAD`; `Elements.infuse`, sparing the Knight), so fire burns, frost chills and so on. A spoken line says what is on the sword; the key sheet and the game page have E. Kept simpler than the plan (no one-mark limit on the Knight's board): the seal only lends its element. Pictured the blade plain and charged. Test: `tests/test_knight.gd` (+7). Run 153's deploy confirmed.
 - Run 153: `ui` (`loop/BOARD_PLAN.md` slice B) Quieter columns: each essence and behaviour shows its name only, larger (`ESSENCE_NAME_SIZE` 16, `PIECE_NAME_SIZE` 15), in the middle of its row; the line of help for the one under the mouse (`BoardColumns.help_at`, both modes; a locked one says to find it in waves) shows under the stamps, where the stamps' help already shows (`StampRow.draw` takes `help`), so the board has one place for help. Stamps keep theirs as before (plan question 2 still open). Pictured both modes, a wave run's locked rows and 960x540, hovering an essence and a behaviour. Test: `tests/test_board_layout.gd` (+2). Run 152's deploy confirmed.

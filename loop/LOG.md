@@ -164,4 +164,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 152 | 2026-11-30 | ui (Nika's board note, slice E): the map from above shows the stamps and fits every seal; bug: the card's cost ran out of the card | done | all quick pass (+seal_map 12) | 833 | #134 | yes (deploy confirmed in run 153) | - |
 | 153 | 2026-11-30 | ui (Nika's board note, slice B): quieter columns, names only, help under the stamps on hover | done | all quick pass (+layout 2) | 833 | #135 | yes (deploy confirmed in run 154) | - |
 | 154 | 2026-11-30 | content (George, via Nika): the Knight's E charges the sword with the chosen seal's element for three swings | done | all quick pass (+knight 7) | 833 | #136 | yes (deploy pending) | - |
-| 156 | 2026-11-30 | ui (Nika's board note, slice C): the stamps in groups by what they do, a colour each | done | all quick pass (+layout 4) | 833 | #137 | yes (deploy pending) | - |
+| 156 | 2026-11-30 | ui (Nika's board note, slice C): the stamps in groups by what they do, a colour each | done | all quick pass (+layout 4) | 833 | #137 | yes (deploy confirmed in run 157) | - |
+| 157 | 2026-11-30 | content (George, via Nika): the Knight's dash, shield first, bowling over what it runs into | done | all quick pass (+knight 3) | 833 | #138 | yes (deploy pending) | report note not updated: PC not connected |
