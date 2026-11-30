@@ -250,6 +250,18 @@ func _initialize() -> void:
 		"%.2f" % ball_alpha)
 	check("...and it leaves no rising smoke", Burst.BLEND_LOOKS["boulder"].get("smoke", true) == false)
 	clear_marks()
+	# Run 141 (Nika's note: frost in the air threw up the same ground spikes): spikes only where a
+	# frost burst meets the ground; in the air it throws shards instead.
+	var low := burst("frost", 0.3)
+	await frames(1)
+	var spikes_low := low.get_children().filter(func(c): return c is MeshInstance3D and c.mesh is CylinderMesh).size()
+	var high := burst("frost", 6.0)
+	await frames(1)
+	var spikes_high := high.get_children().filter(func(c): return c is MeshInstance3D and c.mesh is CylinderMesh).size()
+	var shards_high := high.get_children().filter(func(c): return c is MeshInstance3D and c.mesh is PrismMesh).size()
+	check("frost on the ground raises spikes", spikes_low > 0, str(spikes_low))
+	check("frost in the air raises none, and throws shards", spikes_high == 0 and shards_high > 0, "%d spikes, %d shards" % [spikes_high, shards_high])
+	clear_marks()
 
 	scene.queue_free()
 	await frames(5)
