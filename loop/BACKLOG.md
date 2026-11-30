@@ -14,6 +14,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ## Now
 
 - `health` (Nika, 2026-11-30) Move the skeletons, then the mage, to the newer KayKit models: slice (a), the minion, done in run 138; next (b) the Warrior, Mage and Rogue skeletons (and the shield kind), then (c) the mage (its staff hangs off the hand bone, `handslot_r` today), then (d) measure the download. The shared animation files are paid for now; the saving comes as the old models go (game data 11.08 MB after (a), about 5 to 6 MB expected after (c)).
+- `content` (Nika, 2026-11-30: "the big one first, as the wave 10 boss") A second boss on wave 10: a big skeleton on KayKit's large rig (Rig_Large animations: 2H slam, smash, dodge), its own attack and warning, after the Bone King of wave 5. After the skeletons have moved (it uses the same shared-animation way).
+- `content` (George, via Nika: "yes, that Knight is what George meant") A playable Knight, chosen on the title screen: Adventurers 2.0 Knight with sword and shield (CombatMelee animations), left click a three-swing sword combo, right click raises the shield, seals of one essence mark and no stamps that charge the sword (a fire seal makes the next three swings burn), Shift dashes. Large: in slices (the character and its moves; the sword; the shield; charged seals), after the mage has moved to the newer model.
 - `looks` (Nika, 2026-11-29) Frost, ice and blizzard need better effects: wherever frost hits, even in the air, the same ice spikes come out of the ground. In the air it should be frost there (shards, a cold burst); spikes only where it meets the ground, and the blizzard and glacier looks reworked to match.
 - `ui` (Nika, 2026-11-29) Board: what the seal is and does (the words, bottom left) is the most important thing on it; make it the most prominent, and add numbers: damage, effects and how long they last.
 - `ui` (Nika, 2026-11-29) Board: "the UX in general needs an uplift". Write a one-page plan first (`loop/BOARD_PLAN.md`: what is hard about the board now, from pictures, and what to change), list it for Nika, then build it in slices.
@@ -44,13 +46,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
-- `content` (from `loop/CHARACTERS_PLAN.md`, waiting for Nika's pick) A new enemy from the new packs: crossbow skeleton, axe brute, or the large-rig skeleton as the wave 10 boss.
-- `content` (George, via Nika; `loop/CHARACTERS_PLAN.md` section 3) A playable Knight with its own skills: sword combo, shield, seals that charge the sword, a dash. Waits for Nika's and George's say on the design.
-- `content` (George, via Nika; plan section 4) Multiplayer: two players on one screen, after gamepad support and the Knight. Waits for Nika's call.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
-- `content` A second boss on wave 10.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
