@@ -13,8 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` (`loop/BOARD_PLAN.md` slice F) One look for every panel: the title screen's dark cards with a gold edge for the board, the seal's card, settings and the grimoire (a shared theme: fonts, panel style, colours per essence), so they read as one game.
-
 ## Next
 
 ### Looks
@@ -26,6 +24,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
+- `ui` The rest of the look (run 158 left them): the HUD's lesson panel, the key sheet (K) and the spoken-line backing still have their own quiet panels; give them `Look`'s colours where it does not make play louder (the lesson panel stays quiet on purpose).
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale (shake has a setting; flashes in run 129).
@@ -47,6 +46,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` `tests/test_king.gd` failed once in run 158's quick run ("a column of gold light stands where it came up") and passed on its own straight after, in both the old and new code: find what makes it flaky (timing of the column's tween under a loaded machine?).
 - `health` Largest game files after run 150: `spells/explosion.gd` 415, `sigil/inscription.gd` 409, `sigil/ink_reader.gd` 400, `world/elements.gd` 394, `player/player.gd` 379. `elements.gd`'s seam: the shoves, pillars and boulders (throwing and dragging) apart from infuse.
 - `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
 - `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
@@ -62,6 +62,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 158: `ui` (`loop/BOARD_PLAN.md` slice F) One look for every panel: `ui/look.gd` (`Look`) holds the colours (`INK`, `MUTED`, `GOLD`, `EDGE`, `CARD`, `CARD_LIT`, `BUTTON`, `SHADE`, `DIM`), a panel (`Look.panel`: shadow `SHADOW_DROP` below, fill, edge; gold and `EDGE_LIT_WIDTH` under the mouse; `panel_rects` says what it is made of), a Back button (`Look.button`), a key in a gold-ringed disc (`Look.key_disc`) and `HEADING_SIZE`. The title's colours are now names for these. The cards after a wave, the end of a run and the pause screen take the title's cards' look: a shadow, darker fill, the key in a disc like the title's (was a plain number), the headline gold; a hovered card's edge is gold (a boon's was blue). Settings and the grimoire use the shared panel and Back button. The board: its square and the map are the same panel (blue edge, shadow), the seal's card rests gold (`SealCard.EDGE`), the backdrop is the screens' dim a little darker (`Inscription.BACKDROP`), and "Inscription: slot n" is gold. Pictured before and after: board (lesson and wave run), cards hovered, fallen, paused at 960x540, menu, settings, grimoire. Test: `tests/test_look.gd` (26). Run 157's deploy confirmed; its report row added.
 - Run 157: `content` (George's Knight, slice 4) The Knight's dodge is a dash (`Knight.dashed`, `_bowl`): tap Shift, forwards when standing still (`MageDodge.start` turns a still Knight's dash to `facing()`), `DASH_BOOST` 1.35 times the dodge's speed, the shield held in front (`Blocking`); whatever comes within `DASH_REACH` 1.1 m is hurt (`DASH_DAMAGE` 1) and thrown aside (`DASH_PUSH`), once each per dash. A Knight row on the key sheet; the game page says it. Not done from the slice: the title's card pictures for the Knight (to Next). Pictured mid-dash (no before picture: the old hop was the mage's). Test: `tests/test_knight.gd` (+3). Run 156's deploy confirmed. The PC was not connected at the end of this run: the report note has no row for it.
 - Run 156: `ui` (`loop/BOARD_PLAN.md` slice C) The stamps in groups by what they do (`StampRow.GROUPS`, `order()`): In flight (fork, bounce, trail, return, grow, scatter, comet), Where and when (orbit, mirror, delay, curse, pull), On a kill (shatter, siphon), On you (aura), in that order across the three rows; each button has its group's colour down its left edge (`EDGE_WIDTH`), the line beneath names the colours (`_legend`) above a shorter `HINT`, and over a stamp it says its group too (a locked one gives only its first sentence, so it fits). Pictured before and after, hovering, and 960x540. Test: `tests/test_board_layout.gd` (+4). Deploy of run 154 confirmed. The GitHub tools changed this run: pull requests are now opened and merged with `gh api`.
 - Run 154: `content` (George's Knight, slice 3) E charges the sword with the chosen seal's element (`Knight.charge`, a `charge` action on E, which is also "more bolts" only while casting): `CHARGE_COST` 8 mana whatever the seal's size or stamps, for `CHARGES` 3 swings; the blade shows the element's colour (`BLADE_GLOW`, an unlit layer over the sword: additive washed out in daylight), and each charged swing that hits sets off a small burst of it in front (`CHARGE_RADIUS` 1, `CHARGE_AHEAD`; `Elements.infuse`, sparing the Knight), so fire burns, frost chills and so on. A spoken line says what is on the sword; the key sheet and the game page have E. Kept simpler than the plan (no one-mark limit on the Knight's board): the seal only lends its element. Pictured the blade plain and charged. Test: `tests/test_knight.gd` (+7). Run 153's deploy confirmed.
