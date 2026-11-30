@@ -46,8 +46,13 @@ const LEFT_GAP := 14.0
 const LOCKED_NOTE := "Dimmed: find them in waves."
 ## The right column's header, beside which LOCKED_NOTE sits in a wave run.
 const BEHAVIOURS_HEADER := "Around it: how it behaves"
-## How far down a locked row's name drops, so it sits in the middle of its row (no second line).
-const LOCKED_DROP := 8.0
+## Run 153 (loop/BOARD_PLAN.md slice B: the columns quieter): each essence and behaviour shows
+## its name only, in the middle of its row; its line of help shows under the stamps while the
+## mouse is over it (help_at), where the stamps' help already shows.
+const ESSENCE_NAME_SIZE := 16
+const ESSENCE_NAME_DROP := 26.0   ## from a row's top line (y) to the name's baseline
+const PIECE_NAME_SIZE := 15
+const PIECE_NAME_DROP := 20.0
 
 ## How the lesson points at what to click (pieces mode, while a lesson is not yet passed):
 ## a pulsing outline in this colour, this thick, beating this fast (times a second).
@@ -122,9 +127,7 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 		var known = board._book.knows(essence)
 		if not known:
 			draw_locked(board, essence_box(board, at, Seal.ESSENCE_ORDER.find(essence)))
-		board._text(at + Vector2(46, y + 17 + (0.0 if known else LOCKED_DROP)), essence.capitalize(), 15, Color(Seal.COLORS[essence], 1.0 if known else 0.45), board.LEFT_WIDTH - 50.0)
-		if known:
-			board._text(at + Vector2(46, y + 33), Elements.INFO[essence]["note"], board.SMALL, board.MUTED, board.LEFT_WIDTH - 50.0)
+		board._text(at + Vector2(46, y + ESSENCE_NAME_DROP), essence.capitalize(), ESSENCE_NAME_SIZE, Color(Seal.COLORS[essence], 1.0 if known else 0.45), board.LEFT_WIDTH - 50.0 - 34.0)
 		y += 43.0
 	y += 16.0
 	var width: float = board.LEFT_WIDTH - 8.0
@@ -197,13 +200,30 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 		# Room for the text: up to the slot buttons on the chain row, else up to the "x2" count.
 		var room = board.RIGHT_WIDTH - 46.0 - (Spellbook.SLOT_COUNT * 32.0 + 4.0 if PIECES[i][0] == "token" and board._mode == "pieces" and known else 40.0)
 		var headline: String = PIECES[i][1] if board._mode == "pieces" else BEHAVIOURS[i][1]
-		board._text(at + Vector2(46, y + 14 + (0.0 if known else LOCKED_DROP)), headline if known else headline.trim_suffix(":"), 14, board.INK if known else Color(board.INK, 0.45), room)
-		if known:
-			board._text(at + Vector2(46, y + 29), PIECES[i][2] if board._mode == "pieces" else BEHAVIOURS[i][2], board.SMALL, board.MUTED, room)
+		board._text(at + Vector2(46, y + PIECE_NAME_DROP), headline if known else headline.trim_suffix(":"), PIECE_NAME_SIZE, board.INK if known else Color(board.INK, 0.45), room)
 		y += 36.0
-	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book)
+	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book, help_at(board, at))
 	for k in Seal.TRAITS.size():
 		point_at(board, StampRow.box(at, k, board.RIGHT_WIDTH), {"kind": "stamp", "value": Seal.TRAITS.keys()[k]}, wants)
+
+
+## The line of help for the essence or behaviour under the mouse (either mode), or "".
+## `right` is where the behaviours column starts. Shown under the stamps (StampRow.draw).
+static func help_at(board: Control, right: Vector2) -> String:
+	var layout: Vector2 = board._layout_origin()
+	for i in Seal.ESSENCE_ORDER.size():
+		if essence_box(board, layout, i).has_point(board._mouse):
+			var essence: String = Seal.ESSENCE_ORDER[i]
+			if not board._book.knows(essence):
+				return "%s: no scroll for this yet. Find it in waves." % essence.capitalize()
+			return "%s: %s. More marks make it bigger, up to four." % [essence.capitalize(), Elements.INFO[essence]["note"]]
+	for i in PIECES.size():
+		if piece_box(board, right, i).has_point(board._mouse):
+			if not board._book.knows(PIECES[i][0]):
+				return "No scroll for this yet. Find it in waves."
+			var words: Array = PIECES[i] if board._mode == "pieces" else BEHAVIOURS[i]
+			return "%s %s" % [words[1], words[2]]
+	return ""
 
 
 ## Under everything: what the seal will do, in words, its cost, and what is still missing.

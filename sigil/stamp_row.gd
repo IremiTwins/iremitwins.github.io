@@ -45,7 +45,9 @@ static func beneath(right: Vector2) -> Vector2:
 
 
 ## The row and the line beneath it. `board` is the board: its colours and text helpers.
-static func draw(board: Control, right: Vector2, column: float, recipe, mouse: Vector2, book: Spellbook) -> void:
+## The line is the board's one place for help: the stamp under the mouse, else `help` (an
+## essence or behaviour under it), else HINT.
+static func draw(board: Control, right: Vector2, column: float, recipe, mouse: Vector2, book: Spellbook, help := "") -> void:
 	var names: Array = Seal.TRAITS.keys()
 	var hovered := at(right, mouse, column)
 	for i in names.size():
@@ -61,5 +63,7 @@ static func draw(board: Control, right: Vector2, column: float, recipe, mouse: V
 			board.draw_rect(b, Color(0.04, 0.05, 0.08, 0.8))
 	if hovered != "":
 		board._para(beneath(right), ("No scroll for this yet. " if not book.knows(hovered) else "") + Seal.TRAITS[hovered]["text"], board.SMALL, board.INK, column, 2)
+	elif help != "":   # an essence or behaviour under the mouse (BoardColumns.help_at, run 153)
+		board._para(beneath(right), help, board.SMALL, board.INK, column, 2)
 	else:
 		board._para(beneath(right), HINT, board.SMALL, board.MUTED, column, 2)

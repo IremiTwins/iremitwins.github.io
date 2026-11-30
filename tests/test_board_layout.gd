@@ -91,6 +91,15 @@ func _initialize() -> void:
 				# Run 107: a short reading sits just under the board, beside the right column; one that
 				# runs past READING_LINES there goes full width, below the right column.
 				var layout: Vector2 = board._layout_origin()
+				# Run 153: the columns show names only; the help for what is under the mouse shows under the stamps.
+				board._mouse = BoardColumns.essence_box(board, layout, 0).get_center()
+				var essence_help: String = BoardColumns.help_at(board, right)
+				board._mouse = BoardColumns.piece_box(board, right, 0).get_center()
+				var piece_help: String = BoardColumns.help_at(board, right)
+				board._mouse = Vector2(-50, -50)
+				check(where + ": an essence's and a behaviour's help show while the mouse is over them, not otherwise",
+					essence_help.begins_with(Seal.ESSENCE_ORDER[0].capitalize()) and piece_help.contains((BoardColumns.PIECES if board._mode == "pieces" else BoardColumns.BEHAVIOURS)[0][2]) and BoardColumns.help_at(board, right) == "",
+					"%s | %s" % [essence_help, piece_help])
 				var full: float = board.LEFT_WIDTH + board.GAP + board._board_side() + board.GAP + board.RIGHT_WIDTH
 				board._marks = InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
 				board._reread()
