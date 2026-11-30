@@ -122,6 +122,17 @@ func _initialize() -> void:
 	await create_timer(MageDodge.SECONDS, false).timeout
 	check("...and bowls over what it runs into", front._health_left == 50 - Knight.DASH_DAMAGE, str(front._health_left))
 	check("...once per dash", p.knight._bowled.count(front) == 1)
+	# Run 171: the sword's arc.
+	var k: Knight = p.knight
+	await create_timer(Knight.SWING_TIME + 0.1).timeout
+	k.swing()
+	await frames(6)
+	check("a swing leaves an arc behind the blade", k.trail != null and k.trail.showing())
+	check("...in steel when the sword is not charged", k.trail != null and Color(k.trail._color, 1.0) == Color(Knight.ARC_STEEL, 1.0))
+	var tip: Vector3 = k.trail._tip if k.trail != null else Vector3.ZERO
+	check("...from near the hilt out to the tip", k.trail != null and tip.length() > k.trail._hilt.length())
+	await create_timer(SwordTrail.DRAW_TIME + SwordTrail.LIFE + 0.1).timeout
+	check("...and it fades away after the swing", k.trail != null and not k.trail.showing())
 	Settings.hero = "mage"
 	scene.queue_free()
 	await frames(5)

@@ -39,6 +39,7 @@ const DASH_BOOST := 1.35     ## the dash is this much faster than the mage's dod
 const DASH_REACH := 1.1      ## what comes this close to the Knight during a dash is bowled over
 const DASH_DAMAGE := 1
 const DASH_PUSH := 8.0       ## how hard it is thrown aside (and a little up)
+const ARC_STEEL := Color(0.7, 0.85, 1.0)   ## the arc a plain swing leaves (player/sword_trail.gd): a cool steel, to show on daylight
 const BLADE_GLOW := 0.8      ## how much of the charged blade's look is its element's colour (drawn over it, unlit)
 
 var mage: CharacterBody3D    ## the player (it is still the player script; the knight is its body and sword)
@@ -50,6 +51,7 @@ var blocking := false        ## the shield is up: held, and not mid-swing or cas
 var charge_element := ""     ## what the sword is charged with ("" for nothing)
 var charges_left := 0        ## swings left on the charge
 var _bowled: Array = []      ## what this dash has already run into
+var trail: SwordTrail = null ## the arc the blade leaves (player/sword_trail.gd), made once the sword is in hand
 
 
 func _init(player: CharacterBody3D) -> void:
@@ -143,6 +145,10 @@ func swing() -> bool:
 			charge_element = ""
 			_glow(Color.TRANSPARENT)
 	mage._anim.play_once(SWINGS[which], SWING_TIME, 1.4)
+	if trail == null and mage.staff_hand != null:
+		trail = SwordTrail.attach(mage, mage.staff_hand)
+	if trail != null:
+		trail.swing(Elements.INFO[element]["color"].lightened(0.3) if element != "" else ARC_STEEL)
 	Sound.at(mage.get_parent(), "cast_bolt", mage.global_position, -8.0, 0.6 + 0.15 * which)
 	mage.get_tree().create_timer(HIT_AT, false).timeout.connect(func(): _strike(which, element))
 	return true
