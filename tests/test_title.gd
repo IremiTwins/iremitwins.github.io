@@ -63,6 +63,15 @@ func _initialize() -> void:
 	for hero in Title.HERO_SWITCH:
 		foot_w = maxf(foot_w, font.get_string_size(Title.FOOTER % Title.HERO_SWITCH[hero], HORIZONTAL_ALIGNMENT_LEFT, -1, Title.FOOTER_SIZE).x)
 	check("the name, tagline and footer stay left of the mage", Title.LEFT + maxf(name_w, maxf(tag_w, foot_w)) < view.x * 0.6, "%.0f %.0f %.0f" % [name_w, tag_w, foot_w])
+	var was: String = Settings.hero
+	for card in Title.CARDS:
+		Settings.hero = "mage"
+		var mage_pic := Title.picture(card)
+		Settings.hero = "knight"
+		var knight_pic := Title.picture(card)
+		check("the %s card shows the hero you play (run 161)" % card["id"], mage_pic == card["picture"] and knight_pic == card["knight_picture"] and mage_pic != knight_pic)
+		check("...the Knight's picture is the same size as the mage's", knight_pic != null and knight_pic.get_size() == mage_pic.get_size())
+	Settings.hero = was
 	check("the footer is under the cards and on screen", Title.footer_y() > Title.card(0).end.y and Title.footer_y() < view.y - 20.0)
 	check("smallest title text is at least 12 px in the 960x540 frame", minf(Title.TEXT_SIZE, Title.FOOTER_SIZE) * 0.75 >= 12.0)
 

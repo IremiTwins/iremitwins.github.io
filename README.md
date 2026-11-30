@@ -40,7 +40,7 @@ setting, lesson progress, found blends and board mode are saved.
 The game opens on a title screen: its name, the mage standing in the forest, and a
 card with a picture for each way to play (1 or 2, or click). F1 brings it back at any
 time. Its words, layout and the camera behind it are named numbers at the top of
-`ui/title.gd`; the card pictures are `ui/menu/*.jpg`, taken with `loop/shot.sh ... hud=0`.
+`ui/title.gd`; the card pictures are `ui/menu/*.jpg`, taken with `loop/shot.sh ... hud=0` (the Knight's own, `knight_*.jpg`, show when playing the Knight: `Title.picture`).
 
 The **Settings** button under the cards (or S) opens a panel in their place: volume,
 sound on/off (the same switch as M in play), mouse look speed (0.25x to 3x) and full

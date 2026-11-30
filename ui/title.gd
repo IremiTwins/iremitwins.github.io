@@ -13,13 +13,18 @@ const HERO_KEY := KEY_C
 const HERO_SWITCH := {"mage": "play as the Knight", "knight": "play as the Mage"}
 
 
+## A card's picture: the hero you play now in it (the Knight's own since run 161).
+static func picture(entry: Dictionary) -> Texture2D:
+	return entry["knight_picture"] if Settings.hero == "knight" else entry["picture"]
+
+
 ## The footer, with what C would change to.
 static func footer() -> String:
 	return FOOTER % HERO_SWITCH[Settings.hero]
 const CARDS := [
-	{"id": "waves", "title": "Waves", "picture": preload("res://ui/menu/waves.jpg"),
+	{"id": "waves", "title": "Waves", "picture": preload("res://ui/menu/waves.jpg"), "knight_picture": preload("res://ui/menu/knight_waves.jpg"),
 		"text": "Skeletons attack in waves. Clear one, pick a scroll or a boon. How far can you get?"},
-	{"id": "sandbox", "title": "Sandbox", "picture": preload("res://ui/menu/sandbox.jpg"),
+	{"id": "sandbox", "title": "Sandbox", "picture": preload("res://ui/menu/sandbox.jpg"), "knight_picture": preload("res://ui/menu/knight_sandbox.jpg"),
 		"text": "Nothing fights back and every word is unlocked. Lessons and skeletons to try seals on."},
 ]
 
@@ -169,11 +174,11 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clip
 		c.draw_rect(Rect2(box.position + Vector2(0, Look.SHADOW_DROP), box.size), Look.SHADOW)
 		c.draw_rect(box, CARD)
 		parts.append([entry["title"] + " card", box])
-		var picture: Texture2D = entry["picture"]
+		var shown := picture(entry)
 		var pic := Rect2(box.position, Vector2(box.size.x, PICTURE_HEIGHT))
 		parts.append([entry["title"] + " picture", pic])
-		if picture != null:
-			c.draw_texture_rect(picture, pic, false, Color.WHITE if hover else Color(0.86, 0.86, 0.86))
+		if shown != null:
+			c.draw_texture_rect(shown, pic, false, Color.WHITE if hover else Color(0.86, 0.86, 0.86))
 		c.draw_line(pic.position + Vector2(0, pic.size.y), pic.end, GOLD if hover else EDGE, 2.0)
 		# The key to press, in a disc on the picture's corner.
 		Look.key_disc(c, pic.position + Vector2(24, 24), str(i + 1))
