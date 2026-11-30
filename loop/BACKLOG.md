@@ -13,7 +13,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` A spell landing on a creature: a small burst of its essence's colour at the hit point and the creature's outline flashing in that colour (the red hit flash for every element now).
+- `ui` Settings, first slice of the settings item: a Flashes setting (full / soft) that tones down bright flashes for players who want it: hit flashes, the casting flare, lightning's light. Default full.
 
 ## Next
 
@@ -30,7 +30,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
-- `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale; reduce shake and flashes.
+- `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale (shake has a setting; flashes in run 129).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
@@ -66,6 +66,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 128: `looks` Hits show what hit them. `Status.hit_tint` is set by whatever hurts a creature just before it does (every creature in a spell's burst in `Elements.infuse`, a patch on the ground in `world/zone.gd`, a burn, a zap, water on an ember, a frozen one shattering) and used up by the next flash: the flash is that colour made vivid (`HIT_SATURATION` 0.7, so frost and wind still show on pale bones); with none, `FLASH_COLOR` red as before. A hit also flings `SPARKS` (10) bits of that colour (`SkeletonLook.hit_spark`, one-shot particles that free themselves). Pictured close up: lightning, fire, earth, no element, frost. Draw calls unchanged (833). Test: `tests/test_hit_colour.gd` (8).
 - Run 127: `content` Comet, the fourteenth mark: the bolt flies in an arc (`arc_height` in `spells/bolt.gd`, a height curve over its straight path, the tail turning with it) as high as `comet_rise` 0.4 of its flight (3 to 9 m, `comet_low`, `comet_high` in `sigil/spell_caster.gd`), at `ARC_SPEED` 0.7 of a bolt's speed, touching nothing until `ARC_TOUCH_FROM` (three quarters) of the way. What it brings down carries `above` into `Elements.infuse`, which skips the shield rule (a bounce from it does not). Costs `Runes.COMET_COST` 3 more. Trail does nothing on a comet (too high; its words say so). Scroll, stamp picture (an arc coming down onto the ground), card, words, example "Starfall" (Comet and Scatter). The hover text was cut to two lines for the board test. Pictured the board at both sizes and a cast rising, high, coming down and landing. Tests: `tests/test_comet.gd` (12), `tests/test_shield.gd` (+1: fire in front of it from above gets through). The fuzz test got slow (to Health).
 - Run 126: `looks` A soft contact shadow under the mage and every skeleton (`characters/contact_shadow.gd`, `ContactShadow.attach`; a flat quad with a radial blob shader, `characters/contact_shadow.gdshader`, drawn a little toward the camera). On the ground it sits at the feet; in the air (a jump, a wraith) one ray finds the ground below and it stays there, fainter and smaller with height, gone at `FADE_HEIGHT` 4 m. Hidden with the body (a fallen skeleton's bones). Decals are not in the compatibility renderer, hence the quad. Defaults `RADIUS` 0.55 m, `STRENGTH` 0.4 (listed for Nika). Pictured from the play camera, close up (brute), and from the side standing and mid-jump. Draw calls 826 to 833. Test: `tests/test_contact_shadow.gd` (10).
 - Run 125: `health` Health run. `creatures/skeleton.gd` 443 to 365 lines: how a skeleton looks moved to `creatures/skeleton_look.gd` (`SkeletonLook`: its kind's model, tint, rim light, effects and shield (`dress`), the jolt of a hit (`KNOCK_*`), the floating hit numbers (now `NUMBER_RISE`, `NUMBER_TIME`, `NUMBER_FADE`), the bones and headgear it falls into). The skeleton keeps thin `_jolt`, `_crumble`, `_show_damage` (the shield calls the last). Full tests all pass; every screen pictured (menu, settings, grimoire, forest, waves, board, cards, fallen, paused, keys) and the brute and shield up close: all as before. README file table updated. Run 124's deploy confirmed.
