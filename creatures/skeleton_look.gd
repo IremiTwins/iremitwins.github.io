@@ -6,9 +6,9 @@ extends RefCounted
 ## Split out of skeleton.gd (loop run 125).
 
 const MODELS := {
-	"Mage": preload("res://characters/skeleton/Skeleton_Mage.glb"),
-	"Rogue": preload("res://characters/skeleton/Skeleton_Rogue.glb"),
-	"Warrior": preload("res://characters/skeleton/Skeleton_Warrior.glb"),
+	"Mage": preload("res://characters/skeleton11/Skeleton_Mage.glb"),
+	"Rogue": preload("res://characters/skeleton11/Skeleton_Rogue.glb"),
+	"Warrior": preload("res://characters/skeleton11/Skeleton_Warrior.glb"),
 }
 const BONE_BURST := preload("res://creatures/bone_burst.gd")
 const PROPS := ["Hat", "Hood", "Helmet"]   ## a kind's headgear (part names in the KayKit models) falls among its bones
@@ -36,7 +36,7 @@ static func dress(sk: Node3D, traits: Dictionary, kind: String) -> void:
 		plain.free()
 		model.name = "Model"
 		visual.add_child(model)
-		sk.anim = model.get_node("AnimationPlayer")
+		sk.anim = model.get_node_or_null("AnimationPlayer")
 	var body: Node3D = visual.get_node("Model")
 	if body.get_node_or_null("AnimationPlayer") == null:   # a newer KayKit model shares its animations (characters/rig_anims.gd)
 		sk.anim = RigAnims.give(body, RigAnims.SKELETON)

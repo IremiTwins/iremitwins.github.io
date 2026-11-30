@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dpuqbbnqplwjg"
-path="res://.godot/imported/Skeleton_Rogue.glb-ee476a6f95aa241a0fde0a37ee907600.scn"
+uid="uid://bd3do12r8q5si"
+path="res://.godot/imported/Skeleton_Rogue.glb-a853e38a6a8b323b1d8a159c66ac46e6.scn"
 
 [deps]
 
-source_file="res://characters/skeleton/Skeleton_Rogue.glb"
-dest_files=["res://.godot/imported/Skeleton_Rogue.glb-ee476a6f95aa241a0fde0a37ee907600.scn"]
+source_file="res://characters/skeleton11/Skeleton_Rogue.glb"
+dest_files=["res://.godot/imported/Skeleton_Rogue.glb-a853e38a6a8b323b1d8a159c66ac46e6.scn"]
 
 [params]
 

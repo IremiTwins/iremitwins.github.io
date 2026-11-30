@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c22dl40xskr3a"
-path="res://.godot/imported/Skeleton_Warrior.glb-e2f764dd0eed526e975ac592a663c726.scn"
+uid="uid://ctbt22mhqdxls"
+path="res://.godot/imported/Skeleton_Warrior.glb-bb309b563b6a3628c10c0811ab48c1f1.scn"
 
 [deps]
 
-source_file="res://characters/skeleton/Skeleton_Warrior.glb"
-dest_files=["res://.godot/imported/Skeleton_Warrior.glb-e2f764dd0eed526e975ac592a663c726.scn"]
+source_file="res://characters/skeleton11/Skeleton_Warrior.glb"
+dest_files=["res://.godot/imported/Skeleton_Warrior.glb-bb309b563b6a3628c10c0811ab48c1f1.scn"]
 
 [params]
 
