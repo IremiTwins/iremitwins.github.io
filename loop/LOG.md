@@ -179,3 +179,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 168 | 2026-11-30 | ui: the board's map shows Trail's bursts along the line, flashing as the bolt passes | done | all quick pass (+seal_map 5) | 833 | #146 | yes (deploy confirmed in run 169) | - |
 | 169 | 2026-11-30 | ui: the board's map plays what happens at once together (Mirror, Fork, Scatter, lines out) | done | all quick pass (+seal_map 5) | 833 | #147 | yes (deploy confirmed in run 170) | - |
 | 170 | 2026-11-30 | health: the map's playback to `sigil/seal_play.gd` (seal_map.gd 431 to 351); F2's null current_scene under the picture tool; every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
+| 171 | 2026-11-30 | looks (George's Knight): the sword leaves a fading arc as it swings | done | all quick pass (+knight 4) | 833 | #148 | yes (deploy pending) | - |
