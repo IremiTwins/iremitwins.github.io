@@ -54,7 +54,9 @@ class Pen:
 	var low := Vector2(INF, INF)    ## the bounds of everything drawn, in metres
 	var high := Vector2(-INF, -INF)
 	var bursts: Array = []    ## [centre, radius] of every burst, in metres
-	var steps: Array = []     ## what the spell does, in order, for playing it: ["fly", tail, tip, bend, drops] or ["burst", centre, radius, colour]
+	var steps: Array = []     ## what the spell does, for playing it: ["fly", tail, tip, bend, drops, beat] or ["burst", centre, radius, colour, beat]
+	var beat := 0             ## when the next step happens: steps on the same beat play together (run 169)
+	var last := 0             ## the latest beat used
 	var drops := 0            ## Trail's bursts drawn along the way (they play with the flight they fall from)
 	var arcs := 0             ## Comet paths drawn
 
@@ -72,6 +74,10 @@ class Pen:
 	func tint(color: Color) -> Color:
 		return Color(color, color.a * fade)
 
+	func _on_beat() -> int:
+		last = maxi(last, beat)
+		return beat
+
 	func _grow(m: Vector2, r: float) -> void:
 		low = low.min(m - Vector2(r, r))
 		high = high.max(m + Vector2(r, r))
@@ -80,7 +86,7 @@ class Pen:
 	func disc(m: Vector2, r: float, color: Color, dashed: bool) -> void:
 		_grow(m, r)
 		bursts.append([m, r])
-		steps.append(["burst", m, r, color])
+		steps.append(["burst", m, r, color, _on_beat()])
 		if item == null:
 			return
 		if dashed:
@@ -121,14 +127,14 @@ class Pen:
 		_grow(tail, 0.0)
 		_grow(tip, 0.0)
 		if tail.distance_to(tip) > 0.01:
-			steps.append(["fly", tail, tip, 0.0, []])
+			steps.append(["fly", tail, tip, 0.0, [], _on_beat()])
 		if item != null and tail.distance_to(tip) > 0.01:
 			SealArt.arrow(item, px(tail), px(tip), tint(color), width)
 
 	## A path bent aside (Comet's arc, seen from above), with an arrowhead.
 	func curve(tail: Vector2, tip: Vector2, color: Color, width: float, bend: float) -> void:
 		arcs += 1
-		steps.append(["fly", tail, tip, bend, []])
+		steps.append(["fly", tail, tip, bend, [], _on_beat()])
 		var side := (tip - tail).orthogonal() * bend
 		var points := PackedVector2Array()
 		for i in 13:
@@ -211,6 +217,8 @@ static func _seal(pen: Pen, recipe: Dictionary, slot: int, recipes: Array) -> vo
 	var facings := _facings(recipe)
 	for i in facings.size():
 		pen.fade = 1.0 if i == 0 else COPY_FADE
+		# Mirror's copy goes off with the first; Orbit's turns come one after another.
+		pen.beat = 0 if not recipe["orbit"] or i == 0 else pen.last + 1
 		_spell(pen, recipe, Vector2.ZERO, facings[i], LOOK_DISTANCE, [slot], recipes)
 	pen.fade = 1.0
 
@@ -245,9 +253,11 @@ static func _spell(pen: Pen, recipe: Dictionary, from: Vector2, facing: Vector2,
 		var out: Vector2 = from + facing * BESIDE if recipe["orbit"] or recipe["mirror"] else from
 		stops.append([out, facing])
 	var flies: bool = not recipe["arrows"].is_empty()
+	var start := pen.beat   # every line out flies at once; their bursts go off together after
 	for stop in stops:
 		var where: Vector2 = stop[0]
 		var heading: Vector2 = stop[1]
+		pen.beat = start
 		if flies:
 			var tail := from + heading * pen.metres(11.0)
 			if recipe["comet"]:
@@ -262,6 +272,7 @@ static func _spell(pen: Pen, recipe: Dictionary, from: Vector2, facing: Vector2,
 			var watch: float = Runes.R[Seal.WARD_AREA]["reach"]
 			pen.ring(where, watch, Seal.COLORS["ward"], 2.0, 0.14)
 			pen.ring(where, watch * 0.86, Seal.COLORS["ward"], 1.2)
+		pen.beat = start + (1 if flies else 0)
 		if Seal.essence_count(recipe) > 0:
 			var gap := Seal.burst_radius(recipe) * 1.5
 			var centers: Array = [where]
@@ -276,12 +287,14 @@ static func _spell(pen: Pen, recipe: Dictionary, from: Vector2, facing: Vector2,
 			if recipe["dots"] > 0:
 				pen.text(where, Vector2(8, -8), "x%d" % (recipe["dots"] + 1), INK)
 			if flies and not recipe["ward"]:
+				pen.beat = start + 2
 				_landing(pen, recipe, from, where, heading)
 		for slot in recipe["tokens"]:
 			var other = recipes[slot] if slot < recipes.size() else null
 			if slot in chain or chain.size() >= Seal.MAX_CHAIN_DEPTH or not Seal.is_complete(other):
 				pen.text(where, Vector2(8, 12), "slot %d fizzles" % (slot + 1), WARN)
 			else:
+				pen.beat = start + (2 if flies else 1)
 				_spell(pen, other, where, heading, CHAIN_REACH, chain + [slot], recipes)
 
 
@@ -302,18 +315,24 @@ static func _landing(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2
 	for stamp in Seal.TRAITS:
 		small[stamp] = false
 	var faint := Color(Seal.COLORS["arrow"], 0.8)
+	var landed := pen.beat   # Fork's and Return's bolts fly off as it lands, Scatter's ring goes off then
 	if recipe["fork"]:
 		for turn: float in FORK_FAN:
 			var way := heading.rotated(deg_to_rad(turn))
 			var end := where + way * FORK_REACH
+			pen.beat = landed
 			pen.arrow(where + way * pen.metres(6.0), end, faint, 1.2)
+			pen.beat = landed + 1
 			_burst(pen, end, small, false)
 	if recipe["scatter"]:
+		pen.beat = landed
 		for turn: float in Seal.SCATTER_TURNS:
 			_burst(pen, where + heading.rotated(deg_to_rad(turn)) * BESIDE, small, false)
 	if recipe["return"] and from.distance_to(where) > RETURN_SHORT:
 		var back := from + heading * RETURN_SHORT
+		pen.beat = landed
 		pen.arrow(where - heading * pen.metres(6.0), back, faint, 1.2)
+		pen.beat = landed + 1
 		_burst(pen, back, small, false)
 
 
@@ -339,20 +358,38 @@ static func _text(item: CanvasItem, font: Font, at: Vector2, text: String, font_
 	item.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
+## The beats these steps fall on, in order, each with its steps: [[beat, [step...]], ...].
+static func beats(steps: Array) -> Array:
+	var by := {}
+	for step in steps:
+		if not by.has(step.back()):
+			by[step.back()] = []
+		by[step.back()].append(step)
+	var keys := by.keys()
+	keys.sort()
+	return keys.map(func(k): return [k, by[k]])
+
+
+## How long a beat takes: its longest step (a flight, or a burst).
+static func _beat_length(beat_steps: Array) -> float:
+	return BURST_TIME if beat_steps.any(func(s): return s[0] == "burst") else FLY_TIME
+
+
 ## How long one playing of these steps takes, the rest after it included.
 static func play_length(steps: Array) -> float:
 	var length := REST_TIME
-	for step in steps:
-		length += FLY_TIME if step[0] == "fly" else BURST_TIME
+	for b in beats(steps):
+		length += _beat_length(b[1])
 	return length
 
 
-## Which step is playing `clock` seconds in (looping), and how far through it (0 to 1);
-## [-1, 0] during the rest.
+## Which beat (its place in beats()) is playing `clock` seconds in (looping), and how far
+## through it (0 to 1); [-1, 0] during the rest.
 static func playing(steps: Array, clock: float) -> Array:
 	var t := fmod(clock, play_length(steps))
-	for i in steps.size():
-		var length := FLY_TIME if steps[i][0] == "fly" else BURST_TIME
+	var all := beats(steps)
+	for i in all.size():
+		var length := _beat_length(all[i][1])
 		if t < length:
 			return [i, t / length]
 		t -= length
@@ -364,15 +401,19 @@ static func _along(tail: Vector2, tip: Vector2, bend: float, t: float) -> Vector
 	return tail.lerp(tip, t) + (tip - tail).orthogonal() * bend * 4.0 * t * (1.0 - t)
 
 
-## Over the drawn map: the step playing now, at `clock` seconds.
+## Over the drawn map: the steps playing now, at `clock` seconds.
 static func play(pen: Pen, clock: float) -> void:
 	if pen.item == null or pen.steps.is_empty():
 		return
 	var now := playing(pen.steps, clock)
 	if now[0] < 0:
 		return
-	var step: Array = pen.steps[now[0]]
-	var p: float = now[1]
+	for step in beats(pen.steps)[now[0]][1]:
+		_play_step(pen, step, now[1])
+
+
+## One step, `p` of the way through.
+static func _play_step(pen: Pen, step: Array, p: float) -> void:
 	if step[0] == "fly":
 		for drop in step[4]:   # Trail's bursts flash as the bolt passes them
 			if drop[0] <= p:

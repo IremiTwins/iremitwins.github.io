@@ -62,6 +62,15 @@ func _initialize() -> void:
 	check("every burst on the map is played", seals_all_played())
 	var comet := measured({"fire": 1, "arrows": [0.0], "comet": true})
 	check("a Comet's flight is played bent", comet.steps.any(func(x): return x[0] == "fly" and x[3] != 0.0))
+	# Run 169: what happens at the same moment plays together.
+	var mirror_beats := SealMap.beats(mirror.steps)
+	check("Mirror's copy plays with the first", mirror_beats.size() == 2 and mirror_beats[0][1].size() == 2 and mirror_beats[1][1].size() == 2, str(mirror_beats.size()))
+	var fork_beats := SealMap.beats(fork.steps)
+	check("Fork's three bolts fly together, then burst together", fork_beats.size() == 4 and fork_beats[2][1].size() == 3 and fork_beats[3][1].size() == 3, str(fork_beats.map(func(b): return b[1].size())))
+	var fan := measured({"fire": 1, "arrows": [-45.0, 0.0, 45.0]})
+	check("three lines out fly at once", SealMap.beats(fan.steps).size() == 2 and SealMap.beats(fan.steps)[0][1].size() == 3)
+	check("Orbit's turns come one after another", SealMap.beats(lighthouse.steps).size() == Runes.ORBIT_STEPS * 2, str(SealMap.beats(lighthouse.steps).size()))
+	check("a playing is shorter for it: Mirror's is one flight and one burst", is_equal_approx(SealMap.play_length(mirror.steps), SealMap.FLY_TIME + SealMap.BURST_TIME + SealMap.REST_TIME))
 	# Run 168: Trail's bursts along the way.
 	var wildfire := measured({"fire": 1, "wind": 1, "arrows": [0.0], "trail": true})
 	var plain := measured({"fire": 1, "wind": 1, "arrows": [0.0]})
