@@ -17,6 +17,11 @@ const KNOCK_TIME := 0.18     ## seconds the jolt takes to settle
 const NUMBER_RISE := 1.1     ## how far a hit's number floats up, in metres
 const NUMBER_TIME := 0.8     ## seconds it takes to rise
 const NUMBER_FADE := 0.35    ## seconds it takes to fade, at the end of its rise
+const SPARKS := 10           ## bits flung out where a hit lands, in the colour of what hit it
+const SPARK_SPEED := 3.5     ## metres per second they fly out at
+const SPARK_TIME := 0.35     ## seconds they last
+const SPARK_SIZE := 0.07     ## metres across
+const SPARK_HEIGHT := 1.0    ## where on the body they burst from, in metres up (times its size)
 
 
 ## Dresses skeleton `sk` as its kind (`traits`, a Skeleton.KINDS row): swaps in the kind's
@@ -113,3 +118,40 @@ static func damage_number(parent: Node, at: Vector3, amount: int) -> void:
 	tween.tween_property(number, "modulate:a", 0.0, NUMBER_FADE).set_delay(NUMBER_TIME - NUMBER_FADE)
 	tween.tween_property(number, "outline_modulate:a", 0.0, NUMBER_FADE).set_delay(NUMBER_TIME - NUMBER_FADE)
 	tween.chain().tween_callback(number.queue_free)
+
+
+## A small burst of bits where a hit lands, in `color` (the colour of what hit it), that
+## frees itself when done.
+static func hit_spark(sk: Node3D, color: Color) -> void:
+	var bits := CPUParticles3D.new()
+	bits.one_shot = true
+	bits.emitting = false
+	bits.amount = SPARKS
+	bits.lifetime = SPARK_TIME
+	bits.explosiveness = 1.0
+	bits.direction = Vector3.UP
+	bits.spread = 180.0
+	bits.initial_velocity_min = SPARK_SPEED * 0.6
+	bits.initial_velocity_max = SPARK_SPEED
+	bits.gravity = Vector3(0, -6.0, 0)
+	bits.scale_amount_min = 0.6
+	bits.scale_amount_max = 1.2
+	var fade := Gradient.new()
+	fade.set_color(0, Color(color, 1.0))
+	fade.set_color(1, Color(color, 0.0))
+	bits.color_ramp = fade
+	var dot := SphereMesh.new()
+	dot.radius = SPARK_SIZE * 0.5
+	dot.height = SPARK_SIZE
+	dot.radial_segments = 6
+	dot.rings = 3
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	dot.material = material
+	bits.mesh = dot
+	bits.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Elements.place(sk.get_parent(), bits, sk.global_position + Vector3.UP * SPARK_HEIGHT * sk.scale.y)
+	bits.emitting = true
+	bits.get_tree().create_timer(SPARK_TIME + 0.3, false).timeout.connect(bits.queue_free)

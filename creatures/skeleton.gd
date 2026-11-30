@@ -274,6 +274,7 @@ func hurt(amount: int = 1) -> void:
 			return
 	_health_left -= amount
 	_show_damage(amount)
+	SkeletonLook.hit_spark(self, status.hit_color())   # bits in the colour of what hit it
 	status.flash()
 	_jolt()
 	# Hurting things fills the mage's surge; finishing one off fills it more.

@@ -29,6 +29,9 @@ const SHATTER_DAMAGE := 3
 const SHATTER_FORCE := 5.0  ## a shove at least this strong breaks a frozen creature
 const FLASH_COLOR := Color(1.0, 0.32, 0.22, 0.75)   ## the colour a hit paints over the creature for a moment (alpha = how strong). Pale bones barely show white, so it is a hot red.
 const FLASH_TIME := 0.14    ## seconds the flash takes to fade
+## A spell's hit flashes in its element's colour instead (hit_tint), pushed to at least this
+## much saturation so pale ones (frost, wind) still show on pale bones.
+const HIT_SATURATION := 0.7
 
 const TINTS := {
 	"frozen": Color(0.7, 0.9, 1.0, 0.7),
@@ -58,6 +61,10 @@ var _meshes: Array = []
 var _shown := ""
 var _flash := StandardMaterial3D.new()
 var _flash_left := 0.0      ## seconds left of a hit flash
+## The colour of what is hurting it right now (an element's), set by whatever hurts it just
+## before it does (world/elements.gd, world/zone.gd, a burn, a zap). Used up by the next
+## flash; with none, a hit flashes FLASH_COLOR.
+var hit_tint := Color(0, 0, 0, 0)
 
 
 ## Call once with the creature's model so the states can tint it.
@@ -69,12 +76,22 @@ func setup(model: Node) -> void:
 	_flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 
-## A hit: the creature flashes FLASH_COLOR for a moment, over whatever state it is in.
+## A hit: the creature flashes for a moment, over whatever state it is in, in the colour
+## of what hit it (hit_color).
 func flash() -> void:
 	_flash_left = FLASH_TIME
-	_flash.albedo_color = FLASH_COLOR
+	_flash.albedo_color = hit_color()
+	hit_tint = Color(0, 0, 0, 0)
 	for mesh in _meshes:
 		mesh.material_overlay = _flash
+
+
+## The colour the next hit flashes: hit_tint made vivid, or FLASH_COLOR when nothing set one.
+func hit_color() -> Color:
+	if hit_tint.a <= 0.0:
+		return FLASH_COLOR
+	var vivid := Color.from_hsv(hit_tint.h, maxf(hit_tint.s, HIT_SATURATION), maxf(hit_tint.v, 0.85))
+	return Color(vivid, FLASH_COLOR.a)
 
 
 ## Whether a hit flash is showing right now.
@@ -90,6 +107,7 @@ func _physics_process(delta: float) -> void:
 		_burn_clock += delta
 		if _burn_clock >= BURN_TICK:
 			_burn_clock = 0.0
+			hit_tint = TINTS["burning"]
 			hurt(burn_damage)
 	if _flash_left > 0.0:
 		_flash_left = maxf(_flash_left - delta, 0.0)
@@ -132,6 +150,7 @@ func hurt(amount: int) -> void:
 func soak() -> void:
 	burning = 0.0
 	if hurt_by_water and wet <= 0.0:
+		hit_tint = TINTS["wet"]
 		hurt(2)
 	wet = WET_TIME
 
@@ -184,6 +203,7 @@ func freeze() -> void:
 func zap() -> bool:
 	var was_wet := wet > 0.0
 	stun(STUN_TIME)
+	hit_tint = TINTS["stunned"]
 	hurt(2 if was_wet else 1)
 	return was_wet
 
@@ -202,6 +222,7 @@ func jolt(strength: float) -> bool:
 	if frozen <= 0.0 or strength < SHATTER_FORCE:
 		return false
 	frozen = 0.0
+	hit_tint = TINTS["frozen"]
 	hurt(SHATTER_DAMAGE)
 	var creature := get_parent() as Node3D
 	if creature != null:

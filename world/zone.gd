@@ -144,6 +144,7 @@ func _physics_process(delta: float) -> void:
 			status.on_ice = TICK * 2.0
 		if rules.get("mire", false):
 			status.mire(TICK * 2.0)
+		status.hit_tint = rules.get("fleck_color", rules["color"])   # a hurt from it flashes its colour
 		if rules.get("scald", false) and not creature in _scalded:
 			_scalded.append(creature)
 			status.hurt(1)

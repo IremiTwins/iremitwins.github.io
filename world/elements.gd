@@ -119,6 +119,8 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 	for body in shielded:
 		SkeletonShield.show_block(body, center)
 	var statuses := _statuses(bodies.filter(func(b): return not b in shielded))
+	for status in statuses:   # a hit from this flashes in its colour (creatures/status.gd)
+		status.hit_tint = INFO[element]["color"]
 	var ground = ground_below(caster, center)   # null when there is no ground under it
 	Patches.change(zones, Patches.CHANGES.get(element, {}))
 
