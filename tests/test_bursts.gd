@@ -239,6 +239,17 @@ func _initialize() -> void:
 	check("plain lightning keeps its pale yellow", plain.color.r > 0.95 and plain.color.b < 0.8)
 	plain.free()
 	clear_marks()
+	# Run 134 (Nika's note: Boulder raised a pillar as well as a boulder): its grey ball and rising
+	# smoke read as a stone pillar, so a Boulder's burst has no smoke and only a faint ball.
+	var rock := burst("boulder")
+	await frames(1)
+	var ball_alpha: float = rock.flash.material_override.albedo_color.a
+	var stone := burst("earth")
+	await frames(1)
+	check("a Boulder's ball is faint beside earth's (no stone pillar look)", ball_alpha < stone.flash.material_override.albedo_color.a * 0.5,
+		"%.2f" % ball_alpha)
+	check("...and it leaves no rising smoke", Burst.BLEND_LOOKS["boulder"].get("smoke", true) == false)
+	clear_marks()
 
 	scene.queue_free()
 	await frames(5)

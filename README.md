@@ -267,7 +267,7 @@ become a new element. A seal blends two kinds at most; a third is left out.
 | Hail | 2 damage and chilled |
 | Glacier | a tall pillar of ice that freezes what it lifts |
 | Thunderclap | a 3 s stun and a shove over 1.5x the area |
-| Boulder | a rock rolls the way the spell was heading: 2 damage to each creature it meets |
+| Boulder | a rock rolls the way the spell was heading: 2 damage to each creature it meets. Its burst throws up chunks and dust but no smoke and only a faint ball (`"smoke": false`, `"flash"` in its `BLEND_LOOKS` row), so nothing looks like a pillar |
 | Lodestone | everything within 1.5x the area is dragged to the centre |
 
 The board names the blend as you draw it and counts the ones you have cast.

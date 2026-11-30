@@ -94,7 +94,7 @@ const BLEND_LOOKS := {
 	"glacier": {"layers": [["frost", {"ice": Color(0.5, 0.78, 1.0, 0.95), "ice_glow": Color(0.2, 0.45, 0.95), "spikes": 0.9, "lean": 0.12, "tall": 1.9, "stand": 1.25, "shatter_at": 1.3, "mist": Color(0.8, 0.92, 1.0, 0.6)}], ["earth", {"stone": Color(0.75, 0.9, 1.0), "chunk": 0.22, "dust": Color(0.88, 0.95, 1.0, 0.5)}]],
 		"flare": {"peak": 1.4, "end": Color(0.35, 0.6, 1.0), "time": 0.7, "flicker": 0.0}, "sparks": Color(0.8, 0.92, 1.0)},
 	# A heavy thud: big grey rocks thrown up and a wall of dust rolling out (the rock itself rolls in the world).
-	"boulder": {"layers": [["earth", {"stone": Color(0.3, 0.28, 0.26), "chunk": 0.5, "dust": Color(0.7, 0.63, 0.53, 0.65)}], ["shockwave", {"color": Color(0.85, 0.75, 0.6, 0.85), "rings": 1, "reach": 1.7}]],
+	"boulder": {"smoke": false, "flash": 0.25, "layers": [["earth", {"stone": Color(0.3, 0.28, 0.26), "chunk": 0.5, "dust": Color(0.7, 0.63, 0.53, 0.65)}], ["shockwave", {"color": Color(0.85, 0.75, 0.6, 0.85), "rings": 1, "reach": 1.7}]],
 		"flare": {"peak": 1.0, "end": Color(0.8, 0.7, 0.55), "time": 0.5, "flicker": 0.0}, "sparks": Color(0.75, 0.68, 0.58)},
 	# Everything dragged to one point: glowing stones pulled in from all round, violet arcs at the middle.
 	"lodestone": {"layers": [["pull", {}], ["lightning", {"strokes": 0, "crackles": 6, "crackle_width": 0.08, "bolt": Color(0.75, 0.55, 1.0), "glints": Color(0.85, 0.7, 1.0)}]],

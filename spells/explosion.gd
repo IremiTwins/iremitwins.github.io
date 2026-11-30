@@ -41,7 +41,8 @@ func _ready() -> void:
 	# Each burst needs its own copy of the flash material so that fading one
 	# does not fade the others.
 	var material: StandardMaterial3D = flash.mesh.surface_get_material(0).duplicate()
-	material.albedo_color = Color(tint.r, tint.g, tint.b, flash_strength)
+	# A look can tone the ball down ("flash"): a Boulder's grey ball read as a stone pillar.
+	material.albedo_color = Color(tint.r, tint.g, tint.b, flash_strength * BLEND_LOOKS.get(element, {}).get("flash", 1.0))
 	flash.material_override = material
 
 	# Fast out, slow to finish: that is what makes it feel like a blow.
@@ -63,7 +64,8 @@ func _ready() -> void:
 			sparks.color = Color.WHITE
 			sparks.color_ramp = _fade(look["sparks"], Color(look["sparks"], 0.0))
 		_ground_mark(_first_row(MARKS, [element] + parts))
-		_smoke()
+		if look.get("smoke", true):   # a Boulder has none: its grey column read as a pillar
+			_smoke()
 		get_tree().call_group("player", "shake", radius, global_position)
 
 	await get_tree().create_timer(life, false).timeout
