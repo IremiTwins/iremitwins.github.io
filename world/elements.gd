@@ -102,7 +102,8 @@ static func place(world: Node, node: Node3D, where: Vector3) -> void:
 ## Pours `element` into the ball of space around `center`.
 ## `aim` is the flat direction the spell was heading (boulders roll that way).
 ## `spare` keeps the mage out of it wherever it is (bursts that circle the mage on purpose).
-static func infuse(caster: Node3D, element: String, center: Vector3, radius: float, aim := Vector3.FORWARD, spare := false) -> void:
+## `above`: it came down from the sky (a Comet), so no shield stops it.
+static func infuse(caster: Node3D, element: String, center: Vector3, radius: float, aim := Vector3.FORWARD, spare := false, above := false) -> void:
 	var world := caster.get_parent()
 	var reach := reach_of(element, radius)
 	_show_burst(world, element, center, reach)
@@ -114,7 +115,7 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 		bodies.erase(caster)
 	# A shield skeleton facing the spell blocks it (creatures/shield.gd): no harm and no
 	# burning, chilling or soaking, though a shove still moves it. Lightning comes from the sky.
-	var shielded: Array = [] if element == "lightning" else bodies.filter(func(b): return SkeletonShield.blocks(b, center))
+	var shielded: Array = [] if element == "lightning" or above else bodies.filter(func(b): return SkeletonShield.blocks(b, center))
 	for body in shielded:
 		SkeletonShield.show_block(body, center)
 	var statuses := _statuses(bodies.filter(func(b): return not b in shielded))

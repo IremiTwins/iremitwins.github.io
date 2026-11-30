@@ -62,6 +62,14 @@ func _initialize() -> void:
 	Elements.infuse(mage, "fire", s.global_position - (mage.global_position - s.global_position).normalized() * 1.8 + Vector3.UP * 0.3, 2.0)
 	await frames(2)
 	check("fire behind it gets through", s.health < before or status.burning > 0.0)
+	# Run 127: a Comet brings its burst down from above, so even in front of it the shield does not help.
+	s = await shielder()
+	status = s.get_node("Status")
+	before = s.health
+	var ahead_of: Vector3 = s.global_position + (mage.global_position - s.global_position).normalized() * 1.8 + Vector3.UP * 0.3
+	Elements.infuse(mage, "fire", ahead_of, 2.0, Vector3.FORWARD, false, true)
+	await frames(2)
+	check("fire in front of it, come down from above (Comet), gets through", s.health < before or status.burning > 0.0)
 	s = await shielder()
 	before = s.health
 	Elements.infuse(mage, "lightning", s.global_position + (mage.global_position - s.global_position).normalized() * 1.8 + Vector3.UP * 0.3, 2.0)

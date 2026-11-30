@@ -16,7 +16,7 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and thirteen stamped marks (TRAITS below):
+##   and fourteen stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
@@ -30,6 +30,7 @@ extends RefCounted
 ##     grow      the further the bolt FLIES, the bigger it bursts where it lands
 ##     scatter   where it lands, five smaller bursts POP UP in a ring around it, one after another
 ##     mirror    the whole seal is cast TWICE at the same moment: once ahead, once straight behind you
+##     comet     the bolt ARCS high and drops onto the spot: over cover, and no shield stops it
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -72,6 +73,7 @@ const TRAITS := {
 	"grow": {"title": "Grow", "text": "The further the bolt flies before it lands, the bigger its burst, up to twice as wide. Needs a line out."},
 	"scatter": {"title": "Scatter", "text": "After it lands, five smaller bursts pop up in a ring around it, one after another. Needs a line out."},
 	"mirror": {"title": "Mirror", "text": "The whole seal is cast twice at once: once the way you aim, once straight behind you."},
+	"comet": {"title": "Comet", "text": "The bolt arcs high and drops onto the spot: over walls, and past shields. Needs a line out."},
 }
 
 ## Where Scatter's five smaller bursts go around the spot, in degrees from the aim (spell_caster's orbit_reach away).
@@ -187,12 +189,14 @@ static func to_tree(recipe, slots: Array = [], anchor = null, chain: Array = [])
 		if recipe["grow"] and essence_count(recipe) > 0:
 			# Everything where it lands is as much bigger as the bolt flew far (spell_caster's grow_*).
 			on_landing = Runes.make("grow", [on_landing])
-		if recipe["trail"] and essence_count(recipe) > 0:
+		if recipe["trail"] and essence_count(recipe) > 0 and not recipe["comet"]:   # a comet is too high to leave a trail
 			# What is left along the way is the plain burst: no rows, pulses or chains.
 			var behind := _burst(recipe, Runes.make("here"))
 			spell = Runes.make("traildart", [at, target, on_landing, behind]) if chained else Runes.make("trailbolt", [target, on_landing, behind])
 		else:
 			spell = Runes.make("dart", [at, target, on_landing]) if chained else Runes.make("bolt", [target, on_landing])
+			if recipe["comet"]:
+				spell["comet"] = true   # it flies in an arc and comes down from above (spell_caster's comet_*)
 	else:
 		# No line out: it happens at the mage (or, orbiting or mirrored, a few steps out from the mage).
 		var where = Runes.make("beside", [at]) if recipe["orbit"] or recipe["mirror"] else at
@@ -327,6 +331,7 @@ const EXAMPLES := [
 	{"name": "Firework", "note": "Scatter: one bolt, then a ring of five smaller bursts around where it lands. Add dots and the ring pulses too.", "seal": {"fire": 2, "arrows": [0.0], "scatter": true}},
 	{"name": "Long shot", "note": "Grow: aim far. A small bolt that has flown the length of the clearing lands twice as wide.", "seal": {"fire": 1, "wind": 1, "arrows": [0.0], "grow": true}},
 	{"name": "Back to back", "note": "Mirror: three forking bolts ahead and the same three straight behind, all at once. Nothing gets round you.", "seal": {"lightning": 2, "arrows": [-30.0, 0.0, 30.0], "fork": true, "mirror": true}},
+	{"name": "Starfall", "note": "Comet and Scatter: one bolt arcs over everything, lands, and five more bursts come down around it. Shields do not help.", "seal": {"fire": 2, "arrows": [0.0], "comet": true, "scatter": true}},
 	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
 ]
 

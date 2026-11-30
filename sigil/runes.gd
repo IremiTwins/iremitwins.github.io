@@ -110,6 +110,8 @@ const STRAIN_PER_LEVEL := 1.05
 const BOUNCES := 3
 const TRAIL_DROPS := 4
 const ORBIT_STEPS := 8
+## What a Comet adds to the price of its bolt (the arc over everything, and past shields).
+const COMET_COST := 3
 
 
 ## Builds a spell node. Missing inputs become holes (null).
@@ -144,7 +146,7 @@ static func raw_cost(node) -> int:
 			return base + rest + ceili(pow(TRAIL_DROPS, REPEAT_POWER) * costs[last])
 		"ward":
 			return base + costs[0] + ceili(pow(WARD_CHARGES, REPEAT_POWER) * costs[1])
-	var sum := base
+	var sum := base + (COMET_COST if node.get("comet", false) else 0)
 	for c in costs:
 		sum += c
 	return sum

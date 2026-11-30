@@ -38,6 +38,9 @@ const SHARDS := preload("res://spells/shards.gd")
 @export var grow_start := 5.0        ## Grow: a bolt that flew less than this many metres lands at its usual size
 @export var grow_per_metre := 0.05   ## Grow: how much wider its burst is for each metre flown past that
 @export var grow_most := 2.0         ## Grow: the most a burst can grow (2 = twice as wide)
+@export var comet_rise := 0.4        ## Comet: how high its arc goes, as a share of how far it flies
+@export var comet_low := 3.0         ## Comet: the lowest arc, in metres (a short throw still goes up)
+@export var comet_high := 9.0        ## Comet: the highest arc, in metres
 
 ## The mage. Set by the player script.
 var caster: Node3D
@@ -78,12 +81,12 @@ func _run(node, env: Dictionary, delay: float) -> void:
 				_fizzle(env)
 			else:
 				var heading: Vector3 = env["aim"].rotated(Vector3.UP, -deg_to_rad(env.get("turn", 0.0)))
-				Elements.infuse(caster, essence, area["pos"], area["r"], heading, env.get("spare", false))
+				Elements.infuse(caster, essence, area["pos"], area["r"], heading, env.get("spare", false), env.get("above", false))
 		"bolt":
-			_launch(hand.global_position + Vector3.UP * 0.25, _value(kids[0], env), kids[1], env)
+			_launch(hand.global_position + Vector3.UP * 0.25, _value(kids[0], env), kids[1], env, 0.0, null, node.get("comet", false))
 		"dart":
 			var from = _value(kids[0], env)
-			_launch(from + Vector3.UP * 0.4 if from != null else null, _value(kids[1], env), kids[2], env, 0.05)
+			_launch(from + Vector3.UP * 0.4 if from != null else null, _value(kids[1], env), kids[2], env, 0.05, null, node.get("comet", false))
 		"trailbolt":
 			_launch(hand.global_position + Vector3.UP * 0.25, _value(kids[0], env), kids[1], env, 0.0, kids[2])
 		"traildart":
@@ -201,7 +204,7 @@ func trail_reach(behind) -> float:
 ## Sends a bolt from one point to another. When it lands, runs `on_landing`.
 ## `grace` is how long it passes through things at the start (a chained bolt starts inside whatever was just hit).
 ## `behind`, if given, is run every few metres of the flight, as if the bolt had landed there.
-func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null) -> void:
+func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null, comet := false) -> void:
 	if from == null or to == null:
 		_fizzle(env)
 		return
@@ -209,9 +212,12 @@ func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null)
 	bolt.target = to
 	bolt.shooter = caster
 	bolt.grace = grace
+	if comet:   # up in an arc and down onto the spot: over cover, and onto a shield from above
+		bolt.arc_height = clampf(from.distance_to(to) * comet_rise, comet_low, comet_high)
 	var essence := Runes.first_essence(on_landing)
 	bolt.tint = Elements.INFO[essence]["color"] if essence != "" else Color(0.8, 0.8, 0.9)
-	bolt.landed.connect(func(where: Vector3): _run(on_landing, _with(_with(env, "land", where), "flown", from.distance_to(where)), 0.0))
+	var landing := _with(env, "above", comet)   # what a comet brings down comes from above (no shield stops it)
+	bolt.landed.connect(func(where: Vector3): _run(on_landing, _with(_with(landing, "land", where), "flown", from.distance_to(where)), 0.0))
 	if behind != null:
 		bolt.trail_gap = 2.6
 		bolt.trail_start = trail_reach(behind) + trail_clear
@@ -298,7 +304,7 @@ func _bounce(effect, env: Dictionary, from, visited: Array, left: int) -> void:
 	var essence := Runes.first_essence(effect)
 	bolt.tint = Elements.INFO[essence]["color"] if essence != "" else Color(0.8, 0.8, 0.9)
 	bolt.landed.connect(func(where: Vector3):
-		_run(effect, _with(env, "land", where), 0.0)
+		_run(effect, _with(_with(env, "land", where), "above", false), 0.0)
 		_bounce(effect, env, where, visited, left - 1))
 	Elements.place(_world(), bolt, from + Vector3.UP * 0.4)
 	Sound.at(_world(), "cast_bolt", from, -6.0, 1.3)

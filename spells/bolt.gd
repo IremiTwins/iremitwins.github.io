@@ -14,6 +14,7 @@ signal passed(position: Vector3)   ## sent along the way, if trail_gap is set
 var target := Vector3.ZERO     ## where it is flying to
 var shooter: Node              ## the caster, so the bolt can't hit them
 var tint := Color(1.0, 0.55, 0.2)   ## the bolt's colour: that of the essence it carries
+var arc_height := 0.0          ## above 0: it flies in an arc this high over the middle of its path (Comet), over whatever is in the way
 
 ## How it reads in daylight: the head, glow, tail and trail are drawn as colour, not added
 ## light (added light washes out to white over the bright ground). DAYLIGHT_GLOW is how solid
@@ -39,9 +40,18 @@ var _drops := 0
 var _since_trail := 0.0
 var _hit := false
 var _passed: Array = []        ## what it was touching when it started
+var _start := Vector3.ZERO     ## where an arcing bolt set off
+var _along := 0.0              ## how far along its arc it is, from 0 to 1
+var _streak: MeshInstance3D
+
+## An arcing bolt goes this share of its usual speed (it has further to go, and should be
+## seen coming down), and only touches things once it is this far along, coming down.
+const ARC_SPEED := 0.7
+const ARC_TOUCH_FROM := 0.75
 
 
 func _ready() -> void:
+	_start = global_position
 	body_entered.connect(_on_body_entered)
 	_recolor(tint)
 	_add_tail()
@@ -79,20 +89,27 @@ func _add_tail() -> void:
 	streak.mesh = cone
 	streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(streak)
-	var heading := target - position
-	if heading.length() > 0.05:
-		# The cone's point (its +Y end) goes backward.
-		var back := -heading.normalized()
-		var side := back.cross(Vector3.UP if absf(back.y) < 0.95 else Vector3.RIGHT).normalized()
-		streak.basis = Basis(side, back, side.cross(back))
-		streak.position = back * TAIL_LENGTH * 0.5
+	_streak = streak
+	_point_tail(target - position if arc_height <= 0.0 else (target - position) + Vector3.UP * arc_height * 4.0)
 	var throb := create_tween().set_loops()
 	throb.tween_property($Glow, "scale", Vector3.ONE * 1.45, 0.08)
 	throb.tween_property($Glow, "scale", Vector3.ONE, 0.08)
 
 
+## Points the tail back the way the bolt is heading.
+func _point_tail(heading: Vector3) -> void:
+	if heading.length() > 0.05:
+		# The cone's point (its +Y end) goes backward.
+		var back := -heading.normalized()
+		var side := back.cross(Vector3.UP if absf(back.y) < 0.95 else Vector3.RIGHT).normalized()
+		_streak.basis = Basis(side, back, side.cross(back))
+		_streak.position = back * TAIL_LENGTH * 0.5
+
+
 func _on_body_entered(body: Node) -> void:
-	if grace > 0.0:
+	if arc_height > 0.0 and _along < ARC_TOUCH_FROM:
+		_passed.append(body)   # high over it: it never touches what it flew over
+	elif grace > 0.0:
 		_passed.append(body)
 	elif body != shooter and not body in _passed:
 		_hit = true
@@ -101,6 +118,9 @@ func _on_body_entered(body: Node) -> void:
 func _physics_process(delta: float) -> void:
 	lifetime -= delta
 	grace -= delta
+	if arc_height > 0.0:
+		_arc(delta)
+		return
 	var to_target := target - global_position
 	var step := speed * delta
 	if _hit or lifetime <= 0.0:
@@ -119,6 +139,20 @@ func _physics_process(delta: float) -> void:
 				_since_trail = 0.0
 				_drops += 1
 				passed.emit(global_position)
+
+
+## One step along an arc: up over the middle of the path and down onto the target.
+func _arc(delta: float) -> void:
+	if _hit or lifetime <= 0.0 or _along >= 1.0:
+		_land()
+		return
+	var length := maxf(_start.distance_to(target), 0.5)
+	_along = minf(_along + speed * ARC_SPEED * delta / length, 1.0)
+	var was := global_position
+	global_position = _start.lerp(target, _along) + Vector3.UP * arc_height * 4.0 * _along * (1.0 - _along)
+	_point_tail(global_position - was)
+	if _along >= 1.0:
+		_land()
 
 
 func _land() -> void:

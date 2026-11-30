@@ -98,7 +98,7 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
 | Hexer (pointed hat), from wave 3 | 3 | 1 | Stays back and throws a slow bolt every few seconds. Step aside, or stand behind a pillar or rock. |
 | Stalker (hood), from wave 4 | 2 | 1 | Very fast, runs in a zigzag, strikes quickly. Ice, mud and freezes slow it. |
 | Burster (green), from wave 5 | 2 | 2 | Blows up when it reaches you and when it falls, hurting everything close by (3 to other skeletons). |
-| Shield (carries a round shield), from wave 4 | 5 | 1 | Blocks any spell landing in front of it (within 70 degrees of where it faces): no harm, no burning, chilling or soaking. Hit it from the side, from behind, or on top of it; lightning, from the sky, gets through; a shove still moves it and drops its guard while it staggers (`creatures/shield.gd`). |
+| Shield (carries a round shield), from wave 4 | 5 | 1 | Blocks any spell landing in front of it (within 70 degrees of where it faces): no harm, no burning, chilling or soaking. Hit it from the side, from behind, or on top of it; lightning, from the sky, gets through, and so does a Comet; a shove still moves it and drops its guard while it staggers (`creatures/shield.gd`). |
 | Wraith (pale blue, floating), from wave 5 | 3 | 1 | Floats 2.4 m up, out of reach of spells going off on the ground under it; a bolt flying into it, or a burst up beside it, hits. Throws hexes like a hexer (`creatures/hover.gd`). |
 | Caller (purple hat), from wave 6 | 8 | 0 | Stays back and raises two plain skeletons every 7 seconds. |
 | Bone King (gold, huge), every 5th wave | 30, then +12 each time | 3 | Armoured. Slams the ground: a ring warns for a second (a bright edge at its reach, cracks glowing, a fill spreading out that reaches the edge as it lands; `creatures/slam_ring.gdshader`), then everything standing in it is hit. Jump as it lands, or leave the ring. Raises three skeletons at two thirds and one third health. Shoves barely move it. |
@@ -160,9 +160,9 @@ the beats costs nothing: the seal is cast as written. The timing numbers are at 
 (how many beats a cast of a given length gets: `BEATS_BY_LENGTH` in `player/mage_beats.gd`);
 the limits of a change (most marks, most bolts) at the top of `player/cast_change.gd`.
 
-## Thirteen stamped marks
+## Fourteen stamped marks
 
-Besides the six behaviours there are thirteen marks you stamp on (a row of
+Besides the six behaviours there are fourteen marks you stamp on (a row of
 buttons on the board; in a wave run each needs its scroll):
 
 | Stamp | Does |
@@ -180,8 +180,9 @@ buttons on the board; in a wave run each needs its scroll):
 | Grow | The further the bolt flies before it lands, the bigger everything where it lands: past `grow_start` (5 m) each metre adds `grow_per_metre` (5%) to its reach, up to `grow_most` (twice as wide). In `sigil/spell_caster.gd`. Needs a line out |
 | Scatter | A moment after the bolt lands (`then_delay`), five smaller bursts pop up one after another in a ring around the spot, `orbit_reach` (3.5 m) out (`Seal.SCATTER_TURNS`). Dots carry over to them. Needs a line out |
 | Mirror | The whole seal is cast again at the same moment, turned straight round (`Seal.MIRROR_TURN`, 180°): bolts fly ahead and behind; with no line out the bursts land a few steps ahead and a few behind (`orbit_reach`). With Orbit both copies turn. Costs the seal's price times 2^0.75 (about 1.7), like any repeat |
+| Comet | The bolt flies in an arc, as high as `comet_rise` (0.4) of how far it goes (between `comet_low` 3 m and `comet_high` 9 m), and lands on the spot from above. Going over, it touches nothing until `ARC_TOUCH_FROM` (three quarters) of the way, so rocks, walls and creatures in between do not stop it; what it brings down is not stopped by a shield (`above` in `Elements.infuse`). It flies at `ARC_SPEED` (0.7) of a bolt's speed (`spells/bolt.gd`) and adds `Runes.COMET_COST` (3) to the price. Trail does nothing on a comet. Needs a line out |
 
-Fork, Bounce, Trail, Return, Grow and Scatter need a line out. On the board, E loads example seals
+Fork, Bounce, Trail, Return, Grow, Scatter and Comet need a line out. On the board, E loads example seals
 to take apart (sandbox). Four essence marks now make a fourth size, vast.
 
 ## Surge
@@ -393,6 +394,7 @@ godot --headless --path . -s tests/test_grow.gd        # the Grow stamp: a burst
 godot --headless --path . -s tests/test_records.gd     # the best wave is kept in its own file, read back, never lowered
 godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a burst, then five smaller ones in a ring round it
 godot --headless --path . -s tests/test_mirror.gd      # the Mirror stamp: the whole seal again at once, straight behind
+godot --headless --path . -s tests/test_comet.gd       # the Comet stamp: an arc over a wall, landing on the spot
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not

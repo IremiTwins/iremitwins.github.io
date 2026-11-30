@@ -63,6 +63,7 @@ const WORDS := {
 	"delay": {"title": "Scroll of the Delay", "text": "A spell waits a beat where it would go off, then goes."},
 	"scatter": {"title": "Scroll of the Scatter", "text": "Where a bolt lands, five smaller bursts pop up in a ring around it."},
 	"grow": {"title": "Scroll of the Grow", "text": "The further a bolt flies, the bigger it bursts where it lands."},
+	"comet": {"title": "Scroll of the Comet", "text": "A bolt arcs high and drops from above: over cover, and past shields."},
 	"mirror": {"title": "Scroll of the Mirror", "text": "A whole seal is cast twice at once: ahead of you and straight behind."},
 }
 var known: Array = []      ## the words the mage has in this run (not used outside a run)

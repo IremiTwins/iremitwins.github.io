@@ -132,6 +132,14 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 			var w := h * 0.75
 			item.draw_polyline(PackedVector2Array([center + Vector2(-w, -h), center + Vector2(w, -h), center + Vector2(-w, h),
 				center + Vector2(w, h), center + Vector2(-w, -h)]), color, width, true)
+		"comet":     # an arc up and over, its head coming straight down onto the ground
+			var base := center + Vector2(0, h * 0.55)
+			item.draw_arc(base, h * 0.8, PI, TAU, 14, color, width, true)
+			var tip := base + Vector2(h * 0.8, h * 0.3)
+			item.draw_line(base + Vector2(h * 0.8, 0), tip, color, width, true)
+			item.draw_line(tip, tip + Vector2(-h * 0.32, -h * 0.36), color, width, true)
+			item.draw_line(tip, tip + Vector2(h * 0.32, -h * 0.36), color, width, true)
+			item.draw_line(center + Vector2(-h, h * 0.95), center + Vector2(h, h * 0.95), color, width * 0.7, true)
 		"mirror":    # two arrows back to back, pointing apart, either side of a line
 			item.draw_line(center + Vector2(0, -h), center + Vector2(0, h), color, width * 0.8, true)
 			for side in [-1.0, 1.0]:
