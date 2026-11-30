@@ -110,12 +110,17 @@ var _slot_in_hand := 0     ## the slot it came from
 var _was_on_floor := true
 var _stride := 0.0         ## metres walked since the last footstep sound
 var shaker := CameraShake.new()   ## how hard the camera shakes (player/camera_shake.gd)
+var knight: Knight = null   ## the Knight's sword, when the hero is the Knight (player/knight.gd); null for the mage
 var view := MageCamera.new(self)   ## the camera following the mage: offset, shake, widening, easing (player/mage_camera.gd)
 var _anim: MageAnim        ## picks and plays the mage's animations (player/mage_anim.gd)
 
 
 func _ready() -> void:
 	PlayerKeys.setup()
+	if Settings.hero == "knight":   # the Knight in the mage's place, sword and shield in hand
+		knight = Knight.new(self)
+		staff_hand = Knight.dress(self)
+		anim = RigAnims.give($Visual/Mage, RigAnims.KNIGHT)
 	var skeleton: Skeleton3D = $Visual/Mage.find_child("Skeleton3D")
 	if anim == null:   # the newer KayKit mage: shared animations, and the staff put in its hand
 		anim = RigAnims.give($Visual/Mage, RigAnims.MAGE)
@@ -163,6 +168,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		# The first click only grabs the mouse; it does not cast.
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("cast") and knight != null and not _casting:
+		knight.swing()   # the Knight swings the sword instead of casting (it turns to the aim below)
 	elif event.is_action_pressed("cast"):
 		if _casting:
 			_beat_press("perfect")
@@ -241,10 +248,10 @@ func _physics_process(delta: float) -> void:
 	_air_time = 0.0 if is_on_floor() else _air_time + delta
 
 	# Turn the body: towards the target while casting, otherwise towards travel.
-	var face := _aim_direction if _casting else dodging.facing() if dodging.left > 0.0 else direction
+	var face := _aim_direction if _casting else facing() if knight != null and knight.swinging else dodging.facing() if dodging.left > 0.0 else direction
 	if face.length() > 0.01:
 		var target_yaw := atan2(-face.x, -face.z)
-		var turn := turn_speed * (2.0 if _casting else 1.0)
+		var turn := turn_speed * (2.0 if _casting or (knight != null and knight.swinging) else 1.0)
 		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, minf(turn * delta, 1.0))
 
 	casting.update(delta)
@@ -378,6 +385,15 @@ func landed_hit(amount: int) -> void:
 
 func _process(delta: float) -> void:
 	view.update(delta)
+	if knight != null:
+		knight.update(delta)
+
+
+## Where the mage is looking, flat along the ground (the way the Knight swings).
+func facing() -> Vector3:
+	var ahead := -camera_pivot.global_basis.z
+	ahead.y = 0.0
+	return ahead.normalized() if ahead.length() > 0.01 else Vector3.FORWARD
 
 
 ## Shows a line of text on the HUD for a few seconds.

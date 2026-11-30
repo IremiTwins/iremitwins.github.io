@@ -59,7 +59,9 @@ func _initialize() -> void:
 	check("the cards do not overlap", not Title.card(0).intersects(Title.card(1)))
 	var name_w := font.get_string_size(Title.NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, Title.NAME_SIZE).x
 	var tag_w := font.get_string_size(Title.TAGLINE, HORIZONTAL_ALIGNMENT_LEFT, -1, Title.TAGLINE_SIZE).x
-	var foot_w := font.get_string_size(Title.FOOTER, HORIZONTAL_ALIGNMENT_LEFT, -1, Title.FOOTER_SIZE).x
+	var foot_w := 0.0   # with either hero's words in it
+	for hero in Title.HERO_SWITCH:
+		foot_w = maxf(foot_w, font.get_string_size(Title.FOOTER % Title.HERO_SWITCH[hero], HORIZONTAL_ALIGNMENT_LEFT, -1, Title.FOOTER_SIZE).x)
 	check("the name, tagline and footer stay left of the mage", Title.LEFT + maxf(name_w, maxf(tag_w, foot_w)) < view.x * 0.6, "%.0f %.0f %.0f" % [name_w, tag_w, foot_w])
 	check("the footer is under the cards and on screen", Title.footer_y() > Title.card(0).end.y and Title.footer_y() < view.y - 20.0)
 	check("smallest title text is at least 12 px in the 960x540 frame", minf(Title.TEXT_SIZE, Title.FOOTER_SIZE) * 0.75 >= 12.0)

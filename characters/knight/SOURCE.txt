@@ -1,0 +1,5 @@
+KayKit Adventurers 2.0 (free tier) by Kay Lousberg (www.kaylousberg.com), CC0 (LICENSE.txt beside this file).
+From the copy Nika added in library/kaykit/adventurers-2.0/ (downloaded from https://kaylousberg.itch.io/), 2026-11-30.
+Knight.glb (the character), sword_1handed and shield_badge_color (.gltf/.bin) and knight_texture.png
+(the props, held in the hands). No animations of its own: it uses the shared ones in
+characters/animations/ (characters/rig_anims.gd, RigAnims.KNIGHT).

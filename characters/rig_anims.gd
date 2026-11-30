@@ -31,6 +31,9 @@ const MAGE := {
 	"Spellcast_Raise": "Ranged_Magic_Raise", "Spellcast_Long": "Ranged_Magic_Spellcasting_Long",
 }
 
+## The Knight: everything the mage plays (the player script is the same), and its sword's combo.
+static var KNIGHT := _with(MAGE, {"Sword_1": "Melee_1H_Attack_Chop", "Sword_2": "Melee_1H_Attack_Slice_Diagonal", "Sword_3": "Melee_1H_Attack_Slice_Horizontal"})
+
 static var _all := {}        ## every shared animation by its own name, once loaded
 static var _built := {}      ## the library built for each map, by the map's first name
 
@@ -43,6 +46,12 @@ static func give(model: Node3D, names: Dictionary) -> AnimationPlayer:
 	model.add_child(player)
 	player.add_animation_library("", library(names))
 	return player
+
+
+static func _with(base: Dictionary, more: Dictionary) -> Dictionary:
+	var both := base.duplicate()
+	both.merge(more)
+	return both
 
 
 ## The library for a map: each game name holding the shared animation it maps to.

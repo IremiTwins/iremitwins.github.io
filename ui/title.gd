@@ -7,7 +7,15 @@ extends RefCounted
 
 const NAME := "Little Big Wizard"
 const TAGLINE := "Spells are seals you draw. Stack them as big as you dare."
-const FOOTER := "1 or 2, or click.     F1 brings this menu back at any time."
+const FOOTER := "1 or 2, or click.     C: %s.     F1 brings this menu back."   ## %s: who C changes to
+const HERO_KEY := KEY_C
+## What the footer says C does, for each hero you are playing now.
+const HERO_SWITCH := {"mage": "play as the Knight", "knight": "play as the Mage"}
+
+
+## The footer, with what C would change to.
+static func footer() -> String:
+	return FOOTER % HERO_SWITCH[Settings.hero]
 const CARDS := [
 	{"id": "waves", "title": "Waves", "picture": preload("res://ui/menu/waves.jpg"),
 		"text": "Skeletons attack in waves. Clear one, pick a scroll or a boon. How far can you get?"},
@@ -192,8 +200,8 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clip
 		if tall > text.size.y:
 			clipped.append(entry["title"] + " text")
 		c.draw_rect(box, GOLD if hover else EDGE, false, 3.0 if hover else 1.5)
-	c.draw_string(font, Vector2(LEFT + 2.0, footer_y()), FOOTER, HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_SIZE, MUTED)
-	parts.append(["footer", text_box(Vector2(LEFT + 2.0, footer_y()), FOOTER, FOOTER_SIZE)])
+	c.draw_string(font, Vector2(LEFT + 2.0, footer_y()), footer(), HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_SIZE, MUTED)
+	parts.append(["footer", text_box(Vector2(LEFT + 2.0, footer_y()), footer(), FOOTER_SIZE)])
 	Settings.draw_button(c, mouse, parts)
 	Grimoire.draw_button(c, mouse, parts)
 

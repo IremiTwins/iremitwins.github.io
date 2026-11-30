@@ -169,6 +169,11 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_mouse = event.position
 		queue_redraw()
+	elif screen == "menu" and _pressed(event, Title.HERO_KEY):
+		# C: the other hero. The forest is built again with them in it (player/knight.gd).
+		Settings.hero = "knight" if Settings.hero == "mage" else "mage"
+		Settings.save()
+		get_tree().reload_current_scene()
 	elif screen == "menu" and (_clicked(event, Settings.button_rect()) or _pressed(event, KEY_S)):
 		open_settings()
 	elif screen == "menu" and (_clicked(event, Grimoire.button_rect()) or _pressed(event, Grimoire.KEY)):

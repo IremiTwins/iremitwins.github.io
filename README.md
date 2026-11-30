@@ -53,6 +53,8 @@ of `ui/settings.gd`.
 
 The **Grimoire** button beside it (or G) opens two pages in the same place (Tab or the tabs switch; each tab counts what is found). Blends: a tile each, with the two essence marks that make it; a blend ever cast in a wave run (`Records.blends`) is named on its colour, the rest show "?", and the tile under the mouse says what it does or what to cast. Reactions: each way a spell turns one patch into another (`Patches.reactions()`), as the two patches' colours with an arrow, named once seen in a wave run (`Records.reactions`), else "?" with a spell to try. G, Esc or Back return to the title. Layout and words are named at the top of `ui/grimoire.gd`.
 
+**The Knight.** C on the title screen changes who you play (`Settings.hero`, kept with the settings): the Mage, or the Knight (`player/knight.gd`, KayKit Adventurers 2.0 with a sword and a shield, moving with the same shared animations). A left click swings the sword instead of casting: three swings in a row make a combo (`DAMAGE` 2, 2, 3; `SWING_TIME`, `COMBO_WINDOW`), each hitting what is in front within `REACH` (2.4 m) and `ARC` (110 degrees). Seals still go off with a full surge (right click). The shield and seals that charge the sword come next.
+
 **Warm-up.** A browser builds each shader the first time something using it is drawn, and stalls while it does. So once a visit, while the title screen is up, one of every element's burst, every ground patch, a bolt, a fuse, shards, a hit's bits, a mana spark and a spawn's earth are set off for a moment in the forest itself, behind the title's cards (`world/warm_up.gd`: `DEPTH`, `AT`, `TIME`), with no sound and no shake, then cleared away.
 
 **Pause.** Letting go of the mouse in play (Esc, or the browser taking the pointer back) stops the fight and shows a pause screen: go on (1 or Esc), settings (2), or back to the menu (3). It is in `ui/overlay.gd` (`PAUSE_CHOICES`, `should_pause`).
@@ -423,6 +425,7 @@ godot --headless --path . -s tests/test_power.gd       # bigger bursts hit harde
 godot --headless --path . -s tests/test_rig_anims.gd   # the newer minion and the shared animations under the game's names
 godot --headless --path . -s tests/test_seal_numbers.gd # the board's numbers line: damage by size, effects, patches, reach
 godot --headless --path . -s tests/test_colossus.gd    # the wave 10 boss: slam and sweep in turn, its own name
+godot --headless --path . -s tests/test_knight.gd      # the Knight: its body, sword and shield, the sword's combo hitting in front
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump
