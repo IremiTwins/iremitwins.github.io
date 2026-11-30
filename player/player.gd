@@ -379,7 +379,10 @@ func may_dodge() -> bool:
 ## ...and tells the mage when one starts: no harm until it ends, and the hop itself.
 func dodged(backwards: bool) -> void:
 	_grace = maxf(_grace, MageDodge.SECONDS)
-	_anim.play_once("Dodge_Backward" if backwards else "Dodge_Forward", MageDodge.SECONDS, 1.25)
+	if knight != null:
+		knight.dashed()   # shield first, bowling over what it runs into
+	else:
+		_anim.play_once("Dodge_Backward" if backwards else "Dodge_Forward", MageDodge.SECONDS, 1.25)
 	Sound.at(get_parent(), "jump", global_position, -8.0, 1.4)
 
 

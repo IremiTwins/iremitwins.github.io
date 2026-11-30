@@ -114,6 +114,14 @@ func _initialize() -> void:
 	check("after %d swings the charge is spent and the glow gone" % Knight.CHARGES, p.knight.charges_left == 0 and p.knight.charge_element == "" and sword.material_overlay == null)
 	book.mana = 3.0
 	check("no charge without the mana", not p.knight.charge() and p.knight.charges_left == 0)
+	# Slice 4: tapping Shift is a dash, forwards, bowling over what it runs into.
+	await create_timer(MageDodge.REST, false).timeout
+	front.global_position = p.global_position + p.facing() * 1.4
+	front._health_left = 50
+	check("standing still, the Knight dashes forwards", p.dodge(Vector3.ZERO) and not p.dodging.backwards and p.dodging.way.dot(p.facing()) > 0.9)
+	await create_timer(MageDodge.SECONDS, false).timeout
+	check("...and bowls over what it runs into", front._health_left == 50 - Knight.DASH_DAMAGE, str(front._health_left))
+	check("...once per dash", p.knight._bowled.count(front) == 1)
 	Settings.hero = "mage"
 	scene.queue_free()
 	await frames(5)

@@ -11,6 +11,9 @@ extends RefCounted
 ## charges the sword with the chosen seal's element for CHARGES swings (CHARGE_COST mana,
 ## whatever the seal's size or stamps): the blade glows its colour, and each charged swing
 ## that hits sets off a small burst of it in front (Elements.infuse, sparing the Knight).
+## Slice 4 (run 157): the Knight's dodge (tap Shift) is a dash, forwards when standing still,
+## DASH_BOOST faster, shield first: whatever it runs into (within DASH_REACH) is hurt a little
+## and bowled aside, once each per dash.
 
 const MODEL := preload("res://characters/knight/Knight.glb")
 const SWORD := preload("res://characters/knight/sword_1handed.gltf")
@@ -32,6 +35,10 @@ const CHARGES := 3           ## swings one charge lasts
 const CHARGE_COST := 8       ## mana a charge costs (a one-mark bolt's price), whatever the seal
 const CHARGE_RADIUS := 1.0   ## the burst a charged swing sets off where it hits (Elements.infuse radius)
 const CHARGE_AHEAD := 0.6    ## that burst's centre, as a share of REACH in front of the Knight
+const DASH_BOOST := 1.35     ## the dash is this much faster than the mage's dodge (MageDodge.SPEED)
+const DASH_REACH := 1.1      ## what comes this close to the Knight during a dash is bowled over
+const DASH_DAMAGE := 1
+const DASH_PUSH := 8.0       ## how hard it is thrown aside (and a little up)
 const BLADE_GLOW := 0.8      ## how much of the charged blade's look is its element's colour (drawn over it, unlit)
 
 var mage: CharacterBody3D    ## the player (it is still the player script; the knight is its body and sword)
@@ -42,6 +49,7 @@ var shield_held := false     ## the right mouse button is down (player.gd)
 var blocking := false        ## the shield is up: held, and not mid-swing or casting
 var charge_element := ""     ## what the sword is charged with ("" for nothing)
 var charges_left := 0        ## swings left on the charge
+var _bowled: Array = []      ## what this dash has already run into
 
 
 func _init(player: CharacterBody3D) -> void:
@@ -81,6 +89,35 @@ func update(delta: float) -> void:
 	if _since > SWING_TIME:
 		swinging = false
 	blocking = shield_held and not swinging and not mage.dead and not mage._casting
+	if mage.dodging.left > 0.0:
+		_bowl()
+
+
+## A dash starts (player.dodged): the shield goes up in front for it.
+func dashed() -> void:
+	_bowled.clear()
+	mage._anim.play_once("Blocking", MageDodge.SECONDS, 1.0)
+	Sound.at(mage.get_parent(), "earth", mage.global_position, -10.0, 1.5)
+
+
+## Mid-dash: everything close in front of or beside the Knight is hurt a little and thrown aside.
+func _bowl() -> void:
+	for creature in mage.get_tree().get_nodes_in_group("creature"):
+		if creature == mage or creature in _bowled or not creature is Node3D:
+			continue
+		var to: Vector3 = creature.global_position - mage.global_position
+		to.y = 0.0
+		if to.length() > DASH_REACH:
+			continue
+		_bowled.append(creature)
+		var status = creature.get_node_or_null("Status")
+		if status != null:
+			status.hit_tint = STEEL
+			status.hurt(DASH_DAMAGE)
+		if creature.has_method("apply_push"):
+			var aside: Vector3 = (to.normalized() if to.length() > 0.05 else mage.dodging.way) + mage.dodging.way * 0.5
+			creature.apply_push(aside.normalized() * DASH_PUSH + Vector3.UP * 2.0)
+		Sound.at(mage.get_parent(), "hit", creature.global_position + Vector3.UP, -4.0, 0.8, 0.05)
 
 
 ## A left click: the next swing of the combo, if the last one is over. Returns true if it swung.

@@ -38,6 +38,8 @@ func update(delta: float, direction: Vector3) -> void:
 func start(direction: Vector3) -> bool:
 	if not _mage.may_dodge() or _rest > 0.0:
 		return false
+	if direction.length() < 0.1 and _mage.knight != null:   # the Knight's dash goes forwards (player/knight.gd)
+		direction = _mage.facing()
 	backwards = direction.length() < 0.1
 	way = _mage.visual.global_basis.z if backwards else direction.normalized()
 	way.y = 0.0
@@ -50,7 +52,7 @@ func start(direction: Vector3) -> bool:
 
 ## The speed it carries the mage at now, slowing from SPEED to `run_speed` by the end.
 func speed(run_speed: float) -> float:
-	return lerpf(run_speed, SPEED, left / SECONDS)
+	return lerpf(run_speed, SPEED * (Knight.DASH_BOOST if _mage.knight != null else 1.0), left / SECONDS)
 
 
 ## Which way the mage faces mid-dodge (forwards even when hopping back).
