@@ -155,3 +155,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 143 | 2026-11-30 | content (Nika): The Bone Colossus, the wave 10 boss: slam and axe sweep in turn | done | all quick pass (+colossus 11) | 833 | #128 | yes (deploy confirmed in run 144) | - |
 | 144 | 2026-11-30 | looks (Nika): The blizzard whirls snow round the spot | done | all quick pass | 833 | #129 | yes (deploy confirmed in run 145) | - |
 | 145 | 2026-11-30 | health: the camera split out of player.gd (435 to 412); every screen pictured | done | full pass | 833 | - | no (nothing player-visible) | - |
+| 146 | 2026-11-30 | ui (Nika): A plan for the seal board's uplift (`loop/BOARD_PLAN.md`, six slices) | done | quick tests not needed (a plan; nothing changed) | 833 | - | no (nothing player-visible) | - |
