@@ -132,6 +132,14 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 			var w := h * 0.75
 			item.draw_polyline(PackedVector2Array([center + Vector2(-w, -h), center + Vector2(w, -h), center + Vector2(-w, h),
 				center + Vector2(w, h), center + Vector2(-w, -h)]), color, width, true)
+		"siphon":    # a drop (mana) with an arrow curling in to it
+			var drop := center + Vector2(h * 0.25, h * 0.1)
+			item.draw_arc(drop + Vector2(0, h * 0.2), h * 0.42, -0.2, PI + 0.2, 10, color, width, true)
+			item.draw_line(drop + Vector2(-h * 0.41, h * 0.12), drop + Vector2(0, -h * 0.65), color, width, true)
+			item.draw_line(drop + Vector2(h * 0.41, h * 0.12), drop + Vector2(0, -h * 0.65), color, width, true)
+			item.draw_line(center + Vector2(-h, -h * 0.6), center + Vector2(-h * 0.35, h * 0.0), color, width * 0.8, true)
+			item.draw_line(center + Vector2(-h * 0.35, 0), center + Vector2(-h * 0.62, -h * 0.05), color, width * 0.8, true)
+			item.draw_line(center + Vector2(-h * 0.35, 0), center + Vector2(-h * 0.4, -h * 0.28), color, width * 0.8, true)
 		"comet":     # an arc up and over, its head coming straight down onto the ground
 			var base := center + Vector2(0, h * 0.55)
 			item.draw_arc(base, h * 0.8, PI, TAU, 14, color, width, true)

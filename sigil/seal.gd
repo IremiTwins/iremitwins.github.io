@@ -16,7 +16,7 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and fourteen stamped marks (TRAITS below):
+##   and fifteen stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
@@ -31,6 +31,7 @@ extends RefCounted
 ##     scatter   where it lands, five smaller bursts POP UP in a ring around it, one after another
 ##     mirror    the whole seal is cast TWICE at the same moment: once ahead, once straight behind you
 ##     comet     the bolt ARCS high and drops onto the spot: over cover, and no shield stops it
+##     siphon    every creature it KILLS gives back a little mana
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -74,6 +75,7 @@ const TRAITS := {
 	"scatter": {"title": "Scatter", "text": "After it lands, five smaller bursts pop up in a ring around it, one after another. Needs a line out."},
 	"mirror": {"title": "Mirror", "text": "The whole seal is cast twice at once: once the way you aim, once straight behind you."},
 	"comet": {"title": "Comet", "text": "The bolt arcs high and drops onto the spot: over walls, and past shields. Needs a line out."},
+	"siphon": {"title": "Siphon", "text": "Every creature it kills gives back 2 mana. A big seal that clears a crowd pays for itself."},
 }
 
 ## Where Scatter's five smaller bursts go around the spot, in degrees from the aim (spell_caster's orbit_reach away).
@@ -229,9 +231,12 @@ static func _placed(recipe: Dictionary, point: Dictionary, slots: Array, chain: 
 		for stamp in TRAITS:
 			smaller[stamp] = false
 		smaller["tokens"] = []
+		smaller["siphon"] = recipe["siphon"]   # what the shards kill still gives mana back
 		# It shatters again while it can still get smaller: a three-mark seal goes three deep.
 		smaller["shatter"] = essence_count(smaller) < essence_count(recipe)
 		placed = Runes.make("shatter", [placed, _placed(smaller, Runes.make("here"), slots, chain)])
+	if recipe["siphon"] and essence_count(recipe) > 0:
+		placed = Runes.make("siphon", [placed])   # each kill gives mana back (spell_caster's siphon_*)
 	if recipe["pull"] and essence_count(recipe) > 0:
 		placed = Runes.make("pull", [placed])
 	return Runes.make("wait", [placed]) if recipe["delay"] else placed
@@ -332,6 +337,7 @@ const EXAMPLES := [
 	{"name": "Long shot", "note": "Grow: aim far. A small bolt that has flown the length of the clearing lands twice as wide.", "seal": {"fire": 1, "wind": 1, "arrows": [0.0], "grow": true}},
 	{"name": "Back to back", "note": "Mirror: three forking bolts ahead and the same three straight behind, all at once. Nothing gets round you.", "seal": {"lightning": 2, "arrows": [-30.0, 0.0, 30.0], "fork": true, "mirror": true}},
 	{"name": "Starfall", "note": "Comet and Scatter: one bolt arcs over everything, lands, and five more bursts come down around it. Shields do not help.", "seal": {"fire": 2, "arrows": [0.0], "comet": true, "scatter": true}},
+	{"name": "Leech", "note": "Siphon and Shatter on a huge burst: every kill gives mana back, and so does every kill its shards make.", "seal": {"lightning": 3, "arrows": [0.0], "siphon": true, "shatter": true}},
 	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
 ]
 

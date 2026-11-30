@@ -162,9 +162,9 @@ the beats costs nothing: the seal is cast as written. The timing numbers are at 
 (how many beats a cast of a given length gets: `BEATS_BY_LENGTH` in `player/mage_beats.gd`);
 the limits of a change (most marks, most bolts) at the top of `player/cast_change.gd`.
 
-## Fourteen stamped marks
+## Fifteen stamped marks
 
-Besides the six behaviours there are fourteen marks you stamp on (a row of
+Besides the six behaviours there are fifteen marks you stamp on (a row of
 buttons on the board; in a wave run each needs its scroll):
 
 | Stamp | Does |
@@ -183,6 +183,7 @@ buttons on the board; in a wave run each needs its scroll):
 | Scatter | A moment after the bolt lands (`then_delay`), five smaller bursts pop up one after another in a ring around the spot, `orbit_reach` (3.5 m) out (`Seal.SCATTER_TURNS`). Dots carry over to them. Needs a line out |
 | Mirror | The whole seal is cast again at the same moment, turned straight round (`Seal.MIRROR_TURN`, 180°): bolts fly ahead and behind; with no line out the bursts land a few steps ahead and a few behind (`orbit_reach`). With Orbit both copies turn. Costs the seal's price times 2^0.75 (about 1.7), like any repeat |
 | Comet | The bolt flies in an arc, as high as `comet_rise` (0.4) of how far it goes (between `comet_low` 3 m and `comet_high` 9 m), and lands on the spot from above. Going over, it touches nothing until `ARC_TOUCH_FROM` (three quarters) of the way, so rocks, walls and creatures in between do not stop it; what it brings down is not stopped by a shield (`above` in `Elements.infuse`). It flies at `ARC_SPEED` (0.7) of a bolt's speed (`spells/bolt.gd`) and adds `Runes.COMET_COST` (3) to the price. Trail does nothing on a comet. Needs a line out |
+| Siphon | Each creature the spell kills within `siphon_window` (1.5 s, `sigil/spell_caster.gd`) of it going off gives back `Runes.SIPHON_MANA` (2) mana, once per creature however many repeats watched it, and a blue spark flies from it to the mage (`spells/mana_spark.gd`). A Shatter's shards siphon too. |
 
 Fork, Bounce, Trail, Return, Grow, Scatter and Comet need a line out. On the board, E loads example seals
 to take apart (sandbox). Four essence marks now make a fourth size, vast.
@@ -317,7 +318,7 @@ seal, two essences blend instead.
 | `sigil/board_mouse.gd` | Pieces mode on the board: what a click, a drag or a right click does (pick a piece up and drop it in, turn a line, take a piece out) and which side-column piece is under the mouse. |
 | `sigil/board_ink.gd` | Ink mode on the board (freehand): a left drag draws a stroke that InkReader reads into a mark, a right click erases the nearest mark, a stamp button puts its mark in or takes it out, 1 to 5 chain another slot's seal. |
 | `sigil/board_columns.gd` | The board's drawing around the circle: the header (slot, lesson, keys), the essences on the left, the six behaviours on the right, their boxes (in a wave run a locked one shows only its dimmed name, and each column says once `LOCKED_NOTE`), the hint on an empty board, and the reading under it (what the seal will do, cost, notes). |
-| `sigil/stamp_row.gd` | The board's stamp buttons (one per `Seal.TRAITS` entry, in `ROWS` rows (three rows, `ceil(count / ROWS)` across: five across now, room for fifteen), narrowing to fit; `title_room`) and the line beneath them. |
+| `sigil/stamp_row.gd` | The board's stamp buttons (one per `Seal.TRAITS` entry, in `ROWS` rows (three rows, `ceil(count / ROWS)` across: five across, full at fifteen; more needs a fourth row or shorter names), narrowing to fit; `title_room`) and the line beneath them. |
 | `sigil/seal_pieces.gd` | Pieces mode's rules: what a click adds or takes out, how much one seal holds (`MAX_MARKS`, `MAX_ARROWS`...), and the line the board says about each piece. |
 | `sigil/seal_map.gd` | The board's map: what a seal will do, seen from above. |
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
@@ -397,6 +398,7 @@ godot --headless --path . -s tests/test_records.gd     # the best wave is kept i
 godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a burst, then five smaller ones in a ring round it
 godot --headless --path . -s tests/test_mirror.gd      # the Mirror stamp: the whole seal again at once, straight behind
 godot --headless --path . -s tests/test_comet.gd       # the Comet stamp: an arc over a wall, landing on the spot
+godot --headless --path . -s tests/test_siphon.gd      # the Siphon stamp: a kill gives mana back, once
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump

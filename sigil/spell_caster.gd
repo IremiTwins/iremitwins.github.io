@@ -15,6 +15,7 @@ const WARD := preload("res://spells/ward.tscn")
 const BURST := preload("res://spells/explosion.tscn")
 const FUSE := preload("res://spells/fuse.gd")
 const SHARDS := preload("res://spells/shards.gd")
+const MANA_SPARK := preload("res://spells/mana_spark.gd")
 
 @export var gaze_range := 40.0       ## how far the mage can "look", in metres
 @export var push_force := 9.0        ## how hard Push shoves a creature
@@ -38,6 +39,7 @@ const SHARDS := preload("res://spells/shards.gd")
 @export var grow_start := 5.0        ## Grow: a bolt that flew less than this many metres lands at its usual size
 @export var grow_per_metre := 0.05   ## Grow: how much wider its burst is for each metre flown past that
 @export var grow_most := 2.0         ## Grow: the most a burst can grow (2 = twice as wide)
+@export var siphon_window := 1.5     ## Siphon: seconds after it goes off in which a creature falling counts as its kill
 @export var comet_rise := 0.4        ## Comet: how high its arc goes, as a share of how far it flies
 @export var comet_low := 3.0         ## Comet: the lowest arc, in metres (a short throw still goes up)
 @export var comet_high := 9.0        ## Comet: the highest arc, in metres
@@ -130,6 +132,11 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			# sets off the smaller copy where it fell.
 			for victim in _in_reach(kids[0], env):
 				_watch_fall(victim, kids[1], env)
+			_run(kids[0], env, 0.0)
+		"siphon":
+			# Each creature in reach that falls soon after gives mana back (a blue spark flies to the mage).
+			for victim in _in_reach(kids[0], env):
+				_watch_siphon(victim)
 			_run(kids[0], env, 0.0)
 		"pull":
 			# Everything near where it will go off is dragged in toward the middle, then it goes off.
@@ -394,6 +401,24 @@ func _watch_fall(victim: Node3D, effect, env: Dictionary) -> void:
 			_run(effect, _with(env, "land", victim.global_position + Vector3.UP * 0.3), 0.0)
 	victim.fell.connect(on_fall, CONNECT_ONE_SHOT)
 	await get_tree().create_timer(shatter_window, false).timeout
+	if is_instance_valid(victim) and victim.fell.is_connected(on_fall):
+		victim.fell.disconnect(on_fall)
+
+
+## For a moment (siphon_window), if `victim` falls, the mage gets Runes.SIPHON_MANA back.
+func _watch_siphon(victim: Node3D) -> void:
+	var on_fall := func(_who):
+		# Once per creature, however many repeats of the spell were watching it.
+		if is_instance_valid(victim) and is_instance_valid(caster) and not victim.has_meta("siphoned"):
+			victim.set_meta("siphoned", true)
+			var book = caster.get("spellbook")
+			if book != null:
+				book.mana = minf(book.mana + Runes.SIPHON_MANA, book.mana_max)
+			var spark := MANA_SPARK.new()
+			spark.to = caster
+			Elements.place(_world(), spark, victim.global_position + Vector3.UP * 0.8)
+	victim.fell.connect(on_fall, CONNECT_ONE_SHOT)
+	await get_tree().create_timer(siphon_window, false).timeout
 	if is_instance_valid(victim) and victim.fell.is_connected(on_fall):
 		victim.fell.disconnect(on_fall)
 

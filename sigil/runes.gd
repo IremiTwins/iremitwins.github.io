@@ -79,6 +79,7 @@ const R := {
 	"shatter": {"out": "Effect", "ins": ["Effect", "Effect"], "c": 2, "l": "Shatter", "bind": {1: "land"}, "slots": ["doing", "where each one it fells falls"]},
 	# Draw the creatures around where the input will happen in toward it, then do it.
 	"pull": {"out": "Effect", "ins": ["Effect"], "c": 2, "l": "Pull", "slots": ["then"]},
+	"siphon": {"out": "Effect", "ins": ["Effect"], "c": 3, "l": "Siphon", "slots": ["doing"]},
 	# The mage is wrapped in an element for a while (player/mage_aura.gd). The node carries "n": the marks.
 	"aura": {"out": "Effect", "ins": ["Elem"], "c": 10, "l": "Aura", "slots": ["of"]},
 	# Do the input bigger the further the bolt that brought it here flew (spell_caster's grow_*).
@@ -110,6 +111,8 @@ const STRAIN_PER_LEVEL := 1.05
 const BOUNCES := 3
 const TRAIL_DROPS := 4
 const ORBIT_STEPS := 8
+## The mana a Siphon gives back for each creature its spell kills (the stamp's words say 2).
+const SIPHON_MANA := 2
 ## What a Comet adds to the price of its bolt (the arc over everything, and past shields).
 const COMET_COST := 3
 

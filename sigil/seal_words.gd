@@ -77,6 +77,8 @@ static func describe(recipe) -> String:
 		text += " Then it bounces to the next nearest creature, %d times." % Runes.BOUNCES
 	if recipe["pull"] and Seal.essence_count(recipe) > 0:
 		text += " It drags the creatures around it in first."
+	if recipe["siphon"] and Seal.essence_count(recipe) > 0:
+		text += " Every creature it kills gives back %d mana." % Runes.SIPHON_MANA
 	if recipe["shatter"] and Seal.essence_count(recipe) > 0:   # a seal of chains only has nothing to shatter
 		text += " Whatever it kills bursts again, smaller."
 	if recipe["delay"]:
