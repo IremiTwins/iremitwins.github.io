@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 
 ## Next
 
@@ -25,6 +24,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
+- `ui` The board's map: Trail draws nothing (Wildfire shows one burst, not the bursts along the way); show Trail's small bursts along the line, and play them.
+- `ui` The board's map playback: Orbit's eight and Mirror's copies play one after another (a long loop); play copies cast at the same moment together.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale (shake has a setting; flashes in run 129).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
@@ -62,6 +63,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 164: `ui` The board's map plays the spell in miniature (`SealMap.play`, over the static map each frame while a seal is on the board): the `Pen` records what it draws as steps in the spell's order (`steps`: a flight per line, Comet's bent; a burst per burst); a bright head (`HEAD`, `HEAD_RADIUS` 4 px) with a short trail (`TRAIL`) flies each line in `FLY_TIME` 0.32 s, each burst flashes open in its colour in `BURST_TIME` 0.38 s, then `REST_TIME` 0.7 s and again (`play_length`, `playing`). The board redraws every frame while a seal is on it. Pictured a fire bolt and a big fan over six moments (the flashes show; a flight is too quick for the picture tool's slow frames), and 960x540. Test: `tests/test_seal_map.gd` (+8). Run 162's deploy confirmed.
 - Run 163: `health` `tests/test_king.gd` failed once in run 158 ("a column of gold light stands where it came up", 1 column but not within 1 m of the King). Cause: the test measured the King two physics frames after the wave started, and another skeleton of the wave rising on top of it can shove it (a probe of 12 boss waves: up to 0.38 m; enough, sometimes, to pass a metre). The test now notes where the King came up straight after `start_wave`, before any frame. The overlapping spawns themselves to Next. Quick tests all pass. Not published (nothing to see).
 - Run 162: `looks` Footprints (`player/footprints.gd`, `Footprints.attach` from the player; `player/footprint.gdshader`, a soft oval drawn a little toward the camera like the contact shadow): running (faster than `RUN_PACE` 2.5 m/s) leaves a print every `PRINT_EVERY` 0.75 m, `SIDE` 0.11 m left and right in turn, `PRINT_SIZE` 0.17 by 0.3 m; a dodge leaves a long scuff (`SCUFF_SIZE` 0.32 by 0.75 m) every `SCUFF_EVERY` 1.1 m; none walking or in the air. Damp dirt `COLOR` at `STRENGTH` 0.5 (0 turns them off; 0.32 hardly showed on the pale ground), fading over `LIFE` 5 s of game time, at most `MAX` 24 (the oldest reused). One MultiMesh: one draw call; the forest picture stays 833. Pictured running sideways and back (from behind the mage, prints are mostly out of view). Listed for Nika. Test: `tests/test_footprints.gd` (11). Run 161's deploy confirmed.
 - Run 161: `content` (slice of George's Knight) The title's cards show the hero you play: `Title.picture(entry)` gives each card's `knight_picture` (`ui/menu/knight_waves.jpg`: the Knight beside a fire burst with a skeleton coming; `knight_sandbox.jpg`: beside a frost burst among the training skeletons) when `Settings.hero` is the Knight, the mage's as before otherwise. Made with `loop/shot.sh mode=waves hud=0 side=2.0 ahead=6 fx=44.0:fire:2.2 slow=0.25 at=44.2` (and the sandbox with `fx=4.0:frost:2.0 at=4.25`) with the saved hero set to the Knight, cropped to the middle and made 480x270 like the others. The Knight's lessons split to Content. Pictured the title as the Knight at both sizes. Test: `tests/test_title.gd` (+4). Run 160 was not published.
