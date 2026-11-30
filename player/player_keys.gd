@@ -65,7 +65,8 @@ static func game_key(mage: Node, event: InputEvent) -> bool:
 			mage.say(tutorial.toggle())
 	elif event.is_action_pressed("switch_level"):
 		# The forest is the game; the training yard is flat, open ground for trying seals out.
-		var in_forest := mage.get_tree().current_scene.scene_file_path == "res://forest.tscn"
+		var level: Node = mage.get_parent()   # the level the mage stands in (current_scene, except under loop/shot.gd)
+		var in_forest: bool = level != null and level.scene_file_path == "res://forest.tscn"
 		Game.mode = "sandbox" if in_forest else ""   # the yard is always a sandbox; the forest asks
 		mage.get_tree().change_scene_to_file("res://main.tscn" if in_forest else "res://forest.tscn")
 	elif event.is_action_pressed("mute"):
