@@ -13,7 +13,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `content` (Nika, 2026-11-30: new KayKit packs in `library/kaykit/`, "use them for new enemy types and characters"; George: a multiplayer mode and a knight to play with their own skills) Write `loop/CHARACTERS_PLAN.md` first, from the packs themselves (`library/README.md`, each pack's `contents.png`): (a) moving the mage and skeletons to the newer models and the shared animations (download before and after, the animation names that change, what could break, in what slices); (b) which new enemy types the packs give (a crossbow skeleton, a large-rig boss...); (c) a playable Knight with its own skills (this replaces the Knight item in Next); (d) what multiplayer can be on a site with no game server (two players on one screen, or browser to browser with a shared code) and what each costs. List the choices for Nika.
 - `feel` (Nika, 2026-11-29: difficulty pace is good, but "after like wave 5, I don't do more damage, just hit more often", whittling health down) Bigger seals should hit harder: a burst's damage grows with its size (more essence marks), so stacking a seal is the answer to tougher waves. Choose the numbers against the simulator's table (`loop/sim_waves.gd`), list them for Nika.
+- `health` (Nika, 2026-11-30) Move the skeletons, then the mage, to the newer KayKit models (Skeletons 1.1, Adventurers 2.0) and the shared animations (Character Animations 1.1), as `loop/CHARACTERS_PLAN.md` lays out: a much smaller download. One slice a run; every test and picture as before.
 - `looks` (Nika, 2026-11-29) Frost, ice and blizzard need better effects: wherever frost hits, even in the air, the same ice spikes come out of the ground. In the air it should be frost there (shards, a cold burst); spikes only where it meets the ground, and the blizzard and glacier looks reworked to match.
 - `ui` (Nika, 2026-11-29) Board: what the seal is and does (the words, bottom left) is the most important thing on it; make it the most prominent, and add numbers: damage, effects and how long they last.
 - `ui` (Nika, 2026-11-29) Board: "the UX in general needs an uplift". Write a one-page plan first (`loop/BOARD_PLAN.md`: what is hard about the board now, from pictures, and what to change), list it for Nika, then build it in slices.
@@ -49,7 +51,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` A second boss on wave 10.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
-- `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
 - `health` Largest game files after run 135: `sigil/spell_caster.gd` 447, `player/player.gd` 431, `sigil/inscription.gd` 406, `sigil/ink_reader.gd` 400. `spell_caster.gd`'s seam: the watchers (curse, shatter, siphon, the fuse) apart from running the tree.
