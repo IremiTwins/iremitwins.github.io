@@ -32,7 +32,7 @@ const LINE_GAP := 26.0
 const PAUSE_CHOICES := [
 	{"id": "resume", "title": "Go on", "text": "Back to it. Click the game to look around again."},
 	{"id": "settings", "title": "Settings", "text": ""},   # the text is the settings' own names (_pause_choices)
-	{"id": "menu", "title": "Menu", "text": "Back to the title: waves or sandbox."},
+	{"id": "menu", "title": "Menu", "text": "Back to the title: waves or sandbox, the hero (C) and the place (A)."},
 ]
 
 var screen := ""            ## "" | "menu" | "settings" | "grimoire" | "cards" | "fallen" | "paused"
