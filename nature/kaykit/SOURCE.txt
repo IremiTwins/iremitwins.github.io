@@ -1,0 +1,4 @@
+KayKit Forest Nature Pack 1.0 (free tier) by Kay Lousberg (www.kaylousberg.com), CC0 (LICENSE.txt beside this file).
+From KayKit's itch.io page (https://kaylousberg.itch.io/). Only the models the game uses are here;
+the whole pack is in library/kaykit/forest-nature-1.0/. Run 178 added the bare trees Tree_Bare_1_A,
+1_B, 2_A, 2_C and the rocks Rock_1_A, 2_A, 2_C for the frozen ruins (loop/ARENA_PLAN.md).

@@ -195,8 +195,9 @@ func _scatter_models(label: String, models: Array, count: int, smallest: float, 
 		if at.length() < keep_out:
 			continue
 		var size := _rng.randf_range(smallest, biggest)
+		var tint: Color = _biome["grass_tint"] if label == "Grass" else Color.WHITE
 		places[_rng.randi() % models.size()].append([Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), on_ground(at.x, at.y) - Vector3.UP * 0.05),
-			Color.WHITE.darkened(_rng.randf() * 0.2)])
+			tint * Color.WHITE.darkened(_rng.randf() * 0.2)])
 	for i in models.size():
 		_add_models("%s%d" % [label, i], models[i], places[i], sway, 0.0)
 

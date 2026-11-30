@@ -10,7 +10,7 @@ func frames(n: int) -> void:
 	for i in n: await physics_frame
 
 const KEYS := ["name", "ground", "trees", "tree_count", "leaf_shades", "rocks", "rock_count", "bushes",
-	"bush_count", "grass", "grass_count", "mushroom_count", "petals", "flower_count", "ambient"]
+	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient"]
 
 func _initialize() -> void:
 	check("the forest is the place built by default", Biomes.current == "forest" and Biomes.now() == Biomes.FOREST)

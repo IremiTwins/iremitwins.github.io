@@ -18,13 +18,36 @@ const FOREST := {
 	"bush_count": 110,
 	"grass": ["Grass_1_B", "Grass_1_B", "Grass_2_B", "Grass_2_B", "Grass_1_A", "Grass_2_A", "Grass_1_C"],   ## mostly the simple tufts: there are thousands
 	"grass_count": 2200,
+	"grass_tint": Color(1, 1, 1),   ## times the grass's own colours
 	"mushroom_count": 50,
 	"petals": [Color(0.95, 0.9, 0.4), Color(0.9, 0.5, 0.75), Color(0.95, 0.95, 1.0)],
 	"flower_count": 260,
 	"ambient": "ambient_forest",   ## the loop of sound behind it all
 }
 
-const ALL := {"forest": FOREST}
+## Run 178 (loop/ARENA_PLAN.md slice 2): the same ground in deep winter. Snow, bare trees, more
+## rocks, a little pale frozen grass, no flowers or mushrooms.
+const FROZEN_RUINS := {
+	"name": "Frozen ruins",
+	"ground": [Color(0.86, 0.89, 0.94), Color(0.7, 0.76, 0.85), Color(0.36, 0.33, 0.31)],   ## snow, blue-grey snow, trodden earth
+	"trees": ["Tree_Bare_1_A", "Tree_Bare_1_B", "Tree_Bare_1_C", "Tree_Bare_2_A", "Tree_Bare_2_B", "Tree_Bare_2_C",
+		"Tree_Bare_1_C", "Tree_Bare_2_B", "Tree_4_B", "Tree_4_C"],   ## mostly bare; a few dark evergreens
+	"tree_count": 230,
+	"leaf_shades": [Color(0.78, 0.8, 0.9), Color(0.68, 0.7, 0.8), Color(0.88, 0.9, 1.0)],   ## cold: darker, bluer bark and needles
+	"rocks": ["Rock_3_G", "Rock_3_J", "Rock_3_K", "Rock_3_N", "Rock_3_P", "Rock_1_J", "Rock_1_N", "Rock_1_A", "Rock_2_A", "Rock_2_C"],
+	"rock_count": 90,
+	"bushes": ["Bush_1_D", "Bush_3_B"],
+	"bush_count": 30,
+	"grass": ["Grass_1_B", "Grass_2_B"],
+	"grass_count": 700,
+	"grass_tint": Color(2.0, 1.25, 1.15),   ## dead straw poking through the snow
+	"mushroom_count": 0,
+	"petals": [Color(0.9, 0.95, 1.0)],
+	"flower_count": 0,
+	"ambient": "ambient_forest",
+}
+
+const ALL := {"forest": FOREST, "frozen_ruins": FROZEN_RUINS}
 
 static var current := "forest"   ## which place the level builds
 

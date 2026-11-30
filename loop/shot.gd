@@ -48,9 +48,10 @@ extends SceneTree
 #   zone   timed ground patches (world/zone.gd), comma separated: <seconds>:<kind>[:<radius>],
 #          laid on the ground where fx bursts go (ahead, side), e.g. zone=2.5:puddle,2.5:ice:2.0
 #          (two at once go side by side, 2.5 radius apart)
+#   biome  the place the level is built as (world/biomes.gd), e.g. biome=frozen_ruins
 #   hud    0 hides the HUD (health, slots, spoken lines) for a clean picture, e.g. the
 #          menu's card pictures in ui/menu/
-var opts := {"hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1", "frag": "", "mouse": "", "zone": ""}
+var opts := {"biome": "", "hit": "", "name": "shot", "mode": "sandbox", "scene": "res://forest.tscn", "keys": "", "at": "2.0", "size": "1280x720", "fx": "", "ahead": "8", "side": "0", "screen": "", "hud": "1", "say": "", "cast": "", "castat": "", "slow": "1", "frag": "", "mouse": "", "zone": ""}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -67,6 +68,8 @@ func _run() -> void:
 	Engine.time_scale = clampf(float(opts["slow"]), 0.02, 1.0)
 	if opts["mode"] != "menu":
 		Game.mode = opts["mode"]
+	if opts["biome"] != "":   # the place to build the level as (world/biomes.gd), e.g. biome=frozen_ruins
+		Biomes.current = opts["biome"]
 	var scene: Node = load(opts["scene"]).instantiate()
 	root.add_child(scene)
 	var events: Array = []   # {t, kind: "down"|"up", key}
