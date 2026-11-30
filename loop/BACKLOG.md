@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` The key sheet's F1 line and the pause screen could mention A (the place) too.
 - `looks` Skeletons' eyes glow faintly (a small unlit dot in each socket), brighter for the awkward kinds, so they read at a distance.
 - `looks` The ruins' sound: a cold wind loop instead of the forest's birds (`audio/make_sounds.py`, `Biomes` "ambient").
 - `health` Largest game files after run 180 (health run 185): `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `sigil/ink_reader.gd` 362. `hud.gd`'s seam: the key sheet (`SHEET`, `_draw_keys`, `sheet_rect`) apart from the rest.
@@ -59,6 +58,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 182: `ui` The key sheet's F1 line says the title has C (hero) and A (place) besides S and G, and the pause screen's Menu card says so too. Pictured both at 960x540 (the key sheet still fits). Test: `tests/test_hud.gd` (the F1 line names A). Run 181's deploy confirmed.
 - Run 181: `ui` (`loop/ARENA_PLAN.md` slice 4) Choosing the place: A on the title (`Title.ARENA_KEY`, `ARENA_SWITCH`) changes `Settings.arena` (saved with the settings, read before the level is built: `forest.gd` calls `Settings.load_once()` first, which sets `Biomes.current`) and builds the level again; the footer says where A goes (shortened to fit: "F1: this menu"); the cards' pictures are each hero's in each place (`Title.picture`: four new, `ui/menu/ruins_*.jpg`, `knight_ruins_*.jpg`, made with `loop/shot.sh biome=frozen_ruins`). One best wave for both places until Nika says. `loop/shot.sh biome=` now also sets the saved place. The game page says A. Pictured the title in the ruins as the Knight and the mage at 960x540, and in the forest (the footer). Test: `tests/test_title.gd` (+3). Ruins draw calls 401 to 730 in pictures (the forest's 833).
 - Run 180: `health` Health run. Laying a recipe out as clean marks moved to `sigil/ink_writer.gd` (`InkWriter.ink_for`, `RADIUS`; 36 calls updated, and the board's `CIRCLE_RADIUS` is now `InkWriter.RADIUS`, one home), `ink_reader.gd` 400 to 362. Full tests all pass, fuzz clean. Every screen pictured (board with an example, ink at 960x540, a wave run's board, keys, cards, waves, menu, grimoire, settings at 960x540, fallen, paused, the ruins): all as before. README updated. Not published (nothing to see).
 - Run 179: `looks` (`loop/ARENA_PLAN.md` slice 3) The ruins' air: a biome's `air` overrides `world/atmosphere.gd`'s sky, fog, fill light, sun and saturation (`Atmosphere.air`; the forest has none, so it is as it was: same picture counts), and its `motes` choose pollen or snow (`world/ambience.gd`: `POLLEN`, `SNOW` rows; snow falls from 7 m, 320 flakes, drawn mixed, not added, so white shows on white). The ruins: a pale overcast winter sky, thicker cold fog, a white low sun, a little less colour. Pictured the sandbox, a wave run at 960x540 and the title in the ruins. Test: `tests/test_biomes.gd` (+4). Not published (the ruins cannot be chosen yet).
