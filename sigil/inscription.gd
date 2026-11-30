@@ -299,37 +299,7 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		var key: int = event.physical_keycode
-		if key in [KEY_ENTER, KEY_KP_ENTER, KEY_Q]:
-			# A lesson starts from an empty board. Sealing it still empty would wipe the slot, so that is a cancel.
-			_close(true)
-		elif key in [KEY_ESCAPE, KEY_BACKSPACE]:   # Backspace too: in some browsers Esc also ends full screen
-			_close(false)
-		elif key == KEY_Z:
-			_undo()
-		elif key == KEY_TAB:
-			_switch_mode()
-		elif key == KEY_E:
-			_load_example()
-		elif key == KEY_X:
-			_remember()
-			_marks.clear()
-			_status = "Cleared."
-			_reread()
-			if _mode == "pieces":
-				_adopt_recipe()
-				_relay()
-		elif key >= KEY_1 and key < KEY_1 + Spellbook.SLOT_COUNT:
-			if _mode == "pieces":
-				BoardMouse.add_piece(self, "token", key - KEY_1)
-			else:
-				BoardInk.stamp_token(self, key - KEY_1)
-		elif key in [KEY_MINUS, KEY_KP_SUBTRACT, KEY_EQUAL, KEY_KP_ADD]:
-			_book.step_mana_max(1 if key in [KEY_EQUAL, KEY_KP_ADD] else -1)
-			queue_redraw()
-		elif key == KEY_0:
-			_book.toggle_unlimited()
-			queue_redraw()
+		BoardKeys.press(self, event.physical_keycode)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and _mode == "pieces":
 		BoardMouse.pieces_mouse(self, event)

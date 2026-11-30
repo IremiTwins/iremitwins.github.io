@@ -57,6 +57,15 @@ func _ready() -> void:
 	hide()
 	if Game.mode == "":
 		_show.call_deferred("menu", Title.CARDS, "", "")
+		_warm_up.call_deferred()
+
+
+## Once a visit, under the title: one of every effect, out of sight, so the browser builds
+## their shaders now and not in the middle of a fight (world/warm_up.gd).
+func _warm_up() -> void:
+	var mage := get_tree().get_first_node_in_group("player") as Node3D
+	if mage != null:
+		WarmUp.start(mage.get_parent())
 
 
 func offer_cards(cards: Array) -> void:

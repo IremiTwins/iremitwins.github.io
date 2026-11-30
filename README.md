@@ -53,6 +53,8 @@ of `ui/settings.gd`.
 
 The **Grimoire** button beside it (or G) opens two pages in the same place (Tab or the tabs switch; each tab counts what is found). Blends: a tile each, with the two essence marks that make it; a blend ever cast in a wave run (`Records.blends`) is named on its colour, the rest show "?", and the tile under the mouse says what it does or what to cast. Reactions: each way a spell turns one patch into another (`Patches.reactions()`), as the two patches' colours with an arrow, named once seen in a wave run (`Records.reactions`), else "?" with a spell to try. G, Esc or Back return to the title. Layout and words are named at the top of `ui/grimoire.gd`.
 
+**Warm-up.** A browser builds each shader the first time something using it is drawn, and stalls while it does. So once a visit, while the title screen is up, one of every element's burst, every ground patch, a bolt, a fuse, shards, a hit's bits, a mana spark and a spawn's earth are set off for a moment in the forest itself, behind the title's cards (`world/warm_up.gd`: `DEPTH`, `AT`, `TIME`), with no sound and no shake, then cleared away.
+
 **Pause.** Letting go of the mouse in play (Esc, or the browser taking the pointer back) stops the fight and shows a pause screen: go on (1 or Esc), settings (2), or back to the menu (3). It is in `ui/overlay.gd` (`PAUSE_CHOICES`, `should_pause`).
 
 **Sandbox** is the game as it was: nothing fights back, every word is
@@ -321,6 +323,7 @@ seal, two essences blend instead.
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
+| `sigil/board_keys.gd` | The board's keys: Enter or Q seals, Esc or Backspace cancels, Z, Tab, E, X, 1 to 5, - = 0. |
 | `sigil/board_mouse.gd` | Pieces mode on the board: what a click, a drag or a right click does (pick a piece up and drop it in, turn a line, take a piece out) and which side-column piece is under the mouse. |
 | `sigil/board_ink.gd` | Ink mode on the board (freehand): a left drag draws a stroke that InkReader reads into a mark, a right click erases the nearest mark, a stamp button puts its mark in or takes it out, 1 to 5 chain another slot's seal. |
 | `sigil/board_columns.gd` | The board's drawing around the circle: the header (slot, lesson, keys), the essences on the left, the six behaviours on the right, their boxes (in a wave run a locked one shows only its dimmed name, and each column says once `LOCKED_NOTE`), the hint on an empty board, and the reading under it (what the seal will do, cost, notes). |
@@ -406,6 +409,7 @@ godot --headless --path . -s tests/test_mirror.gd      # the Mirror stamp: the w
 godot --headless --path . -s tests/test_comet.gd       # the Comet stamp: an arc over a wall, landing on the spot
 godot --headless --path . -s tests/test_siphon.gd      # the Siphon stamp: a kill gives mana back, once
 godot --headless --path . -s tests/test_yard.gd        # the training yard: the forest's sky and light, a ring of trees, stone blocks
+godot --headless --path . -s tests/test_warm_up.gd     # the shader warm-up under the title: every burst and patch once, then cleared
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump
