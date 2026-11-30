@@ -1,0 +1,3 @@
+KayKit adventurers-2.0 (FREE tier) by Kay Lousberg (www.kaylousberg.com), CC0 (License.txt beside this file).
+Downloaded from KayKit's itch.io page (https://kaylousberg.itch.io/) and added at Nika's request, 2026-11-30.
+Only the gltf/glb versions are kept (the fbx and obj copies are the same models).
