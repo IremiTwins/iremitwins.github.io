@@ -148,3 +148,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 136 | 2026-11-30 | content (Nika): Characters plan from the new KayKit packs (newer models, new enemies, a Knight, multiplayer) | done | quick tests not needed (a plan; nothing changed) | 833 | - | no (nothing player-visible) | - |
 | 137 | 2026-11-30 | feel (Nika): Bigger seals hit harder: a burst's hits times 1, 1.5, 2, 3 by size | done | all quick pass (+power 9) | 833 | #123 | yes (deploy confirmed in run 138) | - |
 | 138 | 2026-11-30 | health (Nika): The plain skeleton moves to the Skeletons 1.1 minion with the shared animations | done | all quick pass (+rig_anims 6) | 833 | - | no (looks the same; published with the last slice) | - |
+| 139 | 2026-11-30 | health (Nika): Every skeleton on the Skeletons 1.1 models with shared animations; game data 11.3 to 6.1 MB | done | all quick pass | 833 | #124 | yes (deploy pending) | - |
