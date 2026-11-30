@@ -31,6 +31,12 @@ const MESSAGE_AT := 0.75   ## how far down the screen a spoken line sits (below 
 ## the HUD at 0.75, so 14 comes out near 10.5 px there.
 const LABEL_SIZE := 14
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
+## Run 183: the mana bar answers. A cast refused for lack of mana flashes its edge red for
+## SHORT_TIME; mana coming back leaves a bright edge where it fills, fading over GAIN_TIME.
+const SHORT_COLOR := Color(1.0, 0.3, 0.25)
+const SHORT_TIME := 0.6
+const GAIN_COLOR := Color(0.85, 0.95, 1.0)
+const GAIN_TIME := 0.5
 const HEALTH := Color(0.85, 0.25, 0.25)           ## the mage's health bar
 const HEALTH_LOST := Color(1.0, 0.85, 0.75, 0.8)  ## what a hit just took, draining away after it
 const HEALTH_DRAIN := 3.0   ## points a second the pale stretch drains at, once it starts
@@ -73,6 +79,9 @@ var showing_keys := false   ## the key sheet is open
 var _player: Node
 var _ring := HudRing.new()   ## the casting ring round the crosshair (ui/hud_ring.gd)
 var slots := HudSlots.new()  ## the seal slots, bottom left (ui/hud_slots.gd)
+var _short := 0.0          ## seconds of the mana bar's red flash left (mana_short)
+var _gain := 0.0           ## seconds of the bright filling edge left
+var _mana_was := -1.0      ## the mana last frame, to see it come back
 var _health_shown := 0.0   ## the health the bar's pale stretch reaches to (drains down to the real health)
 var _health_hold := 0.0    ## seconds before it starts draining
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
@@ -103,6 +112,7 @@ func _process(delta: float) -> void:
 		_ring.update(_player.cast_view(), delta)
 		slots.update(_player.spellbook.active, delta)
 		_drain_health(delta)
+		_mana_flashes(_player.spellbook, delta)
 		_lesson.update(get_tree().get_first_node_in_group("tutorial") as Tutorial, delta)
 	queue_redraw()
 
@@ -128,8 +138,14 @@ func _draw() -> void:
 	# Mana bar, bottom left.
 	var bar := Rect2(20.0, size.y - 42.0, 240.0, 14.0)
 	draw_rect(bar, Color(0, 0, 0, 0.45))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.mana / book.mana_max, bar.size.y)), MANA)
+	var filled := bar.size.x * book.mana / book.mana_max
+	draw_rect(Rect2(bar.position, Vector2(filled, bar.size.y)), MANA)
+	if _gain > 0.0 and filled > 2.0:   # mana coming back: a bright edge where it fills
+		draw_rect(Rect2(bar.position + Vector2(filled - 3.0, 0.0), Vector2(3.0, bar.size.y)), Color(GAIN_COLOR, _gain / GAIN_TIME))
 	draw_rect(bar, Color(1, 1, 1, 0.5), false, 1.0)
+	if _short > 0.0:   # a cast refused for lack of mana
+		var t := _short / SHORT_TIME
+		draw_rect(bar.grow(1.0 + 3.0 * (1.0 - t)), Color(SHORT_COLOR, t), false, 2.0)
 	_part("mana bar", bar)
 	var mana_text := "Mana: unlimited" if book.unlimited else "Mana %d / %d" % [int(book.mana), int(book.mana_max)]
 	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 3.0), mana_text, LABEL_SIZE, INK)   # 3 px up: its backing clears the surge label's
@@ -376,3 +392,17 @@ func _text(at: Vector2, text: String, font_size: int, color: Color, max_width :=
 		clipped.append(text)
 	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, OUTLINE_SIZE, Color(0, 0, 0, OUTLINE_ALPHA * color.a))
 	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
+## A cast was refused for lack of mana (player/mage_cast.gd): the mana bar flashes red.
+func mana_short() -> void:
+	_short = SHORT_TIME
+
+
+## Each frame: the mana bar's flash and filling edge run down; mana coming back lights the edge.
+func _mana_flashes(book: Spellbook, delta: float) -> void:
+	_short = maxf(_short - delta, 0.0)
+	_gain = maxf(_gain - delta, 0.0)
+	if _mana_was >= 0.0 and book.mana > _mana_was + 0.01 and not book.unlimited:
+		_gain = GAIN_TIME
+	_mana_was = book.mana

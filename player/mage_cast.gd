@@ -24,6 +24,7 @@ func start(with_surge: bool) -> bool:
 	var problem := book.pay_for_chosen(with_surge)
 	if problem != "":
 		m.say(problem)
+		m.get_tree().call_group("hud", "mana_short")   # the mana bar flashes red (ui/hud.gd)
 		return false
 	var chosen: Dictionary = book.chosen()
 	m._spell_in_hand = chosen["tree"]

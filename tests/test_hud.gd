@@ -199,6 +199,22 @@ func _initialize() -> void:
 	run.queue_free()
 	await frames(5)
 	print("FAILURES: ", failures)
+	# Run 183: the mana bar answers a refused cast and mana coming back.
+	var hud2 = load("res://ui/hud.gd").new()
+	hud2.mana_short()
+	check("a cast refused for lack of mana flashes the mana bar", is_equal_approx(hud2._short, hud2.SHORT_TIME))
+	var book2 := Spellbook.new()
+	book2.mana_max = 60.0
+	book2.mana = 10.0
+	hud2._mana_flashes(book2, 0.0)
+	book2.mana = 20.0
+	hud2._mana_flashes(book2, 0.1)
+	check("...and mana coming back lights its filling edge", hud2._gain > 0.0)
+	hud2._mana_flashes(book2, hud2.SHORT_TIME + hud2.GAIN_TIME)
+	check("...both fade", hud2._short == 0.0 and hud2._gain == 0.0)
+	check("a refused cast tells the HUD", FileAccess.get_file_as_string("res://player/mage_cast.gd").contains("\"mana_short\""))
+	book2.free()
+	hud2.free()
 	quit(failures)
 
 func Inscription_SMALL() -> int:
