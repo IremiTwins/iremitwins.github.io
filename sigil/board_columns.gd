@@ -124,18 +124,7 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 	if not Seal.ESSENCE_ORDER.all(func(e): return board._book.knows(e)):
 		y += _para_height(board, at + Vector2(0, y), LOCKED_NOTE, board.SMALL, board.LOCKED, width, 2) + 2.0
 	y += _para_height(board, at + Vector2(0, y), LEFT_HINT, board.SMALL, board.MUTED, width, 3) + LEFT_GAP
-	# What this seal is made of right now.
-	var recipe = board._reading["recipe"]
-	var element: String = Seal.element_of(recipe) if recipe != null else ""
-	if element != "":
-		var info: Dictionary = Elements.INFO[element]
-		var parts := Elements.parts_of(element)
-		board._text(at + Vector2(0, y), "This seal: " + info["name"], 15, info["color"], width)
-		y += 16.0
-		if not parts.is_empty():
-			board._text(at + Vector2(0, y), "%s + %s" % [parts[0], parts[1]], board.SMALL, board.MUTED, width)
-			y += 16.0
-		y += _para_height(board, at + Vector2(0, y), info["note"], board.SMALL, board.INK, width, 2) + LEFT_GAP
+	# (What this seal is made of is on its card, top right: sigil/seal_card.gd, run 148.)
 	var found: Array = board._book.notes["found"]
 	board._text(at + Vector2(0, y), "Blends found: %d of %d" % [found.size(), Elements.BLENDS.size()], 13, board.INK, board.LEFT_WIDTH - 8.0)
 	var bottom := y + 4.0
@@ -218,7 +207,7 @@ static func draw_reading(board: Control, at: Vector2, width: float) -> void:
 		var text := SealWords.describe(recipe)
 		board._para(at, text, 16, board.INK, width, 3)
 		y += board._font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, 16, 3).y + 4.0
-		var numbers := SealNumbers.line(recipe)   # damage, effects and how long (sigil/seal_numbers.gd)
+		var numbers := ""   # the numbers are on the seal's card now (sigil/seal_card.gd)
 		var cost = Seal.cost(recipe, board._recipes(), board._slot)
 		var affordable: bool = board._book.unlimited or cost <= board._book.mana_max
 		var holding = "unlimited mana" if board._book.unlimited else "you can hold %d; press = for more" % int(board._book.mana_max)

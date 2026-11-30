@@ -30,7 +30,9 @@ const LEFT_WIDTH := 232.0
 const RIGHT_WIDTH := 400.0
 const GAP := 20.0
 ## Right column: the map's height, and where the behaviours start below its top.
-const MAP_HEIGHT := 132.0   ## the "from above" map; shorter than the board so the stamps get three rows
+const MAP_HEIGHT := 132.0   ## the seal's card and the "from above" map beside it; shorter than the board so the stamps get three rows
+const GAP_CARD := 8.0       ## between the seal's card and the map
+const MAP_WIDTH := 150.0    ## the map's share of that, on the right; the seal's card has the rest (sigil/seal_card.gd)
 const BEHAVIOURS_TOP := MAP_HEIGHT + 26.0
 const LOCKED := Color(0.85, 0.7, 0.45)   ## the note that dimmed pieces are scrolls to find
 ## The board's two smallest text sizes. The site's frame (960x540) shows the board at 0.75,
@@ -384,7 +386,8 @@ func _draw() -> void:
 	_text(origin + Vector2(side / 2.0 - 60.0, 17.0), "up = where you look", SMALL, Color(MUTED, 0.7))
 
 	var right := origin + Vector2(side + GAP, 0)
-	SealMap.draw(self, _font, Rect2(right, Vector2(RIGHT_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())
+	SealCard.draw(self, Rect2(right, Vector2(RIGHT_WIDTH - MAP_WIDTH - GAP_CARD, MAP_HEIGHT)))
+	SealMap.draw(self, _font, Rect2(right + Vector2(RIGHT_WIDTH - MAP_WIDTH, 0), Vector2(MAP_WIDTH, MAP_HEIGHT)), _reading["recipe"], _slot, _recipes())
 	BoardColumns.draw_behaviours(self, right + Vector2(0, BEHAVIOURS_TOP))
 	var place := reading_place(layout, full_width)
 	BoardColumns.draw_reading(self, place.position, place.size.x)

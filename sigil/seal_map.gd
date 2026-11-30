@@ -10,6 +10,7 @@ const GROW_ARROW := 9.0      ## a Grow seal's burst: how far its little outward 
 const CHAIN_REACH := 6.0      ## how far a chained seal's line out carries it, in metres
 const YOU := Color("f07ba3")  ## the little triangle that is the mage
 const PANEL := Color(0.07, 0.08, 0.12, 0.96)
+const WIDE := 220.0           ## narrower than this, the map has a short title and a one-word key
 const EDGE := Color(0.3, 0.33, 0.42)
 const INK := Color(0.9, 0.91, 0.94)
 const MUTED := Color(0.62, 0.65, 0.72)
@@ -28,7 +29,14 @@ static func draw(item: CanvasItem, font: Font, box: Rect2, recipe, slot: int, re
 		_spell(item, font, recipe, you, Vector2.UP, LOOK_DISTANCE, [slot], recipes)
 	item.draw_colored_polygon(PackedVector2Array([you + Vector2(0, -9), you + Vector2(7, 7), you + Vector2(-7, 7)]), YOU)
 	item.draw_arc(you + Vector2.UP * LOOK_DISTANCE * SCALE, 4.0, 0.0, TAU, 16, Color(1, 1, 1, 0.8), 1.4, true)
-	# The title and the key go on top, so a big spell never hides them.
+	# The title and the key go on top, so a big spell never hides them. Beside the seal's card
+	# (run 148) the map is narrow: a short title, and the key as one small line at the bottom.
+	if box.size.x < WIDE:
+		item.draw_rect(Rect2(box.position + Vector2(4, 4), Vector2(box.size.x - 8.0, 18)), Color(PANEL, 0.85))
+		_text(item, font, box.position + Vector2(8, 17), "From above", 12, MUTED)
+		item.draw_colored_polygon(PackedVector2Array([box.position + Vector2(10, box.size.y - 14), box.position + Vector2(14, box.size.y - 6), box.position + Vector2(6, box.size.y - 6)]), YOU)
+		_text(item, font, box.position + Vector2(18, box.size.y - 5), "you", 12, MUTED)
+		return
 	item.draw_rect(Rect2(box.position + Vector2(4, 4), Vector2(180, 20)), Color(PANEL, 0.85))
 	_text(item, font, box.position + Vector2(10, 19), "What it will do, from above", 13, MUTED)
 	# Key, in the corner so it never sits under the spell.
