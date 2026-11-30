@@ -27,6 +27,7 @@ loop if a session ends: while a session is working, the lock makes the others en
 | Lock, counters | `loop/state.json` |
 | Nika's playtest notes (he writes, the loop reads) | on his PC: `~/mnt/Little Big Wizard/Little Big Wizard – Playtest Notes.md` |
 | Report for Nika (the loop writes) | on his PC: `~/mnt/Little Big Wizard/Little Big Wizard – Loop Report.md` |
+| Progress page for Nika (the loop writes) | Data artifact "Little Big Wizard Loop": https://claude.ai/artifact/SV4HGZ7Ah7YVfKoga1f6he, fed by `loop/tracker.py` (step 7.7) |
 | Game reference (controls, every mark, tables) | `README.md` at the root. Keep it true. |
 
 The PC is reached with the `mcp__remote-devices__` tools (load them with ToolSearch).
@@ -151,7 +152,16 @@ and tests are committed to `lbw-source` and not published.
 4. `loop/state.json`: `run_count` + 1 (the lock stays; it is refreshed for the next item).
 5. Commit and push `lbw-source`.
 6. Update the report note on the PC (format below). Keep it to one screen.
-7. Write one short line: `Run <n>: <what changed>. Live: yes/no.` Do not message Nika
+7. Update the progress page (Nika asked for it, 2026-11-30). `python3 loop/tracker.py >
+   <scratchpad>/progress.json`; upload that file with the Artifact tool (`url` = the
+   progress page's link above, `file_path`, `asset: true`); ArtifactData `list` the
+   collection `datasets` for the versions of `runs`, `queue` and `status`; then one
+   ArtifactData `batch` of three `update`s pinned to those versions, each setting
+   `source.url` to the new `/_blob/<id>` and `updated` to `{at: <now, UTC>, by: "Claude"}`;
+   then delete the asset the documents pointed at before (Artifact `delete`, that `url`,
+   `path` = the old id). Change nothing else on that page. If a step fails, say so in
+   the log row and carry on: the page never blocks a run.
+8. Write one short line: `Run <n>: <what changed>. Live: yes/no.` Do not message Nika
    for a normal item. Then go to **Between items**.
 
 ### Between items
