@@ -11,10 +11,9 @@ extends RefCounted
 ##
 ## Creature states (wet, burning, frozen...) live in creatures/status.gd.
 ## Ground patches (puddle, ice, flames, magma...) live in world/zone.gd.
+## Throwing, dragging, boulders and pillars live in world/forces.gd.
 
 const BURST := preload("res://spells/explosion.tscn")
-const PILLAR := preload("res://world/pillar.gd")
-const BOULDER := preload("res://world/boulder.gd")
 const ARC := preload("res://world/arc.gd")
 
 const ESSENCES := ["fire", "frost", "water", "wind", "lightning", "earth"]
@@ -59,9 +58,6 @@ const FIRE_FORCE := 7.0       ## how hard each element throws things
 const WATER_FORCE := 3.0
 const WIND_FORCE := 12.0
 const RUPTURE_FORCE := 10.0
-const EARTH_JOLT := 8.0       ## how hard a rising pillar hits (enough to shatter something frozen)
-const BOULDER_SPEED := 12.0   ## metres per second
-const LODESTONE_PULL := 13.0  ## the fastest a lodestone drags something, in metres per second
 const LONG_STUN := 3.0        ## seconds a thunderclap stuns for
 const CHAIN_RANGE := 6.0      ## how far lightning leaps between wet creatures, in metres
 ## Bigger seals hit harder (Nika, 2026-11-29: late waves were a long whittle). A burst's direct
@@ -145,12 +141,12 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 			for status in statuses:
 				if status.ignite() == "burning":
 					status.hurt(1)
-			_shove(bodies, center, reach, FIRE_FORCE)
+			Forces.shove(bodies, center, reach, FIRE_FORCE)
 			Patches.lay(world, "flames", ground, reach * 0.7)
 		"water":
 			for status in statuses:
 				status.soak()
-			_shove(bodies, center, reach, WATER_FORCE)
+			Forces.shove(bodies, center, reach, WATER_FORCE)
 			Patches.lay(world, "puddle", ground, reach)
 		"frost":
 			for status in statuses:
@@ -159,11 +155,11 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 			for zone in zones:
 				if zone.kind == "flames":
 					zone.grow(1.5)
-			_shove(bodies, center, reach, WIND_FORCE)
+			Forces.shove(bodies, center, reach, WIND_FORCE)
 		"lightning":
 			_strike(world, center, bodies, zones)
 		"earth":
-			_raise_pillar(world, ground, reach, statuses, false)
+			Forces.raise_pillar(world, ground, reach, statuses, false)
 
 		# --- The fifteen blends ---
 		"steam":
@@ -174,7 +170,7 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 			for status in statuses:
 				if status.ignite() == "burning":
 					status.hurt(1)
-			_shove(bodies, center, reach, WIND_FORCE)
+			Forces.shove(bodies, center, reach, WIND_FORCE)
 			Patches.lay(world, "flames", ground, reach)
 		"magma":
 			for status in statuses:
@@ -186,7 +182,7 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 				status.burning = 0.0
 				status.chilled = 0.0
 				status.hurt(2)
-			_shove(bodies, center, reach, RUPTURE_FORCE)
+			Forces.shove(bodies, center, reach, RUPTURE_FORCE)
 		"plasma":
 			for status in statuses:
 				status.ignite()
@@ -219,59 +215,20 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 				status.hurt(2)
 				status.chill()
 		"glacier":
-			_raise_pillar(world, ground, reach, statuses, true)
+			Forces.raise_pillar(world, ground, reach, statuses, true)
 			Patches.lay(world, "ice", ground, reach)
 		"thunderclap":
 			for status in statuses:
 				status.stun(LONG_STUN)
 				status.hurt(1)
-			_shove(bodies, center, reach, WIND_FORCE)
+			Forces.shove(bodies, center, reach, WIND_FORCE)
 		"boulder":
-			_roll_boulder(world, center, radius, aim)
+			Forces.roll_boulder(world, center, radius, aim)
 		"lodestone":
-			_drag_together(world, center, reach, bodies)
+			Forces.drag_together(world, center, reach, bodies)
 	for status in statuses:   # what comes after (burns, patches) hits as usual
 		if is_instance_valid(status):
 			status.power = 1.0
-
-
-# --- Throwing and dragging ----------------------------------------------------------
-
-## Pushes every body away from the centre. A frozen creature shatters instead of flying.
-static func _shove(bodies: Array, center: Vector3, radius: float, force: float) -> void:
-	for body in bodies:
-		var offset: Vector3 = (body.global_position + Vector3.UP * 0.5) - center
-		var falloff := clampf(1.0 - offset.length() / (radius + 1.0), 0.25, 1.0)  # weaker further away
-		var push := (offset.normalized() + Vector3.UP * 0.6).normalized() * force * falloff
-		if body is RigidBody3D:
-			body.apply_central_impulse(push * body.mass)
-		elif body.is_in_group("creature"):
-			var status := body.get_node_or_null("Status") as Status
-			if status != null and status.jolt(force):
-				continue
-			body.apply_push(push)
-
-
-## Lodestone: everything in reach is dragged to the centre, faster the further away it is.
-static func _drag_together(world: Node, center: Vector3, radius: float, bodies: Array) -> void:
-	for body in bodies:
-		var offset: Vector3 = center - body.global_position
-		offset.y = 0.0
-		if offset.length() < 0.3:
-			continue
-		var pull := offset.normalized() * minf(offset.length() * 2.5, LODESTONE_PULL) + Vector3.UP * 2.5
-		_show_arc(world, center, body.global_position + Vector3.UP * 0.6)
-		if body is RigidBody3D:
-			body.apply_central_impulse(pull * body.mass)
-		elif body.is_in_group("creature"):
-			body.apply_push(pull)
-
-
-static func _roll_boulder(world: Node, center: Vector3, radius: float, aim: Vector3) -> void:
-	var boulder := BOULDER.new()
-	boulder.radius = clampf(radius * 0.45, 0.6, 1.5)
-	place(world, boulder, center + Vector3.UP * boulder.radius)
-	boulder.linear_velocity = aim.normalized() * BOULDER_SPEED
 
 
 # --- Lightning -------------------------------------------------------------------------
@@ -304,29 +261,6 @@ static func _strike(world: Node, center: Vector3, bodies: Array, zones: Array) -
 			_show_arc(world, source.global_position + Vector3.UP * 0.8, other.global_position + Vector3.UP * 0.8)
 			status.zap()
 			leaping_from.append(other)
-
-
-# --- Earth ---------------------------------------------------------------------------------
-
-## A pillar pushes up, lifting whatever stands there. Creatures on the spot
-## are hurt by stone, or frozen solid by a pillar of ice.
-static func _raise_pillar(world: Node, ground, radius: float, statuses: Array, icy: bool) -> void:
-	if ground == null:
-		return
-	var pillar := PILLAR.new()
-	pillar.radius = clampf(radius * (0.6 if icy else 0.45), 0.7, 2.2)
-	pillar.icy = icy
-	for status in statuses:
-		var flat: Vector3 = status.get_parent().global_position - ground
-		flat.y = 0.0
-		if flat.length() > pillar.radius + 0.5:
-			continue
-		if icy:
-			status.freeze()
-		elif not status.jolt(EARTH_JOLT):
-			status.hurt(1)
-	place(world, pillar, ground)
-	pillar.rise_from(ground)
 
 
 # --- Helpers -----------------------------------------------------------------------------------
