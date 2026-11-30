@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` A second arena, first slice: a plan (`loop/ARENA_PLAN.md`): which place (frozen ruins or a cavern), what it is built from (code like the forest, the KayKit packs in `library/`), how it is chosen on the title, and the slices; choices listed for Nika.
 - `health` Largest game files after run 165 (health run 175): `sigil/ink_reader.gd` 400, `player/player.gd` 391, `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371. `player.gd`'s seam: the step sounds, landing and footprints (`_step_sounds`) and the hurt and fall handling apart from the rest.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 
@@ -36,7 +35,10 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
-- `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
+- `health` (`loop/ARENA_PLAN.md` slice 1) The forest's numbers (ground colours, models, counts, atmosphere) into one biome table (`world/biomes.gd`), the forest its first row; nothing changes on screen.
+- `content` (`loop/ARENA_PLAN.md` slice 2) The frozen ruins biome: snowy ground, bare trees, more rocks and columns, no flowers, pale frozen grass.
+- `looks` (`loop/ARENA_PLAN.md` slice 3) The ruins' air: colder sky and fog from the biome, snow drifting instead of pollen.
+- `ui` (`loop/ARENA_PLAN.md` slice 4) Choosing the arena: A on the title (`Settings.arena`), the footer, the background, the card pictures.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
@@ -55,6 +57,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 174: `content` A second arena, the plan (`loop/ARENA_PLAN.md`): frozen ruins recommended over a cavern (it reuses the forest builder and keeps the browser as fast; a cavern needs walls, a roof for the camera and many lights), chosen with A on the title like C for the hero, in five slices (a biome table with no visible change; the ruins' ground and models; their air; choosing them; a different fight, Nika's call). Slices 1 to 4 put in Next under Content. Four questions for Nika. Nothing in the game changed.
 - Run 173: `looks` Grass leans away from the hero walking through it (`world/model_foliage.gdshader`: `part`, `lean`; the forest gives the grass `GRASS_PART` 1.1 m, trees, bushes and rocks 0): within `part` of the hero's place (a global shader uniform `hero_position`, declared in `project.godot`, set by the player each frame) and on its level, each blade bends out and down by `lean` per metre of its height. No draw calls added (833); the web build compiles it. Pictured the mage in the grass before and after (a tuft beside it splays out). Also dropped a Next item: the trees and grass already sway in the wind (`sway`, since before the loop). Test: `tests/test_grass.gd` (4). Run 172's deploy confirmed.
 - Run 172: `feel` Hit-stop (`player/hit_stop.gd`, `HitStop.hit` from `player.landed_hit` at `CameraShake.BIG_HIT` 3 or more): `Engine.time_scale` goes to `SCALE` 0.05 of what it was for `SECONDS` 0.06 s of real time (a timer that ignores the time scale) and back; a hit during a stop does not lengthen it; nothing while paused. Off when headless, so the tests and the simulator, which count frames, are unchanged. It cannot be seen in a picture (the picture tool's frames are slower than the stop); pictured a big hit and the moment after, the game going on. Listed for Nika. Test: `tests/test_hit_stop.gd` (7). Run 171's deploy confirmed.
 - Run 171: `looks` The Knight's sword arc (`player/sword_trail.gd`, `SwordTrail`, made on the first swing): a ribbon from `INNER` (0.2) of the way along the blade to its tip (found from the sword mesh's longest side), sampled each frame for `DRAW_TIME` 0.32 s of a swing and fading over `LIFE` 0.22 s, one ImmediateMesh drawn only while it shows; `Knight.ARC_STEEL` (a cool steel: plain white hardly showed against daylight at first), or the charged element's colour, lightened. Pictured mid-swing slowed (a faint wedge from behind; in play at full speed it sweeps further). Listed for Nika. Test: `tests/test_knight.gd` (+4). Run 169's deploy confirmed.

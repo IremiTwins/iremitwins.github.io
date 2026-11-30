@@ -181,4 +181,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 170 | 2026-11-30 | health: the map's playback to `sigil/seal_play.gd` (seal_map.gd 431 to 351); F2's null current_scene under the picture tool; every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
 | 171 | 2026-11-30 | looks (George's Knight): the sword leaves a fading arc as it swings | done | all quick pass (+knight 4) | 833 | #148 | yes (deploy confirmed in run 172) | - |
 | 172 | 2026-11-30 | feel: hit-stop on big hits (0.06 s, off when headless) | done | all quick pass (+hit_stop 7) | 833 | #149 | yes (deploy confirmed in run 173) | - |
-| 173 | 2026-11-30 | looks: grass leans away from the hero (shader, global uniform; no draw calls added) | done | all quick pass (+grass 4) | 833 | #150 | yes (deploy pending) | - |
+| 173 | 2026-11-30 | looks: grass leans away from the hero (shader, global uniform; no draw calls added) | done | all quick pass (+grass 4) | 833 | #150 | yes (deploy confirmed in run 174) | - |
+| 174 | 2026-11-30 | content: a second arena, the plan (`loop/ARENA_PLAN.md`: frozen ruins, chosen with A, five slices) | done | - (plan only) | 833 | - | no (plan only) | - |
