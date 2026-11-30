@@ -137,4 +137,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 125 | 2026-11-29 | health: skeleton.gd 443 to 365 (its look in creatures/skeleton_look.gd); every screen pictured | done | full pass | 826 | - | no (nothing player-visible) | - |
 | 126 | 2026-11-30 | looks: A soft contact shadow under the mage and every skeleton (stays on the ground under a jump or a wraith) | done | all quick pass (+contact_shadow 10) | 833 | #114 | yes (deploy confirmed in run 127) | - |
 | 127 | 2026-11-30 | content: Comet, the fourteenth mark: the bolt arcs over cover and comes down past shields | done | full pass (+comet 12, shield 1; fuzz slow, to Health) | 833 | #115 | yes (deploy confirmed in run 128) | - |
-| 128 | 2026-11-30 | looks: A hit flashes, and flings a few bits, in the colour of what hit it (red when nothing named) | done | all quick pass (+hit_colour 8) | 833 | #116 | yes (deploy pending) | - |
+| 128 | 2026-11-30 | looks: A hit flashes, and flings a few bits, in the colour of what hit it (red when nothing named) | done | all quick pass (+hit_colour 8) | 833 | #116 | yes (deploy confirmed in run 129) | - |
+| 129 | 2026-11-30 | ui: A Bright flashes setting (25% to full) for hit flashes, burst and lightning light, shatter and the casting flare | done | all quick pass (+flashes 8) | 833 | #117 | yes (deploy pending) | - |
