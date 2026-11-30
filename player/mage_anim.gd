@@ -8,6 +8,7 @@ extends RefCounted
 # slower to match how fast the mage is really moving, so the feet slide less.
 const WALK_ANIM_SPEED := 1.0
 const RUN_ANIM_SPEED := 2.4
+const STAFF := preload("res://characters/mage2/staff.gltf")
 const BLEND := 0.2   ## seconds of cross-fade between walking, running and idling
 # Casting on the move: the arms cast while the legs walk. Each cast animation gets
 # a copy for every way the legs can go, made once at the start (see _make_cast_walks).
@@ -42,10 +43,22 @@ func setup(skeleton: Node) -> void:
 	for anim_name in ["Idle", "Walking_A", "Running_A", "Jump_Idle"]:
 		anim.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 	_make_cast_walks()
-	# The model comes with every prop attached at once. Keep the staff only.
+	# The older model came with every prop attached at once: keep the staff only.
 	for prop in ["handslot_r/1H_Wand", "handslot_l/Spellbook", "handslot_l/Spellbook_open"]:
-		skeleton.get_node(prop).hide()
+		if skeleton.has_node(prop):
+			skeleton.get_node(prop).hide()
 	anim.play("Idle")
+
+
+## The newer model holds nothing: puts the staff (characters/mage2/staff.gltf) in its right
+## hand, on a bone attachment named as the older model's was. Returns the hand.
+static func hold_staff(skeleton: Skeleton3D) -> Node3D:
+	var hand := BoneAttachment3D.new()
+	hand.name = "handslot_r"
+	hand.bone_name = "handslot.r"
+	skeleton.add_child(hand)
+	hand.add_child(STAFF.instantiate())
+	return hand
 
 
 ## Plays a short one-off animation (a landing, a flinch, a dodge). Walking and idling

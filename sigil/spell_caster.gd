@@ -102,7 +102,7 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			if victim == null:
 				_fizzle(env)
 			else:
-				_curse(victim, kids[1], env)
+				SpellWatch.curse(self, victim, kids[1], env)
 		"orbit":
 			# The same thing again and again while the aim swings all the way round. The mage is spared.
 			var steps := Runes.repeats(node)
@@ -131,12 +131,12 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			# Watch the creatures in reach of where it goes off; each that falls soon after
 			# sets off the smaller copy where it fell.
 			for victim in _in_reach(kids[0], env):
-				_watch_fall(victim, kids[1], env)
+				SpellWatch.watch_fall(self, victim, kids[1], env)
 			_run(kids[0], env, 0.0)
 		"siphon":
 			# Each creature in reach that falls soon after gives mana back (a blue spark flies to the mage).
 			for victim in _in_reach(kids[0], env):
-				_watch_siphon(victim)
+				SpellWatch.watch_siphon(self, victim)
 			_run(kids[0], env, 0.0)
 		"pull":
 			# Everything near where it will go off is dragged in toward the middle, then it goes off.
@@ -168,7 +168,7 @@ func _run(node, env: Dictionary, delay: float) -> void:
 		"wait":
 			# Held back a beat where it will go off, with a fuse showing where and when.
 			var held := env if env.has("held") else _with(env, "held", caster.global_position)
-			_fuse(kids[0], held, Runes.first_essence(kids[0]))
+			SpellWatch.fuse(self, kids[0], held, Runes.first_essence(kids[0]))
 			_run(kids[0], held, wait_delay)
 		"both":
 			_run(kids[0], env, 0.0)
@@ -317,34 +317,6 @@ func _bounce(effect, env: Dictionary, from, visited: Array, left: int) -> void:
 	Sound.at(_world(), "cast_bolt", from, -6.0, 1.3)
 
 
-## Marks a creature. When it falls, `effect` happens where it fell (Intruder = that creature).
-func _curse(victim: Node3D, effect, env: Dictionary) -> void:
-	if not victim.has_signal("fell"):
-		_fizzle(env)
-		return
-	# The mark: a dark ring turning over its head until it falls.
-	var mark := MeshInstance3D.new()
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.26
-	ring.outer_radius = 0.34
-	ring.rings = 12
-	ring.ring_segments = 6
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(0.72, 0.35, 0.95)
-	ring.material = material
-	mark.mesh = ring
-	mark.position.y = 2.25
-	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	victim.add_child(mark)
-	mark.create_tween().set_loops().tween_property(mark, "rotation:x", TAU, 2.0).from(0.0)
-	Sound.at(_world(), "frost", victim.global_position, -8.0, 0.6)
-	victim.fell.connect(func(_who):
-		if is_instance_valid(mark):
-			mark.queue_free()
-		_run(effect, _with(env, "it", victim), 0.0), CONNECT_ONE_SHOT)
-
-
 # --- Small effects -------------------------------------------------------------------
 
 ## Shoves a creature. Others are shoved away from the mage; the mage is
@@ -389,51 +361,6 @@ func _in_reach(node, env: Dictionary) -> Array:
 	var reach: float = area["r"] * 1.3 + 0.5
 	return get_tree().get_nodes_in_group("creature").filter(func(c):
 		return c != caster and c.has_signal("fell") and c.global_position.distance_to(area["pos"]) < reach)
-
-
-## For a moment (shatter_window), if `victim` falls, `effect` happens where it fell.
-func _watch_fall(victim: Node3D, effect, env: Dictionary) -> void:
-	var on_fall := func(_who):
-		if is_instance_valid(victim):
-			var shards := SHARDS.new()
-			shards.color = Seal.COLORS.get(Runes.first_essence(effect), Seal.COLORS["stamp"])
-			Elements.place(_world(), shards, victim.global_position)
-			_run(effect, _with(env, "land", victim.global_position + Vector3.UP * 0.3), 0.0)
-	victim.fell.connect(on_fall, CONNECT_ONE_SHOT)
-	await get_tree().create_timer(shatter_window, false).timeout
-	if is_instance_valid(victim) and victim.fell.is_connected(on_fall):
-		victim.fell.disconnect(on_fall)
-
-
-## For a moment (siphon_window), if `victim` falls, the mage gets Runes.SIPHON_MANA back.
-func _watch_siphon(victim: Node3D) -> void:
-	var on_fall := func(_who):
-		# Once per creature, however many repeats of the spell were watching it.
-		if is_instance_valid(victim) and is_instance_valid(caster) and not victim.has_meta("siphoned"):
-			victim.set_meta("siphoned", true)
-			var book = caster.get("spellbook")
-			if book != null:
-				book.mana = minf(book.mana + Runes.SIPHON_MANA, book.mana_max)
-			var spark := MANA_SPARK.new()
-			spark.to = caster
-			Elements.place(_world(), spark, victim.global_position + Vector3.UP * 0.8)
-	victim.fell.connect(on_fall, CONNECT_ONE_SHOT)
-	await get_tree().create_timer(siphon_window, false).timeout
-	if is_instance_valid(victim) and victim.fell.is_connected(on_fall):
-		victim.fell.disconnect(on_fall)
-
-
-## The Delay mark's fuse: a ring closing in where the held spell's first burst will be.
-func _fuse(node, env: Dictionary, essence: String) -> void:
-	var infuse: Variant = Runes.find(node, "infuse")
-	var area: Variant = _value(infuse["k"][1], env) if infuse != null else null
-	var spot: Vector3 = area["pos"] if area != null else env.get("land", env["held"])
-	var floor_point = Elements.ground_below(caster, spot)
-	var fuse := FUSE.new()
-	fuse.time = wait_delay
-	fuse.radius = area["r"] if area != null else 1.0
-	fuse.color = Seal.COLORS.get(essence, Seal.COLORS["stamp"])
-	Elements.place(_world(), fuse, floor_point if floor_point != null else spot)
 
 
 func _with(env: Dictionary, key: String, value) -> Dictionary:

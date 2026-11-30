@@ -1,4 +1,4 @@
 KayKit Character Animations 1.1 (free tier) by Kay Lousberg (www.kaylousberg.com), CC0 (LICENSE.txt beside this file).
 From the copy Nika added in library/kaykit/animations-1.1/ (downloaded from https://kaylousberg.itch.io/), 2026-11-30.
-Rig_Medium_General, _MovementBasic, _CombatMelee and _CombatRanged: the animations the
+Rig_Medium_General, _MovementBasic, _MovementAdvanced, _CombatMelee and _CombatRanged: the animations the
 newer KayKit characters share (characters/rig_anims.gd gives them to a model).

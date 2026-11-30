@@ -70,8 +70,8 @@ const SEAL_FLASH := preload("res://spells/seal_flash.tscn")
 
 # --- Node references --------------------------------------------------------
 @onready var visual: Node3D = $Visual
-@onready var anim: AnimationPlayer = $Visual/Mage/AnimationPlayer
-@onready var staff_hand: Node3D = $Visual/Mage/Rig/Skeleton3D/handslot_r
+@onready var anim: AnimationPlayer = get_node_or_null("Visual/Mage/AnimationPlayer")   ## made in _ready (the newer model has none)
+@onready var staff_hand: Node3D = get_node_or_null("Visual/Mage/Rig_Medium/Skeleton3D/handslot_r")   ## made in _ready too
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
@@ -120,8 +120,12 @@ var _anim: MageAnim        ## picks and plays the mage's animations (player/mage
 
 func _ready() -> void:
 	PlayerKeys.setup()
+	var skeleton: Skeleton3D = $Visual/Mage.find_child("Skeleton3D")
+	if anim == null:   # the newer KayKit mage: shared animations, and the staff put in its hand
+		anim = RigAnims.give($Visual/Mage, RigAnims.MAGE)
+		staff_hand = MageAnim.hold_staff(skeleton)
 	_anim = MageAnim.new(self, anim, visual)
-	_anim.setup($Visual/Mage/Rig/Skeleton3D)
+	_anim.setup(skeleton)
 	RimLight.apply(visual)   # an edge of light so the mage stands out (characters/rim_light.gd)
 	ContactShadow.attach(self, visual)   # a soft dark blob under the mage's feet (characters/contact_shadow.gd)
 	_pivot_height = camera_pivot.position.y

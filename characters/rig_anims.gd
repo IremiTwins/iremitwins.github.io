@@ -7,7 +7,7 @@ extends RefCounted
 ## shared file's name), so the rest of the code does not change. Each map's library is built
 ## once and shared by every character that uses it.
 
-const FILES := ["General", "MovementBasic", "CombatMelee", "CombatRanged"]
+const FILES := ["General", "MovementBasic", "MovementAdvanced", "CombatMelee", "CombatRanged"]
 const PATH := "res://characters/animations/Rig_Medium_%s.glb"
 ## Skeletons: the game's names (from the older models) and the shared animation each is now.
 ## The same moves at the same lengths as before (the skeleton's timings count on them).
@@ -17,6 +17,17 @@ const SKELETON := {
 	"Spawn_Ground": "Spawn_Ground", "1H_Melee_Attack_Chop": "Melee_1H_Attack_Chop",
 	"2H_Melee_Attack_Chop": "Melee_2H_Attack_Chop", "Spellcast_Shoot": "Ranged_Magic_Shoot",
 	"Spellcast_Summon": "Ranged_Magic_Summon",
+}
+
+## The mage (player/mage_anim.gd and player.gd play these).
+const MAGE := {
+	"Idle": "Idle_A", "Walking_A": "Walking_A", "Running_A": "Running_A",
+	"Walking_Backwards": "Walking_Backwards", "Running_Strafe_Left": "Running_Strafe_Left",
+	"Running_Strafe_Right": "Running_Strafe_Right", "Jump_Idle": "Jump_Idle", "Jump_Start": "Jump_Start",
+	"Jump_Land": "Jump_Land", "Hit_A": "Hit_A", "Death_A": "Death_A",
+	"Dodge_Backward": "Dodge_Backward", "Dodge_Forward": "Dodge_Forward",
+	"Spellcasting": "Ranged_Magic_Spellcasting", "Spellcast_Shoot": "Ranged_Magic_Shoot",
+	"Spellcast_Raise": "Ranged_Magic_Raise", "Spellcast_Long": "Ranged_Magic_Spellcasting_Long",
 }
 
 static var _all := {}        ## every shared animation by its own name, once loaded
