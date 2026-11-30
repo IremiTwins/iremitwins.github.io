@@ -446,6 +446,7 @@ godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near cr
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not
 godot --headless --path . -s tests/test_delay.gd       # the Delay stamp: a fuse ring, the burst a beat later where the mage stood; six stamp buttons fit
 godot --headless --path . -s tests/test_screens.gd  # the HUD (sandbox and waves), cards, end of run, pause, title and settings: all on screen, no two parts crossing, at 1280x720 and 960x540
+# (tests/window.gd sizes the headless window for the layout tests: it starts at 100x100, a 1280x1280 canvas)
 godot --headless --path . -s tests/test_board_layout.gd # the board: no text cut off (lessons, stamps, examples, locked pieces), columns fit
 godot --headless --path . -s tests/test_seal_pieces.gd # pieces mode's rules: limits, toggles, fan of lines out, pieces and ink say the same
 godot --headless --path . -s tests/test_bursts.gd   # burst looks: every essence's and blend's mark lies on the ground, outlive the burst, are capped; light flares

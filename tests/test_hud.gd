@@ -1,4 +1,5 @@
 extends SceneTree
+const TestWindow := preload("res://tests/window.gd")
 # Checks the heads-up display: a clear screen by default, and a key sheet that is true and fits.
 #   godot --headless --path . -s tests/test_hud.gd
 var failures := 0
@@ -12,6 +13,8 @@ func _key(code: Key) -> InputEventKey:
 	return ev
 
 func _initialize() -> void:
+	await TestWindow.size_to(self, Vector2i(1280, 720))   # the real canvas, not headless 1280x1280
+	check("the tests measure the game's 1280x720 canvas", root.get_visible_rect().size == Vector2(1280, 720), str(root.get_visible_rect().size))
 	Spellbook.use_saves = false
 	for path in ["res://main.tscn", "res://forest.tscn"]:
 		Game.mode = "sandbox"

@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
 
 ## Next
 
@@ -57,6 +56,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 176: `health` The layout tests measured a 1280x1280 canvas headless (the window starts at 100x100 and ignores its first size). One helper, `tests/window.gd` (`size_to`: once to 1280x720, then to the size wanted, two frames each), now used by `tests/test_board_layout.gd`, `tests/test_hud.gd` and `tests/test_screens.gd` (which had it inline); the first two check they measure the real 1280x720 canvas. Everything still fits at the real size. Quick tests all pass. Not published (tests only).
 - Run 175: `health` Health run. From `player/player.gd` (398 to 361): footsteps, the landing thump and footprints to `MageMove.steps` (`player/mage_move.gd`), and being hurt to `player/mage_hurt.gd` (`MageHurt.hurt`; `player.hurt` passes on). Full tests all pass, fuzz clean. Every screen pictured (board with an example, a wave run's board at 960x540, keys, cards, waves, the yard, menu, grimoire, settings, fallen, paused at 960x540, running): all as before. README updated. Run 173's deploy confirmed. Not published (nothing to see).
 - Run 174: `content` A second arena, the plan (`loop/ARENA_PLAN.md`): frozen ruins recommended over a cavern (it reuses the forest builder and keeps the browser as fast; a cavern needs walls, a roof for the camera and many lights), chosen with A on the title like C for the hero, in five slices (a biome table with no visible change; the ruins' ground and models; their air; choosing them; a different fight, Nika's call). Slices 1 to 4 put in Next under Content. Four questions for Nika. Nothing in the game changed.
 - Run 173: `looks` Grass leans away from the hero walking through it (`world/model_foliage.gdshader`: `part`, `lean`; the forest gives the grass `GRASS_PART` 1.1 m, trees, bushes and rocks 0): within `part` of the hero's place (a global shader uniform `hero_position`, declared in `project.godot`, set by the player each frame) and on its level, each blade bends out and down by `lean` per metre of its height. No draw calls added (833); the web build compiles it. Pictured the mage in the grass before and after (a tuft beside it splays out). Also dropped a Next item: the trees and grass already sway in the wind (`sway`, since before the loop). Test: `tests/test_grass.gd` (4). Run 172's deploy confirmed.

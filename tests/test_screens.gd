@@ -1,4 +1,5 @@
 extends SceneTree
+const TestWindow := preload("res://tests/window.gd")
 # Checks that every HUD and overlay screen builds, stays on the canvas and that no two of its
 # parts overlap, at the full size and in the site's 960x540 frame: the HUD in the sandbox
 # (lesson, spoken line, a cast under way) and in a wave run (intro, health, fragment note,
@@ -40,13 +41,8 @@ func start_cast(p: Node) -> void:
 
 func _initialize() -> void:
 	Spellbook.use_saves = false
-	# Headless, the window starts at 100x100 (a square canvas, 1280x1280) and ignores the first
-	# size it is given; give it one first so the sizes below take.
-	root.size = Vector2i(1280, 720)
-	await frames(2)
 	for window in [Vector2i(960, 540), Vector2i(1280, 720)]:
-		root.size = window
-		await frames(2)   # the window takes the new size on the next frame
+		await TestWindow.size_to(self, window)   # headless, the window starts at 100x100 (tests/window.gd)
 		var at := " (%dx%d)" % [window.x, window.y]
 		# The title screen, with a best wave and blends found shown on the Waves card, and the
 		# settings panel opened from it.

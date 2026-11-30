@@ -184,3 +184,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 173 | 2026-11-30 | looks: grass leans away from the hero (shader, global uniform; no draw calls added) | done | all quick pass (+grass 4) | 833 | #150 | yes (deploy confirmed in run 174) | - |
 | 174 | 2026-11-30 | content: a second arena, the plan (`loop/ARENA_PLAN.md`: frozen ruins, chosen with A, five slices) | done | - (plan only) | 833 | - | no (plan only) | - |
 | 175 | 2026-11-30 | health: steps and hurt out of player.gd (398 to 361), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
+| 176 | 2026-11-30 | health: the layout tests measure the real 1280x720 canvas (one helper, `tests/window.gd`) | done | all quick pass (+2) | 833 | - | no (tests only) | - |

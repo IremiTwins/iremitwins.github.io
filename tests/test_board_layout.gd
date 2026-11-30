@@ -1,4 +1,5 @@
 extends SceneTree
+const TestWindow := preload("res://tests/window.gd")
 # Checks that nothing on the inscription board is cut off: every lesson line, every
 # stamp's hover text, every example's note, both board modes, sandbox and a wave run
 # (where most pieces are still locked), and that the layout fits the 960x540 frame.
@@ -25,6 +26,8 @@ func redraw() -> Array:
 	return board.clipped.duplicate() if drew[0] else ["<not drawn>"]
 
 func _initialize() -> void:
+	await TestWindow.size_to(self, Vector2i(1280, 720))   # the real canvas, not headless 1280x1280
+	check("the tests measure the game's 1280x720 canvas", root.get_visible_rect().size == Vector2(1280, 720), str(root.get_visible_rect().size))
 	Spellbook.use_saves = false
 	for mode in ["sandbox", "waves"]:
 		Game.mode = mode
