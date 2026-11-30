@@ -27,6 +27,8 @@ signal fell(skeleton: Node)
 ##   slam         it hits everything on the ground this far around it      heavy   shoves barely move it
 ##   hover        it floats above the ground, out of reach of spells going off below it (creatures/hover.gd)
 ##   guard        it carries a shield: spells landing in front of it are blocked (creatures/shield.gd)
+##   sweep        a boss's second attack, every other one: its axe swings round this far, on the ground or not
+##   boss_name    a boss's name over its health bar (ui/hud.gd)
 const KINDS := {
 	"training": {"health": 6, "speed": 1.0, "damage": 0, "size": 1.0, "tint": Color.WHITE},
 	"minion": {"health": 3, "speed": 2.3, "damage": 1, "size": 1.0, "tint": Color.WHITE},
@@ -48,7 +50,10 @@ const KINDS := {
 		"word": "Shield skeletons block spells from the front. Hit them from the side, from behind or from above, or shove them first."},
 	"wraith": {"health": 3, "speed": 2.0, "damage": 1, "size": 1.0, "tint": Color(0.75, 0.9, 1.35), "model": "Mage", "ranged": true, "hover": true, "windup": 0.8,
 		"word": "Wraiths float out of reach of spells on the ground. Hit them with a bolt."},
-	"king": {"health": 30, "speed": 1.8, "damage": 3, "size": 2.2, "tint": Color(1.3, 1.0, 0.5), "model": "Warrior", "armour": 1, "slam": 4.5, "heavy": true, "windup": 1.1,
+	"colossus": {"health": 40, "speed": 1.6, "damage": 3, "size": 2.9, "tint": Color(0.72, 0.76, 0.88), "model": "Warrior", "armour": 1, "slam": 5.0, "sweep": 3.4, "heavy": true, "windup": 1.2,
+		"boss_name": "The Bone Colossus",
+		"word": "The Bone Colossus. A gold ring: jump as it lands. A red ring: its axe sweeps round; get out, jumping will not help."},
+	"king": {"health": 30, "speed": 1.8, "damage": 3, "size": 2.2, "tint": Color(1.3, 1.0, 0.5), "model": "Warrior", "armour": 1, "slam": 4.5, "heavy": true, "windup": 1.1, "boss_name": "The Bone King",
 		"word": "The Bone King. When the ring appears, jump as it lands or get out of it."},
 }
 

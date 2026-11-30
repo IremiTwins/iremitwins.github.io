@@ -81,7 +81,8 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
 - Each wave is bigger and a little faster, and every four waves all
   skeletons gain 1 health. Nothing in a run is saved, and a run never
   touches your sandbox seals.
-- Every fifth wave the **Bone King** comes with half the usual crowd. Its
+- Every fifth wave a boss comes with half the usual crowd: the **Bone King**, or on every
+  tenth wave the **Bone Colossus** (a slam and an axe sweep in turn). Its
   health shows across the top of the screen. Its coming and going are events (`creatures/king_events.gd`): it rises in a burst of gold rock under a tall column of gold light, seen from anywhere in the clearing, with big gold words; it falls the same way, with a kick of the camera.
 - A fallen skeleton sometimes (`DROP_CHANCE`, 15%) leaves a **seal fragment**, a
   crystal glowing in an essence you know. Walk into it and the chosen seal gains
@@ -105,7 +106,8 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
 | Shield (carries a round shield), from wave 4 | 5 | 1 | Blocks any spell landing in front of it (within 70 degrees of where it faces): no harm, no burning, chilling or soaking. Hit it from the side, from behind, or on top of it; lightning, from the sky, gets through, and so does a Comet; a shove still moves it and drops its guard while it staggers (`creatures/shield.gd`). |
 | Wraith (pale blue, floating), from wave 5 | 3 | 1 | Floats 2.4 m up, out of reach of spells going off on the ground under it; a bolt flying into it, or a burst up beside it, hits. Throws hexes like a hexer (`creatures/hover.gd`). |
 | Caller (purple hat), from wave 6 | 8 | 0 | Stays back and raises two plain skeletons every 7 seconds. |
-| Bone King (gold, huge), every 5th wave | 30, then +12 each time | 3 | Armoured. Slams the ground: a ring warns for a second (a bright edge at its reach, cracks glowing, a fill spreading out that reaches the edge as it lands; `creatures/slam_ring.gdshader`), then everything standing in it is hit. Jump as it lands, or leave the ring. Raises three skeletons at two thirds and one third health. Shoves barely move it. |
+| Bone King (gold, huge), on waves 5, 15, 25... | 30, then +12 each time | 3 | Armoured. Slams the ground: a ring warns for a second (a bright edge at its reach, cracks glowing, a fill spreading out that reaches the edge as it lands; `creatures/slam_ring.gdshader`), then everything standing in it is hit. Jump as it lands, or leave the ring. Raises three skeletons at two thirds and one third health. Shoves barely move it. |
+| Bone Colossus (ashen, bigger still), on waves 10, 20... (`Waves.boss_kind`, `COLOSSUS_EVERY`) | 40, then +15 each time | 3 | Armoured, the newer Warrior skeleton at 2.9 times. Its attacks take turns: a slam like the King's (a gold ring, reach 5: jump it or leave it) and a sweep (a red ring, reach 3.4, `SWEEP_TINT`: its axe swings round and hits on the ground or in the air, so get out). Raises help like the King. Its name is over its own health bar (`boss_name`). |
 
 Waves are laid out in `world/waves.gd`; the kinds are a table at the top of
 `creatures/skeleton.gd`.
@@ -419,6 +421,7 @@ godot --headless --path . -s tests/test_warm_up.gd     # the shader warm-up unde
 godot --headless --path . -s tests/test_power.gd       # bigger bursts hit harder: 1, 1.5, 2, 3 times by size
 godot --headless --path . -s tests/test_rig_anims.gd   # the newer minion and the shared animations under the game's names
 godot --headless --path . -s tests/test_seal_numbers.gd # the board's numbers line: damage by size, effects, patches, reach
+godot --headless --path . -s tests/test_colossus.gd    # the wave 10 boss: slam and sweep in turn, its own name
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump

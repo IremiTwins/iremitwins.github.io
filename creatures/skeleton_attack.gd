@@ -7,6 +7,11 @@ extends RefCounted
 
 var _body: Node
 var _ring: MeshInstance3D   ## the warning ring of a slam in progress
+var _sweeping := false      ## the attack winding up is a sweep, not a slam (a boss with both takes turns)
+var _attacks := 0           ## how many attacks it has started (a boss with both: odd slam, even sweep)
+## A sweep's warning: red, not the slam's orange-gold, so the two read apart at a glance.
+const SWEEP_TINT := Color(0.95, 0.1, 0.15, 1.0)
+const SWEEP_HOT := Color(1.0, 0.45, 0.45, 1.0)
 const SLAM_RING := preload("res://creatures/slam_ring.gdshader")
 
 
@@ -39,8 +44,14 @@ func start() -> void:
 		b.anim.play("Hit_B", 0.05)
 		_flash_fuse()
 	elif b._traits.has("slam"):
-		b.anim.play("2H_Melee_Attack_Chop", 0.05, 1.0)
-		_show_ring(b._traits["slam"])
+		_attacks += 1
+		_sweeping = b._traits.has("sweep") and _attacks % 2 == 0   # a boss with both: slam, sweep, slam...
+		if _sweeping:
+			b.anim.play("2H_Melee_Attack_Spin", 0.05, 1.0)
+			_show_ring(b._traits["sweep"], SWEEP_TINT, SWEEP_HOT)
+		else:
+			b.anim.play("2H_Melee_Attack_Chop", 0.05, 1.0)
+			_show_ring(b._traits["slam"])
 	else:
 		b.anim.play("1H_Melee_Attack_Chop", 0.05, 1.6)
 
@@ -62,6 +73,14 @@ func land(target: Node3D, to_target: Vector3) -> void:
 		Sound.at(b.get_parent(), "earth", b.global_position, -4.0, 1.3)
 	elif b._traits.has("bursts"):
 		b.burst()
+	elif _sweeping:
+		# The axe swings round: everyone within its reach is hit, in the air or not.
+		var sweep: float = b._traits["sweep"]
+		clear_ring()
+		Elements._show_burst(b.get_parent(), "wind", b.global_position + Vector3.UP * 1.0, sweep)
+		if to_target.length() < sweep and target.has_method("hurt"):
+			target.hurt(b.damage, b)
+			target.apply_push(to_target.normalized() * 9.0 + Vector3.UP * 2.0)
 	elif b._traits.has("slam"):
 		var reach: float = b._traits["slam"]
 		clear_ring()
@@ -84,12 +103,15 @@ func _flash_fuse() -> void:
 
 ## The slam's warning on the ground (creatures/slam_ring.gdshader): a solid edge at its reach,
 ## cracks glowing brighter and a fill spreading out to the edge as the slam comes.
-func _show_ring(reach: float) -> void:
+func _show_ring(reach: float, tint := Color(), hot := Color()) -> void:
 	var b := _body
 	clear_ring()
 	var material := ShaderMaterial.new()
 	material.shader = SLAM_RING
 	material.set_shader_parameter("seed", randf() * 10.0)
+	if tint.a > 0.0:   # a sweep's red, else the shader's own slam colours
+		material.set_shader_parameter("tint", tint)
+		material.set_shader_parameter("hot", hot)
 	var square := PlaneMesh.new()
 	square.size = Vector2.ONE * reach * 2.0 / b.scale.x   # the skeleton is scaled up, and the ring with it
 	square.material = material

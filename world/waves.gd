@@ -16,7 +16,8 @@ const HEAL_PER_WAVE := 1
 const CLEARED_WORDS := "Wave %d cleared"   ## big words as the last skeleton of a wave falls
 const CLEARED_COLOR := Color(1.0, 0.85, 0.45)
 const CLEARED_PAUSE := 1.0     ## seconds those words have before the cards come up
-const BOSS_EVERY := 5          ## the Bone King comes on every wave that divides by this
+const BOSS_EVERY := 5          ## a boss comes on every wave that divides by this: the Bone King
+const COLOSSUS_EVERY := 10     ## ...and on the waves that divide by this, the Bone Colossus instead
 const AWKWARD_MOST := 0.85      ## at most this share of a wave is awkward kinds (brutes, embers...); the rest are plain
 ## The very first wave run shows these three lines before wave 1, with a longer pause; never again.
 const INTRO := [
@@ -100,12 +101,17 @@ func start_wave() -> void:
 	alive = []
 	Sound.ui(self, "chime_lesson", -6.0, 0.7)
 	var kinds := lineup(wave, _rng, mage.spellbook.known)
-	if wave % BOSS_EVERY == 0:   # the Bone King, with half the usual crowd
+	if wave % BOSS_EVERY == 0:   # a boss, with half the usual crowd
 		kinds = kinds.slice(0, kinds.size() / 2)
-		boss = _spawn("king")
+		boss = _spawn(boss_kind(wave))
 		KingEvents.rise(get_parent(), boss.global_position, mage)   # an event, not just one more skeleton (creatures/king_events.gd)
 	for kind in kinds:
 		_spawn(kind)
+
+
+## Which boss comes on boss wave `wave`: the Colossus on every COLOSSUS_EVERY-th, else the King.
+static func boss_kind(wave: int) -> String:
+	return "colossus" if wave % COLOSSUS_EVERY == 0 else "king"
 
 
 ## What the mage needs at least one of to be able to hurt each awkward kind.
@@ -176,7 +182,7 @@ func _spawn(kind: String, where := Vector2.INF) -> Node:
 	skeleton.kind = kind
 	skeleton.hostile = true
 	# Later waves are tougher as well as bigger. Each Bone King is tougher than the last.
-	skeleton.bonus_health = (wave / BOSS_EVERY - 1) * 12 if kind == "king" else (wave - 1) / 4
+	skeleton.bonus_health = (wave / BOSS_EVERY - 1) * 12 if kind == "king" else (wave / COLOSSUS_EVERY - 1) * 15 if kind == "colossus" else (wave - 1) / 4
 	var angle := _rng.randf() * TAU
 	var distance := _rng.randf_range(SPAWN_NEAR, SPAWN_FAR)
 	var land := get_node_or_null("../Land")

@@ -15,7 +15,8 @@ const SKELETON := {
 	"Idle": "Idle_A", "Walking_A": "Walking_A", "Running_A": "Running_A",
 	"Death_A": "Death_A", "Hit_A": "Hit_A", "Hit_B": "Hit_B",
 	"Spawn_Ground": "Spawn_Ground", "1H_Melee_Attack_Chop": "Melee_1H_Attack_Chop",
-	"2H_Melee_Attack_Chop": "Melee_2H_Attack_Chop", "Spellcast_Shoot": "Ranged_Magic_Shoot",
+	"2H_Melee_Attack_Chop": "Melee_2H_Attack_Chop", "2H_Melee_Attack_Spin": "Melee_2H_Attack_Spin",
+	"Spellcast_Shoot": "Ranged_Magic_Shoot",
 	"Spellcast_Summon": "Ranged_Magic_Summon",
 }
 

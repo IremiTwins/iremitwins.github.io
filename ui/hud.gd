@@ -35,7 +35,7 @@ const HEALTH := Color(0.85, 0.25, 0.25)           ## the mage's health bar
 const HEALTH_LOST := Color(1.0, 0.85, 0.75, 0.8)  ## what a hit just took, draining away after it
 const HEALTH_DRAIN := 3.0   ## points a second the pale stretch drains at, once it starts
 const HEALTH_HOLD := 0.35   ## seconds it holds before it drains
-const BOSS_NAME := "The Bone King"
+const BOSS_NAME := "The Bone King"   ## when the boss's KINDS row has no boss_name
 const BOSS_NAME_SIZE := 17
 ## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
 ## (a test checks every action the game sets up is on the sheet, so it stays true).
@@ -289,15 +289,15 @@ func _draw_run() -> void:
 		backed_text(Vector2(size.x - _font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_SIZE).x - 24.0, 40.0), banner, BANNER_SIZE, INK)
 		# The Bone King's health, across the top.
 		if is_instance_valid(waves.boss) and waves.boss.health_fraction() > 0.0:
-			_draw_boss_bar(waves.boss.health_fraction())
+			_draw_boss_bar(waves.boss.health_fraction(), waves.boss.KINDS[waves.boss.kind].get("boss_name", BOSS_NAME))
 
 
-## The Bone King's health across the top, on a panel like the title's: a dark backing with a
-## gold edge, its name in gold, a notch every tenth.
-func _draw_boss_bar(fraction: float) -> void:
+## A boss's health across the top, on a panel like the title's: a dark backing with a
+## gold edge, its name (`title`) in gold, a notch every tenth.
+func _draw_boss_bar(fraction: float, title := BOSS_NAME) -> void:
 	var long := Rect2(size.x / 2.0 - 230.0, 122.0, 460.0, 16.0)
 	var name_at := Vector2(long.position.x, long.position.y - 8.0)
-	var panel := long.merge(text_rect(name_at, BOSS_NAME, BOSS_NAME_SIZE)).grow_individual(12.0, 8.0, 12.0, 8.0)
+	var panel := long.merge(text_rect(name_at, title, BOSS_NAME_SIZE)).grow_individual(12.0, 8.0, 12.0, 8.0)
 	_box(panel)
 	draw_rect(panel, Color(Title.GOLD, 0.55), false, 1.5)
 	draw_rect(long, Color(0, 0, 0, 0.6))
@@ -306,7 +306,7 @@ func _draw_boss_bar(fraction: float) -> void:
 		var x := long.position.x + long.size.x * tenth / 10.0
 		draw_line(Vector2(x, long.position.y + 3.0), Vector2(x, long.end.y - 3.0), Color(0, 0, 0, 0.45), 1.0)
 	draw_rect(long, Color(Title.GOLD, 0.8), false, 1.0)
-	_text(name_at, BOSS_NAME, BOSS_NAME_SIZE, Title.GOLD)
+	_text(name_at, title, BOSS_NAME_SIZE, Title.GOLD)
 	_part("boss bar", panel)
 
 
