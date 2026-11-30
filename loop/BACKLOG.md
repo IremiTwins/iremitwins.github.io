@@ -19,6 +19,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
 - `health` `tests/test_king.gd` failed once in run 158's quick run ("a column of gold light stands where it came up") and passed on its own straight after, in both the old and new code: find what makes it flaky (timing of the column's tween under a loaded machine?).
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
+
 ## Next
 
 ### Looks

@@ -171,7 +171,7 @@ static func _tile(c: CanvasItem, i: int, hover: bool, parts: Array, clipped: Arr
 	var box := tile_rect(i)
 	var found: bool = blend in Records.blends
 	var colour: Color = Elements.INFO[blend]["color"]
-	c.draw_rect(box, Color(colour, FOUND_FILL) if found else Color(0.05, 0.06, 0.1, 0.9))
+	c.draw_rect(box, Color(colour, FOUND_FILL) if found else Color(Look.SHADE, 0.9))
 	c.draw_rect(box, Title.GOLD if hover else (Color(colour, 0.8) if found else Color(Title.EDGE, 0.45)), false, 2.0 if hover or found else 1.0)
 	parts.append([blend + " tile", box])
 	var parts_of := recipe(blend)
@@ -209,7 +209,7 @@ static func _reaction_tile(c: CanvasItem, i: int, hover: bool, parts: Array, cli
 	var box := tile_rect(i, 1)
 	var seen: bool = Records.key(r["from"], r["to"]) in Records.reactions
 	var after: Color = Zone.KINDS[r["to"]]["color"]
-	c.draw_rect(box, Color(after.r, after.g, after.b, FOUND_FILL) if seen else Color(0.05, 0.06, 0.1, 0.9))
+	c.draw_rect(box, Color(after.r, after.g, after.b, FOUND_FILL) if seen else Color(Look.SHADE, 0.9))
 	c.draw_rect(box, Title.GOLD if hover else (Color(after.r, after.g, after.b, 0.8) if seen else Color(Title.EDGE, 0.45)), false, 2.0 if hover or seen else 1.0)
 	parts.append(["%s>%s tile" % [r["from"], r["to"]], box])
 	var mid := Vector2(box.get_center().x, box.position.y + 26.0)

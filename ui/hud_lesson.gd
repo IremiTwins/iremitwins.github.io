@@ -7,10 +7,11 @@ extends RefCounted
 
 const LESSON_WIDTH := 400.0   ## the lesson panel, top right
 const LESSON_KEYS := "Q: open the board (the seal shows faintly)    T: hide lessons"
-const LESSON_EDGE := Color(0.7, 0.74, 0.82, 0.35)   ## the lesson panel's edge: quiet, so the game stays in front
+const LESSON_EDGE := Color(Look.EDGE, 0.3)   ## the lesson panel's edge: the game's edge (ui/look.gd), quiet, so the game stays in front
+const LESSON_FILL := Color(Look.CARD, 0.72)  ## its fill: the game's card, see-through
 const LESSON_TITLE := Color(0.72, 0.9, 0.72)       ## the lesson's title
 const LESSON_PASS_TIME := 1.0   ## seconds a passed lesson's gold flare lasts round the panel
-const LESSON_PASS := Color(1.0, 0.85, 0.4)
+const LESSON_PASS := Look.GOLD
 
 var _seen := -1        ## the lesson the panel showed last frame (-1 = none yet)
 var _flash := 0.0      ## seconds of a passed lesson's flare left
@@ -30,7 +31,7 @@ func draw(hud: Control, tutorial: Tutorial) -> void:
 	var lesson := tutorial.current()
 	var width := LESSON_WIDTH
 	var box := Rect2(hud.size.x - width - 16.0, 12.0, width, 104.0)
-	hud.draw_rect(box, Color(0.05, 0.06, 0.1, 0.72))
+	hud.draw_rect(box, LESSON_FILL)
 	hud.draw_rect(box, LESSON_EDGE, false, 1.0)
 	hud._part("lesson", box)
 	# Just passed one: a gold flare spreads from the panel and fades, and the title glows gold.

@@ -9,9 +9,10 @@ func check(label: String, ok: bool, detail := "") -> void:
 	if not ok: failures += 1
 
 const SCREENS := ["ui/title.gd", "ui/settings.gd", "ui/grimoire.gd", "ui/overlay.gd",
-	"sigil/inscription.gd", "sigil/seal_card.gd", "sigil/seal_map.gd"]
+	"sigil/inscription.gd", "sigil/seal_card.gd", "sigil/seal_map.gd", "ui/hud.gd", "ui/hud_lesson.gd"]
 ## The panel fills and the full-screen dim these files each had before run 158.
-const OLD_FILLS := ["Color(0.07, 0.08, 0.12", "Color(0.07, 0.08, 0.13", "Color(0.1, 0.12, 0.18", "Color(0.03, 0.04, 0.07"]
+const OLD_FILLS := ["Color(0.07, 0.08, 0.12", "Color(0.07, 0.08, 0.13", "Color(0.1, 0.12, 0.18", "Color(0.03, 0.04, 0.07",
+	"Color(0.04, 0.05, 0.09", "Color(0.05, 0.06, 0.1", "Color(1.0, 0.85, 0.4"]   ## and the HUD's (run 159)
 
 func _initialize() -> void:
 	check("the title's colours are the look's", Title.GOLD == Look.GOLD and Title.EDGE == Look.EDGE and Title.CARD == Look.CARD and Title.INK == Look.INK)
@@ -22,6 +23,9 @@ func _initialize() -> void:
 	check("the board's backdrop is the screens' dim, a little darker", Color(Look.DIM, 1.0) == Color(load("res://sigil/inscription.gd").BACKDROP, 1.0))
 	check("the seal's card rests gold", Color(SealCard.EDGE, 1.0) == Color(Look.GOLD, 1.0))
 	check("the map's title backing is the look's card", SealMap.PANEL == Look.CARD)
+	check("the lesson panel is the look's card and edge, quieter", Color(HudLesson.LESSON_FILL, 1.0) == Color(Look.CARD, 1.0) and HudLesson.LESSON_FILL.a < Look.CARD.a
+		and Color(HudLesson.LESSON_EDGE, 1.0) == Color(Look.EDGE, 1.0) and HudLesson.LESSON_EDGE.a < Look.EDGE.a)
+	check("a lesson passed flares the look's gold", HudLesson.LESSON_PASS == Look.GOLD)
 	for path in SCREENS:
 		var text := FileAccess.get_file_as_string("res://" + path)
 		var own := OLD_FILLS.filter(func(f): return text.contains(f))

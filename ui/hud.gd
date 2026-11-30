@@ -3,8 +3,8 @@ extends Control
 ## drawn seals), creatures' health bars, the current lesson and the latest message. It only reads the player's state; it
 ## changes nothing. The one thing it owns is the key sheet: hidden until K is pressed, with a small hint in its place.
 
-const INK := Color(0.93, 0.94, 0.97)
-const MUTED := Color(0.75, 0.78, 0.84)
+const INK := Look.INK
+const MUTED := Look.MUTED
 const MANA := Color(0.42, 0.65, 0.95)
 const ICON := 64.0              ## a seal slot's box, bottom left
 const SLOT_GAP := 8.0
@@ -18,7 +18,7 @@ const OUTLINE_SIZE := 5
 const OUTLINE_ALPHA := 0.75
 ## Dark rounded backings behind text that sits over bright sky and ground (the K hint and
 ## the mage's spoken lines, like subtitles). How dark they are, and how much room round the text.
-const BACKING := Color(0.03, 0.04, 0.07, 0.6)
+const BACKING := Color(Look.DIM, 0.6)
 const BACKING_PAD := Vector2(14.0, 7.0)
 const LABEL_PAD := Vector2(7.0, 3.0)   ## the smaller backing behind a bar's label and the wave counter
 const BANNER_SIZE := 24                ## the wave counter, top right
@@ -67,6 +67,7 @@ const SHEET := [
 ]
 const SHEET_KEYS_WIDTH := 170.0   ## width of the keys column on the sheet
 const SHEET_ROW := 19.0           ## line height on the sheet
+const SHEET_HEADING := Color(0.6, 0.9, 0.6)   ## a heading line on the sheet ("While casting, on a gem:"), the lessons' green
 
 var showing_keys := false   ## the key sheet is open
 var _player: Node
@@ -172,16 +173,15 @@ func _draw_keys() -> void:
 		_text(Vector2(cap.end.x + 8.0, cap.end.y - 5.0), SHEET_HINT, HINT_SIZE, INK)
 		return
 	var box := sheet_rect()
-	draw_rect(box, Color(0.04, 0.05, 0.09, 0.86))
-	draw_rect(box, Color(0.87, 0.64, 0.23, 0.7), false, 1.5)
+	Look.panel(self, box)   # the game's one look (ui/look.gd), as the title's cards
 	_part("key sheet", box)
 	var at := box.position + Vector2(14.0, 26.0)
-	_text(at, "Keys", 17, Color(1.0, 0.85, 0.45))
+	_text(at, "Keys", 17, Look.GOLD)
 	at.y += 8.0
 	for row in SHEET:
 		at.y += SHEET_ROW if row[0] != "" else SHEET_ROW * 0.45
 		var heading: bool = row[1] == "" and row[0] != ""
-		_text(at, row[0], 13, Color(0.6, 0.9, 0.6) if heading else Color(1.0, 0.85, 0.45))
+		_text(at, row[0], 13, SHEET_HEADING if heading else Look.GOLD)
 		_text(at + Vector2(SHEET_KEYS_WIDTH, 0.0), row[1], 13, INK)
 
 
@@ -224,7 +224,7 @@ func _draw_surge(book: Spellbook) -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * book.surge, bar.size.y)), Color(1.0, 0.78, 0.25, glow))
 	draw_rect(bar, Color(1, 1, 1, 0.4), false, 1.0)
 	_part("surge bar", bar)
-	backed_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), LABEL_SIZE - 1, Color(1.0, 0.85, 0.4) if full else MUTED)
+	backed_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), LABEL_SIZE - 1, Look.GOLD if full else MUTED)
 	var pop: Dictionary = _player.beat_pop
 	if pop["time"] > 0.0:
 		# It jumps up a little and fades.
