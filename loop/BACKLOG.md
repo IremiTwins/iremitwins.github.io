@@ -13,12 +13,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` Siphon, the fifteenth mark (`loop/MARKS_PLAN.md`): each creature it kills gives back mana.
+- `looks` The training yard (F2) (in run 120 a `loop/shot.sh keys=4.0:F2 at=6.0` picture still showed the forest: check F2 reaches the yard from the picture tool first): the same sky, light and grade as the forest, and a few props, so it does not look like a different, plainer game.
 
 ## Next
 
 ### Looks
-- `looks` The training yard (F2) (in run 120 a `loop/shot.sh keys=4.0:F2 at=6.0` picture still showed the forest: check F2 reaches the yard from the picture tool first): the same sky, light and grade as the forest, and a few props, so it does not look like a different, plainer game.
 - `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
 
 
@@ -65,6 +64,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 131: `content` Siphon, the fifteenth mark: a `siphon` rune around the seal's effect (in `_placed`, kept on a Shatter's shards) watches the creatures in reach as it goes off (like Shatter); each that falls within `siphon_window` (1.5 s) gives `Runes.SIPHON_MANA` (2) back, once per creature (a `siphoned` mark on it, so Orbit, Mirror and dots do not count it again), and a blue spark flies from it to the mage (`spells/mana_spark.gd`, made bigger after the first picture). Costs 3 (the rune). Scroll, stamp picture (a drop with an arrow in), card, words, example "Leech" (Siphon and Shatter on a huge bolt). The three planned marks are all in: the stamp rows are full at fifteen, five across. Pictured the board at both sizes and a kill with its spark from the side. Test: `tests/test_siphon.gd` (11).
 - Run 130: `health` Health run. `ui/hud.gd` 440 to 375 lines: the seal slots moved to `ui/hud_slots.gd` (`HudSlots`: each slot's seal, number and cost, `SHORT`, the change flare `SLOT_SWITCH_TIME`, the gold glow `SEALED_TIME`, the note beside them near a fragment `FRAGMENT_SWITCH`), drawn through the HUD like `HudRing`; `Hud.seal_flare` passes on. Tests moved to the new names. Full tests all pass (fuzz about 12 minutes). Every screen pictured (menu, settings, grimoire, forest, waves, board, cards, fallen, paused, keys, a fragment's note, 960x540): all as before. README file table updated. Run 129's deploy confirmed.
 - Run 129: `ui` A Bright flashes setting (`Settings.flashes`, 25% to full, `FLASHES_MIN`, `FLASHES_STEP`; saved with the others): `Settings.flash(x)` scales a hit's flash (`creatures/status.gd`), a burst's light and lightning's strokes (`spells/explosion.gd`; the flare follows from the light), ice shattering (`spells/shards.gd`) and the casting flare (`player/hand_glow.gd`). Default full. The settings rows went from 56 to 47 px tall so seven fit the same panel. Pictured the settings at both sizes. Test: `tests/test_flashes.gd` (8); `tests/test_settings.gd` and `tests/test_screens.gd` pass.
 - Run 128: `looks` Hits show what hit them. `Status.hit_tint` is set by whatever hurts a creature just before it does (every creature in a spell's burst in `Elements.infuse`, a patch on the ground in `world/zone.gd`, a burn, a zap, water on an ember, a frozen one shattering) and used up by the next flash: the flash is that colour made vivid (`HIT_SATURATION` 0.7, so frost and wind still show on pale bones); with none, `FLASH_COLOR` red as before. A hit also flings `SPARKS` (10) bits of that colour (`SkeletonLook.hit_spark`, one-shot particles that free themselves). Pictured close up: lightning, fire, earth, no element, frost. Draw calls unchanged (833). Test: `tests/test_hit_colour.gd` (8).

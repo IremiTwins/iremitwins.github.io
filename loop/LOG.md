@@ -140,3 +140,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 128 | 2026-11-30 | looks: A hit flashes, and flings a few bits, in the colour of what hit it (red when nothing named) | done | all quick pass (+hit_colour 8) | 833 | #116 | yes (deploy confirmed in run 129) | - |
 | 129 | 2026-11-30 | ui: A Bright flashes setting (25% to full) for hit flashes, burst and lightning light, shatter and the casting flare | done | all quick pass (+flashes 8) | 833 | #117 | yes (deploy confirmed in run 130) | - |
 | 130 | 2026-11-30 | health: hud.gd 440 to 375 (the seal slots in ui/hud_slots.gd); every screen pictured | done | full pass | 833 | - | no (nothing player-visible) | - |
+| 131 | 2026-11-30 | content: Siphon, the fifteenth mark: every creature it kills gives 2 mana back, with a blue spark to the mage | done | full pass (+siphon 11) | 833 | #118 | yes (deploy pending) | - |
