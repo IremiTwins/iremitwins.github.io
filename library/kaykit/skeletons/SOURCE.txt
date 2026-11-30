@@ -1,0 +1,3 @@
+KayKit Character Pack: Skeletons 1.0 by Kay Lousberg (www.kaylousberg.com), CC0.
+Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0
+Copied: Characters/gltf -> characters/, Assets/gltf -> props/. FBX files and samples left out (same models).
