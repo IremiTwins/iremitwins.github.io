@@ -211,56 +211,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	# Gravity.
-	if not is_on_floor():
-		velocity.y -= gravity * delta
-
-	# Jump (not while casting).
-	if Input.is_action_just_pressed("jump") and is_on_floor() and not _casting:
-		velocity.y = jump_velocity
-		Sound.at(get_parent(), "jump", global_position, -6.0)
-		_anim.play_once("Jump_Start", 0.3, 1.6, 0.22)   # skip the crouch: the mage is already leaving the ground
-
-	# Which way is the player pushing, relative to where the camera is looking?
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, camera_pivot.rotation.y)
-
-	# Speed up / slow down smoothly towards the wanted velocity.
-	# While casting the mage can walk but not run (unless a boon says otherwise).
-	var may_run: bool = not _casting or spellbook.run_while_casting
-	var speed: float = (run_speed if Input.is_action_pressed("run") and may_run else walk_speed) * aura.speed()
-	var accel := acceleration if is_on_floor() else air_acceleration
-	var wanted := direction * speed
-	dodging.update(delta, direction)
-	if dodging.left > 0.0:   # mid-dodge: carried along, slowing to a run by the end
-		wanted = dodging.way * dodging.speed(run_speed)
-		accel = 200.0
-	velocity.x = move_toward(velocity.x, wanted.x, accel * delta)
-	velocity.z = move_toward(velocity.z, wanted.z, accel * delta)
-
-	var falling_speed := -velocity.y
-	move_and_slide()
-	_step_sounds(delta, falling_speed)
-
-	# Landing: a short crouch after a real fall (hardly any after a hop while running).
-	if is_on_floor() and _air_time > 0.3 and not _casting and dodging.left <= 0.0:
-		_anim.play_once("Jump_Land", 0.3 if direction == Vector3.ZERO else 0.12, 1.7)
-	_air_time = 0.0 if is_on_floor() else _air_time + delta
-
-	# Turn the body: towards the target while casting, otherwise towards travel.
-	var face := _aim_direction if _casting else facing() if knight != null and knight.swinging else dodging.facing() if dodging.left > 0.0 else direction
-	if face.length() > 0.01:
-		var target_yaw := atan2(-face.x, -face.z)
-		var turn := turn_speed * (2.0 if _casting or (knight != null and knight.swinging) else 1.0)
-		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, minf(turn * delta, 1.0))
-
-	casting.update(delta)
-	_anim.update(delta, _casting)
-
-	# Fell off the world? Go back to the start.
-	if global_position.y < -20.0:
-		global_position = _spawn_position
-		velocity = Vector3.ZERO
+	MageMove.step(self, delta)   # gravity, jumping, walking and running, the dodge, landing, turning (player/mage_move.gd)
 
 
 # --- Spells ------------------------------------------------------------------

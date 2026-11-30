@@ -12,7 +12,7 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2026-11-28 | ui: Clear the HUD (K key sheet) | done | 322 pass (+hud 11) | 809 | #23 | yes | - |
 | 2 | 2026-11-28 | looks: Sky and air (cloud sky, horizon fog, filmic, grade) | done | 331 pass (+atmosphere 9) | 809 | #24 | yes | - |
-| 3 | 2026-11-28 | fix/ui: Board text cut off (wrap, locked rows, map split) | done | 349 pass (+board_layout 18) | 809 | #25 | yes (deploy pending) | - |
+| 3 | 2026-11-28 | fix/ui: Board text cut off (wrap, locked rows, map split) | done | 349 pass (+board_layout 18) | 809 | #25 | yes (deploy confirmed in run 150) | - |
 | 4 | 2026-11-28 | looks: Fire and frost bursts (flame-coloured ball, scorch/rime marks, flare, mist, shards) | done | 367 pass (+bursts 18) | 809 | #26 | yes | - |
 | 5 | 2026-11-28 | health: Health run (pieces rules split to `sigil/seal_pieces.gd`, inscription.gd 927 to 820; shot.sh size= fixed, screen= added; every screen pictured; README) | done | 384 pass full, fuzz clean (+seal_pieces 18) | 809 | - | no (nothing player-visible) | - |
 | 6 | 2026-11-28 | feel: Hits that land (red hit flash, jolt, fall into scattered bones) | done | 405 pass (+hits 21) | 809 | #27 | yes | - |
@@ -54,7 +54,7 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 42 | 2026-11-29 | content: Aura stamp (Gio's buffs: boons by essence, no line out) | done | 807 pass full, fuzz clean (+aura 23) | 816 | #56 | yes (deploy confirmed in run 43) | - |
 | 43 | 2026-11-29 | ui: First-run intro in Waves (three lines, longer first pause, never again) | done | 810 pass | 816 | #57 | yes (deploy confirmed in run 44) | - |
 | 44 | 2026-11-29 | looks: Ember, frost and burster skeletons look their own | done | 814 pass | 816 | #58 | yes (deploy confirmed in run 45) | - |
-| 45 | 2026-11-29 | health + fix: far ground patches lifted so they show; piece lookup to `SealPieces`; every screen pictured; README complete | done | 818 pass full, fuzz clean | 816 | #59 | yes (deploy pending) | - |
+| 45 | 2026-11-29 | health + fix: far ground patches lifted so they show; piece lookup to `SealPieces`; every screen pictured; README complete | done | 818 pass full, fuzz clean | 816 | #59 | yes (deploy confirmed in run 150) | - |
 | 46 | 2026-11-29 | looks: Blends leave their own ground marks (11 rows; glowing cracks for magma, lodestone, rupture) | done | all quick pass (+bursts 4) | 816 | #60 | yes (deploy confirmed in run 47) | - |
 | 47 | 2026-11-29 | ui: Casting ring's key line in two lines on a backing | done | all quick pass (+hud 11) | 816 | #61 | yes (deploy confirmed in run 48) | - |
 | 48 | 2026-11-29 | content: Near a fragment, the HUD says which slot it goes into and what that becomes | done | all quick pass (+fragment 7) | 816 | #62 | yes (deploy confirmed in run 49) | - |
@@ -90,12 +90,12 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 78 | 2026-11-29 | ui: Pictures on the cards between waves (the mark a scroll teaches; a sign for a boon) | done | all quick pass (+hud 1) | 826 | #82 | yes (deploy confirmed in run 79) | - |
 | 79 | 2026-11-29 | content: Blends cast in wave runs kept between visits; count on the Waves card | done | all quick pass (+records 3) | 826 | #83 | yes (deploy confirmed in run 80) | - |
 | 80 | 2026-11-29 | health: Health run (`ui/hud.gd` 484 to 445: lesson panel to `ui/hud_lesson.gd`; every screen pictured; README) | done | 967 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
-| 81 | 2026-11-29 | looks: Warmer sun, softer shadow edges | done | all quick pass (+atmosphere 1) | 826 | #84 | yes (deploy pending) | - |
+| 81 | 2026-11-29 | looks: Warmer sun, softer shadow edges | done | all quick pass (+atmosphere 1) | 826 | #84 | yes (deploy confirmed in run 150) | - |
 | 82 | 2026-11-29 | health/fix: Screens test (HUD, cards, end, pause at both sizes); fixed spoken line over the ring's keys, touching Mana/Surge labels, long card titles under the picture | done | all quick pass (+screens 50) | 826 | #85 | yes (deploy confirmed in run 83) | - |
 | 83 | 2026-11-29 | looks: Steam, firestorm and magma each look like their own thing (BLEND_LOOKS rows) | done | all quick pass (+bursts 8) | 826 | #86 | yes (deploy confirmed in run 84) | - |
 | 84 | 2026-11-29 | looks: Rupture, plasma and thunderclap each look like their own thing | done | all quick pass (+bursts 4) | 826 | #87 | yes (deploy confirmed in run 85) | - |
 | 85 | 2026-11-29 | health: Health run (`sigil/inscription.gd` 480 to 409: ink input to `sigil/board_ink.gd`; every screen pictured; README) | done | 1030 pass full, fuzz clean | 826 | - | no (nothing player-visible) | - |
-| 86 | 2026-11-29 | looks: Ice, rain and storm pool each look like their own thing | done | all quick pass (+bursts 4) | 826 | #88 | yes (deploy pending) | - |
+| 86 | 2026-11-29 | looks: Ice, rain and storm pool each look like their own thing | done | all quick pass (+bursts 4) | 826 | #88 | yes (deploy confirmed in run 150) | - |
 | 87 | 2026-11-29 | looks: Mud, blizzard and hail each look like their own thing | done | all quick pass (+bursts 5) | 826 | #89 | yes (deploy confirmed in run 88) | - |
 | 88 | 2026-11-29 | looks: Glacier, boulder and lodestone each look like their own thing (all fifteen blends done) | done | all quick pass (+bursts 6) | 826 | #90 | yes (deploy confirmed in run 89) | - |
 | 89 | 2026-11-29 | ui/health: Title and settings screens in the overlap test; tagline 2 px clear of the name | done | all quick pass (+screens 28) | 826 | - | no (nothing player-visible beyond 2 px) | - |
@@ -158,4 +158,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 146 | 2026-11-30 | ui (Nika): A plan for the seal board's uplift (`loop/BOARD_PLAN.md`, six slices) | done | quick tests not needed (a plan; nothing changed) | 833 | - | no (nothing player-visible) | - |
 | 147 | 2026-11-30 | content (George, via Nika): The Knight, first slice: C on the title, sword and shield, a three-swing combo | done | all quick pass (+knight 10) | 833 | #130 | yes (deploy confirmed in run 148) | - |
 | 148 | 2026-11-30 | ui (Nika): The seal's card at the top right of the board (name, made of, numbers, cost), the map beside it | done | all quick pass | 833 | #131 | yes (deploy confirmed in run 149) | - |
-| 149 | 2026-11-30 | ui (Nika): The board's key line: the keys everyone needs first and bright, the rest quieter | done | all quick pass | 833 | #132 | yes (deploy pending) | - |
+| 149 | 2026-11-30 | ui (Nika): The board's key line: the keys everyone needs first and bright, the rest quieter | done | all quick pass | 833 | #132 | yes (deploy confirmed in run 150) | - |
+| 150 | 2026-11-30 | health: movement code to `player/mage_move.gd` (player.gd 428 to 379), every screen pictured | done | all full pass | 833 | - | no | - |
