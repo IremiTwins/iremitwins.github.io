@@ -7,24 +7,31 @@ extends RefCounted
 
 const NAME := "Little Big Wizard"
 const TAGLINE := "Spells are seals you draw. Stack them as big as you dare."
-const FOOTER := "1 or 2, or click.     C: %s.     F1 brings this menu back."   ## %s: who C changes to
+const FOOTER := "1 or 2, or click.    C: %s.    A: %s.    F1: this menu."   ## %s: who C changes to, where A goes
 const HERO_KEY := KEY_C
 ## What the footer says C does, for each hero you are playing now.
 const HERO_SWITCH := {"mage": "play as the Knight", "knight": "play as the Mage"}
+const ARENA_KEY := KEY_A
+## What the footer says A does, for each place you are in now (run 181; loop/ARENA_PLAN.md slice 4).
+const ARENA_SWITCH := {"forest": "to the frozen ruins", "frozen_ruins": "to the forest"}
 
 
-## A card's picture: the hero you play now in it (the Knight's own since run 161).
+## A card's picture: the hero you play now in it (the Knight's own since run 161), in the place
+## you play in (the frozen ruins' own since run 181).
 static func picture(entry: Dictionary) -> Texture2D:
-	return entry["knight_picture"] if Settings.hero == "knight" else entry["picture"]
+	var key := ("knight_" if Settings.hero == "knight" else "") + ("ruins_" if Settings.arena == "frozen_ruins" else "") + "picture"
+	return entry.get(key, entry["picture"])
 
 
-## The footer, with what C would change to.
+## The footer, with what C and A would change to.
 static func footer() -> String:
-	return FOOTER % HERO_SWITCH[Settings.hero]
+	return FOOTER % [HERO_SWITCH[Settings.hero], ARENA_SWITCH.get(Settings.arena, ARENA_SWITCH["forest"])]
 const CARDS := [
 	{"id": "waves", "title": "Waves", "picture": preload("res://ui/menu/waves.jpg"), "knight_picture": preload("res://ui/menu/knight_waves.jpg"),
+		"ruins_picture": preload("res://ui/menu/ruins_waves.jpg"), "knight_ruins_picture": preload("res://ui/menu/knight_ruins_waves.jpg"),
 		"text": "Skeletons attack in waves. Clear one, pick a scroll or a boon. How far can you get?"},
 	{"id": "sandbox", "title": "Sandbox", "picture": preload("res://ui/menu/sandbox.jpg"), "knight_picture": preload("res://ui/menu/knight_sandbox.jpg"),
+		"ruins_picture": preload("res://ui/menu/ruins_sandbox.jpg"), "knight_ruins_picture": preload("res://ui/menu/knight_ruins_sandbox.jpg"),
 		"text": "Nothing fights back and every word is unlocked. Lessons and skeletons to try seals on."},
 ]
 

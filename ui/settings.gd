@@ -58,6 +58,7 @@ static var look := LOOK_DEFAULT
 static var shake := SHAKE_DEFAULT
 static var flashes := FLASHES_DEFAULT
 static var hero := "mage"   ## who you play: "mage" or "knight" (C on the title screen; player/knight.gd)
+static var arena := "forest"   ## where you play: a world/biomes.gd place, "forest" or "frozen_ruins" (A on the title screen)
 static var sound := true
 static var seen: Array = []   ## one-time things already shown (e.g. "waves_intro"), kept with the settings   ## false: every sound is off (M in play, or the Sound row)
 static var _loaded := false
@@ -76,6 +77,8 @@ static func load_once() -> void:
 			shake = clampf(float(cfg.get_value("settings", "shake", SHAKE_DEFAULT)), 0.0, 1.0)
 			flashes = clampf(float(cfg.get_value("settings", "flashes", FLASHES_DEFAULT)), FLASHES_MIN, 1.0)
 			hero = "knight" if cfg.get_value("settings", "hero", "mage") == "knight" else "mage"
+			var place = cfg.get_value("settings", "arena", "forest")
+			arena = place if place is String and Biomes.ALL.has(place) else "forest"
 			var kept = cfg.get_value("settings", "seen", [])
 			seen = kept.filter(func(x): return x is String) if kept is Array else []
 		if cfg.has_section_key("settings", "sound"):
@@ -84,6 +87,7 @@ static func load_once() -> void:
 			sound = not _old_mute()
 			save()   # from now on the choice lives here
 	apply_volume()
+	Biomes.current = arena   # the level is built as the chosen place
 
 
 ## Sound off used to be the spellbook's note "muted". True if an old save says so.
@@ -106,6 +110,7 @@ static func save() -> void:
 	cfg.set_value("settings", "shake", shake)
 	cfg.set_value("settings", "flashes", flashes)
 	cfg.set_value("settings", "hero", hero)
+	cfg.set_value("settings", "arena", arena)
 	cfg.set_value("settings", "seen", seen)
 	cfg.set_value("settings", "sound", sound)
 	cfg.save(PATH)

@@ -176,6 +176,12 @@ func _input(event: InputEvent) -> void:
 		Settings.hero = "knight" if Settings.hero == "mage" else "mage"
 		Settings.save()
 		get_tree().reload_current_scene()
+	elif screen == "menu" and _pressed(event, Title.ARENA_KEY):
+		# A: the other place (world/biomes.gd). The level is built again as it.
+		Settings.arena = "frozen_ruins" if Settings.arena == "forest" else "forest"
+		Biomes.current = Settings.arena
+		Settings.save()
+		get_tree().reload_current_scene()
 	elif screen == "menu" and (_clicked(event, Settings.button_rect()) or _pressed(event, KEY_S)):
 		open_settings()
 	elif screen == "menu" and (_clicked(event, Grimoire.button_rect()) or _pressed(event, Grimoire.KEY)):

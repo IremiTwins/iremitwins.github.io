@@ -22,7 +22,7 @@ const KENNEY := "res://nature/kenney/%s.glb"
 const CAMP := Vector2(-9.5, 8.5)    ## where the tent and campfire stand (x, z)
 const RUIN := Vector2(-30.0, -24.0) ## where the ring of old stones stands
 
-var _biome: Dictionary = Biomes.now()   ## what this level is built as (world/biomes.gd)
+var _biome: Dictionary   ## what this level is built as (world/biomes.gd), chosen on the title (Settings.arena)
 var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
 var _taken: Array = []       ## [Vector2 place, radius] of every tree and rock, so they do not overlap
@@ -30,6 +30,8 @@ var _models := {}            ## model files already opened, by path
 
 
 func _ready() -> void:
+	Settings.load_once()   # the saved place, before anything is built
+	_biome = Biomes.now()
 	_noise.seed = SEED
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_noise.frequency = 0.022

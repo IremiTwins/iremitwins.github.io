@@ -59,9 +59,10 @@ func _initialize() -> void:
 	check("the cards do not overlap", not Title.card(0).intersects(Title.card(1)))
 	var name_w := font.get_string_size(Title.NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, Title.NAME_SIZE).x
 	var tag_w := font.get_string_size(Title.TAGLINE, HORIZONTAL_ALIGNMENT_LEFT, -1, Title.TAGLINE_SIZE).x
-	var foot_w := 0.0   # with either hero's words in it
+	var foot_w := 0.0   # with either hero's and either place's words in it
 	for hero in Title.HERO_SWITCH:
-		foot_w = maxf(foot_w, font.get_string_size(Title.FOOTER % Title.HERO_SWITCH[hero], HORIZONTAL_ALIGNMENT_LEFT, -1, Title.FOOTER_SIZE).x)
+		for place in Title.ARENA_SWITCH:
+			foot_w = maxf(foot_w, font.get_string_size(Title.FOOTER % [Title.HERO_SWITCH[hero], Title.ARENA_SWITCH[place]], HORIZONTAL_ALIGNMENT_LEFT, -1, Title.FOOTER_SIZE).x)
 	check("the name, tagline and footer stay left of the mage", Title.LEFT + maxf(name_w, maxf(tag_w, foot_w)) < view.x * 0.6, "%.0f %.0f %.0f" % [name_w, tag_w, foot_w])
 	var was: String = Settings.hero
 	for card in Title.CARDS:
@@ -72,6 +73,29 @@ func _initialize() -> void:
 		check("the %s card shows the hero you play (run 161)" % card["id"], mage_pic == card["picture"] and knight_pic == card["knight_picture"] and mage_pic != knight_pic)
 		check("...the Knight's picture is the same size as the mage's", knight_pic != null and knight_pic.get_size() == mage_pic.get_size())
 	Settings.hero = was
+	# Run 181: the place (A), with its own card pictures.
+	check("A goes to every place there is", Title.ARENA_SWITCH.keys() == Biomes.ALL.keys())
+	var was_arena: String = Settings.arena
+	var was_hero: String = Settings.hero
+	var all_pictures := []
+	for hero in ["mage", "knight"]:
+		for place in Biomes.ALL:
+			Settings.hero = hero
+			Settings.arena = place
+			for card in Title.CARDS:
+				all_pictures.append(Title.picture(card))
+	check("each hero in each place has its own card pictures", all_pictures.size() == 8 and all_pictures.all(func(t): return t != null) and all_pictures.size() == all_pictures.reduce(func(acc, t): return acc if t in acc else acc + [t], []).size())
+	Settings.hero = was_hero
+	Settings.arena = "forest"
+	Biomes.current = "forest"
+	var press := InputEventKey.new()
+	press.physical_keycode = Title.ARENA_KEY
+	press.keycode = Title.ARENA_KEY
+	press.pressed = true
+	overlay._input(press) if overlay.has_method("_input") else overlay._unhandled_input(press)
+	check("A on the title changes the place, and the level is built as it", Settings.arena == "frozen_ruins" and Biomes.current == "frozen_ruins" and Title.footer().contains(Title.ARENA_SWITCH["frozen_ruins"]))
+	Settings.arena = was_arena
+	Biomes.current = was_arena
 	check("the footer is under the cards and on screen", Title.footer_y() > Title.card(0).end.y and Title.footer_y() < view.y - 20.0)
 	check("smallest title text is at least 12 px in the 960x540 frame", minf(Title.TEXT_SIZE, Title.FOOTER_SIZE) * 0.75 >= 12.0)
 

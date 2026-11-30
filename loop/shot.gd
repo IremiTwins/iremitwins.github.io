@@ -69,6 +69,8 @@ func _run() -> void:
 	if opts["mode"] != "menu":
 		Game.mode = opts["mode"]
 	if opts["biome"] != "":   # the place to build the level as (world/biomes.gd), e.g. biome=frozen_ruins
+		Settings.load_once()   # first, so the saved place does not win over this one
+		Settings.arena = opts["biome"]
 		Biomes.current = opts["biome"]
 	var scene: Node = load(opts["scene"]).instantiate()
 	root.add_child(scene)
