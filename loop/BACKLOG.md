@@ -13,7 +13,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` A soft contact shadow under the mage and each skeleton (a dark blob decal), so they sit on the ground when the sun's shadow falls behind them.
+- `content` Comet, the fourteenth mark (`loop/MARKS_PLAN.md`): the bolt arcs high and drops from above, over cover and past shields.
 
 ## Next
 
@@ -43,7 +43,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
-- `content` Comet, the fourteenth mark (`loop/MARKS_PLAN.md`): the bolt arcs high and drops from above, over cover and past shields.
 - `content` Siphon, the fifteenth mark (`loop/MARKS_PLAN.md`): each creature it kills gives back mana.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
@@ -67,6 +66,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 126: `looks` A soft contact shadow under the mage and every skeleton (`characters/contact_shadow.gd`, `ContactShadow.attach`; a flat quad with a radial blob shader, `characters/contact_shadow.gdshader`, drawn a little toward the camera). On the ground it sits at the feet; in the air (a jump, a wraith) one ray finds the ground below and it stays there, fainter and smaller with height, gone at `FADE_HEIGHT` 4 m. Hidden with the body (a fallen skeleton's bones). Decals are not in the compatibility renderer, hence the quad. Defaults `RADIUS` 0.55 m, `STRENGTH` 0.4 (listed for Nika). Pictured from the play camera, close up (brute), and from the side standing and mid-jump. Draw calls 826 to 833. Test: `tests/test_contact_shadow.gd` (10).
 - Run 125: `health` Health run. `creatures/skeleton.gd` 443 to 365 lines: how a skeleton looks moved to `creatures/skeleton_look.gd` (`SkeletonLook`: its kind's model, tint, rim light, effects and shield (`dress`), the jolt of a hit (`KNOCK_*`), the floating hit numbers (now `NUMBER_RISE`, `NUMBER_TIME`, `NUMBER_FADE`), the bones and headgear it falls into). The skeleton keeps thin `_jolt`, `_crumble`, `_show_damage` (the shield calls the last). Full tests all pass; every screen pictured (menu, settings, grimoire, forest, waves, board, cards, fallen, paused, keys) and the brute and shield up close: all as before. README file table updated. Run 124's deploy confirmed.
 - Run 124: `content` Mirror, the thirteenth mark: the whole seal is cast again at the same moment, turned straight round (`Seal.MIRROR_TURN` 180°), as an Echo with no gap (`gap` 0 on the node; `spell_caster` runs Echo's copies `gap` apart, `echo_delay` when it is not set). Bolts fly ahead and behind; with no line out the two bursts land a few steps ahead and behind (`beside`); a ward with no line out too; Orbit turns both copies. Costs the seal times 2^0.75 (about 1.7), as any repeat. Scroll, stamp picture (two arrows back to back), card, words, example "Back to back" (three forking lightning bolts each way). The stamp row went five across, as planned; the board test's 90 px button rule became "the longest stamp name fits its button". Pictured the board at both sizes and a cast from above (three bolts each way). Test: `tests/test_mirror.gd` (12). The board's from-above map does not show the copy behind (it shows no Orbit or Fork either).
 - Run 123: `ui` Board feedback. Sealing the board makes the slot just written glow gold with two rings spreading (`Hud.seal_flare`, `SEALED_TIME` 0.9 s), so it shows where the seal went. While a piece is carried from the side columns, the seal's circle glows gold, thicker with a soft fill when the mouse is over the board (where letting go puts it in), pulsing (`CIRCLE_RADIUS` in `sigil/inscription.gd`). Pictured the flare and the carry (the carry by setting it directly: the picture tool's held click did not start a drag, to Next). Test: `tests/test_hud.gd` (+2 each scene).
