@@ -133,7 +133,11 @@ Both produce the same seal, and a seal made one way can be edited the other.
 The game starts in the **forest**: rolling ground, a clearing, about 300
 trees. F2 switches to the **training yard**, the flat test range with steps
 and a wall. The forest is built in code by `world/forest.gd`; the numbers at
-the top of that file set its size, hills and how much grows there.
+the top of that file set its size, hills and how much grows there. The yard
+(`main.tscn`) has the forest's sky, light and grade (`world/atmosphere.gd`),
+packed earth turning to grass toward the edge with a faint one-metre grid, stone
+blocks (`world/yard_stone.gdshader`) and a ring of the forest's trees and rocks
+round its edge (`world/yard.gd`: `TREES`, `ROCKS`, `RING_NEAR`, `RING_FAR`).
 
 ## The cast bar
 
@@ -399,6 +403,7 @@ godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a bu
 godot --headless --path . -s tests/test_mirror.gd      # the Mirror stamp: the whole seal again at once, straight behind
 godot --headless --path . -s tests/test_comet.gd       # the Comet stamp: an arc over a wall, landing on the spot
 godot --headless --path . -s tests/test_siphon.gd      # the Siphon stamp: a kill gives mana back, once
+godot --headless --path . -s tests/test_yard.gd        # the training yard: the forest's sky and light, a ring of trees, stone blocks
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump
