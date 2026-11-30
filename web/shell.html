@@ -219,6 +219,22 @@ const TIPS = [
 ];
 const TIP_SECONDS = 4.5;
 
+// In full screen, Esc belongs to the game (it closes the seal board and pauses), so it does
+// not also throw the player out of full screen: holding Esc still leaves, as the browser
+// says. Keyboard Lock is only in Chromium browsers; elsewhere Esc leaves full screen as usual.
+function keepEscape() {
+	if (navigator.keyboard && navigator.keyboard.lock) {
+		navigator.keyboard.lock(['Escape']).catch(() => {});
+	}
+}
+document.addEventListener('fullscreenchange', () => {
+	if (document.fullscreenElement) {
+		keepEscape();
+	} else if (navigator.keyboard && navigator.keyboard.unlock) {
+		navigator.keyboard.unlock();
+	}
+});
+
 (function () {
 	const statusOverlay = document.getElementById('status');
 	const statusNotice = document.getElementById('status-notice');

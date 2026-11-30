@@ -303,7 +303,7 @@ func _input(event: InputEvent) -> void:
 		if key in [KEY_ENTER, KEY_KP_ENTER, KEY_Q]:
 			# A lesson starts from an empty board. Sealing it still empty would wipe the slot, so that is a cancel.
 			_close(true)
-		elif key == KEY_ESCAPE:
+		elif key in [KEY_ESCAPE, KEY_BACKSPACE]:   # Backspace too: in some browsers Esc also ends full screen
 			_close(false)
 		elif key == KEY_Z:
 			_undo()

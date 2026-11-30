@@ -435,6 +435,10 @@ func _initialize() -> void:
 	check("Esc keeps the slot's old seal", book.slots[3]["name"] == before_lesson and tutorial.index() == 0)
 	p.open_inscription(); await process_frame
 	board._input(_key(KEY_X))
+	board._input(_key(KEY_BACKSPACE)); await process_frame
+	check("Backspace cancels too (Esc can end full screen in a browser)", not board.visible and book.slots[3]["name"] == before_lesson)
+	p.open_inscription(); await process_frame
+	board._input(_key(KEY_X))
 	_draw_stroke(board, _circle(Vector2(200, 200), 110)); _draw_stroke(board, _shape("wind", Vector2(200, 200), 46)); _draw_stroke(board, _circle(Vector2(200, 200), 80))
 	board._input(_key(KEY_ENTER)); await process_frame
 	check("a seal that misses the point does not pass the lesson", tutorial.index() == 0 and book.slots[3]["name"] == "Wind ward", book.slots[3]["name"])

@@ -22,6 +22,8 @@ func _initialize() -> void:
 		check("the page keeps " + word + " for the export to fill in", page.contains(word))
 	check("it starts the game and reports progress", page.contains("engine.startGame") and page.contains("onProgress"))
 	check("it still shows a notice when the browser cannot run the game", page.contains("displayFailureNotice") and page.contains("getMissingFeatures"))
+	check("in full screen it keeps Esc for the game (Keyboard Lock), so closing the board does not end full screen",
+		page.contains("navigator.keyboard.lock(['Escape'])") and page.contains("fullscreenchange"))
 	check("it has tips to show while it loads", page.contains("const TIPS") and page.contains("TIP_SECONDS"))
 	var dark: Color = ProjectSettings.get_setting("application/boot_splash/bg_color", Color.WHITE)
 	check("the boot screen after it is dark, as the page is", dark.get_luminance() < 0.1, str(dark))

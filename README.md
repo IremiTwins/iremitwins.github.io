@@ -30,7 +30,9 @@ The Windows exe in Nika's Battlestation folder is a snapshot from 2026-11-11.
 | Tab (on the board) | pieces / ink |
 
 On the board: Z undoes, X clears, 1 to 5 chains another slot, Enter or Q
-seals, Esc cancels. The world is paused while it is open. Your seals, mana
+seals, Esc or Backspace cancels. The world is paused while it is open. In full screen
+in a browser, Esc stays with the game (Keyboard Lock in `web/shell.html`, Chromium browsers):
+hold Esc to leave full screen; elsewhere Backspace cancels without ending it. Your seals, mana
 setting, lesson progress, found blends and board mode are saved.
 
 ## Waves or sandbox

@@ -275,7 +275,7 @@ static func draw_header(board: Control, layout: Vector2, full_width: float) -> v
 	else:
 		board._text(layout + Vector2(0, -38), "Inscription: slot %d" % (board._slot + 1), 24, board.INK)
 	board._text(layout + Vector2(0, -8), ("Click or drag: add a piece    Right click: take one out    Tab: draw by hand instead" if board._mode == "pieces"
-		else "Left mouse: draw    Right click: erase a mark    1-5: chain a slot    Tab: use pieces instead") + "    Z: undo    X: clear    E: examples    - = 0: mana    Enter or Q: seal    Esc: cancel", 13, board.MUTED, full_width)
+		else "Left mouse: draw    Right click: erase a mark    1-5: chain a slot    Tab: use pieces instead") + "    Z: undo    X: clear    E: examples    - = 0: mana    Enter or Q: seal    Esc or Backspace: cancel", 13, board.MUTED, full_width)
 
 
 ## What an empty board says to do first ("" once something is on it).
