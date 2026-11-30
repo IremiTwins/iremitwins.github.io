@@ -166,7 +166,21 @@ func _initialize() -> void:
 	for i in 30: crowd.append_array(Waves.lineup(9, _seeded(i)))
 	check("later waves mix in hexers, stalkers and bursters, and one caller from wave 6", crowd.has("hexer") and crowd.has("stalker") and crowd.has("burster") and Waves.lineup(6, _seeded(1)).count("caller") == 1 and Waves.lineup(5, _seeded(1)).count("caller") == 0 and not crowd.has("king"))
 	for other in hostile(): other.queue_free()
-	waves.alive = []; waves.wave = 4; waves.start_wave(); await frames(4)
+	waves.alive = []; waves.wave = 4; waves.start_wave()
+	var close := 0   # straight after rising, before anything walks (run 166)
+	for a in waves.alive.size():
+		for b in range(a + 1, waves.alive.size()):
+			var room: float = Waves.SPAWN_GAP + (Waves.BOSS_ROOM if waves.alive[a] == waves.boss or waves.alive[b] == waves.boss else 0.0)
+			var pa: Vector3 = waves.alive[a].global_position
+			var pb: Vector3 = waves.alive[b].global_position
+			if Vector2(pa.x - pb.x, pa.z - pb.z).length() < room:
+				close += 1
+	check("skeletons of a wave rise apart, with room round the boss", close == 0, "%d pairs too close" % close)
+	var trunks: Node = waves.get_node_or_null("../Land/Trunks")
+	var trunk: Node3D = trunks.get_child(0) if trunks != null and trunks.get_child_count() > 0 else null
+	check("...nor one inside a tree trunk", trunk != null and not waves.spot_clear(trunk.global_position), str(trunk))
+	check("...a spot inside another skeleton is not clear", not waves.spot_clear(waves.boss.global_position) and not waves.spot_clear(waves.boss.global_position + Vector3(Waves.SPAWN_GAP + 0.5, 0, 0)))
+	await frames(4)
 	check("wave 5 brings the Bone King with half the crowd", is_instance_valid(waves.boss) and waves.boss.kind == "king" and waves.alive.size() == 7 and waves.alive.filter(func(c): return c.kind != "king").all(func(c): return c.health == KINDS_HEALTH(c.kind) + 1), "%d alive" % waves.alive.size())
 	for other in hostile(): other.queue_free()
 	waves.alive = []; waves.boss = null; waves.state = "fighting"; waves.wave = 1; Game.best_wave = 1

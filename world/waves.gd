@@ -12,6 +12,10 @@ const FIRST_BREAK := 4.0       ## seconds before the first wave
 const BREAK := 5.0             ## seconds between choosing a card and the next wave
 const SPAWN_NEAR := 17.0       ## skeletons climb out of the ground between these distances from the middle
 const SPAWN_FAR := 21.0
+const SPAWN_GAP := 1.5         ## metres kept between skeletons rising in the same wave, so none comes up inside another (run 166)
+const BOSS_ROOM := 2.0         ## and this much more round a boss (the Colossus is nearly three times a skeleton)
+const SPAWN_TRIES := 8         ## places tried before one too close is taken anyway
+const SCENERY_ROOM := 0.6      ## metres kept from a trunk, rock or prop (BOSS_ROOM / 2 more for a boss), so none rises inside one
 const HEAL_PER_WAVE := 1
 const CLEARED_WORDS := "Wave %d cleared"   ## big words as the last skeleton of a wave falls
 const CLEARED_COLOR := Color(1.0, 0.85, 0.45)
@@ -183,10 +187,8 @@ func _spawn(kind: String, where := Vector2.INF) -> Node:
 	skeleton.hostile = true
 	# Later waves are tougher as well as bigger. Each Bone King is tougher than the last.
 	skeleton.bonus_health = (wave / BOSS_EVERY - 1) * 12 if kind == "king" else (wave / COLOSSUS_EVERY - 1) * 15 if kind == "colossus" else (wave - 1) / 4
-	var angle := _rng.randf() * TAU
-	var distance := _rng.randf_range(SPAWN_NEAR, SPAWN_FAR)
 	var land := get_node_or_null("../Land")
-	var at := Vector3(cos(angle) * distance, 0.0, sin(angle) * distance)
+	var at := _free_spot(kind)
 	if where != Vector2.INF:
 		at = Vector3(where.x, 0.0, where.y)
 	at.y = (land.height(at.x, at.z) if land != null else 0.0) + 0.1
@@ -199,6 +201,43 @@ func _spawn(kind: String, where := Vector2.INF) -> Node:
 		_met.append(kind)
 		mage.say(word, 6.0)
 	return skeleton
+
+
+## A random place on the ring round the clearing, clear of the skeletons already up (SPAWN_GAP
+## from each, and BOSS_ROOM more from a boss, or for one) and of the scenery (SCENERY_ROOM);
+## after SPAWN_TRIES, the last tried.
+func _free_spot(kind: String) -> Vector3:
+	var at := Vector3.ZERO
+	for i in SPAWN_TRIES:
+		var angle := _rng.randf() * TAU
+		var distance := _rng.randf_range(SPAWN_NEAR, SPAWN_FAR)
+		at = Vector3(cos(angle) * distance, 0.0, sin(angle) * distance)
+		if spot_clear(at, kind == boss_kind(wave) and wave % BOSS_EVERY == 0):
+			break
+	return at
+
+
+## Whether a skeleton coming up at `at` (on the ground plan) has room among those already up,
+## and is not inside a trunk, rock or prop.
+func spot_clear(at: Vector3, is_boss := false) -> bool:
+	var land := get_node_or_null("../Land")
+	var ground: float = land.height(at.x, at.z) if land != null else 0.0
+	var ball := SphereShape3D.new()
+	ball.radius = SCENERY_ROOM + (BOSS_ROOM * 0.5 if is_boss else 0.0)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.collision_mask = 16   # the scenery the camera stops at: trunks, rocks, props (and the ground, left out below)
+	query.transform = Transform3D(Basis.IDENTITY, Vector3(at.x, ground + ball.radius + 0.4, at.z))
+	for hit in get_viewport().find_world_3d().direct_space_state.intersect_shape(query, 8):
+		if hit["collider"] != null and hit["collider"].name != "Ground":
+			return false
+	for other in alive:
+		if not is_instance_valid(other):
+			continue
+		var room := SPAWN_GAP + (BOSS_ROOM if is_boss or other == boss else 0.0)
+		if Vector2(at.x - other.global_position.x, at.z - other.global_position.z).length() < room:
+			return false
+	return true
 
 
 ## (The kinds table lives on the skeleton's script.)
