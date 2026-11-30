@@ -328,6 +328,7 @@ seal, two essences blend instead.
 | `sigil/inscription.gd` | The drawing board (UI only). |
 | `characters/rig_anims.gd` | The newer KayKit characters (Skeletons 1.1, Adventurers 2.0) carry no animations; `RigAnims.give` puts an AnimationPlayer on one with the shared Character Animations 1.1 files (`characters/animations/`) under the game's own animation names (`SKELETON` maps them), so nothing else changes. Every skeleton is a Skeletons 1.1 model (`characters/skeleton11/`: the minion in `creatures/skeleton.tscn`, the Warrior, Mage and Rogue in `SkeletonLook.MODELS`), and the mage is the Adventurers 2.0 Mage (`characters/mage2/`, `RigAnims.MAGE`), holding the pack's staff on a bone attachment named as before (`MageAnim.hold_staff`). Game data went from 11.3 to 5.3 MB. |
 | `sigil/spell_watch.gd` | The parts of a spell that wait: a Curse waiting for its creature to fall, Shatter and Siphon watching what they hit, a Delay's fuse. |
+| `sigil/seal_numbers.gd` | The gold line of numbers under a seal's words on the board: what each burst hits for at this size (`HITS` times `Elements.POWER_BY_SIZE`, rounded up), what else it does and for how long (`Status` times, a thunderclap's long stun), the patch it leaves and how long it lasts (`Zone.KINDS`), and its reach. On its own line, or beside the cost when the reading runs full width (`BESIDE_GAP`). |
 | `sigil/board_keys.gd` | The board's keys: Enter or Q seals, Esc or Backspace cancels, Z, Tab, E, X, 1 to 5, - = 0. |
 | `sigil/board_mouse.gd` | Pieces mode on the board: what a click, a drag or a right click does (pick a piece up and drop it in, turn a line, take a piece out) and which side-column piece is under the mouse. |
 | `sigil/board_ink.gd` | Ink mode on the board (freehand): a left drag draws a stroke that InkReader reads into a mark, a right click erases the nearest mark, a stamp button puts its mark in or takes it out, 1 to 5 chain another slot's seal. |
@@ -417,6 +418,7 @@ godot --headless --path . -s tests/test_yard.gd        # the training yard: the 
 godot --headless --path . -s tests/test_warm_up.gd     # the shader warm-up under the title: every burst and patch once, then cleared
 godot --headless --path . -s tests/test_power.gd       # bigger bursts hit harder: 1, 1.5, 2, 3 times by size
 godot --headless --path . -s tests/test_rig_anims.gd   # the newer minion and the shared animations under the game's names
+godot --headless --path . -s tests/test_seal_numbers.gd # the board's numbers line: damage by size, effects, patches, reach
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump

@@ -218,10 +218,20 @@ static func draw_reading(board: Control, at: Vector2, width: float) -> void:
 		var text := SealWords.describe(recipe)
 		board._para(at, text, 16, board.INK, width, 3)
 		y += board._font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, 16, 3).y + 4.0
+		var numbers := SealNumbers.line(recipe)   # damage, effects and how long (sigil/seal_numbers.gd)
 		var cost = Seal.cost(recipe, board._recipes(), board._slot)
 		var affordable: bool = board._book.unlimited or cost <= board._book.mana_max
 		var holding = "unlimited mana" if board._book.unlimited else "you can hold %d; press = for more" % int(board._book.mana_max)
-		board._text(at + Vector2(0, y), "Costs %d mana%s (%s)." % [cost, cost_preview(board, cost), holding], 13, board.GOOD if affordable else board.BAD, width)
+		var cost_text := "Costs %d mana%s (%s)." % [cost, cost_preview(board, cost), holding]
+		var cost_width: float = board._font.get_string_size(cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var numbers_width: float = board._font.get_string_size(numbers, HORIZONTAL_ALIGNMENT_LEFT, -1, SealNumbers.SIZE).x
+		var beside := numbers != "" and cost_width + SealNumbers.BESIDE_GAP + numbers_width <= width
+		if numbers != "" and not beside:   # its own line, between the words and the cost
+			board._para(at + Vector2(0, y), numbers, SealNumbers.SIZE, SealNumbers.COLOR, width, SealNumbers.LINES)
+			y += board._font.get_multiline_string_size(numbers, HORIZONTAL_ALIGNMENT_LEFT, width, SealNumbers.SIZE, SealNumbers.LINES).y + 2.0
+		board._text(at + Vector2(0, y), cost_text, 13, board.GOOD if affordable else board.BAD, width)
+		if beside:   # a wide reading has room for them on the cost's line
+			board._text(at + Vector2(cost_width + SealNumbers.BESIDE_GAP, y), numbers, SealNumbers.SIZE, SealNumbers.COLOR, numbers_width + 2.0)
 		y += 19.0
 	else:
 		board._text(at, "This seal does nothing yet.", 16, board.MUTED)
