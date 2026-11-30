@@ -157,4 +157,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 145 | 2026-11-30 | health: the camera split out of player.gd (435 to 412); every screen pictured | done | full pass | 833 | - | no (nothing player-visible) | - |
 | 146 | 2026-11-30 | ui (Nika): A plan for the seal board's uplift (`loop/BOARD_PLAN.md`, six slices) | done | quick tests not needed (a plan; nothing changed) | 833 | - | no (nothing player-visible) | - |
 | 147 | 2026-11-30 | content (George, via Nika): The Knight, first slice: C on the title, sword and shield, a three-swing combo | done | all quick pass (+knight 10) | 833 | #130 | yes (deploy confirmed in run 148) | - |
-| 148 | 2026-11-30 | ui (Nika): The seal's card at the top right of the board (name, made of, numbers, cost), the map beside it | done | all quick pass | 833 | #131 | yes (deploy pending) | - |
+| 148 | 2026-11-30 | ui (Nika): The seal's card at the top right of the board (name, made of, numbers, cost), the map beside it | done | all quick pass | 833 | #131 | yes (deploy confirmed in run 149) | - |
+| 149 | 2026-11-30 | ui (Nika): The board's key line: the keys everyone needs first and bright, the rest quieter | done | all quick pass | 833 | #132 | yes (deploy pending) | - |

@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` (`loop/BOARD_PLAN.md` slice D, then C) A short key line on the board ("Click a piece · Q seal · Esc cancel · K all keys", the rest on the K sheet); then the stamps in groups with small headings (In flight, Where and when, On a kill, On you).
 - `content` (George's Knight, slice 2) Right click raises the shield: blocks hits and hexes from the front while held, slows walking (Melee_Block, Melee_Blocking); the surge cast moves to another key for the Knight.
 - `ui` (`loop/BOARD_PLAN.md` slices B and E) Quieter columns (names only, help on hover, in the seal's card); the from-above map shows the stamps (orbit's circle, mirror's copy behind, fork's three, comet's arc, scatter's ring).
 
@@ -28,6 +27,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
+- `ui` (`loop/BOARD_PLAN.md` slice C) The stamps in groups (In flight, Where and when, On a kill, On you): reorder Seal.TRAITS by group and mark each group on its buttons (a heading, or a colour edge) within the three rows.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
@@ -66,6 +66,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 149: `ui` (`loop/BOARD_PLAN.md` slice D) The board's key line: the keys everyone needs first, in bright 14 px (`KEYS_MAIN` per mode: add a piece or draw, take out, Q seal, Esc or Backspace cancel), then the rest, quieter (`KEYS_MORE`: Tab, Z, X, E, 1-5, - = 0). Pictured in both modes. Board layout test passes. Slice C (stamp groups) to Next.
 - Run 148: `ui` (Nika's note; `loop/BOARD_PLAN.md` slice A) The seal's card at the top right of the board (`sigil/seal_card.gd`): its name in its element's colour at 20 px, what it is made of, the numbers (`SealNumbers.line`, up to three lines) and the cost, on a gold-edged panel; the from-above map beside it, narrow (`MAP_WIDTH` 150, a short title and a one-word key under `SealMap.WIDE`). The left column's "This seal" block and the numbers under the words are gone (the card has them); the words stay under the board. Pictured at both sizes; the board layout test passes (every example fits its lines). Test: `tests/test_board_layout.gd`, `tests/test_hud.gd` (text sizes).
 - Run 147: `content` (George's Knight, approved by Nika) Slice 1: C on the title changes the hero (`Settings.hero`, saved; the forest is built again with them; the footer says what C changes to). The Knight (`player/knight.gd`) takes the mage's place in the player (`Knight.dress`: the Adventurers 2.0 Knight named Mage so the player script finds it, a sword on `handslot_r`, a shield on `handslot_l`) with the shared animations (`RigAnims.KNIGHT`: the mage's names plus three sword swings). Left click swings instead of casting: a three-swing combo (`DAMAGE` 2, 2, 3, `PUSH`, `SWING_TIME` 0.45 s, `COMBO_WINDOW` 0.6 s), hitting at `HIT_AT` what is in front within `REACH` 2.4 m and `ARC` 110 degrees, turning to the aim. A full surge still casts the seal. Pictured on the title and swinging. Game data 5.30 to 5.56 MB. Test: `tests/test_knight.gd` (10); `tests/test_title.gd` checks the footer with either hero.
 - Run 146: `ui` (Nika's note: the board's UX needs an uplift) `loop/BOARD_PLAN.md`: what is hard about the board now (the answer is at the bottom; about thirty bits of text at once; the map shows no stamps; fifteen stamps in the order they were added; an eleven-key line; drawing by hand is easy to miss) and six slices to fix it, starting with the seal's card at the top right (slice A, now in Now). Questions listed for Nika. Nothing in the game changed.
