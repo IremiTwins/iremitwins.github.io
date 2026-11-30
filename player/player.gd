@@ -53,11 +53,9 @@ signal died
 @export var max_health := 10               ## in a wave run; outside one the mage cannot be hurt
 
 const HURT_GRACE := 0.7   ## seconds after being hit during which nothing else can hit
-const BASE_FOV := 70.0     ## the camera's field of view, in degrees
-const RUN_FOV := 6.0       ## how much wider it opens while running (0 = not at all)
-const FOV_EASE := 4.0      ## how quickly it opens and closes (higher = quicker)
-const FOLLOW_EASE := 9.0   ## how quickly the camera's height follows the mage (jumps, landings, slopes); 0 = fixed to them
-const FOLLOW_MOST := 0.8   ## the most it lags behind, in metres, so a long fall never leaves the mage off screen
+const BASE_FOV := MageCamera.BASE_FOV   ## the camera's numbers are in player/mage_camera.gd
+const RUN_FOV := MageCamera.RUN_FOV
+const FOLLOW_MOST := MageCamera.FOLLOW_MOST
 @export var beat_surge := 0.07             ## how much of the surge one beat fills
 
 @export_group("Camera")
@@ -112,9 +110,7 @@ var _slot_in_hand := 0     ## the slot it came from
 var _was_on_floor := true
 var _stride := 0.0         ## metres walked since the last footstep sound
 var shaker := CameraShake.new()   ## how hard the camera shakes (player/camera_shake.gd)
-var _camera_side := 0.7    ## the camera's normal offset to the right
-var _pivot_height := 1.3   ## the camera pivot's place above the mage's feet (from the scene)
-var _camera_y := NAN       ## the height the camera pivot is easing towards the mage at, in the world
+var view := MageCamera.new(self)   ## the camera following the mage: offset, shake, widening, easing (player/mage_camera.gd)
 var _anim: MageAnim        ## picks and plays the mage's animations (player/mage_anim.gd)
 
 
@@ -128,7 +124,7 @@ func _ready() -> void:
 	_anim.setup(skeleton)
 	RimLight.apply(visual)   # an edge of light so the mage stands out (characters/rim_light.gd)
 	ContactShadow.attach(self, visual)   # a soft dark blob under the mage's feet (characters/contact_shadow.gd)
-	_pivot_height = camera_pivot.position.y
+	view.setup()
 	spell_caster.caster = self
 	spell_caster.hand = staff_hand
 	staff_hand.add_child(HandGlow.new(self))
@@ -381,26 +377,7 @@ func landed_hit(amount: int) -> void:
 
 
 func _process(delta: float) -> void:
-	# The camera sits a little to the right of the mage; a shake jitters it about that spot and dies away.
-	var jitter := shaker.step(delta)
-	camera.h_offset = _camera_side + jitter.x
-	camera.v_offset = jitter.y
-	# Running, the view widens a little, as if the camera were pulled back by the speed.
-	var running: bool = Input.is_action_pressed("run") and Vector2(velocity.x, velocity.z).length() > walk_speed * 1.1
-	camera.fov = lerpf(camera.fov, BASE_FOV + (RUN_FOV if running else 0.0), 1.0 - exp(-FOV_EASE * delta))
-	_follow(delta)
-
-
-## The camera's height eases after the mage's instead of being fixed to it, so jumps and
-## landings do not jolt the view. Only the height: sideways it stays put, so the aim is exact.
-func _follow(delta: float) -> void:
-	var wanted := global_position.y + _pivot_height
-	if FOLLOW_EASE <= 0.0 or is_nan(_camera_y):
-		_camera_y = wanted
-	else:
-		_camera_y = lerpf(_camera_y, wanted, 1.0 - exp(-FOLLOW_EASE * delta))
-		_camera_y = clampf(_camera_y, wanted - FOLLOW_MOST, wanted + FOLLOW_MOST)
-	camera_pivot.position.y = _camera_y - global_position.y
+	view.update(delta)
 
 
 ## Shows a line of text on the HUD for a few seconds.
