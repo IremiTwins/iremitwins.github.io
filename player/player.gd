@@ -341,10 +341,12 @@ func shake(burst_radius: float, where: Vector3) -> void:
 	shaker.burst(burst_radius, global_position.distance_to(where))
 
 
-## A creature took `amount` in one hit: a big one gives a small kick.
+## A creature took `amount` in one hit: a big one gives a small kick, and the world holds still
+## for a moment (player/hit_stop.gd).
 func landed_hit(amount: int) -> void:
 	if amount >= CameraShake.BIG_HIT:
 		shaker.kick("big_hit")
+		HitStop.hit(get_tree())
 
 
 func _process(delta: float) -> void:
