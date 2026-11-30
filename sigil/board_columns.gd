@@ -9,6 +9,13 @@ extends RefCounted
 ## text that would be cut off.
 
 ## In pieces mode: the same six behaviours as things to click. [kind, headline, detail]
+## The key line above the board: the keys everyone needs, then the rest, quieter.
+const KEYS_MAIN := {"pieces": "Click a piece: add it    Right click: take it out    Q: seal    Esc or Backspace: cancel",
+	"ink": "Draw with the mouse    Right click: erase    Q: seal    Esc or Backspace: cancel"}
+const KEYS_MORE := {"pieces": "Tab: draw by hand    Z: undo    X: clear    E: examples    1-5: chain    - = 0: mana",
+	"ink": "Tab: use pieces    Z: undo    X: clear    E: examples    1-5: chain    - = 0: mana"}
+const KEYS_SIZE := 14
+const KEYS_GAP := 28.0
 const PIECES := [
 	["arrow", "Line out: it flies.", "Click to add a bolt. Drag its tip to aim."],
 	["row", "Line through: a row of 5.", "Click to add. Drag it to turn the row."],
@@ -273,8 +280,11 @@ static func draw_header(board: Control, layout: Vector2, full_width: float) -> v
 		board._text(layout + Vector2(0, -27), ("Done: Enter seals it.   " + lesson["why"]) if board._lesson_passed() else lesson["place" if board._mode == "pieces" else "do"], 14, board.INK if not board._lesson_passed() else board.GOOD, full_width)
 	else:
 		board._text(layout + Vector2(0, -38), "Inscription: slot %d" % (board._slot + 1), 24, board.INK)
-	board._text(layout + Vector2(0, -8), ("Click or drag: add a piece    Right click: take one out    Tab: draw by hand instead" if board._mode == "pieces"
-		else "Left mouse: draw    Right click: erase a mark    1-5: chain a slot    Tab: use pieces instead") + "    Z: undo    X: clear    E: examples    - = 0: mana    Enter or Q: seal    Esc or Backspace: cancel", 13, board.MUTED, full_width)
+	# The keys: the few everyone needs, bright; the rest after them, quieter (loop/BOARD_PLAN.md slice D).
+	var main: String = KEYS_MAIN[board._mode]
+	board._text(layout + Vector2(0, -8), main, KEYS_SIZE, board.INK, full_width)
+	var after: float = board._font.get_string_size(main, HORIZONTAL_ALIGNMENT_LEFT, -1, KEYS_SIZE).x + KEYS_GAP
+	board._text(layout + Vector2(after, -8), KEYS_MORE[board._mode], 13, board.MUTED, full_width - after)
 
 
 ## What an empty board says to do first ("" once something is on it).
