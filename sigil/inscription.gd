@@ -326,6 +326,8 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	elif visible and _mode == "pieces" and _lesson >= 0 and not _lesson_passed():
 		queue_redraw()   # the pieces the lesson wants pulse
+	elif visible and Seal.is_complete(_reading["recipe"]):
+		queue_redraw()   # the map plays the spell (sigil/seal_map.gd)
 
 
 func _remember() -> void:

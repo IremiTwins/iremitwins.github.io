@@ -51,4 +51,23 @@ func _initialize() -> void:
 	var everything := SealMap.fitted(BOX, Seal.recipe(Seal.EXAMPLES.back()["seal"]), 0, [])
 	check("...a big seal by being drawn smaller", everything.scale < SealMap.SCALE, str(everything.scale))
 	print("seal_map: %d failures" % failures)
+	# Run 164: the map plays the spell in miniature, in the order it happens.
+	check("a bolt plays as a flight, then its burst", bolt.steps.size() == 2 and bolt.steps[0][0] == "fly" and bolt.steps[1][0] == "burst", str(bolt.steps.map(func(x): return x[0])))
+	check("...the flight ends where the burst is", bolt.steps.size() == 2 and bolt.steps[0][2].distance_to(bolt.steps[1][1]) < 0.01)
+	var length := SealMap.play_length(bolt.steps)
+	check("...one playing is a flight, a burst and a rest", is_equal_approx(length, SealMap.FLY_TIME + SealMap.BURST_TIME + SealMap.REST_TIME))
+	check("...first the bolt flies", SealMap.playing(bolt.steps, SealMap.FLY_TIME * 0.5) == [0, 0.5])
+	check("...then the burst opens", SealMap.playing(bolt.steps, SealMap.FLY_TIME + SealMap.BURST_TIME * 0.5)[0] == 1)
+	check("...then a rest, and again", SealMap.playing(bolt.steps, length - 0.01)[0] == -1 and SealMap.playing(bolt.steps, length + 0.01)[0] == 0)
+	check("every burst on the map is played", seals_all_played())
+	var comet := measured({"fire": 1, "arrows": [0.0], "comet": true})
+	check("a Comet's flight is played bent", comet.steps.any(func(x): return x[0] == "fly" and x[3] != 0.0))
 	quit(1 if failures > 0 else 0)
+
+
+func seals_all_played() -> bool:
+	for e in Seal.EXAMPLES:
+		var pen := SealMap.fitted(BOX, Seal.recipe(e["seal"]), 0, [])
+		if pen.steps.filter(func(x): return x[0] == "burst").size() != pen.bursts.size():
+			return false
+	return true

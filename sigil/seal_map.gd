@@ -28,6 +28,14 @@ const WIDE := 220.0           ## narrower than this, the map has a short title a
 const INK := Color(0.9, 0.91, 0.94)
 const MUTED := Color(0.62, 0.65, 0.72)
 const WARN := Color(0.9, 0.72, 0.32)
+## Run 164: the map plays the spell in miniature, over and over: a bright bolt flies each line
+## in the order the spell does, and each burst flashes open as it goes off.
+const FLY_TIME := 0.32        ## seconds a bolt takes along one line on the map
+const BURST_TIME := 0.38      ## seconds a burst takes to flash open and fade
+const REST_TIME := 0.7        ## seconds of stillness before it plays again
+const HEAD := Color(1.0, 0.97, 0.85)   ## the flying bolt's head
+const HEAD_RADIUS := 4.0      ## pixels
+const TRAIL := 0.35           ## the bolt's trail, as a share of its line
 
 
 ## Draws onto a canvas in metres (ahead is up, you at 0, 0), or with no canvas only
@@ -41,6 +49,7 @@ class Pen:
 	var low := Vector2(INF, INF)    ## the bounds of everything drawn, in metres
 	var high := Vector2(-INF, -INF)
 	var bursts: Array = []    ## [centre, radius] of every burst, in metres
+	var steps: Array = []     ## what the spell does, in order, for playing it: ["fly", tail, tip, bend] or ["burst", centre, radius, colour]
 	var arcs := 0             ## Comet paths drawn
 
 	func _init(canvas: CanvasItem, text_font: Font) -> void:
@@ -65,6 +74,7 @@ class Pen:
 	func disc(m: Vector2, r: float, color: Color, dashed: bool) -> void:
 		_grow(m, r)
 		bursts.append([m, r])
+		steps.append(["burst", m, r, color])
 		if item == null:
 			return
 		if dashed:
@@ -91,12 +101,15 @@ class Pen:
 	func arrow(tail: Vector2, tip: Vector2, color: Color, width: float) -> void:
 		_grow(tail, 0.0)
 		_grow(tip, 0.0)
+		if tail.distance_to(tip) > 0.01:
+			steps.append(["fly", tail, tip, 0.0])
 		if item != null and tail.distance_to(tip) > 0.01:
 			SealArt.arrow(item, px(tail), px(tip), tint(color), width)
 
 	## A path bent aside (Comet's arc, seen from above), with an arrowhead.
 	func curve(tail: Vector2, tip: Vector2, color: Color, width: float, bend: float) -> void:
 		arcs += 1
+		steps.append(["fly", tail, tip, bend])
 		var side := (tip - tail).orthogonal() * bend
 		var points := PackedVector2Array()
 		for i in 13:
@@ -132,6 +145,7 @@ static func draw(item: CanvasItem, font: Font, box: Rect2, recipe, slot: int, re
 		pen.at = fit.at
 		pen.scale = fit.scale
 		_seal(pen, recipe, slot, recipes)
+		play(pen, Time.get_ticks_msec() / 1000.0)
 	var you: Vector2 = fit.at
 	item.draw_colored_polygon(PackedVector2Array([you + Vector2(0, -9), you + Vector2(7, 7), you + Vector2(-7, 7)]), YOU)
 	item.draw_arc(you + Vector2.UP * LOOK_DISTANCE * fit.scale, 4.0, 0.0, TAU, 16, Color(1, 1, 1, 0.8), 1.4, true)
@@ -292,3 +306,49 @@ static func _burst(pen: Pen, center: Vector2, recipe: Dictionary, dashed: bool) 
 
 static func _text(item: CanvasItem, font: Font, at: Vector2, text: String, font_size: int, color: Color) -> void:
 	item.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
+## How long one playing of these steps takes, the rest after it included.
+static func play_length(steps: Array) -> float:
+	var length := REST_TIME
+	for step in steps:
+		length += FLY_TIME if step[0] == "fly" else BURST_TIME
+	return length
+
+
+## Which step is playing `clock` seconds in (looping), and how far through it (0 to 1);
+## [-1, 0] during the rest.
+static func playing(steps: Array, clock: float) -> Array:
+	var t := fmod(clock, play_length(steps))
+	for i in steps.size():
+		var length := FLY_TIME if steps[i][0] == "fly" else BURST_TIME
+		if t < length:
+			return [i, t / length]
+		t -= length
+	return [-1, 0.0]
+
+
+## A point along a line on the map, bent aside as Pen.curve bends Comet's.
+static func _along(tail: Vector2, tip: Vector2, bend: float, t: float) -> Vector2:
+	return tail.lerp(tip, t) + (tip - tail).orthogonal() * bend * 4.0 * t * (1.0 - t)
+
+
+## Over the drawn map: the step playing now, at `clock` seconds.
+static func play(pen: Pen, clock: float) -> void:
+	if pen.item == null or pen.steps.is_empty():
+		return
+	var now := playing(pen.steps, clock)
+	if now[0] < 0:
+		return
+	var step: Array = pen.steps[now[0]]
+	var p: float = now[1]
+	if step[0] == "fly":
+		var head := _along(step[1], step[2], step[3], p)
+		var tail := _along(step[1], step[2], step[3], maxf(p - TRAIL, 0.0))
+		pen.item.draw_line(pen.px(tail), pen.px(head), Color(HEAD, 0.6), 3.0, true)
+		pen.item.draw_circle(pen.px(head), HEAD_RADIUS, HEAD)
+	else:
+		var r: float = step[2] * pen.scale * lerpf(0.35, 1.0, sqrt(p))
+		var color: Color = step[3]
+		pen.item.draw_circle(pen.px(step[1]), r, Color(color.lightened(0.35), 0.7 * (1.0 - p)))
+		pen.item.draw_arc(pen.px(step[1]), r, 0.0, TAU, 40, Color(HEAD, 1.0 - p), 2.5, true)
