@@ -162,4 +162,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 150 | 2026-11-30 | health: movement code to `player/mage_move.gd` (player.gd 428 to 379), every screen pictured | done | all full pass | 833 | - | no | - |
 | 151 | 2026-11-30 | content (George, via Nika): The Knight's shield on right click; bug: the saved Knight restored on load | done | all quick pass (+knight 10) | 833 | #133 | yes (deploy confirmed in run 152) | - |
 | 152 | 2026-11-30 | ui (Nika's board note, slice E): the map from above shows the stamps and fits every seal; bug: the card's cost ran out of the card | done | all quick pass (+seal_map 12) | 833 | #134 | yes (deploy confirmed in run 153) | - |
-| 153 | 2026-11-30 | ui (Nika's board note, slice B): quieter columns, names only, help under the stamps on hover | done | all quick pass (+layout 2) | 833 | #135 | yes (deploy pending) | - |
+| 153 | 2026-11-30 | ui (Nika's board note, slice B): quieter columns, names only, help under the stamps on hover | done | all quick pass (+layout 2) | 833 | #135 | yes (deploy confirmed in run 154) | - |
+| 154 | 2026-11-30 | content (George, via Nika): the Knight's E charges the sword with the chosen seal's element for three swings | done | all quick pass (+knight 7) | 833 | #136 | yes (deploy pending) | - |
