@@ -152,4 +152,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 140 | 2026-11-30 | health (Nika): The mage on the Adventurers 2.0 model (game data 5.3 MB); spell watchers split out; every screen pictured | done | full pass | 833 | #125 | yes (deploy confirmed in run 141) | - |
 | 141 | 2026-11-30 | looks (Nika): Frost spikes only where a burst meets the ground; in the air, flying shards of ice | done | all quick pass (+bursts 2) | 833 | #126 | yes (deploy confirmed in run 142) | - |
 | 142 | 2026-11-30 | ui (Nika): The board shows a seal's numbers: damage by size, effects and how long, the patch left, reach | done | all quick pass (+seal_numbers 6) | 833 | #127 | yes (deploy confirmed in run 143) | - |
-| 143 | 2026-11-30 | content (Nika): The Bone Colossus, the wave 10 boss: slam and axe sweep in turn | done | all quick pass (+colossus 11) | 833 | #128 | yes (deploy pending) | - |
+| 143 | 2026-11-30 | content (Nika): The Bone Colossus, the wave 10 boss: slam and axe sweep in turn | done | all quick pass (+colossus 11) | 833 | #128 | yes (deploy confirmed in run 144) | - |
+| 144 | 2026-11-30 | looks (Nika): The blizzard whirls snow round the spot | done | all quick pass | 833 | #129 | yes (deploy pending) | - |
