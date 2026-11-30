@@ -13,12 +13,20 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `ui` The key sheet's F1 line and the pause screen could mention A (the place) too.
+- `looks` Skeletons' eyes glow faintly (a small unlit dot in each socket), brighter for the awkward kinds, so they read at a distance.
+- `looks` The ruins' sound: a cold wind loop instead of the forest's birds (`audio/make_sounds.py`, `Biomes` "ambient").
+- `health` Largest game files after run 180 (health run 185): `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `sigil/ink_reader.gd` 362. `hud.gd`'s seam: the key sheet (`SHEET`, `_draw_keys`, `sheet_rect`) apart from the rest.
+- `ui` The end-of-run screen shows the run's best moment: the biggest hit and the seal that did it.
+- `looks` The mana bar fills with a shimmer when mana comes back, and flashes red when a cast is refused for lack of it.
 
 ## Next
 
 ### Looks
 
 ### UI and UX
+- `feel` A charged Knight's swing that kills sets off a slightly bigger burst (a finishing flourish), behind a constant.
+- `content` A third Knight skill: a shield bash (right click held, then left click: a short stun in front), if George's Knight wants more.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale (shake has a setting; flashes in run 129).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
@@ -33,14 +41,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Content
 - `content` (`loop/ARENA_PLAN.md` slice 5, Nika's call) The ruins change the fight: more frost skeletons, fewer embers, ice patches already on the ground, deeper footprints. Wait for Nika's answer to the plan's question 3.
-- `looks` The ruins' sound: a cold wind loop instead of the forest's birds (`audio/make_sounds.py`, `Biomes` "ambient").
-- `ui` The key sheet's F1 line and the pause screen could mention A (the place) too.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 180: `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `sigil/ink_reader.gd` 362. `hud.gd`'s seam: the key sheet (`SHEET`, `_draw_keys`, `sheet_rect`) apart from the rest.
 - `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
 - `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (about 5 minutes in runs 160 to 170) (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
