@@ -113,6 +113,8 @@ up whole). The feel numbers are constants: `FLASH_COLOR`, `FLASH_TIME` in
 `creatures/status.gd`; `KNOCK_DISTANCE`, `KNOCK_TIME` in `creatures/skeleton_look.gd`;
 `CRUMBLE_DELAY` in `creatures/skeleton.gd`; the bones' flight in `creatures/bone_burst.gd`. Embers smoulder (rising sparks, bones glowing like coals), frost skeletons shed frost (falling flakes, a cold glow), and a burster has a throbbing green core seen through its ribs (`creatures/kind_fx.gd`). A kind's headgear (the brute's helmet, the hexer's and caller's hat, the stalker's hood) tumbles off and lies among its bones (`PROPS` in `creatures/skeleton_look.gd`). `loop/fall_shot.gd` pictures three falling at once.
 
+The mage and every skeleton have a soft dark blob on the ground under their feet, so they sit on the ground even when the sun's shadow falls behind them. In the air (a jump, a floating wraith) it stays on the ground below, fainter and smaller the higher they are, gone at `FADE_HEIGHT` (4 m). `RADIUS` (0.55 m), `STRENGTH` (0.4), `SHRINK` in `characters/contact_shadow.gd`.
+
 ## Two ways to make a seal
 
 Press Q to open the board. Tab switches between the two; the choice is saved.
@@ -391,6 +393,7 @@ godot --headless --path . -s tests/test_grow.gd        # the Grow stamp: a burst
 godot --headless --path . -s tests/test_records.gd     # the best wave is kept in its own file, read back, never lowered
 godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a burst, then five smaller ones in a ring round it
 godot --headless --path . -s tests/test_mirror.gd      # the Mirror stamp: the whole seal again at once, straight behind
+godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not
 godot --headless --path . -s tests/test_delay.gd       # the Delay stamp: a fuse ring, the burst a beat later where the mage stood; six stamp buttons fit

@@ -20,7 +20,7 @@ const NUMBER_FADE := 0.35    ## seconds it takes to fade, at the end of its rise
 
 
 ## Dresses skeleton `sk` as its kind (`traits`, a Skeleton.KINDS row): swaps in the kind's
-## own model if it has one, then the rim light, tint, kind effects and shield.
+## own model if it has one, then the rim light, tint, kind effects, shield and contact shadow.
 static func dress(sk: Node3D, traits: Dictionary, kind: String) -> void:
 	var visual: Node3D = sk.visual
 	if traits.has("model"):   # swap the plain skeleton for this kind's own model
@@ -37,6 +37,7 @@ static func dress(sk: Node3D, traits: Dictionary, kind: String) -> void:
 	KindFx.attach(visual, kind)   # embers, frost or a glowing core: creatures/kind_fx.gd
 	if traits.has("guard"):
 		SkeletonShield.attach(visual)   # the shield held in front of it (creatures/shield.gd)
+	ContactShadow.attach(sk, visual)   # a soft dark blob under its feet (characters/contact_shadow.gd)
 
 
 ## Colours a model, keeping its texture (the colour multiplies it).

@@ -123,6 +123,7 @@ func _ready() -> void:
 	_anim = MageAnim.new(self, anim, visual)
 	_anim.setup($Visual/Mage/Rig/Skeleton3D)
 	RimLight.apply(visual)   # an edge of light so the mage stands out (characters/rim_light.gd)
+	ContactShadow.attach(self, visual)   # a soft dark blob under the mage's feet (characters/contact_shadow.gd)
 	_pivot_height = camera_pivot.position.y
 	spell_caster.caster = self
 	spell_caster.hand = staff_hand
