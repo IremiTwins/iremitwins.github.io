@@ -37,11 +37,14 @@ func _initialize() -> void:
 	waves.wave = Waves.BOSS_EVERY - 1
 	var health_before: int = mage.health
 	waves.start_wave()
-	await frames(2)
+	# Where it came up, before any physics frame: another skeleton of the wave rising on top of
+	# it can shove it a metre or more in the next frames (run 158 saw this fail once).
 	var king: Node3D = waves.boss
+	var came_up := Vector2(king.global_position.x, king.global_position.z) if is_instance_valid(king) else Vector2.INF
+	await frames(2)
 	check("the King's wave brings the King", is_instance_valid(king))
 	var column: Array = columns(scene)
-	check("a column of gold light stands where it came up", column.size() == 1 and Vector2(column[0].global_position.x, column[0].global_position.z).distance_to(Vector2(king.global_position.x, king.global_position.z)) < 1.0, str(column.size()))
+	check("a column of gold light stands where it came up", column.size() == 1 and Vector2(column[0].global_position.x, column[0].global_position.z).distance_to(came_up) < 1.0, str(column.size()))
 	check("a burst in gold where it came up", gold_bursts(scene).size() == 1)
 	check("big gold words say it rises", mage.beat_pop["text"] == KingEvents.RISE_WORDS and mage.beat_pop["color"] == KingEvents.GOLD)
 	await get_tree_timer(KingEvents.COLUMN_TIME + 0.3)

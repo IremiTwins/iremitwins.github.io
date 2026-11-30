@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` `tests/test_king.gd` failed once in run 158's quick run ("a column of gold light stands where it came up") and passed on its own straight after, in both the old and new code: find what makes it flaky (timing of the column's tween under a loaded machine?).
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 
 ## Next
@@ -31,6 +30,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
+- `fix` Skeletons of one wave can rise on top of each other: a probe in run 163 saw the Bone King shoved 0.38 m in two frames by another rising beside it (and once over a metre, run 158). Keep each spawn point a body's width from the others in the same wave (`Waves._spawn`).
 - `health` Simulator, next slice: a better bot (hit beats, put a learned word into a seal, strafe instead of only backing off) so its waves say more about the game than about the bot.
 - `feel` Late waves have more plain skeletons since run 109 (awkward kinds capped at 85% of a wave; before, from about wave 8, there were none and the last kinds never came). Listed for Nika: easier or harder now?
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
@@ -62,6 +62,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 163: `health` `tests/test_king.gd` failed once in run 158 ("a column of gold light stands where it came up", 1 column but not within 1 m of the King). Cause: the test measured the King two physics frames after the wave started, and another skeleton of the wave rising on top of it can shove it (a probe of 12 boss waves: up to 0.38 m; enough, sometimes, to pass a metre). The test now notes where the King came up straight after `start_wave`, before any frame. The overlapping spawns themselves to Next. Quick tests all pass. Not published (nothing to see).
 - Run 162: `looks` Footprints (`player/footprints.gd`, `Footprints.attach` from the player; `player/footprint.gdshader`, a soft oval drawn a little toward the camera like the contact shadow): running (faster than `RUN_PACE` 2.5 m/s) leaves a print every `PRINT_EVERY` 0.75 m, `SIDE` 0.11 m left and right in turn, `PRINT_SIZE` 0.17 by 0.3 m; a dodge leaves a long scuff (`SCUFF_SIZE` 0.32 by 0.75 m) every `SCUFF_EVERY` 1.1 m; none walking or in the air. Damp dirt `COLOR` at `STRENGTH` 0.5 (0 turns them off; 0.32 hardly showed on the pale ground), fading over `LIFE` 5 s of game time, at most `MAX` 24 (the oldest reused). One MultiMesh: one draw call; the forest picture stays 833. Pictured running sideways and back (from behind the mage, prints are mostly out of view). Listed for Nika. Test: `tests/test_footprints.gd` (11). Run 161's deploy confirmed.
 - Run 161: `content` (slice of George's Knight) The title's cards show the hero you play: `Title.picture(entry)` gives each card's `knight_picture` (`ui/menu/knight_waves.jpg`: the Knight beside a fire burst with a skeleton coming; `knight_sandbox.jpg`: beside a frost burst among the training skeletons) when `Settings.hero` is the Knight, the mage's as before otherwise. Made with `loop/shot.sh mode=waves hud=0 side=2.0 ahead=6 fx=44.0:fire:2.2 slow=0.25 at=44.2` (and the sandbox with `fx=4.0:frost:2.0 at=4.25`) with the saved hero set to the Knight, cropped to the middle and made 480x270 like the others. The Knight's lessons split to Content. Pictured the title as the Knight at both sizes. Test: `tests/test_title.gd` (+4). Run 160 was not published.
 - Run 160: `health` Health run. What the elements do by force (shoving away from a burst, Lodestone dragging together, a Boulder set rolling, a pillar of stone or ice) moved to `world/forces.gd` (`Forces.shove`, `drag_together`, `roll_boulder`, `raise_pillar`, with `EARTH_JOLT`, `BOULDER_SPEED`, `LODESTONE_PULL`); `Elements.infuse` keeps choosing which and how hard (`*_FORCE`). `elements.gd` 394 to 328. Full tests all pass, fuzz clean (244 casts, about 5 minutes). Every screen pictured (menu, settings, grimoire, forest, waves with intro, board in ink, a wave run's board at 960x540, cards, fallen, paused, keys, the yard, earth and boulder bursts): all as before. README updated. Run 159's deploy confirmed. Not published (nothing to see).

@@ -170,4 +170,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 159 | 2026-11-30 | ui: the rest of the look: the key sheet and lesson panel (quiet) in `Look`'s colours | done | all quick pass (+look 6) | 833 | #140 | yes (deploy confirmed in run 160) | progress page updated; old data files left (deleting them is refused) |
 | 160 | 2026-11-30 | health: forces to `world/forces.gd` (elements.gd 394 to 328), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
 | 161 | 2026-11-30 | content (George's Knight): the title's card pictures show the Knight when playing the Knight | done | all quick pass (+title 4) | 833 | #141 | yes (deploy confirmed in run 162) | - |
-| 162 | 2026-11-30 | looks: footprints where the hero runs, scuffs where it dodges, fading | done | all quick pass (+footprints 11) | 833 | #142 | yes (deploy pending) | - |
+| 162 | 2026-11-30 | looks: footprints where the hero runs, scuffs where it dodges, fading | done | all quick pass (+footprints 11) | 833 | #142 | yes (deploy confirmed in run 163) | - |
+| 163 | 2026-11-30 | health: the flaky King test (it measured after spawns could shove the King) | done | all quick pass | 833 | - | no (test only) | - |
