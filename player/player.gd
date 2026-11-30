@@ -111,6 +111,7 @@ var _slot_in_hand := 0     ## the slot it came from
 var _was_on_floor := true
 var _stride := 0.0         ## metres walked since the last footstep sound
 var shaker := CameraShake.new()   ## how hard the camera shakes (player/camera_shake.gd)
+var footprints: Footprints = null   ## the trail of prints it leaves (player/footprints.gd)
 var knight: Knight = null   ## the Knight's sword, when the hero is the Knight (player/knight.gd); null for the mage
 var view := MageCamera.new(self)   ## the camera following the mage: offset, shake, widening, easing (player/mage_camera.gd)
 var _anim: MageAnim        ## picks and plays the mage's animations (player/mage_anim.gd)
@@ -131,6 +132,7 @@ func _ready() -> void:
 	_anim.setup(skeleton)
 	RimLight.apply(visual)   # an edge of light so the mage stands out (characters/rim_light.gd)
 	ContactShadow.attach(self, visual)   # a soft dark blob under the mage's feet (characters/contact_shadow.gd)
+	footprints = Footprints.attach(self)   # prints in the dirt where it runs and dodges (player/footprints.gd)
 	view.setup()
 	spell_caster.caster = self
 	spell_caster.hand = staff_hand
@@ -321,6 +323,8 @@ func _step_sounds(delta: float, falling_speed: float) -> void:
 	if is_on_floor() and not _was_on_floor and falling_speed > 2.0:
 		Sound.at(get_parent(), "land", global_position, clampf(falling_speed - 10.0, -8.0, 0.0))
 	_was_on_floor = is_on_floor()
+	if footprints != null:
+		footprints.follow(delta, global_position, velocity, is_on_floor(), dodging.left > 0.0)
 	var pace := Vector2(velocity.x, velocity.z).length()
 	if not is_on_floor() or pace < 0.5:
 		_stride = 0.0
