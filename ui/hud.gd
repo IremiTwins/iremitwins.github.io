@@ -49,6 +49,7 @@ const SHEET := [
 	["Q", "open the board and change the seal", ["inscribe"]],
 	["Right click or H", "with a full surge: cast it free", ["surge_cast"]],
 	["Knight: right click", "hold the shield up (surge: H)", ["block"]],
+	["Knight: E", "charge the sword with the chosen seal", ["charge"]],
 	["", "", []],
 	["While casting, on a gem:", "", []],
 	["click again", "perfect: mana back, faster, bigger", []],

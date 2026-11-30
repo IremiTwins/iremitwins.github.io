@@ -89,6 +89,31 @@ func _initialize() -> void:
 	check("with the shield down, a hit from in front hurts", p.health == hp - 3, "%d -> %d" % [hp, p.health])
 	Game.mode = "sandbox"
 	check("H is the Knight's surge; right click is on the key sheet as the shield", InputMap.action_has_event("surge_cast", _key(KEY_H)) and preload("res://ui/hud.gd").SHEET.any(func(r): return "block" in r[2]))
+	# Slice 3: E charges the sword with the chosen seal's element.
+	var book: Spellbook = p.spellbook
+	book.set_marks(0, InkReader.ink_for(Seal.recipe({"fire": 2, "arrows": [0.0], "fork": true})))
+	book.active = 0
+	book.unlimited = false
+	await create_timer(Knight.SWING_TIME + Knight.COMBO_WINDOW, false).timeout
+	book.mana = 30.0   # (mana comes back over time: set just before)
+	check("E charges the sword", p.knight.charge() and p.knight.charge_element == "fire" and p.knight.charges_left == Knight.CHARGES)
+	check("...for its own price, not the seal's", is_equal_approx(book.mana, 30.0 - Knight.CHARGE_COST), str(book.mana))
+	var sword: MeshInstance3D = p.staff_hand.find_children("*", "MeshInstance3D", true, false)[0]
+	check("...and the blade glows", sword.material_overlay != null)
+	front.global_position = p.global_position + p.facing() * 1.6
+	front._health_left = 50
+	var status = front.get_node("Status")
+	p.knight.swing()
+	await create_timer(Knight.HIT_AT + 0.1, false).timeout
+	check("a charged swing hits harder than the sword alone", front._health_left < 50 - Knight.DAMAGE[0], str(front._health_left))
+	check("...and burns", status.burning > 0.0, str(status.burning))
+	for k in Knight.CHARGES - 1:
+		await create_timer(Knight.SWING_TIME + 0.05, false).timeout
+		p.knight.swing()
+	await create_timer(Knight.SWING_TIME, false).timeout
+	check("after %d swings the charge is spent and the glow gone" % Knight.CHARGES, p.knight.charges_left == 0 and p.knight.charge_element == "" and sword.material_overlay == null)
+	book.mana = 3.0
+	check("no charge without the mana", not p.knight.charge() and p.knight.charges_left == 0)
 	Settings.hero = "mage"
 	scene.queue_free()
 	await frames(5)

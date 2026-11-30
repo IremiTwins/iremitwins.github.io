@@ -7,8 +7,10 @@ extends RefCounted
 ## three swings make a combo, the third the hardest. Slice 2 (run 151): holding the right
 ## mouse button raises the shield: a hit or a hex from in front (within BLOCK_ARC) does
 ## nothing but shove the Knight back a little, and the Knight edges along at BLOCK_SLOW,
-## facing the crosshair. Seals are still there for a full surge (H); seals that charge the
-## sword come next.
+## facing the crosshair. Seals are still there for a full surge (H). Slice 3 (run 154): E
+## charges the sword with the chosen seal's element for CHARGES swings (CHARGE_COST mana,
+## whatever the seal's size or stamps): the blade glows its colour, and each charged swing
+## that hits sets off a small burst of it in front (Elements.infuse, sparing the Knight).
 
 const MODEL := preload("res://characters/knight/Knight.glb")
 const SWORD := preload("res://characters/knight/sword_1handed.gltf")
@@ -26,6 +28,11 @@ const BLOCK_ARC := 140.0     ## degrees across in front of the Knight that the r
 const BLOCK_SLOW := 0.5      ## walking speed behind the shield, as a share of walking (no running)
 const BLOCK_SHOVE := 3.0     ## how hard a blocked hit still pushes the Knight back
 const BLOCK_SPARK := Color(1.0, 0.82, 0.45)   ## the bits off the shield when it takes a hit
+const CHARGES := 3           ## swings one charge lasts
+const CHARGE_COST := 8       ## mana a charge costs (a one-mark bolt's price), whatever the seal
+const CHARGE_RADIUS := 1.0   ## the burst a charged swing sets off where it hits (Elements.infuse radius)
+const CHARGE_AHEAD := 0.6    ## that burst's centre, as a share of REACH in front of the Knight
+const BLADE_GLOW := 0.8      ## how much of the charged blade's look is its element's colour (drawn over it, unlit)
 
 var mage: CharacterBody3D    ## the player (it is still the player script; the knight is its body and sword)
 var _combo := 0              ## which swing comes next, 0 to 2
@@ -33,6 +40,8 @@ var _since := 99.0           ## seconds since the last swing started
 var swinging := false
 var shield_held := false     ## the right mouse button is down (player.gd)
 var blocking := false        ## the shield is up: held, and not mid-swing or casting
+var charge_element := ""     ## what the sword is charged with ("" for nothing)
+var charges_left := 0        ## swings left on the charge
 
 
 func _init(player: CharacterBody3D) -> void:
@@ -84,17 +93,61 @@ func swing() -> bool:
 	_since = 0.0
 	swinging = true
 	var which := _combo
+	var element := charge_element if charges_left > 0 else ""
+	if element != "":
+		charges_left -= 1
+		if charges_left == 0:
+			charge_element = ""
+			_glow(Color.TRANSPARENT)
 	mage._anim.play_once(SWINGS[which], SWING_TIME, 1.4)
 	Sound.at(mage.get_parent(), "cast_bolt", mage.global_position, -8.0, 0.6 + 0.15 * which)
-	mage.get_tree().create_timer(HIT_AT, false).timeout.connect(func(): _strike(which))
+	mage.get_tree().create_timer(HIT_AT, false).timeout.connect(func(): _strike(which, element))
 	return true
 
 
-## The blade connects: everything in front, within REACH and ARC, is hit.
-func _strike(which: int) -> void:
+## E: charges the sword with the chosen seal's element, for CHARGES swings. Returns true if it did.
+func charge() -> bool:
+	if mage.dead:
+		return false
+	var book: Spellbook = mage.spellbook
+	var recipe = book.chosen()["reading"]["recipe"]
+	if not Seal.is_complete(recipe) or Seal.essence_count(recipe) == 0:
+		mage.say("Nothing to charge the sword with: put an essence in slot %d (Q)." % (book.active + 1))
+		return false
+	if not book.unlimited:
+		if book.mana < CHARGE_COST:
+			mage.say("Charging the sword costs %d mana; you hold %d." % [CHARGE_COST, int(book.mana)])
+			return false
+		book.mana -= CHARGE_COST
+	charge_element = Seal.element_of(recipe)
+	charges_left = CHARGES
+	var info: Dictionary = Elements.INFO[charge_element]
+	_glow(info["color"])
+	Sound.at(mage.get_parent(), "cast_burst", mage.global_position + Vector3.UP, -6.0, 1.3)
+	mage.say("%s on the sword: the next %d swings." % [info["name"], CHARGES], 2.5)
+	return true
+
+
+## The blade glows `color` (an unlit layer over the sword's own look: additive washed out in
+## daylight), or stops (transparent).
+func _glow(color: Color) -> void:
+	var glow: StandardMaterial3D = null
+	if color.a > 0.0:
+		glow = StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glow.albedo_color = Color(color, BLADE_GLOW)
+	for mesh in mage.staff_hand.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).material_overlay = glow
+
+
+## The blade connects: everything in front, within REACH and ARC, is hit. A charged swing
+## (`element`) that hits anything sets off a small burst of it there too.
+func _strike(which: int, element := "") -> void:
 	if not is_instance_valid(mage) or mage.dead:
 		return
 	var facing: Vector3 = mage.facing()
+	var hit := false
 	for creature in mage.get_tree().get_nodes_in_group("creature"):
 		if creature == mage or not creature.has_method("hurt"):
 			continue
@@ -108,6 +161,9 @@ func _strike(which: int) -> void:
 			status.hurt(DAMAGE[which])
 		if creature.has_method("apply_push"):
 			creature.apply_push(to.normalized() * PUSH[which])
+		hit = true
+	if hit and element != "":
+		Elements.infuse(mage, element, mage.global_position + facing * REACH * CHARGE_AHEAD + Vector3.UP * 0.5, CHARGE_RADIUS, facing, true)
 
 
 ## True if the raised shield takes a hit from `from` (a creature, or a hex in flight): it must

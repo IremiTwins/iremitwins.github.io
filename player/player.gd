@@ -182,6 +182,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("surge_cast"):
 		if not _casting:
 			try_cast(true)
+	elif knight != null and not _casting and event.is_action_pressed("charge"):
+		knight.charge()   # E: the chosen seal's element on the sword (player/knight.gd)
 	elif event.is_action_pressed("beat_more"):
 		_beat_press("more")
 	elif event.is_action_pressed("beat_bigger"):
