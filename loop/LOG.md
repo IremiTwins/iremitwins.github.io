@@ -143,4 +143,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 131 | 2026-11-30 | content: Siphon, the fifteenth mark: every creature it kills gives 2 mana back, with a blue spark to the mage | done | full pass (+siphon 11) | 833 | #118 | yes (deploy confirmed in run 132) | - |
 | 132 | 2026-11-30 | looks: The training yard gets the forest's sky, light and grade, earth turning to grass, stone blocks and a ring of trees | done | all quick pass (+yard 6) | 833 | #119 | yes (deploy confirmed in run 133) | - |
 | 133 | 2026-11-30 | bug (Nika): Esc on the board no longer ends full screen (Keyboard Lock); Backspace also cancels | done | all quick pass (+web_shell 1, player 1) | 833 | #120 | yes (deploy confirmed in run 134) | - |
-| 134 | 2026-11-30 | bug (Nika): Boulder's burst no longer looks like a stone pillar (no smoke, faint ball) | done | all quick pass (+bursts 2) | 833 | #121 | yes (deploy pending) | - |
+| 134 | 2026-11-30 | bug (Nika): Boulder's burst no longer looks like a stone pillar (no smoke, faint ball) | done | all quick pass (+bursts 2) | 833 | #121 | yes (deploy confirmed in run 135) | - |
+| 135 | 2026-11-30 | bug (Nika): every effect warmed up under the title so the first one does not stall; health: board keys split out, every screen pictured | done | full pass (+warm_up 9) | 833 | #122 | yes (deploy pending) | - |
