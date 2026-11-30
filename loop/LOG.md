@@ -174,3 +174,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 163 | 2026-11-30 | health: the flaky King test (it measured after spawns could shove the King) | done | all quick pass | 833 | - | no (test only) | - |
 | 164 | 2026-11-30 | ui: the board's map plays the spell in miniature (bolt flies, bursts flash, loops) | done | all quick pass (+seal_map 8) | 833 | #143 | yes (deploy confirmed in run 165) | - |
 | 165 | 2026-11-30 | health: the board's drawing to `sigil/board_draw.gd` (inscription.gd 408 to 369), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
+| 166 | 2026-11-30 | fix: skeletons rise apart, and never inside a trunk, rock or prop (they were shoved on rising) | done | all quick pass (+waves 3) | 833 | #144 | yes (deploy pending) | - |
