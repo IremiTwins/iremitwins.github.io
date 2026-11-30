@@ -185,3 +185,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 174 | 2026-11-30 | content: a second arena, the plan (`loop/ARENA_PLAN.md`: frozen ruins, chosen with A, five slices) | done | - (plan only) | 833 | - | no (plan only) | - |
 | 175 | 2026-11-30 | health: steps and hurt out of player.gd (398 to 361), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
 | 176 | 2026-11-30 | health: the layout tests measure the real 1280x720 canvas (one helper, `tests/window.gd`) | done | all quick pass (+2) | 833 | - | no (tests only) | - |
+| 177 | 2026-11-30 | health (arena plan slice 1): the forest's numbers in one biome table, `world/biomes.gd`; the same forest | done | all quick pass (+biomes 6) | 833 | - | no (nothing visible) | - |

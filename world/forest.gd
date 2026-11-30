@@ -6,36 +6,23 @@ extends Node3D
 ## The trees, bushes, grass and rocks are free models from KayKit's Forest Nature
 ## Pack; the camp and the old stones are from Kenney's Nature Kit (both in
 ## res://nature, both free to use for anything). The ground, mushrooms and
-## flowers are made here in code. To change the forest, change the lists and
-## numbers below.
+## flowers are made here in code. What grows here and how much, the ground's colours and
+## the place's sound are one row in world/biomes.gd (run 177); the shape of the land is below.
 
 const SIZE := 150.0          ## the ground is a square this many metres across
 const STEP := 2.5            ## size of one ground square (smaller = smoother ground, slower)
 const CLEARING := 15.0       ## flat, open ground within this distance of the middle
 const HILL_HEIGHT := 3.2     ## how high the rolling ground goes
 const RIM_START := 58.0      ## beyond this the ground climbs into a ring of hills that fences the level in
-const TREES := 300
-const ROCKS := 45
-const BUSHES := 110
-const MUSHROOMS := 50
-const GRASS := 2200
 const GRASS_PART := 1.1   ## metres round the hero that grass leans away (run 173; world/model_foliage.gdshader `part`, 0 = never)
-const FLOWERS := 260
 const SEED := 20261110
 const MODEL_FOLIAGE := preload("res://world/model_foliage.gdshader")
 const KAYKIT := "res://nature/kaykit/%s_Color1.gltf"
 const KENNEY := "res://nature/kenney/%s.glb"
-## Which tree models grow here. A name listed twice grows twice as often.
-const TREE_MODELS := ["Tree_1_B", "Tree_1_C", "Tree_2_C", "Tree_2_D", "Tree_2_E", "Tree_3_B", "Tree_3_C",
-	"Tree_4_A", "Tree_4_B", "Tree_4_B", "Tree_4_C", "Tree_4_C", "Tree_Bare_1_C", "Tree_Bare_2_B"]
-const ROCK_MODELS := ["Rock_3_G", "Rock_3_J", "Rock_3_K", "Rock_3_L", "Rock_3_N", "Rock_3_P", "Rock_3_R", "Rock_1_J", "Rock_1_N"]
-const BUSH_MODELS := ["Bush_1_D", "Bush_1_F", "Bush_1_G", "Bush_2_E", "Bush_4_C", "Bush_4_E", "Bush_4_F", "Bush_3_B"]
-const GRASS_MODELS := ["Grass_1_B", "Grass_1_B", "Grass_2_B", "Grass_2_B", "Grass_1_A", "Grass_2_A", "Grass_1_C"]   ## mostly the simple tufts: there are thousands
 const CAMP := Vector2(-9.5, 8.5)    ## where the tent and campfire stand (x, z)
 const RUIN := Vector2(-30.0, -24.0) ## where the ring of old stones stands
-## Most trees are plain green; a few lean yellow, a few blue-green, one in a while is turning red.
-const LEAF_SHADES := [Color(1, 1, 1), Color(1, 1, 1), Color(0.9, 0.95, 0.85), Color(1.15, 1.05, 0.7), Color(0.85, 1.0, 1.05), Color(1.3, 0.8, 0.55)]
 
+var _biome: Dictionary = Biomes.now()   ## what this level is built as (world/biomes.gd)
 var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
 var _taken: Array = []       ## [Vector2 place, radius] of every tree and rock, so they do not overlap
@@ -51,16 +38,16 @@ func _ready() -> void:
 	_add_props()
 	_scatter_trees()
 	_scatter_rocks()
-	_scatter_models("Bush", BUSH_MODELS, BUSHES, 0.7, 1.4, CLEARING * 0.8, 0.0, 0.04)
-	_scatter("mushroom", MUSHROOMS, ForestMeshes.mushroom(), 0.5, 1.1, 6.0)
-	_scatter_models("Grass", GRASS_MODELS, GRASS, 0.7, 1.3, 0.0, 52.0, 0.25)
-	for petal in [Color(0.95, 0.9, 0.4), Color(0.9, 0.5, 0.75), Color(0.95, 0.95, 1.0)]:
-		_scatter("flower", FLOWERS / 3, ForestMeshes.flower(petal), 0.7, 1.3, 3.0, 50.0)
+	_scatter_models("Bush", _biome["bushes"], _biome["bush_count"], 0.7, 1.4, CLEARING * 0.8, 0.0, 0.04)
+	_scatter("mushroom", _biome["mushroom_count"], ForestMeshes.mushroom(), 0.5, 1.1, 6.0)
+	_scatter_models("Grass", _biome["grass"], _biome["grass_count"], 0.7, 1.3, 0.0, 52.0, 0.25)
+	for petal in _biome["petals"]:
+		_scatter("flower", _biome["flower_count"] / _biome["petals"].size(), ForestMeshes.flower(petal), 0.7, 1.3, 3.0, 50.0)
 	Ambience.motes.call_deferred(get_tree())   # pollen round the mage (world/ambience.gd)
 	var shafts := LightShafts.new()   # sunlight through the trees (world/light_shafts.gd)
 	add_child(shafts)
 	shafts.build(self)
-	Sound.loop(self, "ambient_forest", -13.0)
+	Sound.loop(self, _biome["ambient"], -13.0)
 
 
 ## How high the ground is at a spot.
@@ -78,9 +65,9 @@ func on_ground(x: float, z: float) -> Vector3:
 # --- Ground -----------------------------------------------------------------------
 
 func _make_ground() -> void:
-	var grass := Color(0.33, 0.56, 0.22)
-	var dry := Color(0.5, 0.58, 0.24)
-	var dirt := Color(0.42, 0.33, 0.22)
+	var grass: Color = _biome["ground"][0]
+	var dry: Color = _biome["ground"][1]
+	var dirt: Color = _biome["ground"][2]
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var faces := PackedVector3Array()
@@ -129,7 +116,7 @@ func _make_ground() -> void:
 
 func _scatter_trees() -> void:
 	var places: Array = []
-	for model in TREE_MODELS:
+	for model in _biome["trees"]:
 		places.append([])
 	var trunks := StaticBody3D.new()   # one body carries every trunk's collider
 	trunks.name = "Trunks"
@@ -137,7 +124,7 @@ func _scatter_trees() -> void:
 	add_child(trunks)
 	var tries := 0
 	var placed := 0
-	while placed < TREES and tries < TREES * 30:
+	while placed < _biome["tree_count"] and tries < _biome["tree_count"] * 30:
 		tries += 1
 		var at := Vector2(_rng.randf_range(-SIZE, SIZE), _rng.randf_range(-SIZE, SIZE)) * 0.48
 		# Thin at the edge of the clearing, thick further out; none on the clearing or on the outer hills.
@@ -148,8 +135,8 @@ func _scatter_trees() -> void:
 		_taken.append([at, 1.2])
 		var size := _rng.randf_range(1.25, 1.9)
 		var where := on_ground(at.x, at.y) - Vector3.UP * 0.15
-		var shade: Color = LEAF_SHADES[_rng.randi() % LEAF_SHADES.size()]
-		places[_rng.randi() % TREE_MODELS.size()].append([Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), where),
+		var shade: Color = _biome["leaf_shades"][_rng.randi() % _biome["leaf_shades"].size()]
+		places[_rng.randi() % _biome["trees"].size()].append([Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), where),
 			shade.darkened(_rng.randf() * 0.2)])
 		var trunk := CollisionShape3D.new()
 		var shape := CylinderShape3D.new()
@@ -159,15 +146,15 @@ func _scatter_trees() -> void:
 		trunk.position = where + Vector3.UP * 2.5
 		trunks.add_child(trunk)
 		placed += 1
-	for i in TREE_MODELS.size():
-		_add_models("Trees%d" % i, TREE_MODELS[i], places[i], 0.03, 0.3)
+	for i in _biome["trees"].size():
+		_add_models("Trees%d" % i, _biome["trees"][i], places[i], 0.03, 0.3)
 
 
 # --- Rocks and small things -----------------------------------------------------------
 
 func _scatter_rocks() -> void:
 	var places: Array = []
-	for model in ROCK_MODELS:
+	for model in _biome["rocks"]:
 		places.append([])
 	var bodies := StaticBody3D.new()
 	bodies.name = "Rocks"
@@ -175,11 +162,11 @@ func _scatter_rocks() -> void:
 	add_child(bodies)
 	var tries := 0
 	var placed := 0
-	while placed < ROCKS and tries < ROCKS * 30:
+	while placed < _biome["rock_count"] and tries < _biome["rock_count"] * 30:
 		tries += 1
 		var at := Vector2(_rng.randf_range(-SIZE, SIZE), _rng.randf_range(-SIZE, SIZE)) * 0.45
-		var which := _rng.randi() % ROCK_MODELS.size()
-		var model := _model(KAYKIT % ROCK_MODELS[which])
+		var which: int = _rng.randi() % _biome["rocks"].size()
+		var model := _model(KAYKIT % _biome["rocks"][which])
 		var size := _rng.randf_range(0.7, 1.3)
 		var room: float = maxf(model.box.size.x, model.box.size.z) * size * 0.5
 		if at.length() < CLEARING * 0.75 + room or not _free(at, room + 1.0):
@@ -192,8 +179,8 @@ func _scatter_rocks() -> void:
 		collider.transform = where * model.offset
 		bodies.add_child(collider)
 		placed += 1
-	for i in ROCK_MODELS.size():
-		_add_models("RockShapes%d" % i, ROCK_MODELS[i], places[i], 0.0, 0.0)
+	for i in _biome["rocks"].size():
+		_add_models("RockShapes%d" % i, _biome["rocks"][i], places[i], 0.0, 0.0)
 
 
 ## Scatters copies of several downloaded models that need no collider (bushes, grass).

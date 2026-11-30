@@ -1,0 +1,41 @@
+extends SceneTree
+# Checks the biome table (world/biomes.gd, run 177; loop/ARENA_PLAN.md slice 1): the forest is
+# its first row, with everything world/forest.gd builds from, and the level builds from it.
+#   godot --headless --path . -s tests/test_biomes.gd
+var failures := 0
+func check(label: String, ok: bool, detail := "") -> void:
+	print(("PASS  " if ok else "FAIL  ") + label + ("" if ok else "  " + detail))
+	if not ok: failures += 1
+func frames(n: int) -> void:
+	for i in n: await physics_frame
+
+const KEYS := ["name", "ground", "trees", "tree_count", "leaf_shades", "rocks", "rock_count", "bushes",
+	"bush_count", "grass", "grass_count", "mushroom_count", "petals", "flower_count", "ambient"]
+
+func _initialize() -> void:
+	check("the forest is the place built by default", Biomes.current == "forest" and Biomes.now() == Biomes.FOREST)
+	for id in Biomes.ALL:
+		var row: Dictionary = Biomes.ALL[id]
+		var missing := KEYS.filter(func(k): return not row.has(k))
+		check("%s has everything the level builds from" % id, missing.is_empty(), str(missing))
+		check("...three ground colours, and models that exist", row["ground"].size() == 3
+			and (row["trees"] + row["rocks"] + row["bushes"] + row["grass"]).all(func(m): return ResourceLoader.exists("res://nature/kaykit/%s_Color1.gltf" % m)))
+	var was := Biomes.current
+	Biomes.current = "nowhere"
+	var fallback := Biomes.now()
+	Biomes.current = was
+	check("an unknown place falls back to the forest", fallback == Biomes.FOREST)
+	var text := FileAccess.get_file_as_string("res://world/forest.gd")
+	check("the level keeps no lists of its own (one home: the biome)", not text.contains("const TREE_MODELS") and not text.contains("const LEAF_SHADES") and text.contains("Biomes.now()"))
+	Spellbook.use_saves = false
+	Game.mode = "sandbox"
+	var scene: Node = load("res://forest.tscn").instantiate()
+	root.add_child(scene)
+	await frames(5)
+	var land: Node = scene.get_node("Land")
+	var grass_count := 0
+	for n in land.get_children():
+		if n is MultiMeshInstance3D and n.name.begins_with("Grass"):
+			grass_count += n.multimesh.instance_count
+	check("the forest is built from its row (its grass, all of it)", grass_count > 0 and grass_count <= Biomes.FOREST["grass_count"], str(grass_count))
+	quit(1 if failures > 0 else 0)
