@@ -36,7 +36,7 @@ func _ready() -> void:
 
 	light.light_color = tint
 	light.omni_range = radius * 3.3
-	light.light_energy = clampf(radius * 2.0, 1.0, 5.0)
+	light.light_energy = Settings.flash(clampf(radius * 2.0, 1.0, 5.0))
 
 	# Each burst needs its own copy of the flash material so that fading one
 	# does not fade the others.
@@ -285,7 +285,7 @@ func _lightning(strength: float, look := {}) -> void:
 			bolt.color = look.get("bolt", bolt.color)
 			bolt.jitter = 0.05
 			get_parent().add_child(bolt)
-			light.light_energy = 6.0   # the light flickers with each stroke
+			light.light_energy = Settings.flash(6.0)   # the light flickers with each stroke
 			create_tween().tween_property(light, "light_energy", 0.0, 0.12))
 	# Short crackles jumping along the ground.
 	for i in int(look.get("crackles", 5) * strength):

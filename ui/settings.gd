@@ -21,10 +21,13 @@ const LOOK_MAX := 3.0
 const LOOK_STEP := 0.25
 const SHAKE_DEFAULT := 1.0    ## screen shake, times the shakes in player/camera_shake.gd (0 = none)
 const SHAKE_STEP := 0.25
+const FLASHES_DEFAULT := 1.0  ## bright flashes (hit flashes, burst and casting light), times as made
+const FLASHES_MIN := 0.25     ## never quite none: a hit still has to show
+const FLASHES_STEP := 0.25
 
-const ROWS := ["volume", "sound", "look", "shake", "fullscreen", "back"]
-const LABELS := {"volume": "Volume", "sound": "Sound", "look": "Mouse look speed", "shake": "Screen shake", "fullscreen": "Full screen", "back": "Back"}
-const BARS := ["volume", "look", "shake"]   ## rows that are a bar to drag
+const ROWS := ["volume", "sound", "look", "shake", "flashes", "fullscreen", "back"]
+const LABELS := {"volume": "Volume", "sound": "Sound", "look": "Mouse look speed", "shake": "Screen shake", "flashes": "Bright flashes", "fullscreen": "Full screen", "back": "Back"}
+const BARS := ["volume", "look", "shake", "flashes"]   ## rows that are a bar to drag
 const KEYS := {"sound": "M"}               ## a key that does the same in play, shown small after the label
 const SWITCHES := ["sound", "fullscreen"]  ## rows that are an on/off switch, not a bar
 const HINT := "Up and Down choose, Left and Right change, Esc goes back. Or use the mouse."
@@ -32,7 +35,7 @@ const HINT := "Up and Down choose, Left and Right change, Esc goes back. Or use 
 # Layout, in the 1280x720 canvas (the site's 960x540 frame shows it at 0.75).
 const PANEL := Rect2(64.0, 190.0, 624.0, 426.0)   ## where the two mode cards are on the title screen, a row taller
 const ROW_TOP := 74.0          ## first row's top, from the panel's top
-const ROW_HEIGHT := 56.0
+const ROW_HEIGHT := 47.0      ## six rows and the Back button fit the panel
 const LABEL_X := 28.0
 const CONTROL_X := 270.0       ## left edge of the bars and the switch, from the panel's left
 const BAR_WIDTH := 240.0
@@ -53,6 +56,7 @@ const QUIET := 0.4   ## how bright the volume row is while the sound is off (it 
 static var volume := VOLUME_DEFAULT
 static var look := LOOK_DEFAULT
 static var shake := SHAKE_DEFAULT
+static var flashes := FLASHES_DEFAULT
 static var sound := true
 static var seen: Array = []   ## one-time things already shown (e.g. "waves_intro"), kept with the settings   ## false: every sound is off (M in play, or the Sound row)
 static var _loaded := false
@@ -69,6 +73,7 @@ static func load_once() -> void:
 			volume = clampf(float(cfg.get_value("settings", "volume", VOLUME_DEFAULT)), 0.0, 1.0)
 			look = clampf(float(cfg.get_value("settings", "look", LOOK_DEFAULT)), LOOK_MIN, LOOK_MAX)
 			shake = clampf(float(cfg.get_value("settings", "shake", SHAKE_DEFAULT)), 0.0, 1.0)
+			flashes = clampf(float(cfg.get_value("settings", "flashes", FLASHES_DEFAULT)), FLASHES_MIN, 1.0)
 			var kept = cfg.get_value("settings", "seen", [])
 			seen = kept.filter(func(x): return x is String) if kept is Array else []
 		if cfg.has_section_key("settings", "sound"):
@@ -97,6 +102,7 @@ static func save() -> void:
 	cfg.set_value("settings", "volume", volume)
 	cfg.set_value("settings", "look", look)
 	cfg.set_value("settings", "shake", shake)
+	cfg.set_value("settings", "flashes", flashes)
 	cfg.set_value("settings", "seen", seen)
 	cfg.set_value("settings", "sound", sound)
 	cfg.save(PATH)
@@ -136,6 +142,8 @@ static func set_value(id: String, value: float) -> void:
 			look = clampf(snappedf(value, 0.05), LOOK_MIN, LOOK_MAX)
 		"shake":
 			shake = clampf(snappedf(value, 0.05), 0.0, 1.0)
+		"flashes":
+			flashes = clampf(snappedf(value, 0.05), FLASHES_MIN, 1.0)
 	save()
 
 
@@ -154,6 +162,10 @@ static func step(tree: SceneTree, id: String, direction: int) -> bool:
 			var before := shake
 			set_value(id, shake + direction * SHAKE_STEP)
 			return shake != before
+		"flashes":
+			var before := flashes
+			set_value(id, flashes + direction * FLASHES_STEP)
+			return flashes != before
 		"sound":
 			toggle_sound()
 			return true
@@ -190,6 +202,8 @@ static func fraction(id: String) -> float:
 			return inverse_lerp(LOOK_MIN, LOOK_MAX, look)
 		"shake":
 			return shake
+		"flashes":
+			return flashes
 	return 0.0
 
 
@@ -208,6 +222,8 @@ static func value_text(tree: SceneTree, id: String) -> String:
 			return "%.2fx" % look
 		"shake":
 			return "Off" if shake <= 0.0 else "%d%%" % roundi(shake * 100.0)
+		"flashes":
+			return "%d%%" % roundi(flashes * 100.0)
 		"sound", "fullscreen":
 			return "On" if is_on(tree, id) else "Off"
 	return ""
@@ -319,3 +335,8 @@ static func _gear(c: CanvasItem, at: Vector2, color: Color) -> void:
 		var a := TAU * k / 6.0
 		c.draw_line(at + Vector2.from_angle(a) * 6.0, at + Vector2.from_angle(a) * 10.5, color, 3.5)
 	c.draw_arc(at, 6.5, 0.0, TAU, 20, color, 3.0, true)
+
+
+## A brightness (a flash's strength, a light's energy) as the Bright flashes setting has it.
+static func flash(amount: float) -> float:
+	return amount * flashes

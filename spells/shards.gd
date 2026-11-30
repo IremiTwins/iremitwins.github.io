@@ -62,6 +62,6 @@ func _ready() -> void:
 	light.position.y = 0.8
 	add_child(light)
 	var tween := create_tween()
-	tween.tween_property(light, "light_energy", 0.0, 0.35).from(FLASH).set_ease(Tween.EASE_OUT)
+	tween.tween_property(light, "light_energy", 0.0, 0.35).from(Settings.flash(FLASH)).set_ease(Tween.EASE_OUT)
 	await get_tree().create_timer(LIFE + 0.2, false).timeout
 	queue_free()

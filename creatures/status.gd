@@ -81,6 +81,7 @@ func setup(model: Node) -> void:
 func flash() -> void:
 	_flash_left = FLASH_TIME
 	_flash.albedo_color = hit_color()
+	_flash.albedo_color.a = Settings.flash(_flash.albedo_color.a)   # the Bright flashes setting
 	hit_tint = Color(0, 0, 0, 0)
 	for mesh in _meshes:
 		mesh.material_overlay = _flash
@@ -111,7 +112,7 @@ func _physics_process(delta: float) -> void:
 			hurt(burn_damage)
 	if _flash_left > 0.0:
 		_flash_left = maxf(_flash_left - delta, 0.0)
-		_flash.albedo_color.a = FLASH_COLOR.a * _flash_left / FLASH_TIME
+		_flash.albedo_color.a = Settings.flash(FLASH_COLOR.a) * _flash_left / FLASH_TIME
 		if _flash_left <= 0.0:
 			_shown = "-"   # put the state's tint (or none) back
 	_show(worst())

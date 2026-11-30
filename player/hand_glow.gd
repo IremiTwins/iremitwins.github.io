@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 	if _flare > 0.0:
 		_flare -= delta
 		var left := maxf(_flare / FLARE_TIME, 0.0)
-		_light.light_energy = FLARE * left
+		_light.light_energy = Settings.flash(FLARE) * left
 		_ball.scale = Vector3.ONE * SIZE * GROWTH * (1.0 + (1.0 - left))
 		_material.albedo_color.a = left
 		visible = true

@@ -42,8 +42,8 @@ time. Its words, layout and the camera behind it are named numbers at the top of
 
 The **Settings** button under the cards (or S) opens a panel in their place: volume,
 sound on/off (the same switch as M in play), mouse look speed (0.25x to 3x) and full
-screen, or from the pause screen: volume, sound on/off, mouse look speed, screen shake (off to full; every shake in the game follows it) and full screen. Arrow keys or the mouse; Esc or Back returns to where it was opened from. Volume, sound on/off and look
-speed are kept in `user://settings.cfg`, apart from the
+screen, or from the pause screen: volume, sound on/off, mouse look speed, screen shake (off to full; every shake in the game follows it), bright flashes (25% to full: a hit's flash, the light of bursts, lightning and the casting flare follow it, `Settings.flash`) and full screen. Arrow keys or the mouse; Esc or Back returns to where it was opened from. Volume, sound on/off, look
+speed, shake and flashes are kept in `user://settings.cfg`, apart from the
 spellbook's save, so they hold in wave runs too; full screen is not kept (a browser
 only allows it straight after a click). Sound off used to be a spellbook note; an old
 save's note is read once and carried over. Ranges and steps are named numbers at the top
@@ -398,6 +398,7 @@ godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a bu
 godot --headless --path . -s tests/test_mirror.gd      # the Mirror stamp: the whole seal again at once, straight behind
 godot --headless --path . -s tests/test_comet.gd       # the Comet stamp: an arc over a wall, landing on the spot
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
+godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump
 godot --headless --path . -s tests/test_pull.gd        # the Pull stamp: near creatures dragged in, a ring, then the burst; far ones left alone
 godot --headless --path . -s tests/test_shatter.gd     # the Shatter stamp: smaller copies, how deep, a kill bursts again where it fell, a late fall does not
