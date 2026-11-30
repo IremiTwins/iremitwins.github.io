@@ -13,6 +13,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `health` Largest game files after run 160: `sigil/inscription.gd` 408, `sigil/ink_reader.gd` 400, `player/player.gd` 391, `ui/hud.gd` 378, `sigil/spell_caster.gd` 374. `inscription.gd`'s seam: the drawing of the board (`_draw`, `_text`, `_para`, the carried piece) apart from its input and state.
+- `fix` Skeletons of one wave can rise on top of each other: a probe in run 163 saw the Bone King shoved 0.38 m in two frames by another rising beside it (and once over a metre, run 158). Keep each spawn point a body's width from the others in the same wave (`Waves._spawn`).
+- `content` The Knight's own lessons (split from run 161): in the sandbox, a Knight is shown the mage's seal lessons; give the Knight two or three of its own instead (left click swings, three in a row; hold right click to block; E charges the sword with a seal; Shift dashes), passed by doing each.
+- `ui` The board's map: Trail draws nothing (Wildfire shows one burst, not the bursts along the way); show Trail's small bursts along the line, and play them.
+- `ui` The board's map playback: Orbit's eight and Mirror's copies play one after another (a long loop); play copies cast at the same moment together.
+- `health` `loop/shot.sh scene=res://main.tscn keys=4.0:F2` prints a SCRIPT ERROR ("scene_file_path" on a null instance) in run 160, in the code before the run too; the yard still pictures. Find it in `loop/shot.gd`'s F2 path.
 
 ## Next
 
@@ -24,14 +30,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
-- `ui` The board's map: Trail draws nothing (Wildfire shows one burst, not the bursts along the way); show Trail's small bursts along the line, and play them.
-- `ui` The board's map playback: Orbit's eight and Mirror's copies play one after another (a long loop); play copies cast at the same moment together.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale (shake has a setting; flashes in run 129).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
-- `fix` Skeletons of one wave can rise on top of each other: a probe in run 163 saw the Bone King shoved 0.38 m in two frames by another rising beside it (and once over a metre, run 158). Keep each spawn point a body's width from the others in the same wave (`Waves._spawn`).
 - `health` Simulator, next slice: a better bot (hit beats, put a learned word into a seal, strafe instead of only backing off) so its waves say more about the game than about the bot.
 - `feel` Late waves have more plain skeletons since run 109 (awkward kinds capped at 85% of a wave; before, from about wave 8, there were none and the last kinds never came). Listed for Nika: easier or harder now?
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
@@ -40,15 +43,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
-- `content` The Knight's own lessons (split from run 161): in the sandbox, a Knight is shown the mage's seal lessons; give the Knight two or three of its own instead (left click swings, three in a row; hold right click to block; E charges the sword with a seal; Shift dashes), passed by doing each.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 160: `sigil/inscription.gd` 408, `sigil/ink_reader.gd` 400, `player/player.gd` 391, `ui/hud.gd` 378, `sigil/spell_caster.gd` 374. `inscription.gd`'s seam: the drawing of the board (`_draw`, `_text`, `_para`, the carried piece) apart from its input and state.
-- `health` `loop/shot.sh scene=res://main.tscn keys=4.0:F2` prints a SCRIPT ERROR ("scene_file_path" on a null instance) in run 160, in the code before the run too; the yard still pictures. Find it in `loop/shot.gd`'s F2 path.
 - `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
 - `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
