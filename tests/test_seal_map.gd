@@ -62,6 +62,17 @@ func _initialize() -> void:
 	check("every burst on the map is played", seals_all_played())
 	var comet := measured({"fire": 1, "arrows": [0.0], "comet": true})
 	check("a Comet's flight is played bent", comet.steps.any(func(x): return x[0] == "fly" and x[3] != 0.0))
+	# Run 168: Trail's bursts along the way.
+	var wildfire := measured({"fire": 1, "wind": 1, "arrows": [0.0], "trail": true})
+	var plain := measured({"fire": 1, "wind": 1, "arrows": [0.0]})
+	var gap_ok: bool = wildfire.drops >= 1 and wildfire.steps[0][4].size() == wildfire.drops
+	check("Trail: bursts dropped along the way", gap_ok and plain.drops == 0, "%d" % wildfire.drops)
+	var along: Array = wildfire.steps[0][4] if not wildfire.steps.is_empty() else []
+	check("...in order along the flight, played as the bolt passes", along.size() >= 1 and along.all(func(x): return x[0] > 0.0 and x[0] < 1.0) and along == along.duplicate().map(func(x): return x))
+	check("...TRAIL_DROPS of them, each earlier on the line than the next", along.size() == SealMap.TRAIL_DROPS and (along.size() < 2 or along[0][0] < along[1][0]))
+	check("...still one burst where it lands", wildfire.bursts.size() == 1)
+	var comet_trail := measured({"fire": 1, "arrows": [0.0], "trail": true, "comet": true})
+	check("a Comet leaves no trail (too high)", comet_trail.drops == 0)
 	quit(1 if failures > 0 else 0)
 
 

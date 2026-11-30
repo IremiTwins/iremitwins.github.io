@@ -36,6 +36,11 @@ const REST_TIME := 0.7        ## seconds of stillness before it plays again
 const HEAD := Color(1.0, 0.97, 0.85)   ## the flying bolt's head
 const HEAD_RADIUS := 4.0      ## pixels
 const TRAIL := 0.35           ## the bolt's trail, as a share of its line
+## Run 168: Trail's bursts along the way. The map's flight is short (LOOK_DISTANCE), shorter than
+## the spell's first drop in the world (spell_caster's trail_clear past the burst's reach), so the
+## map shows them evenly along the line instead: a sign, not a measure.
+const TRAIL_DROPS := 2        ## bursts drawn along each flight
+const TRAIL_FADE := 0.5       ## drawn this faint, so the burst where it lands still leads
 
 
 ## Draws onto a canvas in metres (ahead is up, you at 0, 0), or with no canvas only
@@ -49,7 +54,8 @@ class Pen:
 	var low := Vector2(INF, INF)    ## the bounds of everything drawn, in metres
 	var high := Vector2(-INF, -INF)
 	var bursts: Array = []    ## [centre, radius] of every burst, in metres
-	var steps: Array = []     ## what the spell does, in order, for playing it: ["fly", tail, tip, bend] or ["burst", centre, radius, colour]
+	var steps: Array = []     ## what the spell does, in order, for playing it: ["fly", tail, tip, bend, drops] or ["burst", centre, radius, colour]
+	var drops := 0            ## Trail's bursts drawn along the way (they play with the flight they fall from)
 	var arcs := 0             ## Comet paths drawn
 
 	func _init(canvas: CanvasItem, text_font: Font) -> void:
@@ -91,6 +97,19 @@ class Pen:
 			item.draw_circle(px(m), r * scale, tint(Color(color, fill)))
 		item.draw_arc(px(m), r * scale, 0.0, TAU, 48, tint(color), width, true)
 
+	## One of Trail's bursts, dropped along the flight just drawn: fainter, and played as the bolt passes.
+	func drop(m: Vector2, r: float, color: Color) -> void:
+		_grow(m, r)
+		drops += 1
+		if not steps.is_empty() and steps.back()[0] == "fly":
+			var fly: Array = steps.back()
+			var line: Vector2 = fly[2] - fly[1]
+			fly[4].append([clampf((m - fly[1]).dot(line) / line.length_squared(), 0.0, 1.0), m, r, color])
+		if item == null:
+			return
+		item.draw_circle(px(m), r * scale, tint(Color(color, 0.1 * SealMap.TRAIL_FADE * 2.0)))
+		item.draw_arc(px(m), r * scale, 0.0, TAU, 32, tint(Color(color, SealMap.TRAIL_FADE)), 1.2, true)
+
 	## A mark of a fixed size in pixels (the eye), wherever the seal is drawn.
 	func dot(m: Vector2, radius_px: float, color: Color) -> void:
 		_grow(m, metres(radius_px))
@@ -102,14 +121,14 @@ class Pen:
 		_grow(tail, 0.0)
 		_grow(tip, 0.0)
 		if tail.distance_to(tip) > 0.01:
-			steps.append(["fly", tail, tip, 0.0])
+			steps.append(["fly", tail, tip, 0.0, []])
 		if item != null and tail.distance_to(tip) > 0.01:
 			SealArt.arrow(item, px(tail), px(tip), tint(color), width)
 
 	## A path bent aside (Comet's arc, seen from above), with an arrowhead.
 	func curve(tail: Vector2, tip: Vector2, color: Color, width: float, bend: float) -> void:
 		arcs += 1
-		steps.append(["fly", tail, tip, bend])
+		steps.append(["fly", tail, tip, bend, []])
 		var side := (tip - tail).orthogonal() * bend
 		var points := PackedVector2Array()
 		for i in 13:
@@ -235,6 +254,8 @@ static func _spell(pen: Pen, recipe: Dictionary, from: Vector2, facing: Vector2,
 				pen.curve(tail, where, Seal.COLORS["arrow"], 1.5, COMET_BEND)
 			else:
 				pen.arrow(tail, where, Seal.COLORS["arrow"], 1.5)
+				if recipe["trail"] and Seal.essence_count(recipe) > 0:
+					_trail(pen, recipe, from, where)
 		if recipe["eye"]:
 			pen.dot(where, 6.0, Seal.COLORS["eye"])
 		if recipe["ward"]:
@@ -262,6 +283,16 @@ static func _spell(pen: Pen, recipe: Dictionary, from: Vector2, facing: Vector2,
 				pen.text(where, Vector2(8, 12), "slot %d fizzles" % (slot + 1), WARN)
 			else:
 				_spell(pen, other, where, heading, CHAIN_REACH, chain + [slot], recipes)
+
+
+## Trail: the plain burst, TRAIL_DROPS of them evenly along the flight (the spell drops one every
+## few metres; see TRAIL_DROPS), smaller than where it lands so the drawing stays readable.
+static func _trail(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2) -> void:
+	var element := Seal.element_of(recipe)
+	var radius := Elements.reach_of(element, Seal.burst_radius(recipe))
+	var color: Color = Elements.INFO[element]["color"]
+	for i in TRAIL_DROPS:
+		pen.drop(from.lerp(where, (i + 1.0) / (TRAIL_DROPS + 1.0)), radius * 0.5, color)
 
 
 ## What the stamps add where a bolt lands, each one size smaller (as sigil/seal.gd casts them):
@@ -343,6 +374,11 @@ static func play(pen: Pen, clock: float) -> void:
 	var step: Array = pen.steps[now[0]]
 	var p: float = now[1]
 	if step[0] == "fly":
+		for drop in step[4]:   # Trail's bursts flash as the bolt passes them
+			if drop[0] <= p:
+				var q: float = clampf((p - drop[0]) / maxf(1.0 - drop[0], 0.25), 0.0, 1.0)
+				var dr: float = drop[2] * pen.scale * lerpf(0.4, 1.0, sqrt(q))
+				pen.item.draw_circle(pen.px(drop[1]), dr, Color(drop[3].lightened(0.35), 0.55 * (1.0 - q)))
 		var head := _along(step[1], step[2], step[3], p)
 		var tail := _along(step[1], step[2], step[3], maxf(p - TRAIL, 0.0))
 		pen.item.draw_line(pen.px(tail), pen.px(head), Color(HEAD, 0.6), 3.0, true)
