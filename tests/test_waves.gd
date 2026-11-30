@@ -198,7 +198,7 @@ func _initialize() -> void:
 	BoardMouse.add_piece(board, "essence", "wind")
 	check("...but takes the words the mage has", board._recipe["wind"] == 1)
 	board._mode = "ink"
-	board._marks = InkReader.ink_for(Seal.recipe({"frost": 1, "arrows": [0.0]})); board._reread()
+	board._marks = InkWriter.ink_for(Seal.recipe({"frost": 1, "arrows": [0.0]})); board._reread()
 	board._input(_key(KEY_ENTER)); await process_frame
 	check("a hand-drawn seal with an unknown word cannot be sealed", board.visible and book.slots[0]["name"] == "Fire bolt")
 	board._input(_key(KEY_ESCAPE)); await process_frame

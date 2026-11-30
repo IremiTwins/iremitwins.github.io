@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 175 (health run 180): `sigil/ink_reader.gd` 400, `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `player/player.gd` 361. `ink_reader.gd`'s seam: reading strokes into marks apart from tidying marks into the circle (`ink_for`).
 - `ui` (`loop/ARENA_PLAN.md` slice 4) Choosing the arena: A on the title (`Settings.arena`), the footer, the background, the card pictures.
 
 ## Next
@@ -39,6 +38,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 180: `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `sigil/ink_reader.gd` 362. `hud.gd`'s seam: the key sheet (`SHEET`, `_draw_keys`, `sheet_rect`) apart from the rest.
 - `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
 - `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (about 5 minutes in runs 160 to 170) (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
@@ -52,6 +52,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 180: `health` Health run. Laying a recipe out as clean marks moved to `sigil/ink_writer.gd` (`InkWriter.ink_for`, `RADIUS`; 36 calls updated, and the board's `CIRCLE_RADIUS` is now `InkWriter.RADIUS`, one home), `ink_reader.gd` 400 to 362. Full tests all pass, fuzz clean. Every screen pictured (board with an example, ink at 960x540, a wave run's board, keys, cards, waves, menu, grimoire, settings at 960x540, fallen, paused, the ruins): all as before. README updated. Not published (nothing to see).
 - Run 179: `looks` (`loop/ARENA_PLAN.md` slice 3) The ruins' air: a biome's `air` overrides `world/atmosphere.gd`'s sky, fog, fill light, sun and saturation (`Atmosphere.air`; the forest has none, so it is as it was: same picture counts), and its `motes` choose pollen or snow (`world/ambience.gd`: `POLLEN`, `SNOW` rows; snow falls from 7 m, 320 flakes, drawn mixed, not added, so white shows on white). The ruins: a pale overcast winter sky, thicker cold fog, a white low sun, a little less colour. Pictured the sandbox, a wave run at 960x540 and the title in the ruins. Test: `tests/test_biomes.gd` (+4). Not published (the ruins cannot be chosen yet).
 - Run 178: `content` (`loop/ARENA_PLAN.md` slice 2) The frozen ruins biome (`Biomes.FROZEN_RUINS`): snowy ground (snow, blue-grey snow, trodden earth in the clearing), mostly bare trees with a few dark evergreens (230), cold bark and needles (`leaf_shades`), twice the rocks (90, three new models), a few bushes, 700 tufts of dead straw (`grass_tint`, a new key: the forest's is white), no flowers or mushrooms. Copied from the library into `nature/kaykit/`: `Tree_Bare_1_A`, `1_B`, `2_A`, `2_C`, `Rock_1_A`, `2_A`, `2_C` (with a `SOURCE.txt` the folder lacked). Not reachable in the game yet (slice 4 chooses it); `loop/shot.sh biome=frozen_ruins` builds it. Draw calls there 724 (the forest still 833). Pictured at both sizes. Test: `tests/test_biomes.gd` (every row, +2). Not published (nothing a player can reach).
 - Run 177: `health` (`loop/ARENA_PLAN.md` slice 1) The forest's numbers in one biome table (`world/biomes.gd`, `Biomes.FOREST`, `Biomes.now()`, `current`): the ground's three colours, the tree, rock, bush and grass models and counts, the leaf shades, mushrooms, the flowers' petals and count, the place's sound. `world/forest.gd` builds from the row (`_biome`) and keeps only the shape of the land. Same forest: the standard picture's draw calls, primitives and objects are identical (833, 382,083, 1,142). Also dropped from Now, checked first: bolts already light the ground they fly over (each has an OmniLight, `LIGHT_ENERGY`; pictured from the side, an orange pool on the ground). Test: `tests/test_biomes.gd` (6). Not published (nothing to see).

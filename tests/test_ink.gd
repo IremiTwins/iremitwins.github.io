@@ -119,7 +119,7 @@ func _initialize() -> void:
 		var first_miss := ""
 		for trial in 60:
 			for name in all:
-				var tidy := InkReader.ink_for(all[name])
+				var tidy := InkWriter.ink_for(all[name])
 				tidy.shuffle()  # drawing order must not matter
 				var drawn: Array = []
 				for mark in tidy:
@@ -142,24 +142,24 @@ func _initialize() -> void:
 			print("INFO  " + line + ("   e.g. " + first_miss if first_miss != "" else ""))
 
 	# Hand-drawn arrowheads are accepted, not misread.
-	var seal := InkReader.ink_for(all["fire bolt"])
+	var seal := InkWriter.ink_for(all["fire bolt"])
 	var tip: Vector2 = seal[seal.size() - 1]["b"]
 	seal.append(InkReader.classify([tip + Vector2(-16, 20), tip + Vector2(-8, 10), tip]))   # one side of the head
 	seal.append(InkReader.classify([tip + Vector2(16, 20), tip + Vector2(8, 10), tip]))     # the other
 	var with_head := InkReader.read(seal)
 	check("two-stroke arrowhead is part of the arrow", same_recipe(with_head["recipe"], all["fire bolt"]) and with_head["notes"].is_empty(), str(with_head["notes"]))
-	seal = InkReader.ink_for(all["fire bolt"])
+	seal = InkWriter.ink_for(all["fire bolt"])
 	seal.append(InkReader.classify(Array(InkReader.glyph_points("fire", tip + Vector2(0, 6), 30.0))))  # a ^ head
 	with_head = InkReader.read(seal)
 	check("a ^ drawn as an arrowhead is not counted as fire", same_recipe(with_head["recipe"], all["fire bolt"]), str(with_head["recipe"]))
 
 	# Questions and ignored marks.
-	check("no circle: asks for one", InkReader.read(InkReader.ink_for(all["fire burst"]).slice(1))["notes"][0].begins_with("Start with a circle"))
-	var empty := InkReader.read(InkReader.ink_for(Seal.recipe({})))
+	check("no circle: asks for one", InkReader.read(InkWriter.ink_for(all["fire burst"]).slice(1))["notes"][0].begins_with("Start with a circle"))
+	var empty := InkReader.read(InkWriter.ink_for(Seal.recipe({})))
 	check("empty circle: asks what it holds, no spell", not Seal.is_complete(empty["recipe"]) and empty["notes"][0].begins_with("The circle is empty"))
 	var scribble := InkReader.classify([Vector2(60, 300), Vector2(90, 330), Vector2(60, 340), Vector2(100, 300), Vector2(70, 310), Vector2(110, 350), Vector2(80, 300)])
 	check("a scribble stays a smudge", scribble["k"] == "smudge")
-	var inside_line := InkReader.ink_for(all["fire burst"])
+	var inside_line := InkWriter.ink_for(all["fire burst"])
 	inside_line.append(InkReader.classify([Vector2(150, 150), Vector2(180, 150), Vector2(210, 150)]))
 	check("a line that doesn't cross the edge is ignored, with a note", same_recipe(InkReader.read(inside_line)["recipe"], all["fire burst"]) and InkReader.read(inside_line)["notes"].size() == 1)
 
@@ -179,7 +179,7 @@ func _initialize() -> void:
 					blend != "" and blend == Elements.blend_of(b, a) and Elements.INFO.has(blend) and Runes.R.has(blend)
 					and Elements.parts_of(blend) == Array([a, b]) and Seal.element_of(Seal.recipe({a: 1, b: 2})) == blend, blend)
 	check("15 different blends", blends.size() == 15 and Elements.blend_of("fire", "fire") == "")
-	var three := InkReader.ink_for(Seal.recipe({"fire": 1, "water": 1}))
+	var three := InkWriter.ink_for(Seal.recipe({"fire": 1, "water": 1}))
 	three.append(InkReader.with_id({"k": "glyph", "rune": "earth", "c": Vector2(200, 250), "s": 30.0}))
 	var three_read := InkReader.read(three)
 	check("a third kind of essence is left out, with a note", Seal.element_of(three_read["recipe"]) == "steam" and three_read["recipe"]["earth"] == 0
@@ -189,7 +189,7 @@ func _initialize() -> void:
 	# The stamped marks. (Aura does its work with no line out, so it is checked on a burst.)
 	for stamp in Seal.TRAITS:
 		var stamped := Seal.recipe({"fire": 2, "arrows": [] if stamp == "aura" else [0.0], stamp: true})
-		var back = InkReader.read(InkReader.ink_for(stamped))["recipe"]
+		var back = InkReader.read(InkWriter.ink_for(stamped))["recipe"]
 		check("%s: stamped on, read back, and described" % stamp, back[stamp] and back == stamped and Seal.cost(stamped) > Seal.cost(Seal.recipe({"fire": 2, "arrows": [] if stamp == "aura" else [0.0]}))
 			and SealWords.describe(stamped) != SealWords.describe(Seal.recipe({"fire": 2, "arrows": [0.0]})), SealWords.describe(stamped))
 	check("fork: the bolts that fly on are a size smaller and do not fork again", Runes.describe(Seal.to_tree(Seal.recipe({"fire": 2, "arrows": [0.0], "fork": true}))).count("Dart") == 1
@@ -200,7 +200,7 @@ func _initialize() -> void:
 	check("a big stacked seal costs hundreds, not thousands", Seal.cost(garden) > 150 and Seal.cost(garden) < 700, str(Seal.cost(garden)))
 	for example in Seal.EXAMPLES:
 		var made := Seal.recipe(example["seal"].duplicate(true))
-		check("example '%s' is a working seal that reads back as itself" % example["name"], Seal.to_tree(made) != null and Runes.hole_count(Seal.to_tree(made)) == 0 and InkReader.read(InkReader.ink_for(made))["recipe"] == made, str(Seal.cost(made)))
+		check("example '%s' is a working seal that reads back as itself" % example["name"], Seal.to_tree(made) != null and Runes.hole_count(Seal.to_tree(made)) == 0 and InkReader.read(InkWriter.ink_for(made))["recipe"] == made, str(Seal.cost(made)))
 
 	# Lessons: each lesson's own example passes it, and does not pass by accident on the first seal.
 	for i in Tutorial.LESSONS.size():
@@ -216,7 +216,7 @@ func _initialize() -> void:
 	check("three bolts cost more than one cast but less than three (stacking is cheap)", Seal.cost(all["three-way fan"]) < 3 * Seal.cost(all["fire bolt"]) and Seal.cost(all["three-way fan"]) > Seal.cost(all["fire bolt"]), "%d vs %d" % [Seal.cost(all["three-way fan"]), 3 * Seal.cost(all["fire bolt"])])
 
 	# Finding the line under the mouse (the board drags lines with it; run 25 moved it here).
-	var lined := InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [-30.0, 30.0], "rows": [90.0]}))
+	var lined := InkWriter.ink_for(Seal.recipe({"fire": 1, "arrows": [-30.0, 30.0], "rows": [90.0]}))
 	var read_lines := InkReader.read(lined)
 	var found_lines: Array = []
 	for n in lined.size():
@@ -229,7 +229,7 @@ func _initialize() -> void:
 	check("...and nothing is found far from every line", InkMarks.line_near(lined, read_lines["roles"], Vector2(-500, -500)).is_empty())
 
 	# Stamping in ink mode (run 30 moved it here): a stamp goes in once, and a second press takes it out.
-	var plain := InkReader.ink_for(Seal.recipe({"fire": 1}))
+	var plain := InkWriter.ink_for(Seal.recipe({"fire": 1}))
 	var plain_read := InkReader.read(plain)
 	var with_delay := InkMarks.toggle_stamp(plain, plain_read["ring"], "delay")
 	check("a stamp button puts its stamp into an ink seal", InkReader.read(with_delay)["recipe"]["delay"] and with_delay.size() == plain.size() + 1)

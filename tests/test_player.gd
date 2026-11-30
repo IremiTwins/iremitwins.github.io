@@ -26,7 +26,7 @@ func zones(kind: String) -> Array:
 
 ## Puts a seal in a slot (the chosen one unless told otherwise).
 func inscribe(parts: Dictionary, slot := -1) -> void:
-	book.set_marks(book.active if slot < 0 else slot, InkReader.ink_for(Seal.recipe(parts)))
+	book.set_marks(book.active if slot < 0 else slot, InkWriter.ink_for(Seal.recipe(parts)))
 
 ## Puts a seal in the chosen slot and casts it with full mana.
 func cast_seal(parts: Dictionary, wait := 20) -> bool:
@@ -735,7 +735,7 @@ func _initialize() -> void:
 
 	# --- Saving -------------------------------------------------------------------------------
 	Spellbook.use_saves = true
-	book.set_marks(4, InkReader.ink_for(Seal.recipe({"water": 2, "arrows": [0.0]})))
+	book.set_marks(4, InkWriter.ink_for(Seal.recipe({"water": 2, "arrows": [0.0]})))
 	book.step_mana_max(1)
 	var reloaded := Spellbook.new()
 	root.add_child(reloaded)

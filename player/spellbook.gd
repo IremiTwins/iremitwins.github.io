@@ -90,10 +90,10 @@ func _ready() -> void:
 		notes = notes.duplicate(true)
 		notes["lessons_hidden"] = true
 		for parts in RUN_SEALS:
-			slots.append({"marks": InkReader.ink_for(Seal.recipe(parts)) if not parts.is_empty() else []})
+			slots.append({"marks": InkWriter.ink_for(Seal.recipe(parts)) if not parts.is_empty() else []})
 	elif not _load():
 		for parts in STARTING_SEALS:
-			slots.append({"marks": InkReader.ink_for(Seal.recipe(parts))})
+			slots.append({"marks": InkWriter.ink_for(Seal.recipe(parts))})
 	_refresh()
 	mana = mana_max
 

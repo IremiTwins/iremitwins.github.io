@@ -121,7 +121,7 @@ func take(mage: Node) -> String:
 	var recipe := would_make(book)
 	var said: String
 	if not recipe.is_empty():
-		book.set_marks(book.active, InkReader.ink_for(recipe))
+		book.set_marks(book.active, InkWriter.ink_for(recipe))
 		said = "Fragment of %s: slot %d is now %s." % [essence, book.active + 1, SealWords.short_name(recipe).to_lower()]
 		Sound.ui(mage, "chime_blend", -6.0)
 	else:

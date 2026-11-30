@@ -82,7 +82,7 @@ func _initialize() -> void:
 			for i in Tutorial.LESSONS.size():
 				board._lesson = i
 				cut += await redraw()
-				board._marks = InkReader.ink_for(Seal.recipe(Tutorial.LESSONS[i]["seal"].duplicate(true)))
+				board._marks = InkWriter.ink_for(Seal.recipe(Tutorial.LESSONS[i]["seal"].duplicate(true)))
 				board._reread()
 				cut += await redraw()
 			board._lesson = -1
@@ -111,7 +111,7 @@ func _initialize() -> void:
 					essence_help.begins_with(Seal.ESSENCE_ORDER[0].capitalize()) and piece_help.contains((BoardColumns.PIECES if board._mode == "pieces" else BoardColumns.BEHAVIOURS)[0][2]) and BoardColumns.help_at(board, right) == "",
 					"%s | %s" % [essence_help, piece_help])
 				var full: float = board.LEFT_WIDTH + board.GAP + board._board_side() + board.GAP + board.RIGHT_WIDTH
-				board._marks = InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
+				board._marks = InkWriter.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
 				board._reread()
 				var short: Rect2 = board.reading_place(layout, full)
 				check(where + ": a short reading sits just under the board, no wider than the board's right edge", short.position.y >= layout.y + board._board_side() + board.READING_GAP - 0.5
@@ -119,7 +119,7 @@ func _initialize() -> void:
 				# Run 115: with a blend on the board the left column runs longer; the reading starts below it.
 				var crowded: Array = []
 				for ex in Seal.EXAMPLES:
-					board._marks = InkReader.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
+					board._marks = InkWriter.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
 					board._reread()
 					await redraw()
 					if board.reading_place(layout, full).position.y - 12.0 < board.left_bottom:
@@ -127,7 +127,7 @@ func _initialize() -> void:
 				check(where + ": the reading never runs into the left column's text", crowded.is_empty(), str(crowded))
 				# Run 116: the cost line says what a click would do to the cost.
 				board._mode = "pieces"
-				board._marks = InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
+				board._marks = InkWriter.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
 				board._reread()
 				board._adopt_recipe()
 				board._mouse = Vector2(-1, -1)
@@ -143,7 +143,7 @@ func _initialize() -> void:
 				board._mouse = Vector2(-1, -1)
 				var widest := Rect2()
 				for ex in Seal.EXAMPLES:
-					board._marks = InkReader.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
+					board._marks = InkWriter.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
 					board._reread()
 					var place: Rect2 = board.reading_place(layout, full)
 					if place.size.x > widest.size.x:

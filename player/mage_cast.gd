@@ -105,7 +105,7 @@ func show_seal() -> void:
 	flash.marks = slot["marks"]
 	flash.reading = slot["reading"]
 	if m._cast_changed:   # show the seal as it ended up, not as it was written
-		flash.marks = InkReader.ink_for(m._cast_recipe)
+		flash.marks = InkWriter.ink_for(m._cast_recipe)
 		flash.reading = InkReader.read(flash.marks)
 	flash.slots = m.spellbook.slots
 	var aim: Vector3 = m._aim_direction

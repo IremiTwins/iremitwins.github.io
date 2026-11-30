@@ -61,7 +61,7 @@ func _initialize() -> void:
 	check("taking out what is not there says so", not SealPieces.remove(Seal.empty_recipe(), "eye"))
 	check("an unknown role still gets a line", SealPieces.ink_note("nonsense", {}, null) != "")
 	# Which piece a mark is (the board's right click; run 45 moved it here).
-	var full := InkReader.ink_for(Seal.recipe({"fire": 1, "arrows": [-30.0, 30.0], "eye": true, "delay": true, "tokens": [2]}))
+	var full := InkWriter.ink_for(Seal.recipe({"fire": 1, "arrows": [-30.0, 30.0], "eye": true, "delay": true, "tokens": [2]}))
 	var full_read := InkReader.read(full)
 	var kinds := {}
 	for n in full.size():

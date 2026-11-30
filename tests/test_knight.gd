@@ -91,7 +91,7 @@ func _initialize() -> void:
 	check("H is the Knight's surge; right click is on the key sheet as the shield", InputMap.action_has_event("surge_cast", _key(KEY_H)) and preload("res://ui/hud.gd").SHEET.any(func(r): return "block" in r[2]))
 	# Slice 3: E charges the sword with the chosen seal's element.
 	var book: Spellbook = p.spellbook
-	book.set_marks(0, InkReader.ink_for(Seal.recipe({"fire": 2, "arrows": [0.0], "fork": true})))
+	book.set_marks(0, InkWriter.ink_for(Seal.recipe({"fire": 2, "arrows": [0.0], "fork": true})))
 	book.active = 0
 	book.unlimited = false
 	await create_timer(Knight.SWING_TIME + Knight.COMBO_WINDOW, false).timeout

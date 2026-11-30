@@ -74,7 +74,7 @@ func _initialize() -> void:
 	var casts := 0
 	for round in 60:
 		for slot in 5:
-			book.set_marks(slot, InkReader.ink_for(random_recipe(rng)))
+			book.set_marks(slot, InkWriter.ink_for(random_recipe(rng)))
 		# Open and draw the board on every slot too: it has to cope with any seal.
 		for slot in 5:
 			book.active = slot

@@ -44,7 +44,7 @@ const SMALL := 13
 ## stamped marks sit in a row of buttons under the behaviours (sigil/stamp_row.gd).
 const AIM_STEP := 15.0    ## dragged lines snap to this many degrees
 const READING_GAP := 30.0  ## from the board's bottom to the reading under it
-const CIRCLE_RADIUS := 118.0   ## the tidy circle pieces sit in, in canvas units (as InkReader.ink_for lays it)
+const CIRCLE_RADIUS := InkWriter.RADIUS   ## the tidy circle pieces sit in, in canvas units (as InkWriter.ink_for lays it)
 const READING_LINES := 3   ## a description longer than this under the board goes full width, lower down
 
 
@@ -82,7 +82,7 @@ func _ready() -> void:
 	add_to_group("inscription")
 	_font = ThemeDB.fallback_font
 	for behaviour in BoardColumns.BEHAVIOURS:
-		var marks := InkReader.ink_for(Seal.recipe(behaviour[0]))
+		var marks := InkWriter.ink_for(Seal.recipe(behaviour[0]))
 		_examples.append({"marks": marks, "reading": InkReader.read(marks)})
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ghost.modulate = Color(1, 1, 1, 0.38)
@@ -106,7 +106,7 @@ func open(book: Spellbook, slot: int) -> void:
 	_lesson = _tutorial.board_lesson() if _tutorial != null else -1
 	_ghost_marks = []
 	if _lesson >= 0:
-		_ghost_marks = InkReader.ink_for(_tutorial.example(slot))
+		_ghost_marks = InkWriter.ink_for(_tutorial.example(slot))
 		if not _marks.is_empty():
 			_status = "This slot already holds a seal. Change it to fit the lesson, or press X to empty it and see the example."
 	_mode = book.notes.get("board", "pieces")
@@ -116,7 +116,7 @@ func open(book: Spellbook, slot: int) -> void:
 	_reread()
 	_adopt_recipe()
 	if _mode == "pieces" and _marks.is_empty():
-		_marks = InkReader.ink_for(_recipe)   # pieces always sit in a circle
+		_marks = InkWriter.ink_for(_recipe)   # pieces always sit in a circle
 		_reread()
 	_opened_with = _reading["recipe"].duplicate(true) if _reading["recipe"] != null else null
 	show()
@@ -158,7 +158,7 @@ func _adopt_recipe() -> void:
 
 ## Lays the marks out afresh from the recipe.
 func _relay() -> void:
-	_marks = InkReader.ink_for(_recipe)
+	_marks = InkWriter.ink_for(_recipe)
 	_reread()
 
 
@@ -178,7 +178,7 @@ func _switch_mode() -> void:
 	queue_redraw()
 
 
-## The centre of the tidy circle that pieces sit in, in canvas units (must match InkReader.ink_for).
+## The centre of the tidy circle that pieces sit in, in canvas units (must match InkWriter.ink_for).
 func _seal_center() -> Vector2:
 	return Vector2(InkReader.CANVAS / 2.0, InkReader.CANVAS / 2.0 + 8.0)
 
@@ -214,7 +214,7 @@ func _load_example() -> void:
 	_example = (_example + 1) % Seal.EXAMPLES.size()
 	var example: Dictionary = Seal.EXAMPLES[_example]
 	_history.append(_marks.duplicate(true))
-	_marks = InkReader.ink_for(Seal.recipe(example["seal"].duplicate(true)))
+	_marks = InkWriter.ink_for(Seal.recipe(example["seal"].duplicate(true)))
 	_reread()
 	_adopt_recipe()
 	_status = "Example %d of %d, %s. %s  (E: next   Z: back to yours)" % [_example + 1, Seal.EXAMPLES.size(), example["name"], example["note"]]

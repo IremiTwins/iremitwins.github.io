@@ -42,7 +42,7 @@ func _initialize() -> void:
 	var pillars := scene.get_children().filter(func(c): return c.get_script() != null and c.get_script().resource_path.ends_with("pillar.gd"))
 	check("a pillar rises out of the slope", pillars.size() == 1 and pillars[0].global_position.y > land.height(slope.x + 5, slope.z) - 1.5)
 	p.spellbook.toggle_unlimited()
-	p.spellbook.set_marks(0, InkReader.ink_for(Seal.recipe({"fire": 1, "water": 1, "arrows": [0.0]})))
+	p.spellbook.set_marks(0, InkWriter.ink_for(Seal.recipe({"fire": 1, "water": 1, "arrows": [0.0]})))
 	p.spellbook.active = 0
 	p.cast_seconds_min = 0.25; p.cast_seconds_max = 0.25
 	check("a spell can be cast in the forest", p.try_cast())

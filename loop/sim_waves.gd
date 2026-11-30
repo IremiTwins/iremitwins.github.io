@@ -33,8 +33,8 @@ func _initialize() -> void:
 	waves.intro_left = 0.0
 	if opts["loadout"] == "strong":
 		book.known = Spellbook.WORDS.keys()
-		book.set_marks(0, InkReader.ink_for(Seal.recipe({"fire": 1, "water": 1, "arrows": [0.0]})))
-		book.set_marks(1, InkReader.ink_for(Seal.recipe({"wind": 2})))
+		book.set_marks(0, InkWriter.ink_for(Seal.recipe({"fire": 1, "water": 1, "arrows": [0.0]})))
+		book.set_marks(1, InkWriter.ink_for(Seal.recipe({"wind": 2})))
 	Engine.time_scale = float(opts["speed"])
 	print("SIM loadout=%s seed=%s  slot 1: %s (%d mana), slot 2: %s (%d mana)" % [opts["loadout"], opts["seed"],
 		book.slots[0]["name"], book.slots[0]["cost"], book.slots[1]["name"], book.slots[1]["cost"]])
