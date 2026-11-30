@@ -40,7 +40,7 @@ const LABEL_X := 28.0
 const CONTROL_X := 270.0       ## left edge of the bars and the switch, from the panel's left
 const BAR_WIDTH := 240.0
 const BAR_HEIGHT := 10.0
-const HEADING_SIZE := 30
+const HEADING_SIZE := Look.HEADING_SIZE
 const LABEL_SIZE := 20
 const HINT_SIZE := 17
 
@@ -282,9 +282,7 @@ static func draw_button(c: CanvasItem, mouse: Vector2, parts := []) -> void:
 ## The panel, where the title screen's cards were. `parts` gets what it draws, as Title.draw.
 static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected: int, parts := []) -> void:
 	var font := ThemeDB.fallback_font
-	c.draw_rect(Rect2(PANEL.position + Vector2(0, 8), PANEL.size), Color(0, 0, 0, 0.35))   # shadow
-	c.draw_rect(PANEL, CARD)
-	c.draw_rect(PANEL, EDGE, false, 1.5)
+	Look.panel(c, PANEL)
 	c.draw_string(font, PANEL.position + Vector2(LABEL_X, 48.0), "Settings", HORIZONTAL_ALIGNMENT_LEFT, -1, HEADING_SIZE, GOLD)
 	parts.append(["settings panel", PANEL])
 	parts.append(["settings heading", Title.text_box(PANEL.position + Vector2(LABEL_X, 48.0), "Settings", HEADING_SIZE)])
@@ -295,8 +293,7 @@ static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected:
 		var text_y := row.position.y + row.size.y / 2.0 + LABEL_SIZE * 0.36
 		parts.append([id + " row", row])
 		if id == "back":
-			c.draw_rect(row, Color(0.12, 0.14, 0.21) if lit else Color(0.09, 0.1, 0.16))
-			c.draw_rect(row, GOLD if lit else EDGE, false, 3.0 if lit else 1.5)
+			Look.button(c, row, lit)
 			var w := font.get_string_size(LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
 			c.draw_string(font, Vector2(row.get_center().x - w / 2.0, text_y), LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, GOLD if lit else INK)
 			parts.append([id + " label", Title.text_box(Vector2(row.get_center().x - w / 2.0, text_y), LABELS[id], LABEL_SIZE)])

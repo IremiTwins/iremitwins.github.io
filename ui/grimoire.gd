@@ -133,9 +133,7 @@ static func draw_panel(c: CanvasItem, mouse: Vector2, parts := [], clipped := []
 	Records.load_once()
 	var font := ThemeDB.fallback_font
 	var panel := Settings.PANEL
-	c.draw_rect(Rect2(panel.position + Vector2(0, 8), panel.size), Color(0, 0, 0, 0.35))   # shadow
-	c.draw_rect(panel, Title.CARD)
-	c.draw_rect(panel, Title.EDGE, false, 1.5)
+	Look.panel(c, panel)
 	parts.append(["grimoire panel", panel])
 	var heading_at := panel.position + Vector2(Settings.LABEL_X, 48.0)
 	c.draw_string(font, heading_at, HEADING, HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.HEADING_SIZE, Title.GOLD)
@@ -157,8 +155,7 @@ static func draw_panel(c: CanvasItem, mouse: Vector2, parts := [], clipped := []
 			clipped.append(line)
 	var back := back_rect()
 	var lit := back.has_point(mouse)
-	c.draw_rect(back, Color(0.12, 0.14, 0.21) if lit else Color(0.09, 0.1, 0.16))
-	c.draw_rect(back, Title.GOLD if lit else Title.EDGE, false, 3.0 if lit else 1.5)
+	Look.button(c, back, lit)
 	var back_w := font.get_string_size("Back", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE).x
 	c.draw_string(font, Vector2(back.get_center().x - back_w / 2.0, back.get_center().y + Settings.LABEL_SIZE * 0.36), "Back", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE, Title.GOLD if lit else Title.INK)
 	parts.append(["back row", back])
@@ -197,7 +194,7 @@ static func _tile(c: CanvasItem, i: int, hover: bool, parts: Array, clipped: Arr
 static func _tab(c: CanvasItem, page: int, up: bool, hover: bool, parts: Array) -> void:
 	var font := ThemeDB.fallback_font
 	var box := tab_rect(page)
-	c.draw_rect(box, Color(0.16, 0.19, 0.28) if up else Color(0.07, 0.08, 0.13))
+	c.draw_rect(box, Color(0.16, 0.19, 0.28) if up else Color(Look.CARD, 1.0))
 	c.draw_rect(box, Title.GOLD if up or hover else Color(Title.EDGE, 0.6), false, 2.0 if up else 1.0)
 	var text: String = TABS[page] % [found(page), total(page)]
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_SIZE).x

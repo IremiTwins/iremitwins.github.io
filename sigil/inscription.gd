@@ -23,8 +23,8 @@ const MUTED := Color(0.62, 0.65, 0.72)
 const WARN := Color(0.9, 0.72, 0.32)
 const GOOD := Color(0.5, 0.82, 0.5)
 const BAD := Color(0.95, 0.5, 0.45)
-const PANEL := Color(0.07, 0.08, 0.12, 0.96)
-const EDGE := Color(0.3, 0.33, 0.42)
+const EDGE := Color(0.3, 0.33, 0.42)   ## the quiet edge of buttons and slots on the board; its panels are the game's (ui/look.gd)
+const BACKDROP := Color(Look.DIM, 0.86)   ## over the world while the board is up: a little darker than other screens, it is busy
 
 const LEFT_WIDTH := 232.0
 const RIGHT_WIDTH := 400.0
@@ -355,13 +355,12 @@ func _draw() -> void:
 	var full_width := LEFT_WIDTH + GAP + side + GAP + RIGHT_WIDTH
 
 	clipped.clear()
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.86))
+	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
 	BoardColumns.draw_header(self, layout, full_width)
 
 	BoardColumns.draw_essences(self, layout)
 
-	draw_rect(Rect2(origin, Vector2(side, side)), PANEL)
-	draw_rect(Rect2(origin, Vector2(side, side)), EDGE, false, 1.5)
+	Look.panel(self, Rect2(origin, Vector2(side, side)))
 	SealArt.draw(self, _marks, _reading, origin, unit, 1.0, _book.slots)
 	if _stroke.size() >= 2:
 		draw_polyline(PackedVector2Array(_stroke.map(_to_screen)), Color(INK, 0.8), 3.0, true)

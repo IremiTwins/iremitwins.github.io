@@ -42,13 +42,13 @@ const BEST_FORMAT := "best: wave %d"   ## on the Waves card, right of its name, 
 const BLENDS_FORMAT := "blends: %d of %d"   ## under it: the blends ever cast in wave runs
 const BEST_SIZE := 15
 
-# Colours.
-const INK := Color(0.95, 0.95, 0.97)
-const MUTED := Color(0.78, 0.8, 0.86)
-const GOLD := Color(1.0, 0.82, 0.4)
-const EDGE := Color(0.55, 0.75, 1.0, 0.7)
-const CARD := Color(0.07, 0.08, 0.13, 0.92)
-const SHADE := Color(0.02, 0.03, 0.06)
+# Colours: the game's one look (ui/look.gd).
+const INK := Look.INK
+const MUTED := Look.MUTED
+const GOLD := Look.GOLD
+const EDGE := Look.EDGE
+const CARD := Look.CARD
+const SHADE := Look.SHADE
 const SHADE_LEFT := 0.86       ## how dark the left side is (behind the words)
 const SHADE_RIGHT := 0.0       ## and the right side (the mage)
 const SHADE_FADE := 220.0      ## pixels over which the shade fades out, right of the cards
@@ -166,7 +166,7 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clip
 		var hover := box.has_point(mouse)
 		var lift := Vector2(0, -HOVER_LIFT if hover else 0.0)
 		box.position += lift
-		c.draw_rect(Rect2(box.position + Vector2(0, 8), box.size), Color(0, 0, 0, 0.35))   # shadow
+		c.draw_rect(Rect2(box.position + Vector2(0, Look.SHADOW_DROP), box.size), Look.SHADOW)
 		c.draw_rect(box, CARD)
 		parts.append([entry["title"] + " card", box])
 		var picture: Texture2D = entry["picture"]
@@ -176,12 +176,7 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clip
 			c.draw_texture_rect(picture, pic, false, Color.WHITE if hover else Color(0.86, 0.86, 0.86))
 		c.draw_line(pic.position + Vector2(0, pic.size.y), pic.end, GOLD if hover else EDGE, 2.0)
 		# The key to press, in a disc on the picture's corner.
-		var disc := pic.position + Vector2(24, 24)
-		c.draw_circle(disc, 15.0, Color(SHADE, 0.85))
-		c.draw_arc(disc, 15.0, 0.0, TAU, 32, GOLD, 2.0, true)
-		var digit := str(i + 1)
-		var dw := font.get_string_size(digit, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		c.draw_string(font, disc + Vector2(-dw / 2.0, 6.5), digit, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
+		Look.key_disc(c, pic.position + Vector2(24, 24), str(i + 1))
 		c.draw_string(font, Vector2(box.position.x + 18.0, pic.end.y + 40.0), entry["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, GOLD if hover else INK)
 		parts.append([entry["title"] + " title", text_box(Vector2(box.position.x + 18.0, pic.end.y + 40.0), entry["title"], TITLE_SIZE)])
 		if i == 0 and Records.best() > 0:   # the Waves card: the furthest wave ever reached

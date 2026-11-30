@@ -15,12 +15,11 @@ const COST_GAP := 8.0       ## between the name and the cost
 const SMALL_SIZE := 13
 const NUMBER_LINES := 3
 const PAD := 10.0
-const PANEL := Color(0.07, 0.08, 0.12, 0.96)
+const EDGE := Color(Look.GOLD, 0.6)   ## the card rests gold: it is the answer the board gives
 
 
 static func draw(board: Control, box: Rect2) -> void:
-	board.draw_rect(box, PANEL)
-	board.draw_rect(box, Color(Title.GOLD, 0.45), false, 1.5)
+	Look.panel(board, box, false, EDGE)
 	var at := box.position + Vector2(PAD, PAD + NAME_SIZE - 2.0)
 	var width := box.size.x - PAD * 2.0
 	var recipe = board._reading["recipe"]

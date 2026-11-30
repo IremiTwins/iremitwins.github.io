@@ -10,9 +10,11 @@ extends Control
 ## While one is up the world is paused and the HUD is hidden (its spoken line would sit on
 ## the cards' hint). Pick with the mouse or the number keys.
 
-const INK := Color(0.93, 0.94, 0.97)
-const MUTED := Color(0.75, 0.78, 0.84)
-const GOLD := Color(1.0, 0.85, 0.45)
+const INK := Look.INK
+const MUTED := Look.MUTED
+const GOLD := Look.GOLD
+const BOON_EDGE := Color(0.55, 0.75, 1.0)   ## a boon's (and a plain choice's) title and resting edge; a scroll's is gold
+const KEY_AT := Vector2(30.0, 30.0)         ## a card's key disc, from the card's top left
 ## The cards after a wave: what kind of card each is (a line under its title, so the three
 ## look alike) and the sizes of that line and of what it does.
 const KIND_SCROLL := "a new word for your seals"
@@ -314,11 +316,11 @@ func _draw() -> void:
 		if _settings_from == "menu":
 			Title.draw_backdrop(self, size, parts)
 		else:
-			draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
+			draw_rect(Rect2(Vector2.ZERO, size), Look.DIM)
 		Settings.draw_panel(self, get_tree(), _mouse, _row, parts)
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.07, 0.8))
-	_centred(size.y / 2.0 - 160.0 - LINE_GAP * _lines.size(), _headline, 30, INK)
+	draw_rect(Rect2(Vector2.ZERO, size), Look.DIM)
+	_centred(size.y / 2.0 - 160.0 - LINE_GAP * _lines.size(), _headline, Look.HEADING_SIZE, GOLD)
 	for n in _lines.size():
 		_centred(size.y / 2.0 - 150.0 - LINE_GAP * (_lines.size() - 1 - n), _lines[n], LINE_SIZE, MUTED)
 	for i in _choices.size():
@@ -327,10 +329,9 @@ func _draw() -> void:
 		# Under the mouse a card rises a little, as on the title screen, and its edge and number light up.
 		var box := _box(i)
 		box.position.y -= Title.HOVER_LIFT if hover else 0.0
-		var edge := GOLD if card.get("scroll", false) else Color(0.55, 0.75, 1.0)
-		draw_rect(box, Color(0.1, 0.12, 0.18, 0.97) if not hover else Color(0.16, 0.19, 0.27, 0.97))
-		draw_rect(box, edge if hover else Color(edge, EDGE_RESTING), false, 3.0 if hover else 1.5)
-		draw_string(_font, box.position + Vector2(18, 36), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, edge if hover else MUTED)
+		var edge := GOLD if card.get("scroll", false) else BOON_EDGE
+		Look.panel(self, box, hover, Color(edge, EDGE_RESTING))
+		Look.key_disc(self, box.position + KEY_AT, str(i + 1), hover)
 		parts.append(["card %d" % (i + 1), _box(i)])
 		if screen == "cards":   # a picture of what it gives, in the top right corner
 			var picture := box.position + Vector2(box.size.x - 40.0, PICTURE_Y)

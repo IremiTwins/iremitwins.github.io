@@ -23,9 +23,8 @@ const MARGIN := 6.0           ## room kept clear inside the map's edge, in pixel
 const TOP_ROOM := 24.0        ## room kept for the map's title at the top, in pixels
 const BOTTOM_ROOM := 18.0     ## room kept for the key at the bottom (narrow map), in pixels
 const YOU := Color("f07ba3")  ## the little triangle that is the mage
-const PANEL := Color(0.07, 0.08, 0.12, 0.96)
+const PANEL := Look.CARD       ## behind the title, over the drawing
 const WIDE := 220.0           ## narrower than this, the map has a short title and a one-word key
-const EDGE := Color(0.3, 0.33, 0.42)
 const INK := Color(0.9, 0.91, 0.94)
 const MUTED := Color(0.62, 0.65, 0.72)
 const WARN := Color(0.9, 0.72, 0.32)
@@ -126,8 +125,7 @@ class Pen:
 ##   slot     which slot is being edited (a chain back to it fizzles)
 ##   recipes  every slot's recipe, with this slot's replaced by `recipe`
 static func draw(item: CanvasItem, font: Font, box: Rect2, recipe, slot: int, recipes: Array) -> void:
-	item.draw_rect(box, PANEL)
-	item.draw_rect(box, EDGE, false, 1.5)
+	Look.panel(item, box)
 	var fit := fitted(box, recipe, slot, recipes)
 	if Seal.is_complete(recipe):
 		var pen := Pen.new(item, font)

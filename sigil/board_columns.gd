@@ -299,7 +299,7 @@ static func draw_header(board: Control, layout: Vector2, full_width: float) -> v
 		board._text(layout + Vector2(0, -44), "Slot %d   Lesson %d of %d: %s" % [board._slot + 1, board._lesson + 1, Tutorial.LESSONS.size(), lesson["title"]], 20, board.GOOD, full_width)
 		board._text(layout + Vector2(0, -27), ("Done: Enter seals it.   " + lesson["why"]) if board._lesson_passed() else lesson["place" if board._mode == "pieces" else "do"], 14, board.INK if not board._lesson_passed() else board.GOOD, full_width)
 	else:
-		board._text(layout + Vector2(0, -38), "Inscription: slot %d" % (board._slot + 1), 24, board.INK)
+		board._text(layout + Vector2(0, -38), "Inscription: slot %d" % (board._slot + 1), 24, Look.GOLD)
 	# The keys: the few everyone needs, bright; the rest after them, quieter (loop/BOARD_PLAN.md slice D).
 	var main: String = KEYS_MAIN[board._mode]
 	board._text(layout + Vector2(0, -8), main, KEYS_SIZE, board.INK, full_width)
