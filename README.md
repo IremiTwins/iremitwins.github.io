@@ -239,7 +239,10 @@ One circle. Inside it: what the spell is made of. Around it: how it behaves.
 | Lightning (a jagged bolt) | stuns and hurts |
 | Earth `M` | a stone pillar pushes up, lifting whatever stood there |
 
-More marks make a bigger burst (1 small, 2 wide, 3+ huge).
+More marks make a bigger burst (1 small, 2 wide, 3 huge, 4 or more vast), and a bigger
+burst hits harder: its direct hits are multiplied by `Elements.POWER_BY_SIZE` (1, 1.5, 2, 3;
+rounded up), so a stacked seal is the answer to tougher late waves. Burns, patches on the
+ground and boulders hit as usual (`Status.power` is set for the burst's own hits only).
 
 ## Blends
 
@@ -410,6 +413,7 @@ godot --headless --path . -s tests/test_comet.gd       # the Comet stamp: an arc
 godot --headless --path . -s tests/test_siphon.gd      # the Siphon stamp: a kill gives mana back, once
 godot --headless --path . -s tests/test_yard.gd        # the training yard: the forest's sky and light, a ring of trees, stone blocks
 godot --headless --path . -s tests/test_warm_up.gd     # the shader warm-up under the title: every burst and patch once, then cleared
+godot --headless --path . -s tests/test_power.gd       # bigger bursts hit harder: 1, 1.5, 2, 3 times by size
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump

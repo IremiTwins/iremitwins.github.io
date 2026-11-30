@@ -65,6 +65,9 @@ var _flash_left := 0.0      ## seconds left of a hit flash
 ## before it does (world/elements.gd, world/zone.gd, a burn, a zap). Used up by the next
 ## flash; with none, a hit flashes FLASH_COLOR.
 var hit_tint := Color(0, 0, 0, 0)
+## How hard the spell hurting it right now hits (Elements.POWER_BY_SIZE): set by a burst for its
+## own hits, then back to 1, so burns and patches hit as usual.
+var power := 1.0
 
 
 ## Call once with the creature's model so the states can tint it.
@@ -144,7 +147,7 @@ func clear() -> void:
 # --- What elements do to the creature ---------------------------------------------
 
 func hurt(amount: int) -> void:
-	damaged.emit(amount)
+	damaged.emit(ceili(amount * power))
 
 
 ## Water. Puts out fire.

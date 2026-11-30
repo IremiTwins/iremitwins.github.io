@@ -64,6 +64,19 @@ const BOULDER_SPEED := 12.0   ## metres per second
 const LODESTONE_PULL := 13.0  ## the fastest a lodestone drags something, in metres per second
 const LONG_STUN := 3.0        ## seconds a thunderclap stuns for
 const CHAIN_RANGE := 6.0      ## how far lightning leaps between wet creatures, in metres
+## Bigger seals hit harder (Nika, 2026-11-29: late waves were a long whittle). A burst's direct
+## hits are multiplied by its size's row: small, wide, huge, vast (one to four essence marks;
+## Seal.SIZE_RUNES), rounded up. Burns, patches and boulders are not.
+const POWER_BY_SIZE := [1.0, 1.5, 2.0, 3.0]
+
+
+## How hard a burst of reach `radius` hits: POWER_BY_SIZE's row for the biggest size it reaches.
+static func power_of(radius: float) -> float:
+	var power: float = POWER_BY_SIZE[0]
+	for i in Seal.SIZE_RUNES.size():
+		if radius >= Runes.R[Seal.SIZE_RUNES[i]]["reach"] - 0.01:
+			power = POWER_BY_SIZE[i]
+	return power
 
 
 ## The element two essences make together ("" if they are the same or unknown).
@@ -119,8 +132,10 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 	for body in shielded:
 		SkeletonShield.show_block(body, center)
 	var statuses := _statuses(bodies.filter(func(b): return not b in shielded))
-	for status in statuses:   # a hit from this flashes in its colour (creatures/status.gd)
+	var power := power_of(radius)
+	for status in statuses:   # a hit from this flashes in its colour, and hits as hard as its size (creatures/status.gd)
 		status.hit_tint = INFO[element]["color"]
+		status.power = power
 	var ground = ground_below(caster, center)   # null when there is no ground under it
 	Patches.change(zones, Patches.CHANGES.get(element, {}))
 
@@ -215,6 +230,9 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 			_roll_boulder(world, center, radius, aim)
 		"lodestone":
 			_drag_together(world, center, reach, bodies)
+	for status in statuses:   # what comes after (burns, patches) hits as usual
+		if is_instance_valid(status):
+			status.power = 1.0
 
 
 # --- Throwing and dragging ----------------------------------------------------------
