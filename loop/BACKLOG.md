@@ -17,7 +17,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `looks` The ruins' sound: a cold wind loop instead of the forest's birds (`audio/make_sounds.py`, `Biomes` "ambient").
 - `health` Largest game files after run 180 (health run 185): `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `sigil/ink_reader.gd` 362. `hud.gd`'s seam: the key sheet (`SHEET`, `_draw_keys`, `sheet_rect`) apart from the rest.
 - `ui` The end-of-run screen shows the run's best moment: the biggest hit and the seal that did it.
-- `looks` The mana bar fills with a shimmer when mana comes back, and flashes red when a cast is refused for lack of it.
 
 ## Next
 
@@ -58,6 +57,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 183: `looks` The mana bar answers (`ui/hud.gd`): a cast refused for lack of mana (`player/mage_cast.gd` calls the HUD's `mana_short`) flashes its edge red, spreading and fading over `SHORT_TIME` 0.6 s (`SHORT_COLOR`); mana coming back lights a bright edge where it fills, fading over `GAIN_TIME` 0.5 s (`_mana_flashes`). Pictured a refused cast, slowed. Test: `tests/test_hud.gd` (+4). Run 182's deploy confirmed.
 - Run 182: `ui` The key sheet's F1 line says the title has C (hero) and A (place) besides S and G, and the pause screen's Menu card says so too. Pictured both at 960x540 (the key sheet still fits). Test: `tests/test_hud.gd` (the F1 line names A). Run 181's deploy confirmed.
 - Run 181: `ui` (`loop/ARENA_PLAN.md` slice 4) Choosing the place: A on the title (`Title.ARENA_KEY`, `ARENA_SWITCH`) changes `Settings.arena` (saved with the settings, read before the level is built: `forest.gd` calls `Settings.load_once()` first, which sets `Biomes.current`) and builds the level again; the footer says where A goes (shortened to fit: "F1: this menu"); the cards' pictures are each hero's in each place (`Title.picture`: four new, `ui/menu/ruins_*.jpg`, `knight_ruins_*.jpg`, made with `loop/shot.sh biome=frozen_ruins`). One best wave for both places until Nika says. `loop/shot.sh biome=` now also sets the saved place. The game page says A. Pictured the title in the ruins as the Knight and the mage at 960x540, and in the forest (the footer). Test: `tests/test_title.gd` (+3). Ruins draw calls 401 to 730 in pictures (the forest's 833).
 - Run 180: `health` Health run. Laying a recipe out as clean marks moved to `sigil/ink_writer.gd` (`InkWriter.ink_for`, `RADIUS`; 36 calls updated, and the board's `CIRCLE_RADIUS` is now `InkWriter.RADIUS`, one home), `ink_reader.gd` 400 to 362. Full tests all pass, fuzz clean. Every screen pictured (board with an example, ink at 960x540, a wave run's board, keys, cards, waves, menu, grimoire, settings at 960x540, fallen, paused, the ruins): all as before. README updated. Not published (nothing to see).

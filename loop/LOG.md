@@ -190,4 +190,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 179 | 2026-12-01 | looks (arena plan slice 3): the ruins' winter air and falling snow (the forest's unchanged) | done | all quick pass (+biomes 4) | 833 (ruins 724) | - | no (not reachable yet) | - |
 | 180 | 2026-12-01 | health: recipe-to-ink to `sigil/ink_writer.gd` (ink_reader.gd 400 to 362), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
 | 181 | 2026-12-01 | ui (arena plan slice 4): A on the title goes to the frozen ruins, with their own card pictures; page text | done | all quick pass (+title 3) | 833 | #151 | yes (deploy confirmed in run 182) | - |
-| 182 | 2026-12-01 | ui: the key sheet and pause screen mention C (hero) and A (place) | done | all quick pass | 833 | #152 | yes (deploy pending) | - |
+| 182 | 2026-12-01 | ui: the key sheet and pause screen mention C (hero) and A (place) | done | all quick pass | 833 | #152 | yes (deploy confirmed in run 183) | - |
+| 183 | 2026-12-01 | looks: the mana bar flashes red on a refused cast, lights as mana comes back | done | all quick pass (+hud 4) | 833 | #153 | yes (deploy pending) | session ended after this run (a fresh session picks up) |
