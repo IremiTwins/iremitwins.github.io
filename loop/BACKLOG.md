@@ -13,11 +13,16 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
+- `bug` (Nika, 2026-11-29) Full screen keeps ending: Esc closes the seal board, and in the browser Esc also leaves full screen. Keep Esc for the game in full screen where the browser allows it (Keyboard Lock in Chromium browsers), and give the board a close that is not Esc (Q already seals; right click or Tab-free key to cancel), with the board's key line saying so.
+- `bug` (Nika, 2026-11-29) Wind and earth (Boulder) raises a pillar as well as rolling a boulder; its words say a boulder. Only the boulder.
+- `looks` (Nika, 2026-11-29) Frost, ice and blizzard need better effects: wherever frost hits, even in the air, the same ice spikes come out of the ground. In the air it should be frost there (shards, a cold burst); spikes only where it meets the ground, and the blizzard and glacier looks reworked to match.
+- `ui` (Nika, 2026-11-29) Board: what the seal is and does (the words, bottom left) is the most important thing on it; make it the most prominent, and add numbers: damage, effects and how long they last.
+- `ui` (Nika, 2026-11-29) Board: "the UX in general needs an uplift". Write a one-page plan first (`loop/BOARD_PLAN.md`: what is hard about the board now, from pictures, and what to change), list it for Nika, then build it in slices.
 
 ## Next
 
 ### Looks
+- `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
 
 
 ### Looks
