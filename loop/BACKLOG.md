@@ -52,7 +52,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
-- `health` Largest game files after run 135: `player/player.gd` 431, `sigil/spell_caster.gd` 422, `sigil/inscription.gd` 406, `sigil/ink_reader.gd` 400, `world/elements.gd` 376. `player.gd`'s seam: the camera (follow, FOV, pitch) apart from moving and casting.
+- `health` Largest game files after run 135: `sigil/spell_caster.gd` 447, `player/player.gd` 431, `sigil/inscription.gd` 406, `sigil/ink_reader.gd` 400. `spell_caster.gd`'s seam: the watchers (curse, shatter, siphon, the fuse) apart from running the tree.
 - `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
