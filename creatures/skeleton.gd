@@ -73,7 +73,7 @@ const DETOUR_ANGLE := deg_to_rad(80.0)   ## how far off straight it angles, to g
 @export var attack_rest := 1.2       ## seconds between swings
 
 @onready var visual: Node3D = $Visual
-@onready var anim: AnimationPlayer = $Visual/Model/AnimationPlayer
+@onready var anim: AnimationPlayer = get_node_or_null("Visual/Model/AnimationPlayer")   ## the newer models get theirs in SkeletonLook.dress
 @onready var status: Status = $Status
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")

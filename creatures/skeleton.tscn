@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://creatures/skeleton.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://characters/skeleton/Skeleton_Minion.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://characters/skeleton11/Skeleton_Minion.glb" id="2_model"]
 [ext_resource type="Script" path="res://creatures/status.gd" id="3_status"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]

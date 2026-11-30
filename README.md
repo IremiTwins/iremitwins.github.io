@@ -326,6 +326,7 @@ seal, two essences blend instead.
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
 | `sigil/inscription.gd` | The drawing board (UI only). |
+| `characters/rig_anims.gd` | The newer KayKit characters (Skeletons 1.1, Adventurers 2.0) carry no animations; `RigAnims.give` puts an AnimationPlayer on one with the shared Character Animations 1.1 files (`characters/animations/`) under the game's own animation names (`SKELETON` maps them), so nothing else changes. The plain skeleton (`creatures/skeleton.tscn`) is the Skeletons 1.1 minion (`characters/skeleton11/`); the other kinds move next (`loop/CHARACTERS_PLAN.md`). |
 | `sigil/board_keys.gd` | The board's keys: Enter or Q seals, Esc or Backspace cancels, Z, Tab, E, X, 1 to 5, - = 0. |
 | `sigil/board_mouse.gd` | Pieces mode on the board: what a click, a drag or a right click does (pick a piece up and drop it in, turn a line, take a piece out) and which side-column piece is under the mouse. |
 | `sigil/board_ink.gd` | Ink mode on the board (freehand): a left drag draws a stroke that InkReader reads into a mark, a right click erases the nearest mark, a stamp button puts its mark in or takes it out, 1 to 5 chain another slot's seal. |
@@ -414,6 +415,7 @@ godot --headless --path . -s tests/test_siphon.gd      # the Siphon stamp: a kil
 godot --headless --path . -s tests/test_yard.gd        # the training yard: the forest's sky and light, a ring of trees, stone blocks
 godot --headless --path . -s tests/test_warm_up.gd     # the shader warm-up under the title: every burst and patch once, then cleared
 godot --headless --path . -s tests/test_power.gd       # bigger bursts hit harder: 1, 1.5, 2, 3 times by size
+godot --headless --path . -s tests/test_rig_anims.gd   # the newer minion and the shared animations under the game's names
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights
 godot --headless --path . -s tests/test_contact_shadow.gd   # the blob under the mage and skeletons: at the feet, and on the ground below a jump

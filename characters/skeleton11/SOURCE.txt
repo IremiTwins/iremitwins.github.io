@@ -1,0 +1,4 @@
+KayKit Skeletons 1.1 (free tier) by Kay Lousberg (www.kaylousberg.com), CC0 (LICENSE.txt beside this file).
+From the copy Nika added in library/kaykit/skeletons-1.1/ (downloaded from https://kaylousberg.itch.io/), 2026-11-30.
+Skeleton_Minion.glb and skeleton_texture.png. The model has no animations of its own: it uses
+the shared ones in characters/animations/ (characters/rig_anims.gd).

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rbm7m8y61w5p"
-path="res://.godot/imported/Skeleton_Minion_skeleton_texture.png-b5b1c6f3babc85e68d8fe4d2fbff639c.ctex"
+uid="uid://cpay6wsdy8smn"
+path="res://.godot/imported/Skeleton_Minion_skeleton_texture.png-d060addf98425f6a8c13e61daf98446c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://characters/skeleton/Skeleton_Minion_skeleton_texture.png"
-dest_files=["res://.godot/imported/Skeleton_Minion_skeleton_texture.png-b5b1c6f3babc85e68d8fe4d2fbff639c.ctex"]
+source_file="res://characters/skeleton11/Skeleton_Minion_skeleton_texture.png"
+dest_files=["res://.godot/imported/Skeleton_Minion_skeleton_texture.png-d060addf98425f6a8c13e61daf98446c.ctex"]
 
 [params]
 

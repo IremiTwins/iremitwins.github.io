@@ -37,6 +37,9 @@ static func dress(sk: Node3D, traits: Dictionary, kind: String) -> void:
 		model.name = "Model"
 		visual.add_child(model)
 		sk.anim = model.get_node("AnimationPlayer")
+	var body: Node3D = visual.get_node("Model")
+	if body.get_node_or_null("AnimationPlayer") == null:   # a newer KayKit model shares its animations (characters/rig_anims.gd)
+		sk.anim = RigAnims.give(body, RigAnims.SKELETON)
 	RimLight.apply(visual.get_node("Model"))   # an edge of light so it stands out from the trees (characters/rim_light.gd)
 	tint(visual.get_node("Model"), traits["tint"])
 	KindFx.attach(visual, kind)   # embers, frost or a glowing core: creatures/kind_fx.gd
