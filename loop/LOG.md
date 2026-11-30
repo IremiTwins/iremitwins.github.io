@@ -189,3 +189,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 178 | 2026-12-01 | content (arena plan slice 2): the frozen ruins biome (snow, bare trees, rocks, straw), behind `biome=` for now | done | all quick pass (+biomes 2) | 833 (ruins 724) | - | no (not reachable yet) | - |
 | 179 | 2026-12-01 | looks (arena plan slice 3): the ruins' winter air and falling snow (the forest's unchanged) | done | all quick pass (+biomes 4) | 833 (ruins 724) | - | no (not reachable yet) | - |
 | 180 | 2026-12-01 | health: recipe-to-ink to `sigil/ink_writer.gd` (ink_reader.gd 400 to 362), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
+| 181 | 2026-12-01 | ui (arena plan slice 4): A on the title goes to the frozen ruins, with their own card pictures; page text | done | all quick pass (+title 3) | 833 | #151 | yes (deploy pending) | - |

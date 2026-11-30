@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` (`loop/ARENA_PLAN.md` slice 4) Choosing the arena: A on the title (`Settings.arena`), the footer, the background, the card pictures.
 
 ## Next
 
@@ -33,6 +32,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
+- `content` (`loop/ARENA_PLAN.md` slice 5, Nika's call) The ruins change the fight: more frost skeletons, fewer embers, ice patches already on the ground, deeper footprints. Wait for Nika's answer to the plan's question 3.
+- `looks` The ruins' sound: a cold wind loop instead of the forest's birds (`audio/make_sounds.py`, `Biomes` "ambient").
+- `ui` The key sheet's F1 line and the pause screen could mention A (the place) too.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
@@ -52,6 +54,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 181: `ui` (`loop/ARENA_PLAN.md` slice 4) Choosing the place: A on the title (`Title.ARENA_KEY`, `ARENA_SWITCH`) changes `Settings.arena` (saved with the settings, read before the level is built: `forest.gd` calls `Settings.load_once()` first, which sets `Biomes.current`) and builds the level again; the footer says where A goes (shortened to fit: "F1: this menu"); the cards' pictures are each hero's in each place (`Title.picture`: four new, `ui/menu/ruins_*.jpg`, `knight_ruins_*.jpg`, made with `loop/shot.sh biome=frozen_ruins`). One best wave for both places until Nika says. `loop/shot.sh biome=` now also sets the saved place. The game page says A. Pictured the title in the ruins as the Knight and the mage at 960x540, and in the forest (the footer). Test: `tests/test_title.gd` (+3). Ruins draw calls 401 to 730 in pictures (the forest's 833).
 - Run 180: `health` Health run. Laying a recipe out as clean marks moved to `sigil/ink_writer.gd` (`InkWriter.ink_for`, `RADIUS`; 36 calls updated, and the board's `CIRCLE_RADIUS` is now `InkWriter.RADIUS`, one home), `ink_reader.gd` 400 to 362. Full tests all pass, fuzz clean. Every screen pictured (board with an example, ink at 960x540, a wave run's board, keys, cards, waves, menu, grimoire, settings at 960x540, fallen, paused, the ruins): all as before. README updated. Not published (nothing to see).
 - Run 179: `looks` (`loop/ARENA_PLAN.md` slice 3) The ruins' air: a biome's `air` overrides `world/atmosphere.gd`'s sky, fog, fill light, sun and saturation (`Atmosphere.air`; the forest has none, so it is as it was: same picture counts), and its `motes` choose pollen or snow (`world/ambience.gd`: `POLLEN`, `SNOW` rows; snow falls from 7 m, 320 flakes, drawn mixed, not added, so white shows on white). The ruins: a pale overcast winter sky, thicker cold fog, a white low sun, a little less colour. Pictured the sandbox, a wave run at 960x540 and the title in the ruins. Test: `tests/test_biomes.gd` (+4). Not published (the ruins cannot be chosen yet).
 - Run 178: `content` (`loop/ARENA_PLAN.md` slice 2) The frozen ruins biome (`Biomes.FROZEN_RUINS`): snowy ground (snow, blue-grey snow, trodden earth in the clearing), mostly bare trees with a few dark evergreens (230), cold bark and needles (`leaf_shades`), twice the rocks (90, three new models), a few bushes, 700 tufts of dead straw (`grass_tint`, a new key: the forest's is white), no flowers or mushrooms. Copied from the library into `nature/kaykit/`: `Tree_Bare_1_A`, `1_B`, `2_A`, `2_C`, `Rock_1_A`, `2_A`, `2_C` (with a `SOURCE.txt` the folder lacked). Not reachable in the game yet (slice 4 chooses it); `loop/shot.sh biome=frozen_ruins` builds it. Draw calls there 724 (the forest still 833). Pictured at both sizes. Test: `tests/test_biomes.gd` (every row, +2). Not published (nothing a player can reach).
