@@ -206,7 +206,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11302748,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11303100,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -220,6 +220,22 @@ const TIPS = [
 	'In <b>Waves</b>, clear a wave, then choose a scroll or a boon. How far can you get?',
 ];
 const TIP_SECONDS = 4.5;
+
+// In full screen, Esc belongs to the game (it closes the seal board and pauses), so it does
+// not also throw the player out of full screen: holding Esc still leaves, as the browser
+// says. Keyboard Lock is only in Chromium browsers; elsewhere Esc leaves full screen as usual.
+function keepEscape() {
+	if (navigator.keyboard && navigator.keyboard.lock) {
+		navigator.keyboard.lock(['Escape']).catch(() => {});
+	}
+}
+document.addEventListener('fullscreenchange', () => {
+	if (document.fullscreenElement) {
+		keepEscape();
+	} else if (navigator.keyboard && navigator.keyboard.unlock) {
+		navigator.keyboard.unlock();
+	}
+});
 
 (function () {
 	const statusOverlay = document.getElementById('status');
