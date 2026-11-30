@@ -13,12 +13,11 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` Comet, the fourteenth mark (`loop/MARKS_PLAN.md`): the bolt arcs high and drops from above, over cover and past shields.
+- `looks` A spell landing on a creature: a small burst of its essence's colour at the hit point and the creature's outline flashing in that colour (the red hit flash for every element now).
 
 ## Next
 
 ### Looks
-- `looks` A spell landing on a creature: a small burst of its essence's colour at the hit point and the creature's outline flashing in that colour (the red hit flash for every element now).
 - `looks` The training yard (F2) (in run 120 a `loop/shot.sh keys=4.0:F2 at=6.0` picture still showed the forest: check F2 reaches the yard from the picture tool first): the same sky, light and grade as the forest, and a few props, so it does not look like a different, plainer game.
 - `looks` Footprints or scuffs in the dirt where the mage runs and dodges, fading.
 
@@ -52,6 +51,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Knight / melee class (Gio). Large: write a one-page design in `loop/` first, as its own run, and list it for Nika's judgment before building.
 
 ### Health
+- `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` Largest game files after run 125: `ui/hud.gd` 440, `sigil/inscription.gd` 436, `player/player.gd` 430, `sigil/spell_caster.gd` 416, `sigil/ink_reader.gd` 400. `hud.gd`'s seam: the slot row and its flares apart from the bars and spoken lines.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
@@ -66,6 +66,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 127: `content` Comet, the fourteenth mark: the bolt flies in an arc (`arc_height` in `spells/bolt.gd`, a height curve over its straight path, the tail turning with it) as high as `comet_rise` 0.4 of its flight (3 to 9 m, `comet_low`, `comet_high` in `sigil/spell_caster.gd`), at `ARC_SPEED` 0.7 of a bolt's speed, touching nothing until `ARC_TOUCH_FROM` (three quarters) of the way. What it brings down carries `above` into `Elements.infuse`, which skips the shield rule (a bounce from it does not). Costs `Runes.COMET_COST` 3 more. Trail does nothing on a comet (too high; its words say so). Scroll, stamp picture (an arc coming down onto the ground), card, words, example "Starfall" (Comet and Scatter). The hover text was cut to two lines for the board test. Pictured the board at both sizes and a cast rising, high, coming down and landing. Tests: `tests/test_comet.gd` (12), `tests/test_shield.gd` (+1: fire in front of it from above gets through). The fuzz test got slow (to Health).
 - Run 126: `looks` A soft contact shadow under the mage and every skeleton (`characters/contact_shadow.gd`, `ContactShadow.attach`; a flat quad with a radial blob shader, `characters/contact_shadow.gdshader`, drawn a little toward the camera). On the ground it sits at the feet; in the air (a jump, a wraith) one ray finds the ground below and it stays there, fainter and smaller with height, gone at `FADE_HEIGHT` 4 m. Hidden with the body (a fallen skeleton's bones). Decals are not in the compatibility renderer, hence the quad. Defaults `RADIUS` 0.55 m, `STRENGTH` 0.4 (listed for Nika). Pictured from the play camera, close up (brute), and from the side standing and mid-jump. Draw calls 826 to 833. Test: `tests/test_contact_shadow.gd` (10).
 - Run 125: `health` Health run. `creatures/skeleton.gd` 443 to 365 lines: how a skeleton looks moved to `creatures/skeleton_look.gd` (`SkeletonLook`: its kind's model, tint, rim light, effects and shield (`dress`), the jolt of a hit (`KNOCK_*`), the floating hit numbers (now `NUMBER_RISE`, `NUMBER_TIME`, `NUMBER_FADE`), the bones and headgear it falls into). The skeleton keeps thin `_jolt`, `_crumble`, `_show_damage` (the shield calls the last). Full tests all pass; every screen pictured (menu, settings, grimoire, forest, waves, board, cards, fallen, paused, keys) and the brute and shield up close: all as before. README file table updated. Run 124's deploy confirmed.
 - Run 124: `content` Mirror, the thirteenth mark: the whole seal is cast again at the same moment, turned straight round (`Seal.MIRROR_TURN` 180°), as an Echo with no gap (`gap` 0 on the node; `spell_caster` runs Echo's copies `gap` apart, `echo_delay` when it is not set). Bolts fly ahead and behind; with no line out the two bursts land a few steps ahead and behind (`beside`); a ward with no line out too; Orbit turns both copies. Costs the seal times 2^0.75 (about 1.7), as any repeat. Scroll, stamp picture (two arrows back to back), card, words, example "Back to back" (three forking lightning bolts each way). The stamp row went five across, as planned; the board test's 90 px button rule became "the longest stamp name fits its button". Pictured the board at both sizes and a cast from above (three bolts each way). Test: `tests/test_mirror.gd` (12). The board's from-above map does not show the copy behind (it shows no Orbit or Fork either).
