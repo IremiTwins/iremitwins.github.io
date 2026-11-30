@@ -19,6 +19,7 @@ const ROCKS := 45
 const BUSHES := 110
 const MUSHROOMS := 50
 const GRASS := 2200
+const GRASS_PART := 1.1   ## metres round the hero that grass leans away (run 173; world/model_foliage.gdshader `part`, 0 = never)
 const FLOWERS := 260
 const SEED := 20261110
 const MODEL_FOLIAGE := preload("res://world/model_foliage.gdshader")
@@ -336,6 +337,8 @@ func _add_models(label: String, model: String, places: Array, sway: float, stiff
 	material.set_shader_parameter("paint", (found.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
 	material.set_shader_parameter("sway", sway)
 	material.set_shader_parameter("stiff_below", found.box.size.y * stiff_part)
+	if label.begins_with("Grass"):   # grass leans away from the hero walking through it
+		material.set_shader_parameter("part", GRASS_PART)
 	var node := MultiMeshInstance3D.new()
 	node.name = label
 	node.multimesh = many

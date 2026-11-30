@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Grass parts around the hero as it walks through (the forest grass shader bends blades away from the hero's position, a uniform set each frame).
 - `content` A second arena, first slice: a plan (`loop/ARENA_PLAN.md`): which place (frozen ruins or a cavern), what it is built from (code like the forest, the KayKit packs in `library/`), how it is chosen on the title, and the slices; choices listed for Nika.
 - `health` Largest game files after run 165 (health run 175): `sigil/ink_reader.gd` 400, `player/player.gd` 391, `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371. `player.gd`'s seam: the step sounds, landing and footprints (`_step_sounds`) and the hurt and fall handling apart from the rest.
 - `health` Headless, the test window starts at 100x100, so layout tests other than `tests/test_screens.gd` measure a 1280x1280 canvas (`hud.size`). Give them the same warm-up (`root.size` set once, then the real size) from one shared helper.
@@ -22,7 +21,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Looks
 - `looks` Bolts light the ground they fly over (a small light that moves with each bolt, at most a few at once; check the browser's draw calls first).
-- `looks` A slow sway in the trees' crowns and the grass (wind), if the forest's shaders can take a time uniform without a cost in draw calls.
 
 ### UI and UX
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
@@ -57,6 +55,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 173: `looks` Grass leans away from the hero walking through it (`world/model_foliage.gdshader`: `part`, `lean`; the forest gives the grass `GRASS_PART` 1.1 m, trees, bushes and rocks 0): within `part` of the hero's place (a global shader uniform `hero_position`, declared in `project.godot`, set by the player each frame) and on its level, each blade bends out and down by `lean` per metre of its height. No draw calls added (833); the web build compiles it. Pictured the mage in the grass before and after (a tuft beside it splays out). Also dropped a Next item: the trees and grass already sway in the wind (`sway`, since before the loop). Test: `tests/test_grass.gd` (4). Run 172's deploy confirmed.
 - Run 172: `feel` Hit-stop (`player/hit_stop.gd`, `HitStop.hit` from `player.landed_hit` at `CameraShake.BIG_HIT` 3 or more): `Engine.time_scale` goes to `SCALE` 0.05 of what it was for `SECONDS` 0.06 s of real time (a timer that ignores the time scale) and back; a hit during a stop does not lengthen it; nothing while paused. Off when headless, so the tests and the simulator, which count frames, are unchanged. It cannot be seen in a picture (the picture tool's frames are slower than the stop); pictured a big hit and the moment after, the game going on. Listed for Nika. Test: `tests/test_hit_stop.gd` (7). Run 171's deploy confirmed.
 - Run 171: `looks` The Knight's sword arc (`player/sword_trail.gd`, `SwordTrail`, made on the first swing): a ribbon from `INNER` (0.2) of the way along the blade to its tip (found from the sword mesh's longest side), sampled each frame for `DRAW_TIME` 0.32 s of a swing and fading over `LIFE` 0.22 s, one ImmediateMesh drawn only while it shows; `Knight.ARC_STEEL` (a cool steel: plain white hardly showed against daylight at first), or the charged element's colour, lightened. Pictured mid-swing slowed (a faint wedge from behind; in play at full speed it sweeps further). Listed for Nika. Test: `tests/test_knight.gd` (+4). Run 169's deploy confirmed.
 - Run 170: `health` Health run. The map's playback moved to `sigil/seal_play.gd` (`SealPlay`: `beats`, `play_length`, `playing`, `play` and their constants), `seal_map.gd` 431 to 351. The yard pictures' SCRIPT ERROR (run 160): F2 (`player/player_keys.gd`) read `current_scene`, which is null under `loop/shot.gd`; it now asks the mage's own level (`get_parent()`), the same in the game. (To picture the yard, use `scene=res://main.tscn` with no F2: under the picture tool F2 now loads the forest beside the yard.) Full tests all pass, fuzz clean. Every screen pictured (board with an example, 960x540, a wave run's board, keys, cards, waves, menu, grimoire, settings, fallen at 960x540, paused): all as before. README updated. Run 169's deploy confirmed. Not published (nothing to see).

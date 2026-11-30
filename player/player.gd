@@ -350,6 +350,7 @@ func landed_hit(amount: int) -> void:
 
 
 func _process(delta: float) -> void:
+	RenderingServer.global_shader_parameter_set("hero_position", global_position)   # grass leans away (world/model_foliage.gdshader)
 	view.update(delta)
 	if knight != null:
 		knight.update(delta)

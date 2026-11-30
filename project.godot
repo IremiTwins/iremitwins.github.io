@@ -27,3 +27,10 @@ window/stretch/aspect="expand"
 ; Windows and in the editor.
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[shader_globals]
+
+hero_position={
+"type": "vec3",
+"value": Vector3(0, -1000, 0)
+}
