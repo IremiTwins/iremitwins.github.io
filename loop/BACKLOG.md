@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` (George, via Nika: "yes, that Knight is what George meant") A playable Knight, chosen on the title screen: Adventurers 2.0 Knight with sword and shield (CombatMelee animations), left click a three-swing sword combo, right click raises the shield, seals of one essence mark and no stamps that charge the sword (a fire seal makes the next three swings burn), Shift dashes. Large: in slices (the character and its moves; the sword; the shield; charged seals), after the mage has moved to the newer model.
 - `ui` (Nika, 2026-11-29; `loop/BOARD_PLAN.md` slice A) The seal's card at the top right of the board, where the map is: its name in its element's colour, its words at 17 px, the numbers line and the cost; the map smaller under it. The bottom left keeps the lesson and notes.
 
 ## Next
@@ -43,6 +42,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
+- `content` (George's Knight, slice 2) Right click raises the shield: blocks hits and hexes from the front while held, slows walking (Melee_Block, Melee_Blocking); the surge cast moves to another key for the Knight.
+- `content` (George's Knight, slice 3) Seals that charge the sword: the Knight draws seals of one essence mark and no stamps; casting one charges the next three swings with it (a fire seal makes them burn), shown on the blade.
+- `content` (George's Knight, slice 4) A dash (Shift tap) into a crowd, knocking them back; the Knight's own lines on the K sheet and the title's card pictures for it.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
@@ -64,6 +66,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 147: `content` (George's Knight, approved by Nika) Slice 1: C on the title changes the hero (`Settings.hero`, saved; the forest is built again with them; the footer says what C changes to). The Knight (`player/knight.gd`) takes the mage's place in the player (`Knight.dress`: the Adventurers 2.0 Knight named Mage so the player script finds it, a sword on `handslot_r`, a shield on `handslot_l`) with the shared animations (`RigAnims.KNIGHT`: the mage's names plus three sword swings). Left click swings instead of casting: a three-swing combo (`DAMAGE` 2, 2, 3, `PUSH`, `SWING_TIME` 0.45 s, `COMBO_WINDOW` 0.6 s), hitting at `HIT_AT` what is in front within `REACH` 2.4 m and `ARC` 110 degrees, turning to the aim. A full surge still casts the seal. Pictured on the title and swinging. Game data 5.30 to 5.56 MB. Test: `tests/test_knight.gd` (10); `tests/test_title.gd` checks the footer with either hero.
 - Run 146: `ui` (Nika's note: the board's UX needs an uplift) `loop/BOARD_PLAN.md`: what is hard about the board now (the answer is at the bottom; about thirty bits of text at once; the map shows no stamps; fifteen stamps in the order they were added; an eleven-key line; drawing by hand is easy to miss) and six slices to fix it, starting with the seal's card at the top right (slice A, now in Now). Questions listed for Nika. Nothing in the game changed.
 - Run 145: `health` Health run. The camera behind the mage moved to `player/mage_camera.gd` (`MageCamera`: offset, shake, widening while running, the height easing; `player.gd` keeps `BASE_FOV`, `RUN_FOV`, `FOLLOW_MOST` as names for the tests), `player.gd` 435 to 412. Full tests all pass. Every screen pictured; all as before, but the key sheet did not open from the picture tool this time (to Health). The title's two card pictures show the mage from behind, where the newer model looks the same, so they stay (item dropped). README updated.
 - Run 144: `looks` (the rest of Nika's ice note) The blizzard gets a flurry (`_flurry` in `spells/burst_extras.gd`, a BLEND_LOOKS layer): 14 to 60 flakes round the spot on a spinning node, rising and spreading out as it turns 1.6 times, thinning away over `FLURRY_TIME` (1.6 s), on top of its white whirl and the falling snow. Pictured on the ground and in the air. Test: `tests/test_bursts.gd` (the blizzard's layers).
