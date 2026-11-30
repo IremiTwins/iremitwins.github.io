@@ -13,7 +13,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` (`loop/BOARD_PLAN.md` slice B) Quieter columns: each piece shows its name only, its help when the mouse is over it (in the seal's card's place for help); bigger buttons. Asked Nika whether stamps keep a help line (plan question 2); without an answer, start with the essences and behaviours, which every player reads once.
+- `content` (George's Knight, slice 3) Seals that charge the sword: the Knight draws seals of one essence mark and no stamps; casting one charges the next three swings with it (a fire seal makes them burn), shown on the blade.
+- `ui` (`loop/BOARD_PLAN.md` slice C) The stamps in groups (In flight, Where and when, On a kill, On you): reorder Seal.TRAITS by group and mark each group on its buttons (a heading, or a colour edge) within the three rows.
 
 ## Next
 
@@ -26,7 +27,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 
 ### UI and UX
-- `ui` (`loop/BOARD_PLAN.md` slice C) The stamps in groups (In flight, Where and when, On a kill, On you): reorder Seal.TRAITS by group and mark each group on its buttons (a heading, or a colour edge) within the three rows.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
 - `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
@@ -42,7 +42,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
-- `content` (George's Knight, slice 3) Seals that charge the sword: the Knight draws seals of one essence mark and no stamps; casting one charges the next three swings with it (a fire seal makes them burn), shown on the blade.
 - `content` (George's Knight, slice 4) A dash (Shift tap) into a crowd, knocking them back; the Knight's own lines on the K sheet and the title's card pictures for it.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
@@ -65,6 +64,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 153: `ui` (`loop/BOARD_PLAN.md` slice B) Quieter columns: each essence and behaviour shows its name only, larger (`ESSENCE_NAME_SIZE` 16, `PIECE_NAME_SIZE` 15), in the middle of its row; the line of help for the one under the mouse (`BoardColumns.help_at`, both modes; a locked one says to find it in waves) shows under the stamps, where the stamps' help already shows (`StampRow.draw` takes `help`), so the board has one place for help. Stamps keep theirs as before (plan question 2 still open). Pictured both modes, a wave run's locked rows and 960x540, hovering an essence and a behaviour. Test: `tests/test_board_layout.gd` (+2). Run 152's deploy confirmed.
 - Run 152: `ui` (`loop/BOARD_PLAN.md` slice E) and a `bug` found picturing it. The map from above shows the stamps (`sigil/seal_map.gd`): Orbit's eight turns round you, Mirror's copy behind, Fork's three smaller bolts flying on (`FORK_REACH`, `FORK_FAN`), Scatter's ring (`BESIDE`), Return's bolt back (`RETURN_SHORT`), Comet's bent path (`COMET_BEND`); copies after the first fainter (`COPY_FADE`). A `Pen` measures the drawing, then it is fitted into the map (`fitted`, at most `SCALE`): the "Everything" example ran off the map before. Bug (from run 148): with a two-line note and three lines of numbers (Storm cloak) the card's cost ran out of the card; the cost is now at the top right on the name's line (a long name drawn smaller, `NAME_SMALLEST`), and anything running out of the card is noted in `clipped`, which the board layout test reads. Pictured seven examples before and after, and 960x540. The board's draw calls with the biggest example open: 1045 to 1789 (the board only; the forest stays 833). Test: `tests/test_seal_map.gd` (12). Run 151's deploy confirmed.
 - Run 151: `content` (George's Knight, slice 2) and a `bug` found picturing it. The shield: holding the right mouse button (`block`, a new action) raises it (`Knight.shield_held`, `blocking` while not mid-swing or casting); `player.hurt` asks `Knight.blocks(from)` first: a hit or a hex from in front, within `BLOCK_ARC` 140 degrees of where the Knight looks, does no harm, only a jolt (`Block_Hit`), sparks (`BLOCK_SPARK`), a clang and a shove back (`BLOCK_SHOVE`). Behind it the Knight walks at `BLOCK_SLOW` (half), cannot run, and turns to the crosshair; the `Blocking` pose is held with walking legs under it, made as the casts' are (`MageAnim.HELD`). The Knight's surge cast is H; the key sheet has a Knight row; the game page says the Knight's keys. Bug: a saved Knight came back as the mage on a new load (the settings were read by the HUD after the player chose its body); the player now reads them first. Pictured the title (the Knight), the shield up standing and walking, the key sheet at 960x540. Test: `tests/test_knight.gd` (+10).
 - Run 150: `health` Health run. How the mage moves each physics frame (gravity, the jump, walking and running, the dodge, the landing crouch, turning, the fall reset) moved to `player/mage_move.gd` (`MageMove.step`), `player.gd` 428 to 379. Full tests all pass. Every screen pictured (menu, settings, grimoire, forest, waves, board at both sizes, cards, fallen, paused, keys, the yard): all as before, and the key sheet opened (`keys=2.8:K`). README updated. Run 149's deploy confirmed.

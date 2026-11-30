@@ -161,4 +161,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 149 | 2026-11-30 | ui (Nika): The board's key line: the keys everyone needs first and bright, the rest quieter | done | all quick pass | 833 | #132 | yes (deploy confirmed in run 150) | - |
 | 150 | 2026-11-30 | health: movement code to `player/mage_move.gd` (player.gd 428 to 379), every screen pictured | done | all full pass | 833 | - | no | - |
 | 151 | 2026-11-30 | content (George, via Nika): The Knight's shield on right click; bug: the saved Knight restored on load | done | all quick pass (+knight 10) | 833 | #133 | yes (deploy confirmed in run 152) | - |
-| 152 | 2026-11-30 | ui (Nika's board note, slice E): the map from above shows the stamps and fits every seal; bug: the card's cost ran out of the card | done | all quick pass (+seal_map 12) | 833 | #134 | yes (deploy pending) | - |
+| 152 | 2026-11-30 | ui (Nika's board note, slice E): the map from above shows the stamps and fits every seal; bug: the card's cost ran out of the card | done | all quick pass (+seal_map 12) | 833 | #134 | yes (deploy confirmed in run 153) | - |
+| 153 | 2026-11-30 | ui (Nika's board note, slice B): quieter columns, names only, help under the stamps on hover | done | all quick pass (+layout 2) | 833 | #135 | yes (deploy pending) | - |
