@@ -6,7 +6,11 @@ extends "res://spells/burst_layers.gd"
 ##   _shockwave  rings racing out one after another (rupture, thunderclap, ice, rain, hail, boulder)
 ##   _pull       stone chunks dragged in to the middle (lodestone)
 ##   _plume      a billowing cloud rising (steam)
+##   _flurry     snow whirling round the spot, rising and spreading (blizzard)
 ## Each takes (strength, look) like a signature, so a BLEND_LOOKS row can name it.
+
+## How long a flurry's snow whirls before it is gone, in seconds.
+const FLURRY_TIME := 1.6
 
 
 ## Embers drifting up: look's count (14), spread (40 degrees) and speed (2 m/s at most).
@@ -112,3 +116,36 @@ func _plume(strength: float, look := {}) -> void:
 	ramp.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
 	ramp.colors = PackedColorArray([Color(colour, 0.0), Color(colour, 0.85), Color(colour, 0.0)])
 	puffs.color_ramp = ramp
+
+
+## A flurry: flakes of snow whirling round the spot, rising and spreading as they go, then
+## thinning away (a blizzard; Nika, 2026-11-29: blizzard needed a better look).
+## look's color (the flakes), count (how many, times the reach), turns (how many times round).
+func _flurry(strength: float, look := {}) -> void:
+	var spin := Node3D.new()
+	add_child(spin)
+	var flake := SphereMesh.new()
+	flake.radius = 0.07 + radius * 0.012
+	flake.height = flake.radius * 2.0
+	flake.radial_segments = 5
+	flake.rings = 2
+	var snow := StandardMaterial3D.new()
+	snow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	snow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	snow.albedo_color = look.get("color", Color(1.0, 1.0, 1.0, 0.95))
+	flake.material = snow
+	var count := clampi(int(radius * look.get("count", 10.0) * strength), 14, 60)
+	for i in count:
+		var piece := MeshInstance3D.new()
+		piece.mesh = flake
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var angle := TAU * i / count + randf() * 0.4
+		var out := radius * randf_range(0.25, 0.65)
+		piece.position = Vector3(cos(angle) * out, randf_range(0.0, radius * 0.4), sin(angle) * out)
+		spin.add_child(piece)
+		var spread := piece.position * Vector3(1.8, 1.0, 1.8) + Vector3.UP * randf_range(0.6, 1.4) * (0.6 + radius * 0.3)
+		piece.create_tween().tween_property(piece, "position", spread, FLURRY_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	var turn := spin.create_tween().set_parallel()
+	turn.tween_property(spin, "rotation:y", -TAU * look.get("turns", 1.6), FLURRY_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	turn.tween_property(snow, "albedo_color:a", 0.0, FLURRY_TIME * 0.5).set_delay(FLURRY_TIME * 0.5)
+	turn.chain().tween_callback(spin.queue_free)

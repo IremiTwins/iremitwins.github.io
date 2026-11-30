@@ -85,7 +85,7 @@ const BLEND_LOOKS := {
 	"mud": {"layers": [["water", {"column": Color(0.36, 0.24, 0.12, 0.92), "drops": Color(0.42, 0.29, 0.15, 1.0), "drops_end": Color(0.3, 0.2, 0.1, 0.6), "drop_speed": 0.7, "ripple": Color(0.45, 0.32, 0.18, 0.7)}], ["earth", {"stone": Color(0.24, 0.15, 0.08), "dust": Color(0.4, 0.3, 0.2, 0.3)}]],
 		"flare": {"peak": 1.0, "end": Color(0.7, 0.55, 0.35), "time": 0.5, "flicker": 0.0}, "sparks": Color(0.5, 0.36, 0.2)},
 	# A whiteout: a white whirl full of snow, flakes drifting down over the whole area (no ice spikes).
-	"blizzard": {"layers": [["wind", {"tint": Color(0.8, 0.9, 1.0, 0.95), "solid": true, "dust": Color(1.0, 1.0, 1.0, 1.0), "dust_end": Color(0.8, 0.9, 1.0, 0.0)}], ["downpour", {"color": Color(1.0, 1.0, 1.0, 0.95), "fall": 0.3, "stretch": 1.0, "size": 0.09, "spread": 25.0}]],
+	"blizzard": {"layers": [["wind", {"tint": Color(0.8, 0.9, 1.0, 0.95), "solid": true, "dust": Color(1.0, 1.0, 1.0, 1.0), "dust_end": Color(0.8, 0.9, 1.0, 0.0)}], ["flurry", {"color": Color(1.0, 1.0, 1.0, 0.95), "count": 10.0, "turns": 1.6}], ["downpour", {"color": Color(1.0, 1.0, 1.0, 0.95), "fall": 0.3, "stretch": 1.0, "size": 0.09, "spread": 25.0}]],
 		"flare": {"peak": 1.2, "end": Color(0.75, 0.88, 1.0), "time": 0.6, "flicker": 0.15}, "sparks": Color(0.95, 0.98, 1.0)},
 	# A barrage: ice stones pelting down hard over the area, a cold crack of rings where they land.
 	"hail": {"layers": [["downpour", {"color": Color(0.9, 0.97, 1.0, 1.0), "fall": 1.3, "stretch": 3.0, "size": 0.06}], ["shockwave", {"color": Color(0.75, 0.9, 1.0, 0.9), "rings": 2, "reach": 1.3}]],

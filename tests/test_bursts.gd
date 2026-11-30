@@ -203,7 +203,7 @@ func _initialize() -> void:
 	# Run 87: mud, blizzard and hail.
 	check("mud is a brown splash: its column is brown, not water's blue", Burst.layers("mud", ["earth", "water"]).map(func(l): return l[0]) == ["water", "earth"]
 		and Burst.BLEND_LOOKS["mud"]["layers"][0][1]["column"].r > Burst.BLEND_LOOKS["mud"]["layers"][0][1]["column"].b)
-	check("blizzard is a white whirl with snow falling, no ice spikes", Burst.layers("blizzard", ["frost", "wind"]).map(func(l): return l[0]) == ["wind", "downpour"])
+	check("blizzard is a white whirl, snow whirling round it (run 144) and falling, no ice spikes", Burst.layers("blizzard", ["frost", "wind"]).map(func(l): return l[0]) == ["wind", "flurry", "downpour"])
 	check("hail is ice stones pelting down, no bolt from the sky and no spikes", Burst.layers("hail", ["frost", "lightning"]).map(func(l): return l[0]) == ["downpour", "shockwave"])
 	var snow := burst("blizzard")
 	var stones := burst("hail")
