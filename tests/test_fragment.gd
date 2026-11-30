@@ -34,7 +34,7 @@ func _initialize() -> void:
 	book.active = 1
 	check("choosing another slot changes the preview", piece.preview(book).contains("slot 2"), piece.preview(book))
 	book.active = 0
-	check("the preview's lines fit beside the slots", load("res://ui/hud.gd").FRAGMENT_SWITCH.length() <= 50 and preview.length() <= 60, preview)
+	check("the preview's lines fit beside the slots", HudSlots.FRAGMENT_SWITCH.length() <= 50 and preview.length() <= 60, preview)
 	var said := piece.take(mage)
 	var after: Dictionary = book.recipes()[0]
 	check("taking a fire fragment adds a fire mark to the chosen seal", after["fire"] == before["fire"] + 1, "%s -> %s" % [before["fire"], after["fire"]])

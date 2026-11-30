@@ -8,11 +8,7 @@ const MUTED := Color(0.75, 0.78, 0.84)
 const MANA := Color(0.42, 0.65, 0.95)
 const ICON := 64.0              ## a seal slot's box, bottom left
 const SLOT_GAP := 8.0
-const SLOT_SWITCH_TIME := 0.35  ## seconds the newly chosen slot flares after 1 to 5 or the wheel
-const SEALED_TIME := 0.9        ## seconds a slot glows gold, with two rings spreading, after a seal is written into it
 const EMPTY_CAPTION := "Empty: Q draws a seal here"   ## under the slots while the chosen slot holds nothing
-const EMPTY_RING := 0.3   ## how solid the dashed circle in an empty slot is (a seal waiting to be drawn)
-const SHORT := Color(0.98, 0.52, 0.45)   ## a slot's cost while there is not enough mana for it
 const SHEET_KEY := KEY_K   ## shows and hides the key sheet
 const SHEET_HINT := "keys"   ## the word beside the K key cap, top left, while the sheet is shut
 const HINT_AT := Vector2(12.0, 10.0)   ## top left corner of the hint's backing
@@ -34,7 +30,6 @@ const MESSAGE_AT := 0.75   ## how far down the screen a spoken line sits (below 
 ## last line are one smaller. The site's frame shows
 ## the HUD at 0.75, so 14 comes out near 10.5 px there.
 const LABEL_SIZE := 14
-const FRAGMENT_SWITCH := "walk in to take it, or 1 to 5 for another slot"   ## under a near fragment's line
 const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
 const HEALTH := Color(0.85, 0.25, 0.25)           ## the mage's health bar
 const HEALTH_LOST := Color(1.0, 0.85, 0.75, 0.8)  ## what a hit just took, draining away after it
@@ -73,10 +68,7 @@ const SHEET_ROW := 19.0           ## line height on the sheet
 var showing_keys := false   ## the key sheet is open
 var _player: Node
 var _ring := HudRing.new()   ## the casting ring round the crosshair (ui/hud_ring.gd)
-var _shown_slot := -1                     ## the slot chosen last frame
-var _switch_age := SLOT_SWITCH_TIME       ## seconds since the chosen slot changed
-var _sealed_age := SEALED_TIME            ## seconds since a seal was written into _sealed_slot
-var _sealed_slot := 0
+var slots := HudSlots.new()  ## the seal slots, bottom left (ui/hud_slots.gd)
 var _health_shown := 0.0   ## the health the bar's pale stretch reaches to (drains down to the real health)
 var _health_hold := 0.0    ## seconds before it starts draining
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
@@ -105,13 +97,9 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 	if _player != null:
 		_ring.update(_player.cast_view(), delta)
-		_switch_age += delta
-		_sealed_age += delta
+		slots.update(_player.spellbook.active, delta)
 		_drain_health(delta)
 		_lesson.update(get_tree().get_first_node_in_group("tutorial") as Tutorial, delta)
-		if _player.spellbook.active != _shown_slot:
-			_switch_age = 0.0 if _shown_slot >= 0 else SLOT_SWITCH_TIME
-			_shown_slot = _player.spellbook.active
 	queue_redraw()
 
 
@@ -143,7 +131,7 @@ func _draw() -> void:
 	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 3.0), mana_text, LABEL_SIZE, INK)   # 3 px up: its backing clears the surge label's
 
 	var y := slots_top()
-	_draw_slots(book)
+	slots.draw(self, book)
 	var chosen := book.chosen()
 	var caption: String = EMPTY_CAPTION if chosen["marks"].is_empty() else chosen["name"]
 	if chosen["tree"] != null:
@@ -154,7 +142,7 @@ func _draw() -> void:
 			draw_line(Vector2(tick_x, bar.position.y - 3.0), Vector2(tick_x, bar.end.y + 3.0), Color(1, 1, 1, 0.9), 2.0)
 	_text(Vector2(20.0, y + ICON + 16.0), caption, 15, INK)
 	_part("slot caption", text_rect(Vector2(20.0, y + ICON + 16.0), caption, 15))
-	_draw_fragment_hint(book, slot_box(book.active), Vector2(slot_box(book.slots.size() - 1).end.x + 16.0, y + ICON / 2.0))
+	slots.draw_fragment_hint(self, book, slot_box(book.active), Vector2(slot_box(book.slots.size() - 1).end.x + 16.0, y + ICON / 2.0))
 
 	# The latest message, fading out.
 	if _player.message_time > 0.0:
@@ -247,8 +235,7 @@ func _draw_surge(book: Spellbook) -> void:
 
 ## A seal was just written into `slot` (the board was sealed): it glows gold for a moment.
 func seal_flare(slot: int) -> void:
-	_sealed_slot = slot
-	_sealed_age = 0.0
+	slots.seal_flare(slot)
 
 
 ## The pale stretch on the health bar: it jumps up with a heal, holds a moment after a hit,
@@ -271,58 +258,6 @@ func slots_top() -> float:
 
 func slot_box(i: int) -> Rect2:
 	return Rect2(20.0 + i * (ICON + SLOT_GAP), slots_top(), ICON, ICON)
-
-
-## The seal slots: each seal as it was drawn, its number, its cost (red while there is not
-## enough mana, and the seal dimmed), and a flare round the chosen one just after a change.
-func _draw_slots(book: Spellbook) -> void:
-	for i in book.slots.size():
-		var slot: Dictionary = book.slots[i]
-		var active: bool = i == book.active
-		var box := slot_box(i)
-		var short: bool = slot["tree"] != null and not book.unlimited and slot["cost"] > book.mana
-		draw_rect(box, Color(0.05, 0.06, 0.1, 0.75 if active else 0.45))
-		if slot["marks"].is_empty():   # nothing drawn yet: a faint dashed circle where a seal will go
-			SealArt.dashed_circle(self, box.get_center() + Vector2(0, 3.0), ICON * 0.3, Color(MUTED, EMPTY_RING * (1.6 if active else 1.0)), 1.5)
-		else:
-			SealArt.draw(self, slot["marks"], slot["reading"], box.position, ICON / InkReader.CANVAS, 0.3 if short else 0.55, book.slots)
-		draw_rect(box, Color(1, 1, 1, 0.95 if active else 0.3), false, 2.0 if active else 1.0)
-		_text(box.position + Vector2(5.0, 15.0), str(i + 1), LABEL_SIZE - 1, INK if active else MUTED)
-		if slot["tree"] != null:
-			var cost := str(slot["cost"])
-			var width := _font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 1).x
-			_text(box.end - Vector2(width + 5.0, 5.0), cost, LABEL_SIZE - 1, SHORT if short else INK if active else MUTED)
-	if _switch_age < SLOT_SWITCH_TIME:
-		var t := _switch_age / SLOT_SWITCH_TIME
-		draw_rect(slot_box(book.active).grow(2.0 + 7.0 * t), Color(1.0, 0.95, 0.75, 1.0 - t), false, 2.5)
-	if _sealed_age < SEALED_TIME and _sealed_slot < book.slots.size():   # a seal just written: its slot glows gold
-		var t := _sealed_age / SEALED_TIME
-		var box := slot_box(_sealed_slot)
-		draw_rect(box, Color(Title.GOLD, 0.35 * (1.0 - t)))
-		for ring in 2:
-			var grow := (t * 1.4 - ring * 0.25)
-			if grow > 0.0 and grow < 1.0:
-				draw_rect(box.grow(3.0 + 14.0 * grow), Color(Title.GOLD, 0.9 * (1.0 - grow)), false, 3.0 - grow * 2.0)
-	_part("seal slots", slot_box(0).merge(slot_box(book.slots.size() - 1)))
-
-
-## With a seal fragment near (wave runs): the chosen slot glows in its colour, and a line
-## beside the slots (left middle at `beside`) says what that slot would become, and that
-## 1 to 5 picks another (FRAGMENT_SWITCH), so taking it is a choice.
-func _draw_fragment_hint(book: Spellbook, chosen_box: Rect2, beside: Vector2) -> void:
-	var piece := Fragment.nearest(get_tree(), _player.global_position)
-	if piece == null:
-		return
-	var colour: Color = Seal.COLORS[piece.essence]
-	var pulse := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 160.0)
-	draw_rect(chosen_box.grow(4.0), Color(0, 0, 0, 0.55), false, 5.0)
-	draw_rect(chosen_box.grow(4.0), Color(colour, pulse), false, 3.0)
-	var line := piece.preview(book)
-	var width := maxf(_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x, _font.get_string_size(FRAGMENT_SWITCH, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE - 1).x)
-	_box(Rect2(beside + Vector2(0.0, -22.0), Vector2(width + LABEL_PAD.x * 2.0, 44.0)))
-	_part("fragment note", Rect2(beside + Vector2(0.0, -22.0), Vector2(width + LABEL_PAD.x * 2.0, 44.0)))
-	_text(beside + Vector2(LABEL_PAD.x, -4.0), line, LABEL_SIZE, colour.lightened(0.45))
-	_text(beside + Vector2(LABEL_PAD.x, 15.0), FRAGMENT_SWITCH, LABEL_SIZE - 1, MUTED)
 
 
 ## In a wave run: the mage's health, the wave, and red at the edges when hit.

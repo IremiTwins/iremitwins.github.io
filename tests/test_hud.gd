@@ -43,7 +43,7 @@ func _initialize() -> void:
 		# Run 67: an empty slot (a wave run starts with three) shows a dashed circle, and when it is
 		# chosen the line under the slots says how to fill it.
 		check(path.get_file() + ": a wave run starts with empty slots, and the HUD says how to fill one", Spellbook.RUN_SEALS.any(func(s): return s.is_empty())
-			and hud.EMPTY_CAPTION.contains("Q") and hud.EMPTY_RING > 0.0 and hud.EMPTY_RING < 1.0)
+			and hud.EMPTY_CAPTION.contains("Q") and HudSlots.EMPTY_RING > 0.0 and HudSlots.EMPTY_RING < 1.0)
 		# Run 63: a hit gem has no small label (the big words say it); a miss says why.
 		check(path.get_file() + ": a hit gem has no label beside it, a miss says why", HudRing.beat_note({"state": "hit", "label": "perfect"}) == ""
 			and HudRing.beat_note({"state": "missed", "label": "early"}) == "early" and HudRing.beat_note({"state": "open", "label": ""}) == "")
@@ -155,9 +155,9 @@ func _initialize() -> void:
 			hud._process(0.5)
 			book.active = (book.active + 1) % book.slots.size()
 			hud._process(0.016)
-			check("choosing another slot flares it", hud._switch_age < hud.SLOT_SWITCH_TIME)
-			hud._process(hud.SLOT_SWITCH_TIME)
-			check("...briefly", hud._switch_age >= hud.SLOT_SWITCH_TIME)
+			check("choosing another slot flares it", hud.slots.switch_age < HudSlots.SLOT_SWITCH_TIME)
+			hud._process(HudSlots.SLOT_SWITCH_TIME)
+			check("...briefly", hud.slots.switch_age >= HudSlots.SLOT_SWITCH_TIME)
 		scene.queue_free()
 		await frames(5)
 	# A screen that asks for a choice hides the HUD: its spoken line sat on the cards' hint.
@@ -177,9 +177,9 @@ func _initialize() -> void:
 	check("...and picking a card brings it back", status.is_visible_in_tree())
 	# Run 123: sealing the board makes the slot just written glow gold for a moment.
 	status.seal_flare(2)
-	check("a seal just written makes its slot glow", status._sealed_slot == 2 and status._sealed_age < status.SEALED_TIME)
-	status._process(status.SEALED_TIME + 0.1)
-	check("...for a moment only", status._sealed_age >= status.SEALED_TIME)
+	check("a seal just written makes its slot glow", status.slots.sealed_slot == 2 and status.slots.sealed_age < HudSlots.SEALED_TIME)
+	status._process(HudSlots.SEALED_TIME + 0.1)
+	check("...for a moment only", status.slots.sealed_age >= HudSlots.SEALED_TIME)
 	# Run 114: what a hit takes stays on the health bar a moment as a pale stretch, then drains away.
 	mage.health = mage.max_health
 	status._drain_health(0.1)
