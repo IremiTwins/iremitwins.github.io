@@ -192,3 +192,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 181 | 2026-12-01 | ui (arena plan slice 4): A on the title goes to the frozen ruins, with their own card pictures; page text | done | all quick pass (+title 3) | 833 | #151 | yes (deploy confirmed in run 182) | - |
 | 182 | 2026-12-01 | ui: the key sheet and pause screen mention C (hero) and A (place) | done | all quick pass | 833 | #152 | yes (deploy confirmed in run 183) | - |
 | 183 | 2026-12-01 | looks: the mana bar flashes red on a refused cast, lights as mana comes back | done | all quick pass (+hud 4) | 833 | #153 | yes (deploy pending) | session ended after this run (a fresh session picks up) |
+| 184 | 2026-12-01 | looks: skeletons' eyes glow, brightly in their kind's colour for the awkward kinds | done | all quick pass (+eye_glow 4) | 833 | #PR | yes (deploy pending) | - |

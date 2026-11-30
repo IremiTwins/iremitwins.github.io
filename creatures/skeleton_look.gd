@@ -46,6 +46,7 @@ static func dress(sk: Node3D, traits: Dictionary, kind: String) -> void:
 	if traits.has("guard"):
 		SkeletonShield.attach(visual)   # the shield held in front of it (creatures/shield.gd)
 	ContactShadow.attach(sk, visual)   # a soft dark blob under its feet (characters/contact_shadow.gd)
+	EyeGlow.light(visual, kind)   # its eyes glow in its kind's colour (creatures/eye_glow.gd)
 
 
 ## Colours a model, keeping its texture (the colour multiplies it).
