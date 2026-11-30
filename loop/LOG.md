@@ -150,4 +150,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 138 | 2026-11-30 | health (Nika): The plain skeleton moves to the Skeletons 1.1 minion with the shared animations | done | all quick pass (+rig_anims 6) | 833 | - | no (looks the same; published with the last slice) | - |
 | 139 | 2026-11-30 | health (Nika): Every skeleton on the Skeletons 1.1 models with shared animations; game data 11.3 to 6.1 MB | done | all quick pass | 833 | #124 | yes (deploy confirmed in run 140) | - |
 | 140 | 2026-11-30 | health (Nika): The mage on the Adventurers 2.0 model (game data 5.3 MB); spell watchers split out; every screen pictured | done | full pass | 833 | #125 | yes (deploy confirmed in run 141) | - |
-| 141 | 2026-11-30 | looks (Nika): Frost spikes only where a burst meets the ground; in the air, flying shards of ice | done | all quick pass (+bursts 2) | 833 | #126 | yes (deploy pending) | - |
+| 141 | 2026-11-30 | looks (Nika): Frost spikes only where a burst meets the ground; in the air, flying shards of ice | done | all quick pass (+bursts 2) | 833 | #126 | yes (deploy confirmed in run 142) | - |
+| 142 | 2026-11-30 | ui (Nika): The board shows a seal's numbers: damage by size, effects and how long, the patch left, reach | done | all quick pass (+seal_numbers 6) | 833 | #127 | yes (deploy pending) | - |
