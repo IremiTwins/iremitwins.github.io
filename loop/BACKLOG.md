@@ -13,7 +13,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` (`loop/BOARD_PLAN.md` slice C) The stamps in groups (In flight, Where and when, On a kill, On you): reorder Seal.TRAITS by group and mark each group on its buttons (a heading, or a colour edge) within the three rows.
+- `content` (George's Knight, slice 4) A dash (Shift tap) into a crowd, knocking them back; the Knight's own lines on the K sheet and the title's card pictures for it.
+- `ui` (`loop/BOARD_PLAN.md` slice F) One look for every panel: the title screen's dark cards with a gold edge for the board, the seal's card, settings and the grimoire (a shared theme: fonts, panel style, colours per essence), so they read as one game.
 
 ## Next
 
@@ -28,7 +29,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### UI and UX
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Board: the "what it will do" preview should play the spell in miniature, not show a static diagram.
-- `ui` One visual style for every panel: a shared theme resource (fonts, panel style, colours per essence) replacing per-screen styling.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale (shake has a setting; flashes in run 129).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
@@ -41,7 +41,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
-- `content` (George's Knight, slice 4) A dash (Shift tap) into a crowd, knocking them back; the Knight's own lines on the K sheet and the title's card pictures for it.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` A second arena (frozen ruins or a cavern), chosen from the menu, built in code like the forest.
@@ -63,6 +62,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 156: `ui` (`loop/BOARD_PLAN.md` slice C) The stamps in groups by what they do (`StampRow.GROUPS`, `order()`): In flight (fork, bounce, trail, return, grow, scatter, comet), Where and when (orbit, mirror, delay, curse, pull), On a kill (shatter, siphon), On you (aura), in that order across the three rows; each button has its group's colour down its left edge (`EDGE_WIDTH`), the line beneath names the colours (`_legend`) above a shorter `HINT`, and over a stamp it says its group too (a locked one gives only its first sentence, so it fits). Pictured before and after, hovering, and 960x540. Test: `tests/test_board_layout.gd` (+4). Deploy of run 154 confirmed. The GitHub tools changed this run: pull requests are now opened and merged with `gh api`.
 - Run 154: `content` (George's Knight, slice 3) E charges the sword with the chosen seal's element (`Knight.charge`, a `charge` action on E, which is also "more bolts" only while casting): `CHARGE_COST` 8 mana whatever the seal's size or stamps, for `CHARGES` 3 swings; the blade shows the element's colour (`BLADE_GLOW`, an unlit layer over the sword: additive washed out in daylight), and each charged swing that hits sets off a small burst of it in front (`CHARGE_RADIUS` 1, `CHARGE_AHEAD`; `Elements.infuse`, sparing the Knight), so fire burns, frost chills and so on. A spoken line says what is on the sword; the key sheet and the game page have E. Kept simpler than the plan (no one-mark limit on the Knight's board): the seal only lends its element. Pictured the blade plain and charged. Test: `tests/test_knight.gd` (+7). Run 153's deploy confirmed.
 - Run 153: `ui` (`loop/BOARD_PLAN.md` slice B) Quieter columns: each essence and behaviour shows its name only, larger (`ESSENCE_NAME_SIZE` 16, `PIECE_NAME_SIZE` 15), in the middle of its row; the line of help for the one under the mouse (`BoardColumns.help_at`, both modes; a locked one says to find it in waves) shows under the stamps, where the stamps' help already shows (`StampRow.draw` takes `help`), so the board has one place for help. Stamps keep theirs as before (plan question 2 still open). Pictured both modes, a wave run's locked rows and 960x540, hovering an essence and a behaviour. Test: `tests/test_board_layout.gd` (+2). Run 152's deploy confirmed.
 - Run 152: `ui` (`loop/BOARD_PLAN.md` slice E) and a `bug` found picturing it. The map from above shows the stamps (`sigil/seal_map.gd`): Orbit's eight turns round you, Mirror's copy behind, Fork's three smaller bolts flying on (`FORK_REACH`, `FORK_FAN`), Scatter's ring (`BESIDE`), Return's bolt back (`RETURN_SHORT`), Comet's bent path (`COMET_BEND`); copies after the first fainter (`COPY_FADE`). A `Pen` measures the drawing, then it is fitted into the map (`fitted`, at most `SCALE`): the "Everything" example ran off the map before. Bug (from run 148): with a two-line note and three lines of numbers (Storm cloak) the card's cost ran out of the card; the cost is now at the top right on the name's line (a long name drawn smaller, `NAME_SMALLEST`), and anything running out of the card is noted in `clipped`, which the board layout test reads. Pictured seven examples before and after, and 960x540. The board's draw calls with the biggest example open: 1045 to 1789 (the board only; the forest stays 833). Test: `tests/test_seal_map.gd` (12). Run 151's deploy confirmed.
