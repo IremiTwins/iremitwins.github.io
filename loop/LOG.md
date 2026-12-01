@@ -197,4 +197,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 186 | 2026-12-01 | looks: the frozen ruins sound of a cold wind with hollow gusts instead of the forest's birds | done | all quick pass (+biomes 1) | 833 | #155 | yes (deploy confirmed in run 187) | - |
 | 187 | 2026-12-01 | ui: the end-of-run screen names the run's biggest hit and the seal that dealt it | done | all quick pass (+tally 3) | 833 | #156 | yes (deploy confirmed in run 188) | - |
 | 188 | 2026-12-01 | looks: the glowing eyes checked at fighting distance (`loop/crowd_shot.gd`): they read at 9 to 14 m; no change | done | - (picture tool only) | 833 | - | no (nothing changed) | - |
-| 189 | 2026-12-01 | feel: a charged Knight swing that fells something bursts 1.6 times as wide | done | all quick pass (+knight 2) | 833 | #PR | yes (deploy pending) | - |
+| 189 | 2026-12-01 | feel: a charged Knight swing that fells something bursts 1.6 times as wide | done | all quick pass (+knight 2) | 833 | #157 | yes (deploy pending) | - |
