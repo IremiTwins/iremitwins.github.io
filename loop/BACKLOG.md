@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `looks` In the frozen ruins the hero's running steps kick up a small puff of snow (the dust trail's emitter, snow-coloured, from `Biomes` `rise`).
 - `ui` The Grimoire's blend tiles say how many times each blend has been cast in wave runs (a small count in the corner; kept in `Records`).
 
 
@@ -59,6 +58,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 258: `looks` In the frozen ruins each running step kicks up a small puff of snow behind the hero's feet (`player/step_puff.gd`, `StepPuff`: `BITS` 10, `PUFF_LIFE` 0.55 s, `SIZE`, `KICK`; a place puffs when its `world/biomes.gd` row has `step_puff`). The first puffs in the snow's own white did not show against the snow; they are now a shade darker (`SHADE` 0.86). Walking and the forest do not puff. Pictured slowed, running across the ruins. Test: `tests/test_step_puff.gd` (10). Run 257's deploy did not run (GitHub answered the merge with an error and no workflow started for #207); run 258's publish deploys both.
 - Run 257: `ui` The pause screen shows the seals in hand: a row of the five slots under the cards (each seal as drawn, its number and cost, the chosen one outlined in gold, an empty one a faint ring), labelled "Seals in hand" (`OverlayCards.draw_hand`, `hand_box`, `HAND_ICON`, `HAND_GAP`, `HAND_BELOW`). Under the cards rather than the run's lines, where there was no room. Pictured at 1280x720 and 960x540, before and after. Test: `tests/test_pause.gd` (+4). Run 256's deploy confirmed.
 - Run 256: `looks` On the title screen the hero turns its head a little toward the mouse, easing there (`ui/head_turn.gd`, `HeadTurn`, a `SkeletonModifier3D` added by `Title.stage`: `TURN` 20 degrees, `TILT` 8, `EASE` 4; the skeleton keeps running while the world is paused behind the menu). The hat turns with it. None in play. Pictured with the mouse at the top right, before and after. Test: `tests/test_head_turn.gd` (8; a modifier's turn is read through the hat's bone attachment, since the skeleton's poses do not keep it). Run 255 was not published.
 - Run 255: `health` What keys and clicks do on the settings panel and the grimoire out of `ui/overlay.gd` into `ui/overlay_menus.gd` (`OverlayMenus.settings_input`, `activate`, `grimoire_input`; 353 to 285 lines). Every screen pictured at 960x540 (menu, settings, grimoire, waves, sandbox and its lesson, the board in both modes, cards, end of run, pause): nothing new looks wrong. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 254's deploy confirmed.
