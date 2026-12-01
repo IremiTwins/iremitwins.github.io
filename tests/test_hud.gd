@@ -57,6 +57,26 @@ func _initialize() -> void:
 		# Run 96: a soft dark band under the ring, so it reads over the mage's hat; the middle, where you aim, stays clear.
 		check(path.get_file() + ": the ring has a soft band under it that leaves the middle clear", HudRing.RING_SHADE > 0.0 and HudRing.RING_SHADE < 0.6
 			and HudRing.RING_RADIUS - (HudRing.RING_SHADE_WIDTH + 8.0) / 2.0 > 20.0)
+		# Run 261: the cost tick on the mana bar is red, with the missing stretch shaded, while the
+		# chosen seal costs more than the mana held; white otherwise.
+		var mana_book: Spellbook = hud._player.spellbook
+		var was_mana: float = mana_book.mana
+		var was_unlimited: bool = mana_book.unlimited
+		mana_book.unlimited = false
+		mana_book.mana = mana_book.mana_max
+		hud.queue_redraw()
+		await process_frame
+		await process_frame
+		var has_seal: bool = mana_book.chosen()["tree"] != null
+		check(path.get_file() + ": with mana to spare the cost tick is plain", has_seal and hud.tick_shown == "plain", hud.tick_shown)
+		mana_book.mana = 0.0
+		hud.queue_redraw()
+		await process_frame
+		await process_frame
+		check(path.get_file() + ": short of mana it is red, the missing stretch shaded", hud.tick_shown == "short", hud.tick_shown)
+		check(path.get_file() + ": the shade is a tint, not a block", hud.SHORT_FILL > 0.1 and hud.SHORT_FILL < 0.6)
+		mana_book.mana = was_mana
+		mana_book.unlimited = was_unlimited
 		hud._unhandled_input(_key(KEY_K))
 		check(path.get_file() + ": K opens the key sheet", hud.showing_keys)
 		hud._unhandled_input(_key(KEY_K))

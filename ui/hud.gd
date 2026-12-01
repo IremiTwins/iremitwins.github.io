@@ -30,6 +30,7 @@ const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
 ## Run 183: the mana bar answers. A cast refused for lack of mana flashes its edge red for
 ## SHORT_TIME; mana coming back leaves a bright edge where it fills, fading over GAIN_TIME.
 const SHORT_COLOR := Color(1.0, 0.3, 0.25)
+const SHORT_FILL := 0.35      ## how strongly the stretch of mana still missing for the chosen seal is shaded red (run 261)
 const SHORT_TIME := 0.6
 const GAIN_COLOR := Color(0.85, 0.95, 1.0)
 const GAIN_TIME := 0.5
@@ -44,6 +45,7 @@ var health := HudHealth.new()   ## the mage's health bar and a boss's, across th
 var _cleared_age := 99.0   ## seconds since a wave was cleared (HudCleared draws while under its TIME)
 var _boss_age := 99.0      ## seconds since a boss rose (HudBoss draws while under its TIME)
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
+var tick_shown := ""         ## the cost tick last drawn on the mana bar: "plain", "short" (red, run 261) or "" (tests read it)
 var parts: Array = []        ## what the last frame drew, [name, Rect2], so tests/test_screens.gd can check nothing overlaps
 var _lesson := HudLesson.new()   ## the lesson panel (ui/hud_lesson.gd)
 var _font: Font
@@ -82,6 +84,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	clipped.clear()
 	parts.clear()
+	tick_shown = ""
 	if _player == null:
 		return
 	var book: Spellbook = _player.spellbook
@@ -119,9 +122,15 @@ func _draw() -> void:
 	if chosen["tree"] != null:
 		caption += "  (%d mana)" % chosen["cost"]
 		if not book.unlimited:
-			# A tick on the mana bar at the chosen seal's cost.
+			# A tick on the mana bar at the chosen seal's cost. Run 261: while there is not
+			# enough, the tick is red and the missing stretch of the bar is shaded red, so
+			# whether it can be cast shows at a glance.
 			var tick_x: float = bar.position.x + bar.size.x * minf(chosen["cost"] / book.mana_max, 1.0)
-			draw_line(Vector2(tick_x, bar.position.y - 3.0), Vector2(tick_x, bar.end.y + 3.0), Color(1, 1, 1, 0.9), 2.0)
+			var short: bool = chosen["cost"] > book.mana
+			if short:
+				draw_rect(Rect2(bar.position.x + filled, bar.position.y, tick_x - bar.position.x - filled, bar.size.y), Color(SHORT_COLOR, SHORT_FILL))
+			draw_line(Vector2(tick_x, bar.position.y - 3.0), Vector2(tick_x, bar.end.y + 3.0), SHORT_COLOR if short else Color(1, 1, 1, 0.9), 2.0)
+			tick_shown = "short" if short else "plain"
 	_text(Vector2(20.0, y + ICON + 16.0), caption, 15, INK)
 	_part("slot caption", text_rect(Vector2(20.0, y + ICON + 16.0), caption, 15))
 	slots.draw_fragment_hint(self, book, slot_box(book.active), Vector2(slot_box(book.slots.size() - 1).end.x + 16.0, y + ICON / 2.0))

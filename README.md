@@ -206,6 +206,12 @@ buttons on the board; in a wave run each needs its scroll):
 Fork, Bounce, Trail, Return, Grow, Scatter and Comet need a line out. On the board, E loads example seals
 to take apart (sandbox). Four essence marks now make a fourth size, vast.
 
+## Mana
+
+The blue bar bottom left. A tick on it marks the chosen seal's cost; while there is not enough
+mana for it, the tick is red and the missing stretch of the bar is shaded red (run 261:
+`SHORT_FILL` in `ui/hud.gd`), and the slot's cost turns red too.
+
 ## Surge
 
 A gold bar under the mana bar. It fills as you hurt things (more for
