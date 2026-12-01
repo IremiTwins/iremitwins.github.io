@@ -134,5 +134,17 @@ func _initialize() -> void:
 			check("...flat on the ground, casting no shadow", pool.position.y < 0.2 and pool.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		one.queue_free()
 
+	# Run 233: a stunned skeleton has sparks circling its head; not when it is not stunned.
+	var dazed: Node3D = load("res://creatures/skeleton.tscn").instantiate()
+	dazed.kind = "minion"
+	player.get_parent().add_child(dazed)
+	dazed.global_position = player.global_position + Vector3(-6, 0, 6)
+	await frames(2)
+	var stars: Node3D = dazed.get_children().filter(func(c): return c is StunStars).front() if dazed.get_children().any(func(c): return c is StunStars) else null
+	check("a skeleton has stun sparks, hidden while it is not stunned", stars != null and not stars.visible)
+	dazed.status.stun(2.0)
+	await frames(2)
+	check("...shown, circling, while it is stunned", stars != null and stars.visible and stars.get_child_count() == StunStars.COUNT)
+	dazed.queue_free()
 	print("DONE failures=", failures)
 	quit(1 if failures > 0 else 0)

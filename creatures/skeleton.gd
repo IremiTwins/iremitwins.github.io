@@ -97,6 +97,9 @@ func _ready() -> void:
 		anim.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 	anim.play("Idle")
 	status.setup($Visual/Model)
+	var stars := StunStars.new()   # sparks circling its head while it is stunned (run 233)
+	stars.status = status
+	add_child(stars)
 	status.damaged.connect(hurt)
 	status.shrugged_off.connect(func(_what):
 		if _immune_said <= 0.0:   # say it once, not on every tick of a patch of flames
