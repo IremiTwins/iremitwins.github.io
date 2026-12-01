@@ -118,10 +118,14 @@ func _initialize() -> void:
 			check("a minion has no kind effect", fx == null)
 		else:
 			check("a %s has its own look" % kind_name, fx != null and (fx is CPUParticles3D) == (kind_name != "burster"))
-		# Run 209: an ember lights the ground under it (a flickering glow); no other kind does.
+		# Run 209: an ember lights the ground under it (a flickering glow); run 219: a frost
+		# skeleton a fainter cold one; no other kind does.
 		var pool: Node3D = one.visual.get_node_or_null("KindPool")
-		check("a %s lays %s glow on the ground" % [kind_name, "a" if kind_name == "ember" else "no"], (pool != null) == (kind_name == "ember"))
-		if pool != null:
+		var glows: bool = kind_name in ["ember", "frost"]
+		check("a %s lays %s glow on the ground" % [kind_name, "a" if glows else "no"], (pool != null) == glows)
+		if kind_name == "frost" and pool != null:
+			check("...a fainter one than an ember's", pool.material_override.get_shader_parameter("strength") < KindFx.POOL_STRENGTH)
+		if pool != null and kind_name == "ember":
 			var sizes := []
 			for i in 6:
 				sizes.append(pool.scale.x)

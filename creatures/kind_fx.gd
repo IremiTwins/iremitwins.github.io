@@ -8,7 +8,7 @@ extends RefCounted
 ##   wraith    pale wisps trailing down from it as it floats, its bones glowing faintly blue
 ##   burster   a glowing green core in its chest that swells and throbs: it is about to go
 ## A row with "pool" also lays a soft glow on the ground under the body (run 209: an ember's
-## warm light), an unlit additive disc rather than a light, so it costs one draw call and no
+## warm light; run 219: a frost skeleton's faint cold one, "pool_strength" in its row), an unlit additive disc rather than a light, so it costs one draw call and no
 ## lighting pass, and it flickers.
 
 const FX := {
@@ -16,7 +16,8 @@ const FX := {
 		"rise": 1.8, "spread": 25.0, "box": Vector3(0.3, 0.7, 0.25), "glow": Color(1.0, 0.35, 0.05),
 		"pool": Color(1.0, 0.42, 0.1)},
 	"frost": {"amount": 40, "life": 1.6, "color": Color(1.0, 1.0, 1.0), "end": Color(0.55, 0.8, 1.0, 0.0), "size": 0.09,
-		"rise": -0.6, "spread": 60.0, "box": Vector3(0.35, 0.7, 0.3), "glow": Color(0.35, 0.6, 1.0)},
+		"rise": -0.6, "spread": 60.0, "box": Vector3(0.35, 0.7, 0.3), "glow": Color(0.35, 0.6, 1.0),
+		"pool": Color(0.45, 0.72, 1.0), "pool_strength": 0.5},   # run 219: a faint cold rime glow under it
 	"wraith": {"amount": 36, "life": 1.4, "color": Color(0.8, 0.9, 1.0, 0.7), "end": Color(0.45, 0.6, 1.0, 0.0), "size": 0.14,
 		"rise": -1.4, "spread": 25.0, "box": Vector3(0.25, 0.35, 0.25), "glow": Color(0.35, 0.5, 1.0)},
 }
@@ -38,7 +39,7 @@ static func attach(visual: Node3D, kind: String) -> void:
 		visual.add_child(_particles(FX[kind]))
 		_glow(visual, FX[kind]["glow"])
 		if FX[kind].has("pool") and POOL_STRENGTH > 0.0:
-			var pool := ground_glow(FX[kind]["pool"])
+			var pool := ground_glow(FX[kind]["pool"], FX[kind].get("pool_strength", POOL_STRENGTH))
 			visual.add_child(pool)
 			_flicker(pool)
 	elif kind == "burster":
@@ -100,18 +101,19 @@ static func _particles(row: Dictionary) -> CPUParticles3D:
 ## The glow on the ground: a flat disc, bright in the middle and fading to nothing at its rim,
 ## added to what is under it. One material per colour, shared by every body that has it.
 static var _pool_materials := {}
-static func ground_glow(color: Color) -> MeshInstance3D:
-	if not _pool_materials.has(color):
+static func ground_glow(color: Color, strength := POOL_STRENGTH) -> MeshInstance3D:
+	var key := [color, strength]
+	if not _pool_materials.has(key):
 		var material := ShaderMaterial.new()
 		material.shader = POOL_SHADER
 		material.set_shader_parameter("glow_color", Vector3(color.r, color.g, color.b))
-		material.set_shader_parameter("strength", POOL_STRENGTH)
-		_pool_materials[color] = material
+		material.set_shader_parameter("strength", strength)
+		_pool_materials[key] = material
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * POOL_RADIUS * 2.0
 	var pool := MeshInstance3D.new()
 	pool.mesh = plane
-	pool.material_override = _pool_materials[color]
+	pool.material_override = _pool_materials[key]
 	pool.position.y = POOL_LIFT
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pool.name = "KindPool"
