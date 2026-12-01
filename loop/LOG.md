@@ -211,4 +211,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 200 | 2026-12-01 | health: drawing the card screens out of overlay.gd into `ui/overlay_cards.gd` (369 to 312), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
 | 201 | 2026-12-01 | looks: a wave cleared sweeps a gold band of light behind the words | done | all quick pass (+hud_cleared 5) | 833 | #162 | yes (deploy confirmed in run 203) | - |
 | 202 | 2026-12-01 | looks: broken columns and stone rings round the frozen ruins' clearing | done | all quick pass (+biomes 1) | 833 (ruins 782) | #163 | yes (deploy pending) | - |
-| 203 | 2026-12-01 | looks: footprints in the frozen ruins are blue-grey and last longer | done | all quick pass (+biomes 2) | 833 | #PR | yes (deploy pending) | - |
+| 203 | 2026-12-01 | looks: footprints in the frozen ruins are blue-grey and last longer | done | all quick pass (+biomes 2) | 833 | #164 | yes (deploy pending) | - |
