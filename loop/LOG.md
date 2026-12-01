@@ -224,4 +224,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 213 | 2026-12-01 | ui: the end screen's best line and "new best" are the hero's own | done | all quick pass (+records 2) | 739 | #171 | yes (deploy confirmed in run 214) | - |
 | 214 | 2026-12-01 | looks: a lightning bolt crackles with tiny blue-white sparks as it flies | done | all quick pass (+bolt_sparks 7) | 739 | #172 | yes (deploy confirmed in run 215) | - |
 | 215 | 2026-12-01 | health: the settings panel's drawing out of settings.gd into `ui/settings_panel.gd` (364 to 236), every screen pictured; end screen best counts the session when no hero record | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
-| 216 | 2026-12-01 | ui: the pause screen in a wave run says the wave and the run so far | done | all quick pass (+pause 5) | 739 | #PR | yes | - |
+| 216 | 2026-12-01 | ui: the pause screen in a wave run says the wave and the run so far | done | all quick pass (+pause 5) | 739 | #173 | yes (deploy pending) | - |
