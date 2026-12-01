@@ -191,7 +191,7 @@ static func _trail(pen: MapPen, recipe: Dictionary, from: Vector2, where: Vector
 ## What the stamps add where a bolt lands, each one size smaller (as sigil/seal.gd casts them):
 ## Fork's three bolts flying on, Scatter's ring, Sentry's shots, Return's bolt back towards you.
 static func _landing(pen: MapPen, recipe: Dictionary, from: Vector2, where: Vector2, heading: Vector2) -> void:
-	var small := Seal._shrunk(recipe)
+	var small := SealTree.shrunk(recipe)
 	for stamp in Seal.TRAITS:
 		small[stamp] = false
 	var faint := Color(Seal.COLORS["arrow"], 0.8)

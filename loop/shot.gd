@@ -69,8 +69,12 @@ func _run() -> void:
 	Engine.time_scale = clampf(float(opts["slow"]), 0.02, 1.0)
 	if opts["mode"] != "menu":
 		Game.mode = opts["mode"]
+	# Run 260: a picture never changes the saved hero or place (biome=, or C and A pressed on the
+	# menu, used to stay in the settings file and turn up in every picture after).
+	Settings.load_once()
+	var kept_hero := Settings.hero
+	var kept_arena := Settings.arena
 	if opts["biome"] != "":   # the place to build the level as (world/biomes.gd), e.g. biome=frozen_ruins
-		Settings.load_once()   # first, so the saved place does not win over this one
 		Settings.arena = opts["biome"]
 		Biomes.current = opts["biome"]
 	var scene: Node = load(opts["scene"]).instantiate()
@@ -214,6 +218,9 @@ func _run() -> void:
 				" objects=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
 				_mage_at())
 			n += 1
+	Settings.hero = kept_hero
+	Settings.arena = kept_arena
+	Settings.save()
 	quit(0)
 
 ## Where the mage stands, for the SHOT line (so a run can see whether held keys moved it).

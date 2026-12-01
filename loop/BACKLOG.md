@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `health` Largest game files after run 255 (health run 260): `sigil/seal.gd` 348, `creatures/skeleton.gd` 346, `sigil/inscription.gd` 341.
 - `ui` The HUD's mana bar shows a small notch at the chosen seal's cost, so you can see at a glance whether you can afford it.
 - `looks` Skeletons leave footprints in the snow of the frozen ruins (the hero's footprint MultiMesh, fainter, for creatures).
 - `looks` Walking through a water puddle (world/zone.gd) leaves a ring of ripples where each step lands.
@@ -48,6 +47,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` A felled skeleton's bones scatter a little further with a bigger hit (the push of the last hit carried into the bones).
 
 ### Health
+- `health` Largest game files after run 260 (health run 265): `creatures/skeleton.gd` 346, `sigil/inscription.gd` 341.
+- `health` The picture tool loads the level beside the root, not as the current scene, so C or A on the menu (which rebuild the level) change the cards but not the hero standing there. Load it as the current scene so a picture after C shows the Knight.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -57,6 +58,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 260: `health` The spell tree a recipe makes out of `sigil/seal.gd` into `sigil/seal_tree.gd` (`SealTree.build`, `placed`, `landing`, `effect_at`, `burst`, `shrunk`, `all_of`; `Seal.to_tree` calls it; 348 to 178 lines). Every screen pictured at 960x540 (menu, the Knight's menu, waves in both places, sandbox with a Watchtower cast, the board in both modes, cards, end of run, pause): the picture tool kept a picture's place (biome=) and hero (C) in the settings file, so later pictures showed the Knight in the ruins; `loop/shot.gd` now puts both back when it finishes. Listed: the picture tool cannot show the Knight after C on the menu. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 259's deploy confirmed.
 - Run 259: `ui` The Grimoire's found blend tiles show how many wave-run casts have held each blend, small in the top right corner above the marks ("x14"), and the hovered tile's line ends "Cast 14 times." Kept between visits in `Records.blend_casts` (`casts_of`; once per spell however often it holds the blend; a blend found before counts were kept reads as cast once). Pictured with six blends found (a records file written for the picture, then put back), before and after. Tests: `tests/test_records.gd` (+3), `tests/test_grimoire.gd` (+5). Run 258's deploy confirmed (it carried run 257's too).
 - Run 258: `looks` In the frozen ruins each running step kicks up a small puff of snow behind the hero's feet (`player/step_puff.gd`, `StepPuff`: `BITS` 10, `PUFF_LIFE` 0.55 s, `SIZE`, `KICK`; a place puffs when its `world/biomes.gd` row has `step_puff`). The first puffs in the snow's own white did not show against the snow; they are now a shade darker (`SHADE` 0.86). Walking and the forest do not puff. Pictured slowed, running across the ruins. Test: `tests/test_step_puff.gd` (10). Run 257's deploy did not run (GitHub answered the merge with an error and no workflow started for #207); run 258's publish deploys both.
 - Run 257: `ui` The pause screen shows the seals in hand: a row of the five slots under the cards (each seal as drawn, its number and cost, the chosen one outlined in gold, an empty one a faint ring), labelled "Seals in hand" (`OverlayCards.draw_hand`, `hand_box`, `HAND_ICON`, `HAND_GAP`, `HAND_BELOW`). Under the cards rather than the run's lines, where there was no room. Pictured at 1280x720 and 960x540, before and after. Test: `tests/test_pause.gd` (+4). Run 256's deploy confirmed.

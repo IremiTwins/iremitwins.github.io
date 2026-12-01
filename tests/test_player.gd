@@ -681,7 +681,7 @@ func _initialize() -> void:
 	check("trail: the bolt leaves bursts along its path as well as where it lands", bursts.size() >= 3, str(bursts.size()))
 	# Run 77: the first burst along the way is clear of the mage (past its own reach), so the
 	# mage's own trail does not swallow the view.
-	var clear_of: float = p.spell_caster.trail_reach(Seal._burst(Seal.recipe({"fire": 1}), Runes.make("here"))) + p.spell_caster.trail_clear
+	var clear_of: float = p.spell_caster.trail_reach(SealTree.burst(Seal.recipe({"fire": 1}), Runes.make("here"))) + p.spell_caster.trail_clear
 	var nearest_drop: float = bursts.map(func(at): return Vector2(at.x - p.global_position.x, at.z - p.global_position.z).length()).min() if not bursts.is_empty() else 0.0
 	check("...and the first is clear of the mage", nearest_drop >= clear_of - 0.6, "%.1f m (clear past %.1f)" % [nearest_drop, clear_of])
 	await reset_stage()
