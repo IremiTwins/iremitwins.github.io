@@ -1,7 +1,7 @@
 extends Control
 ## The heads-up display: crosshair, mana bar, the spell slots (shown as their
 ## drawn seals), creatures' health bars, the current lesson and the latest message. It only reads the player's state; it
-## changes nothing. The one thing it owns is the key sheet: hidden until K is pressed, with a small hint in its place.
+## changes nothing. It keeps whether the key sheet (ui/hud_keys.gd) is open: K shows and hides it.
 
 const INK := Look.INK
 const MUTED := Look.MUTED
@@ -9,10 +9,6 @@ const MANA := Color(0.42, 0.65, 0.95)
 const ICON := 64.0              ## a seal slot's box, bottom left
 const SLOT_GAP := 8.0
 const EMPTY_CAPTION := "Empty: Q draws a seal here"   ## under the slots while the chosen slot holds nothing
-const SHEET_KEY := KEY_K   ## shows and hides the key sheet
-const SHEET_HINT := "keys"   ## the word beside the K key cap, top left, while the sheet is shut
-const HINT_AT := Vector2(12.0, 10.0)   ## top left corner of the hint's backing
-const HINT_SIZE := 15
 ## Text over the world: every HUD string gets a dark outline this thick, and this solid.
 const OUTLINE_SIZE := 5
 const OUTLINE_ALPHA := 0.75
@@ -43,38 +39,6 @@ const HEALTH_DRAIN := 3.0   ## points a second the pale stretch drains at, once 
 const HEALTH_HOLD := 0.35   ## seconds it holds before it drains
 const BOSS_NAME := "The Bone King"   ## when the boss's KINDS row has no boss_name
 const BOSS_NAME_SIZE := 17
-## The key sheet, one row per line: the keys, what they do, and the input actions the row covers
-## (a test checks every action the game sets up is on the sheet, so it stays true).
-const SHEET := [
-	["WASD or arrows", "move", ["move_forward", "move_back", "move_left", "move_right"]],
-	["Shift", "run (tap: dodge)", ["run"]],
-	["Space", "jump", ["jump"]],
-	["Mouse", "look (click the game first; Esc pauses)", []],
-	["Left click or F", "cast the chosen seal at the crosshair", ["cast"]],
-	["1 to 5, mouse wheel", "choose a seal", ["slot_1", "slot_2", "slot_3", "slot_4", "slot_5"]],
-	["Q", "open the board and change the seal", ["inscribe"]],
-	["Right click or H", "with a full surge: cast it free", ["surge_cast"]],
-	["Knight: right click", "hold the shield up (surge: H)", ["block"]],
-	["Knight: E", "charge the sword with the chosen seal", ["charge"]],
-	["Knight: tap Shift", "dash, shield first, bowling them over", []],
-	["", "", []],
-	["While casting, on a gem:", "", []],
-	["click again", "perfect: mana back, faster, bigger", []],
-	["Z X C V B N", "add fire, frost, water, wind, lightning, earth", ["beat_fire", "beat_frost", "beat_water", "beat_wind", "beat_lightning", "beat_earth"]],
-	["E   R   G", "more bolts, bigger, on yourself", ["beat_more", "beat_bigger", "beat_self"]],
-	["", "", []],
-	["-  =  0", "less / more mana, unlimited (sandbox)", ["mana_down", "mana_up", "mana_unlimited"]],
-	["T", "lessons on / off", ["lessons"]],
-	["F2", "forest / training yard", ["switch_level"]],
-	["F1", "back to the menu (there: S settings, G grimoire, C hero, A place)", ["menu"]],
-	["M", "sound on / off", ["mute"]],
-	["F11", "full screen", ["fullscreen"]],
-	["K", "hide this sheet", []],
-]
-const SHEET_KEYS_WIDTH := 170.0   ## width of the keys column on the sheet
-const SHEET_ROW := 19.0           ## line height on the sheet
-const SHEET_HEADING := Color(0.6, 0.9, 0.6)   ## a heading line on the sheet ("While casting, on a gem:"), the lessons' green
-
 var showing_keys := false   ## the key sheet is open
 var _player: Node
 var _ring := HudRing.new()   ## the casting ring round the crosshair (ui/hud_ring.gd)
@@ -101,7 +65,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == SHEET_KEY:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == HudKeys.KEY:
 		showing_keys = not showing_keys
 
 
@@ -172,43 +136,7 @@ func _draw() -> void:
 		_part("spoken line", line)
 		_text(line.position + Vector2(BACKING_PAD.x, BACKING_PAD.y + MESSAGE_SIZE * 0.95), _player.message, MESSAGE_SIZE, Color(MESSAGE_COLOR, alpha))
 
-	_draw_keys()
-
-
-## Top left: a small hint, or the key sheet over everything else while it is open.
-func _draw_keys() -> void:
-	if not showing_keys:
-		var hint := hint_rect()
-		_box(hint)
-		_part("keys hint", hint)
-		var cap := key_cap_rect()
-		draw_rect(cap, Color(1, 1, 1, 0.12))
-		draw_rect(cap, Color(INK, 0.85), false, 1.5)
-		var k_width := _font.get_string_size("K", HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE - 1).x
-		draw_string(_font, Vector2(cap.get_center().x - k_width / 2.0, cap.end.y - 5.0), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE - 1, INK)
-		_text(Vector2(cap.end.x + 8.0, cap.end.y - 5.0), SHEET_HINT, HINT_SIZE, INK)
-		return
-	var box := sheet_rect()
-	Look.panel(self, box)   # the game's one look (ui/look.gd), as the title's cards
-	_part("key sheet", box)
-	var at := box.position + Vector2(14.0, 26.0)
-	_text(at, "Keys", 17, Look.GOLD)
-	at.y += 8.0
-	for row in SHEET:
-		at.y += SHEET_ROW if row[0] != "" else SHEET_ROW * 0.45
-		var heading: bool = row[1] == "" and row[0] != ""
-		_text(at, row[0], 13, SHEET_HEADING if heading else Look.GOLD)
-		_text(at + Vector2(SHEET_KEYS_WIDTH, 0.0), row[1], 13, INK)
-
-
-## Where the key sheet sits on the screen (tests check it fits at the smallest size).
-func sheet_rect() -> Rect2:
-	var height := 44.0
-	var widest := 0.0
-	for row in SHEET:
-		height += SHEET_ROW if row[0] != "" else SHEET_ROW * 0.45
-		widest = maxf(widest, _font.get_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
-	return Rect2(12.0, 10.0, SHEET_KEYS_WIDTH + widest + 32.0, height)
+	HudKeys.draw(self, showing_keys)   # the K hint, or the key sheet over everything (ui/hud_keys.gd)
 
 
 ## A bar over every hurt creature. Drawn here, flat on the screen, so it
@@ -336,17 +264,6 @@ func _draw_intro(lines: Array, alpha: float) -> void:
 		var width := _font.get_string_size(lines[n], HORIZONTAL_ALIGNMENT_LEFT, -1, INTRO_SIZE).x
 		at.x = (size.x - width) / 2.0
 		backed_text(at, lines[n], INTRO_SIZE, Color(INK, alpha))
-
-
-## The K hint's backing, top left.
-func hint_rect() -> Rect2:
-	var word := _font.get_string_size(SHEET_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE).x
-	return Rect2(HINT_AT, Vector2(10.0 + 22.0 + 8.0 + word + 12.0, 34.0))
-
-
-## The little key cap with K on it, inside the hint.
-func key_cap_rect() -> Rect2:
-	return Rect2(HINT_AT + Vector2(10.0, 6.0), Vector2(22.0, 22.0))
 
 
 ## The backing of a spoken line, centred, MESSAGE_AT of the way down.

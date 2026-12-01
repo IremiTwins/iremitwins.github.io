@@ -63,25 +63,25 @@ func _initialize() -> void:
 		check(path.get_file() + ": ...and K shuts it again", not hud.showing_keys)
 		if path == "res://main.tscn":
 			# Run 99: the sheet says what S and G do on the title screen F1 brings back.
-			var f1: Array = hud.SHEET.filter(func(row): return row[0] == "F1")
+			var f1: Array = HudKeys.SHEET.filter(func(row): return row[0] == "F1")
 			check("the key sheet's F1 line names the title's S (settings) and G (grimoire)", f1.size() == 1 and f1[0][1].contains("S settings") and f1[0][1].contains("G grimoire") and f1[0][1].contains("A place")
 				and OS.get_keycode_string(Grimoire.KEY) == "G")
 			# Every action the game sets up is on the sheet, so it stays true when keys change.
 			var covered := {}
-			for row in hud.SHEET:
+			for row in HudKeys.SHEET:
 				for action in row[2]: covered[action] = true
 			var missing := InputMap.get_actions().filter(func(a): return not String(a).begins_with("ui_") and not covered.has(a))
 			check("every key the game listens for is on the key sheet", missing.is_empty(), str(missing))
 			var unknown := covered.keys().filter(func(a): return not InputMap.has_action(a))
 			check("...and the sheet names no key the game does not have", unknown.is_empty(), str(unknown))
-			var box: Rect2 = hud.sheet_rect()
+			var box: Rect2 = HudKeys.sheet_rect(hud._font)
 			check("the key sheet fits on the smallest screen (960x540)", Rect2(0, 0, 960, 540).encloses(box), str(box))
 			# Text over the bright world has a backing (run 13).
-			var hint: Rect2 = hud.hint_rect()
+			var hint: Rect2 = HudKeys.hint_rect(hud._font)
 			check("the K hint has a backing in the top left corner", hint.position.x < 20.0 and hint.position.y < 20.0 and hint.size.x > 40.0)
-			check("...the K key cap sits inside it", hint.encloses(hud.key_cap_rect()))
-			var word: float = hud._font.get_string_size(hud.SHEET_HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, hud.HINT_SIZE).x
-			check("...with room for the word beside the cap", hud.key_cap_rect().end.x + 8.0 + word <= hint.end.x)
+			check("...the K key cap sits inside it", hint.encloses(HudKeys.key_cap_rect()))
+			var word: float = hud._font.get_string_size(HudKeys.HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, HudKeys.HINT_SIZE).x
+			check("...with room for the word beside the cap", HudKeys.key_cap_rect().end.x + 8.0 + word <= hint.end.x)
 			check("HUD text has a firm dark outline", hud.OUTLINE_SIZE >= 5 and hud.OUTLINE_ALPHA >= 0.7)
 			# Small text, run 16: nothing in the HUD, the board or the screens below 12 px in the
 			# 1280x720 canvas (9 px in the site's 960x540 frame); labels 14, the board 13.

@@ -14,12 +14,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ## Now
 
 - `looks` The ruins' sound: a cold wind loop instead of the forest's birds (`audio/make_sounds.py`, `Biomes` "ambient").
-- `health` Largest game files after run 180 (health run 185): `ui/hud.gd` 378, `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `sigil/ink_reader.gd` 362. `hud.gd`'s seam: the key sheet (`SHEET`, `_draw_keys`, `sheet_rect`) apart from the rest.
 - `ui` The end-of-run screen shows the run's best moment: the biggest hit and the seal that did it.
 
 ## Next
 
 ### Looks
+- `looks` The skeletons' glowing eyes (run 184) were pictured up close only: picture a wave from wave 5 at its usual distance; if the awkward kinds' colours do not read there, a tiny unlit spark in each eye (still no draw call: part of the eyes mesh) rather than a stronger glow.
 
 ### UI and UX
 - `feel` A charged Knight's swing that kills sets off a slightly bigger burst (a finishing flourish), behind a constant.
@@ -43,6 +43,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 185 (health run 190): `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362. Find the cleanest seam in `spell_caster.gd`.
 - `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
 - `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (about 5 minutes in runs 160 to 170) (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
@@ -56,6 +57,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 185: `health` Health run. The key sheet moved out of `ui/hud.gd` into `ui/hud_keys.gd` (`HudKeys`: `SHEET`, the K hint, `sheet_rect`, `hint_rect`, `key_cap_rect`, `draw`; the HUD keeps `showing_keys` and K), `hud.gd` 408 to 325; tests point at `HudKeys`. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu, keys and hint at 960x540, board with an example, ink and back at 960x540, a wave run's board, cards, fallen, paused, grimoire, settings at 960x540, a wave): all as before. README updated. Run 184's deploy confirmed. Not published (nothing to see).
 - Run 184: `looks` Skeletons' eyes glow (`creatures/eye_glow.gd`, `EyeGlow.light`, called last in `SkeletonLook.dress`): the KayKit models already carry their eyes as a mesh of their own (`..._Eyes`), so its material is lit (no light, no mesh, no draw call: the standard picture's 833 unchanged): plain kinds (`PLAIN`) a dim warm yellow at `FAINT` 0.6, every awkward kind in its own colour (`EYES`: ember orange, frost blue, hexer purple, brute red...) at `BRIGHT` 2.6, over the model's own eyes dimmed (`UNDER`) so the colour shows true. Pictured a minion, hexer, brute and frost skeleton up close (`loop/kind_shot.gd`). Listed for Nika. Test: `tests/test_eye_glow.gd` (4). Run 183's deploy confirmed.
 - Run 183: `looks` The mana bar answers (`ui/hud.gd`): a cast refused for lack of mana (`player/mage_cast.gd` calls the HUD's `mana_short`) flashes its edge red, spreading and fading over `SHORT_TIME` 0.6 s (`SHORT_COLOR`); mana coming back lights a bright edge where it fills, fading over `GAIN_TIME` 0.5 s (`_mana_flashes`). Pictured a refused cast, slowed. Test: `tests/test_hud.gd` (+4). Run 182's deploy confirmed.
 - Run 182: `ui` The key sheet's F1 line says the title has C (hero) and A (place) besides S and G, and the pause screen's Menu card says so too. Pictured both at 960x540 (the key sheet still fits). Test: `tests/test_hud.gd` (the F1 line names A). Run 181's deploy confirmed.

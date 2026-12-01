@@ -88,7 +88,7 @@ func _initialize() -> void:
 	p.hurt(3, front)
 	check("with the shield down, a hit from in front hurts", p.health == hp - 3, "%d -> %d" % [hp, p.health])
 	Game.mode = "sandbox"
-	check("H is the Knight's surge; right click is on the key sheet as the shield", InputMap.action_has_event("surge_cast", _key(KEY_H)) and preload("res://ui/hud.gd").SHEET.any(func(r): return "block" in r[2]))
+	check("H is the Knight's surge; right click is on the key sheet as the shield", InputMap.action_has_event("surge_cast", _key(KEY_H)) and HudKeys.SHEET.any(func(r): return "block" in r[2]))
 	# Slice 3: E charges the sword with the chosen seal's element.
 	var book: Spellbook = p.spellbook
 	book.set_marks(0, InkWriter.ink_for(Seal.recipe({"fire": 2, "arrows": [0.0], "fork": true})))
