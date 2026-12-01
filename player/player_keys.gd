@@ -1,6 +1,6 @@
 class_name PlayerKeys
 extends RefCounted
-## The keys. The input actions are made in code so the project works straight away,
+## The keys, and (since run 235) what they do in play (`handle`). The input actions are made in code so the project works straight away,
 ## without anything having to be set up in Project Settings > Input Map.
 ## (The K key sheet on the HUD lists them for the player.)
 
@@ -91,3 +91,57 @@ static func _add_action(action: StringName, keys: Array, mouse_buttons: Array = 
 		var event := InputEventMouseButton.new()
 		event.button_index = button
 		InputMap.action_add_event(action, event)
+
+
+## Run 235 (out of player/player.gd): what each key and button does in play, for the player `m`
+## (mouse look, casting or swinging, the shield, beats, the board, seal slots, the game keys).
+static func handle(m: CharacterBody3D, event: InputEvent) -> void:
+	if m.dead:
+		return
+	# Mouse look: left/right turns the camera around the player, up/down tilts it.
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		m.camera_pivot.rotation.y -= event.relative.x * m.mouse_sensitivity * Settings.look
+		m.spring_arm.rotation.x = clampf(
+			m.spring_arm.rotation.x - event.relative.y * m.mouse_sensitivity * Settings.look,
+			deg_to_rad(m.min_pitch_degrees),
+			deg_to_rad(m.max_pitch_degrees))
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		# The mouse wheel steps through the seals, wrapping round at either end.
+		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+		m.spellbook.active = posmod(m.spellbook.active + step, Spellbook.SLOT_COUNT)
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		# The first click only grabs the mouse; it does not cast.
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("cast") and m.knight != null and not m._casting:
+		m.knight.swing()   # the Knight swings the sword instead of casting (it turns to the aim below)
+	elif event.is_action_pressed("cast"):
+		if m._casting:
+			m._beat_press("perfect")
+		else:
+			m.try_cast()
+	elif m.knight != null and event.is_action("block"):
+		m.knight.shield_held = event.is_pressed()   # the Knight's right click is the shield; H still surge-casts
+	elif event.is_action_pressed("surge_cast"):
+		if not m._casting:
+			m.try_cast(true)
+	elif m.knight != null and not m._casting and event.is_action_pressed("charge"):
+		m.knight.charge()   # E: the chosen seal's element on the sword (player/knight.gd)
+	elif event.is_action_pressed("beat_more"):
+		m._beat_press("more")
+	elif event.is_action_pressed("beat_bigger"):
+		m._beat_press("bigger")
+	elif event.is_action_pressed("beat_self"):
+		m._beat_press("self")
+	elif essence_pressed(event) != "":
+		m._beat_press("essence", essence_pressed(event))
+	elif event.is_action_pressed("inscribe"):
+		m.open_inscription()
+		m.get_viewport().set_input_as_handled()
+	elif game_key(m, event):   # mana, menu, lessons, level, sound, full screen
+		pass
+	else:
+		for i in Spellbook.SLOT_COUNT:
+			if event.is_action_pressed("slot_%d" % (i + 1)):
+				m.spellbook.active = i

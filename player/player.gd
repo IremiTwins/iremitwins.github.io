@@ -154,55 +154,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if dead:
-		return
-	# Mouse look: left/right turns the camera around the player, up/down tilts it.
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		camera_pivot.rotation.y -= event.relative.x * mouse_sensitivity * Settings.look
-		spring_arm.rotation.x = clampf(
-			spring_arm.rotation.x - event.relative.y * mouse_sensitivity * Settings.look,
-			deg_to_rad(min_pitch_degrees),
-			deg_to_rad(max_pitch_degrees))
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		# The mouse wheel steps through the seals, wrapping round at either end.
-		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
-		spellbook.active = posmod(spellbook.active + step, Spellbook.SLOT_COUNT)
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		# The first click only grabs the mouse; it does not cast.
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("cast") and knight != null and not _casting:
-		knight.swing()   # the Knight swings the sword instead of casting (it turns to the aim below)
-	elif event.is_action_pressed("cast"):
-		if _casting:
-			_beat_press("perfect")
-		else:
-			try_cast()
-	elif knight != null and event.is_action("block"):
-		knight.shield_held = event.is_pressed()   # the Knight's right click is the shield; H still surge-casts
-	elif event.is_action_pressed("surge_cast"):
-		if not _casting:
-			try_cast(true)
-	elif knight != null and not _casting and event.is_action_pressed("charge"):
-		knight.charge()   # E: the chosen seal's element on the sword (player/knight.gd)
-	elif event.is_action_pressed("beat_more"):
-		_beat_press("more")
-	elif event.is_action_pressed("beat_bigger"):
-		_beat_press("bigger")
-	elif event.is_action_pressed("beat_self"):
-		_beat_press("self")
-	elif PlayerKeys.essence_pressed(event) != "":
-		_beat_press("essence", PlayerKeys.essence_pressed(event))
-	elif event.is_action_pressed("inscribe"):
-		open_inscription()
-		get_viewport().set_input_as_handled()
-	elif PlayerKeys.game_key(self, event):   # mana, menu, lessons, level, sound, full screen
-		pass
-	else:
-		for i in Spellbook.SLOT_COUNT:
-			if event.is_action_pressed("slot_%d" % (i + 1)):
-				spellbook.active = i
+	PlayerKeys.handle(self, event)   # what each key and button does in play (player/player_keys.gd, run 235)
 
 
 func _physics_process(delta: float) -> void:
