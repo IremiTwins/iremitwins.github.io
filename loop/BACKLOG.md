@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 215 (health run 220): `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355.
 - `ui` The title's Waves card flares gold once the first time it shows after a new best wave, so a new record is noticed.
 - `looks` Wraiths cast a faint blue glow on the ground below them as they float (same `pool` row), so their height off the ground reads.
 - `looks` A blended seal's bolt shows its blend: its colour from the blend (plasma pink, steam white...) rather than the first essence (`Runes.first_essence` in `sigil/spell_caster.gd` `_launch`), and lightning blends crackle (run 214's `CRACKLE` already lists them).
@@ -41,6 +40,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 220 (health run 225): `sigil/ink_reader.gd` 362 (its step 2, `read`, about 110 lines, is a seam), `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -50,6 +50,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 220: `health` Health run. `sigil/seal.gd` had become the largest file (370, with run 218's Sentry): its example seals moved into `sigil/seal_examples.gd` (`SealExamples.ALL`; `Seal.EXAMPLES` points at it, so every caller is unchanged), 370 to 347. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board with the 4x4 stamps, cards, paused, grimoire, a wave): all as they should be. README updated. Run 219's deploy confirmed. Not published (nothing visible).
 - Run 219: `looks` Frost skeletons lay a faint cold glow on the ground under them, like rime (a `pool` colour and `pool_strength` 0.5 in their `KindFx.FX` row; `KindFx.ground_glow` takes a strength, materials shared per colour and strength). Pictured beside one with `loop/kind_shot.gd frost`, before and after. Test: `tests/test_hits.gd` (+2). Run 218's deploy confirmed.
 - Run 218: `content` A new behaviour stamp, Sentry: where the bolt lands it bursts, then stays and fires `Seal.SENTRY_SHOTS` (3) smaller bolts at the nearest creature, a beat apart (`pulse` of `dart(here, seek(here), one size smaller)` in `Seal._landing`), each shot picking the nearest again. Its scroll (Scroll of the Sentry), a picture (a diamond firing three darts), its words, the example Watchtower, in the In flight group. Sixteen stamps: the stamp grid is four rows of four now (`StampRow.ROWS` 4, `HEIGHT` 22, `GAP` 2, the line beneath 4 px closer), so every name shows whole where six across cut them; the long readings (Everything) still end on screen. The Wall idea in Now was dropped: a line right through, across a line out, already lays a row across the bolt's path where it lands. Pictured the board at 1280x720 and 960x540, and Watchtower cast in the sandbox. Full tests pass, fuzz clean (241 casts). Test: `tests/test_sentry.gd` (11). Run 217's deploy confirmed.
 - Run 217: `looks` A seal fragment has a soft column of light in its essence's colour over it, `COLUMN_HEIGHT` 4 m tall, brightest at the ground and fading upwards and at its edges, pulsing slowly (`world/fragment_column.gdshader`: unlit, added, fog off; an open tube, one draw call; `Fragment.column`), so it is seen over the grass from across the clearing. Warmed up at the title. Pictured at 12 m behind the mage and at 22 m off to the side at 960x540. Tests: `tests/test_fragment.gd` (+2), `tests/test_warm_up.gd` (+1). Run 216's deploy confirmed.
