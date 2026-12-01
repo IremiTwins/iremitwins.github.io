@@ -216,4 +216,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 205 | 2026-12-01 | health: where things are on the board out of inscription.gd into `sigil/board_layout.gd` (378 to 332), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
 | 206 | 2026-12-01 | ui: a HUD size row in Settings (90% to 125%) | done | all quick pass (+hud_size 6) | 739 | #166 | yes (deploy confirmed in run 207) | - |
 | 207 | 2026-12-01 | looks: a boss rising darkens the screen's edges for a moment and sounds a low horn | done | all quick pass (+hud_boss 5) | 739 | #167 | yes (deploy confirmed in run 208) | session ended after this run (a fresh session picks up) |
-| 208 | 2026-12-01 | ui: the Waves card shows the best wave of the hero you play now (each hero's kept) | done | all quick pass (+records 7) | 739 (title only) | #168 | yes (deploy pending) | - |
+| 208 | 2026-12-01 | ui: the Waves card shows the best wave of the hero you play now (each hero's kept) | done | all quick pass (+records 7) | 739 (title only) | #168 | yes (deploy confirmed in run 209) | - |
+| 209 | 2026-12-01 | looks: ember skeletons light the ground under them, a warm flickering glow | done | all quick pass (+hits 6, warm_up 1) | 739 | #PR | yes | - |

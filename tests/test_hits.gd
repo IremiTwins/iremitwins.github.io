@@ -118,6 +118,16 @@ func _initialize() -> void:
 			check("a minion has no kind effect", fx == null)
 		else:
 			check("a %s has its own look" % kind_name, fx != null and (fx is CPUParticles3D) == (kind_name != "burster"))
+		# Run 209: an ember lights the ground under it (a flickering glow); no other kind does.
+		var pool: Node3D = one.visual.get_node_or_null("KindPool")
+		check("a %s lays %s glow on the ground" % [kind_name, "a" if kind_name == "ember" else "no"], (pool != null) == (kind_name == "ember"))
+		if pool != null:
+			var sizes := []
+			for i in 6:
+				sizes.append(pool.scale.x)
+				await create_timer(0.08).timeout
+			check("...that flickers, within POOL_FLICKER", sizes.any(func(x): return absf(x - sizes[0]) > 0.001) and sizes.all(func(x): return absf(x - 1.0) <= KindFx.POOL_FLICKER + 0.001), str(sizes))
+			check("...flat on the ground, casting no shadow", pool.position.y < 0.2 and pool.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		one.queue_free()
 
 	print("DONE failures=", failures)
