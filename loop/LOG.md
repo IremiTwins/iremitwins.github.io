@@ -237,4 +237,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 226 | 2026-12-01 | content: a fifth Knight lesson, the shield bash | done | all quick pass (+knight_lessons 1) | 739 | #181 | yes (deploy confirmed in run 227) | - |
 | 227 | 2026-12-01 | feel: the shield bash has its own sound, a wooden thud with a ring of metal | done | all quick pass (+shield_bash 1) | 739 | #182 | yes (deploy confirmed in run 228) | - |
 | 228 | 2026-12-01 | looks: a rolling boulder trails dust and small stones | done | all quick pass (+boulder_trail 4) | 739 | #183 | yes (deploy confirmed in run 229) | - |
-| 229 | 2026-12-01 | content: a new skeleton kind, the splitter (two splitlings climb out when it falls) | done | all quick pass (+splitter 7) | 739 | #PR | yes | - |
+| 229 | 2026-12-01 | content: a new skeleton kind, the splitter (two splitlings climb out when it falls) | done | all quick pass (+splitter 7) | 739 | #184 | yes (deploy pending) | - |
