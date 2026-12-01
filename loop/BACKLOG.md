@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `looks` Footprints in the forest press the grass flat for a moment where the hero walks (the grass part already leans; a short trail of flattened blades).
 
 
 ## Next
@@ -47,6 +46,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 254: `looks` Grass stays pressed flat for a moment where the hero walked: a short trail of the last four places trodden (`player/grass_trail.gd`: `SPACING` 0.6 m, `POINTS` 4, `LIFE` 2 s, none laid in the air), handed to the grass shader as four global vec4s (`grass_trail_0`..`3` in `project.godot`), where blades near a place lose up to `GRASS_PRESS` (0.7, `world/forest.gd`) of their height and splay out. Pictured from above beside a trail and without it (`loop/shots/after_254_trail.png`). Test: `tests/test_grass_trail.gd` (15). Run 253's deploy confirmed.
 - Run 253: `looks` The mage's hat sways as it runs: it leans back with speed (`LEAN` 7 degrees at a run), its tip swings side to side with the stride (`FLUTTER` 3.5, `FLUTTER_RATE`), and it springs upright on stopping (`SPRING`). The model has no hat bone (the hat is skinned to the head), so `player/hat_sway.gd` takes it off the skin and hangs it from the head on a pivot at its brim; it sits exactly where the skin had it. The first try leaned it forwards (the model faces its -z); the test now checks it goes behind. Pictured walking away and running across. Listed for Nika (feel). Test: `tests/test_hat_sway.gd` (11). Run 252's deploy confirmed.
 - Run 252: `ui` On the board, a hovered stamp's words now have its price under them, in gold: "Adds 16 mana to this seal (8 to 24)." (or "Costs nothing more on this seal.", or "Already on this seal."; nothing with no whole seal yet or no scroll for it). `StampRow.price`, `PRICE`, `PRICE_GAP` in `sigil/stamp_row.gd`. Pictured at 1280x720 and 960x540 (Sentry's two lines of words and the price fit). Test: `tests/test_board_layout.gd` (+6). Run 251's deploy confirmed.
 - Run 251: `looks` A Thunderclap's burst leaves a ring of short yellow sparks crackling on the ground for a moment after the shockwave (`_crackle` in `spells/burst_extras.gd`, a new layer in its `BLEND_LOOKS` row: `CRACKLE_DELAY` 0.2 s, `CRACKLE_TIME` 1.2 s, `CRACKLE_SPARK_LIFE`, `CRACKLE_PER_METRE`, `CRACKLE_MOST`; 1.2 times the burst's radius). Solid colour, not added light: pale added sparks vanished on sunlit ground in the first pictures. Pictured slowed down, before and after. Test: `tests/test_bursts.gd` (+6). Run 250's deploy confirmed.

@@ -14,6 +14,7 @@ const STEP := 2.5            ## size of one ground square (smaller = smoother gr
 const CLEARING := 15.0       ## flat, open ground within this distance of the middle
 const HILL_HEIGHT := 3.2     ## how high the rolling ground goes
 const RIM_START := 58.0      ## beyond this the ground climbs into a ring of hills that fences the level in
+const GRASS_PRESS := 0.7     ## how much of its height grass the hero walked through loses for a moment (run 254; player/grass_trail.gd, 0 = none)
 const GRASS_PART := 1.1   ## metres round the hero that grass leans away (run 173; world/model_foliage.gdshader `part`, 0 = never)
 const SEED := 20261110
 const MODEL_FOLIAGE := preload("res://world/model_foliage.gdshader")
@@ -277,6 +278,7 @@ func _add_models(label: String, model: String, places: Array, sway: float, stiff
 	material.set_shader_parameter("stiff_below", found.box.size.y * stiff_part)
 	if label.begins_with("Grass"):   # grass leans away from the hero walking through it
 		material.set_shader_parameter("part", GRASS_PART)
+		material.set_shader_parameter("press", GRASS_PRESS)
 	var node := MultiMeshInstance3D.new()
 	node.name = label
 	node.multimesh = many

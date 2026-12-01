@@ -114,6 +114,7 @@ var _stride := 0.0         ## metres walked since the last footstep sound
 var shaker := CameraShake.new()   ## how hard the camera shakes (player/camera_shake.gd)
 var footprints: Footprints = null   ## the trail of prints it leaves (player/footprints.gd)
 var knight: Knight = null   ## the Knight's sword, when the hero is the Knight (player/knight.gd); null for the mage
+var grass_trail := GrassTrail.new()   ## grass pressed flat for a moment where it walked (player/grass_trail.gd, run 254)
 var hat: HatSway = null     ## the mage's hat swaying as it runs (player/hat_sway.gd, run 253); null for the Knight
 var view := MageCamera.new(self)   ## the camera following the mage: offset, shake, widening, easing (player/mage_camera.gd)
 var _anim: MageAnim        ## picks and plays the mage's animations (player/mage_anim.gd)
@@ -271,6 +272,7 @@ func landed_hit(amount: int) -> void:
 
 func _process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("hero_position", global_position)   # grass leans away (world/model_foliage.gdshader)
+	grass_trail.update(global_position, is_on_floor(), delta)   # and stays pressed a moment where it trod
 	view.update(delta)
 	if knight != null:
 		knight.update(delta)
