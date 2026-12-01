@@ -257,4 +257,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 246 | 2026-12-01 | looks: the bosses have a wider, darker shadow on the ground | done | all quick pass (+contact_shadow 1) | 739 | #197 | yes (deploy confirmed in run 247) | - |
 | 247 | 2026-12-01 | content: a new skeleton kind, the burrower (goes under and comes up beside you) | done | all quick pass (+burrower 7) | 739 | #198 | yes (deploy confirmed in run 248) | - |
 | 248 | 2026-12-01 | ui: the end screen names what felled you | done | all quick pass (+records 4, knight 1) | 739 | #199 | yes (deploy confirmed in run 249) | - |
-| 249 | 2026-12-01 | ui: a Reset to defaults button on the settings panel | done | all quick pass (+settings 11) | 739 | #PR | yes | - |
+| 249 | 2026-12-01 | ui: a Reset to defaults button on the settings panel | done | all quick pass (+settings 11) | 739 | #200 | yes (deploy pending) | - |
