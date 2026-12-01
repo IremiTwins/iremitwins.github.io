@@ -25,4 +25,5 @@ static func hurt(m: CharacterBody3D, amount: int, from: Node = null) -> void:
 	m._casting = false
 	m._anim.play_death()
 	Sound.at(m.get_parent(), "bones", m.global_position, 0.0, 0.7)
+	m.get_tree().call_group("inscription", "drop")   # a board open in slow motion shuts first (sigil/board_pause.gd)
 	m.died.emit()

@@ -330,7 +330,7 @@ seal, two essences blend instead.
 | `sigil/seal_words.gd` | A seal in plain words: `describe` (what casting it will do, under the board) and `short_name` ("Fire bolt", on the slots and the ring). |
 | `sigil/seal.gd` | What a recipe means: words, cost, and the spell tree. |
 | `sigil/seal_art.gd` | Draws a seal (board, HUD, cast flash). |
-| `sigil/inscription.gd` | The drawing board (UI only). |
+| `sigil/inscription.gd`, `sigil/board_pause.gd` | The drawing board (UI only). What the fight does while it is open: it pauses, unless `SLOW_MOTION` (0, off) is above 0, when in wave runs it goes on at that speed with the mage standing still (run 191). |
 | `characters/rig_anims.gd` | The newer KayKit characters (Skeletons 1.1, Adventurers 2.0) carry no animations; `RigAnims.give` puts an AnimationPlayer on one with the shared Character Animations 1.1 files (`characters/animations/`) under the game's own animation names (`SKELETON` maps them), so nothing else changes. Every skeleton is a Skeletons 1.1 model (`characters/skeleton11/`: the minion in `creatures/skeleton.tscn`, the Warrior, Mage and Rogue in `SkeletonLook.MODELS`), and the mage is the Adventurers 2.0 Mage (`characters/mage2/`, `RigAnims.MAGE`), holding the pack's staff on a bone attachment named as before (`MageAnim.hold_staff`). Game data went from 11.3 to 5.3 MB. |
 | `sigil/spell_watch.gd` | The parts of a spell that wait: a Curse waiting for its creature to fall, Shatter and Siphon watching what they hit, a Delay's fuse. |
 | `sigil/board_columns.gd` (key line) | Above the board, the keys everyone needs in bright 14 px (`KEYS_MAIN`: add a piece or draw, take out, Q seal, Esc or Backspace cancel), then the rest quieter (`KEYS_MORE`: Tab, Z, X, E, 1-5, - = 0), per mode. |

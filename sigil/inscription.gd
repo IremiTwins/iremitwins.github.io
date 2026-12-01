@@ -76,6 +76,7 @@ var _mouse := Vector2(-1, -1)   ## where the mouse is, on screen
 var clipped: Array = []         ## text cut off in the last frame drawn (see _text); should stay empty
 var reading_bottom := 0.0       ## where the reading under the board ended in the last frame drawn (tests keep it on screen)
 var left_bottom := 0.0          ## where the left column's text ended in the last frame drawn (the reading starts below it)
+var _slowed := 0.0              ## how far the board slowed the fight (0: it paused it; BoardPause)
 
 
 func _ready() -> void:
@@ -92,7 +93,7 @@ func _ready() -> void:
 
 
 ## Opens the board on one of the spellbook's slots.
-func open(book: Spellbook, slot: int) -> void:
+func open(book: Spellbook, slot: int, slow := BoardPause.SLOW_MOTION) -> void:
 	_book = book
 	_slot = slot
 	_marks = book.slots[slot]["marks"].duplicate(true)
@@ -121,7 +122,7 @@ func open(book: Spellbook, slot: int) -> void:
 	_opened_with = _reading["recipe"].duplicate(true) if _reading["recipe"] != null else null
 	show()
 	get_tree().call_group("hud", "hide")  # the HUD would show through the board
-	get_tree().paused = true
+	_slowed = BoardPause.hold(self, slow)   # the fight pauses, or goes on slowly (sigil/board_pause.gd)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -135,11 +136,19 @@ func _close(keep: bool) -> void:
 		return
 	hide()
 	get_tree().call_group("hud", "show")
-	get_tree().paused = false
+	BoardPause.release(self, _slowed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sound.ui(self, "ui_seal" if keep and Seal.is_complete(_reading["recipe"]) else "ui_open", -6.0, 1.0 if keep else 0.8)
 	if keep:
 		sealed.emit(_marks)
+
+
+## The mage fell while the board was open (slow motion only): it shuts, keeping nothing, before
+## the end-of-run screen comes up (player/mage_hurt.gd calls this first).
+func drop() -> void:
+	if visible:
+		hide()
+		BoardPause.release(self, _slowed)
 
 
 func _reread() -> void:

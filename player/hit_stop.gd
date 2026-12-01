@@ -10,7 +10,6 @@ const SECONDS := 0.06   ## real seconds the world holds still (0 = no hit-stop)
 const SCALE := 0.05     ## how fast the world runs meanwhile (0 would stop timers too)
 
 static var stopping := false   ## a stop is on now
-static var _was := 1.0         ## the time scale to go back to
 
 
 ## A big hit landed: stop the world for a moment, in `tree`. `even_headless` is for the test.
@@ -20,12 +19,11 @@ static func hit(tree: SceneTree, even_headless := false) -> bool:
 	if DisplayServer.get_name() == "headless" and not even_headless:
 		return false
 	stopping = true
-	_was = Engine.time_scale
-	Engine.time_scale = _was * SCALE
+	Engine.time_scale *= SCALE
 	tree.create_timer(SECONDS, true, false, true).timeout.connect(_end)
 	return true
 
 
 static func _end() -> void:
-	Engine.time_scale = _was
+	Engine.time_scale = snapped(Engine.time_scale / SCALE, 0.0001)   # divided back, so a board slowing the fight meanwhile (sigil/board_pause.gd) stays
 	stopping = false
