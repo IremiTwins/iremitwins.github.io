@@ -23,6 +23,11 @@ const CARD_TEXT_LINES := 4
 const CARD_TEXT_WIDTH := 264.0   ## the card's width less its margins
 const LINE_SIZE := 17            ## the end-of-run tally under the headline
 const LINE_GAP := 26.0
+# The pause screen's row of the seals in hand (run 257), under the line at the bottom.
+const HAND_ICON := 56.0         ## one slot's box
+const HAND_GAP := 10.0          ## between slots
+const HAND_BELOW := 200.0       ## the row's top, below the middle of the screen
+const HAND_LABEL := "Seals in hand"
 
 
 ## Draws the screen of cards on show (`ov.screen`: "cards", "fallen" or "paused").
@@ -55,6 +60,43 @@ static func draw(ov: Control) -> void:
 			ov.draw_string(ov._font, box.position + Vector2(18, KIND_Y), kind, HORIZONTAL_ALIGNMENT_LEFT, -1, KIND_SIZE, MUTED)
 		ov.draw_multiline_string(ov._font, box.position + Vector2(18, 134), card["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_TEXT_WIDTH, CARD_TEXT_SIZE, CARD_TEXT_LINES, INK)
 	centred(ov, ov.size.y / 2.0 + 160.0, ov._detail, 15, MUTED)
+	if ov.screen == "paused":
+		var mage := ov.get_tree().get_first_node_in_group("player")
+		if mage != null and mage.get("spellbook") is Spellbook:
+			draw_hand(ov, mage.spellbook)
+
+
+## Where slot `i` of the pause screen's row goes (`count` slots, centred).
+static func hand_box(ov: Control, i: int, count: int) -> Rect2:
+	var width := count * HAND_ICON + (count - 1) * HAND_GAP
+	var left := (ov.size.x - width) / 2.0
+	return Rect2(left + i * (HAND_ICON + HAND_GAP), ov.size.y / 2.0 + HAND_BELOW, HAND_ICON, HAND_ICON)
+
+
+## The pause screen's row: each slot's seal as drawn, its number and cost, the chosen one
+## outlined, so a pause is a moment to plan (run 257). An empty slot shows a faint ring.
+static func draw_hand(ov: Control, book: Spellbook) -> void:
+	var count: int = book.slots.size()
+	if count == 0:
+		return
+	var first := hand_box(ov, 0, count)
+	centred(ov, first.position.y - 10.0, HAND_LABEL, 15, MUTED)
+	for i in count:
+		var slot: Dictionary = book.slots[i]
+		var box := hand_box(ov, i, count)
+		var chosen: bool = i == book.active
+		ov.draw_rect(box, Color(0.05, 0.06, 0.1, 0.8 if chosen else 0.55))
+		if slot["marks"].is_empty():
+			SealArt.dashed_circle(ov, box.get_center() + Vector2(0, 2.0), HAND_ICON * 0.3, Color(MUTED, 0.4), 1.5)
+		else:
+			SealArt.draw(ov, slot["marks"], slot["reading"], box.position, HAND_ICON / InkReader.CANVAS, 0.55, book.slots)
+		ov.draw_rect(box, Color(GOLD, 0.95) if chosen else Color(1, 1, 1, 0.3), false, 2.0 if chosen else 1.0)
+		ov.draw_string(ov._font, box.position + Vector2(4.0, 14.0), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK if chosen else MUTED)
+		if slot["tree"] != null:
+			var cost := str(slot["cost"])
+			var w: float = ov._font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+			ov.draw_string(ov._font, box.end - Vector2(w + 4.0, 4.0), cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK if chosen else MUTED)
+		ov.parts.append(["hand slot %d" % (i + 1), box])
 
 
 ## The line under a card's title on `screen`: what kind of card it is ("" off the cards screen).

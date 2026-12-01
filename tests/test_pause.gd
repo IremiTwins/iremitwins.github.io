@@ -40,6 +40,21 @@ func _initialize() -> void:
 	check("...with HUD in capitals and the rest in lower case", settings_text.contains("HUD size") and settings_text.contains("mouse look speed"), settings_text)
 	check("...and hides the HUD", not get_first_node_in_group("hud").visible)
 	check("in the sandbox it just says Paused, with no run lines", overlay._headline == "Paused" and overlay._lines.is_empty(), overlay._headline)
+	# Run 257: the seals in hand, in a row under the cards.
+	overlay.queue_redraw()
+	await frames(2)
+	var hand: Array = overlay.parts.filter(func(p): return str(p[0]).begins_with("hand slot"))
+	var book: Spellbook = get_first_node_in_group("player").spellbook
+	check("the pause screen shows every seal in hand", hand.size() == book.slots.size(), str(hand.size()))
+	var cards_bottom := 0.0
+	for p in overlay.parts:
+		if str(p[0]).begins_with("card "):
+			cards_bottom = maxf(cards_bottom, (p[1] as Rect2).end.y)
+	var view := Rect2(Vector2.ZERO, overlay.size)
+	check("...under the cards, on the screen", hand.all(func(p): return (p[1] as Rect2).position.y > cards_bottom and view.encloses(p[1])), str(cards_bottom))
+	var bottom_line: Array = overlay.parts.filter(func(p): return p[0] == overlay._detail)
+	check("...clear of the line under the cards", bottom_line.size() == 1 and hand.all(func(p): return not (p[1] as Rect2).intersects(bottom_line[0][1])))
+	check("...side by side, not overlapping", range(hand.size() - 1).all(func(i): return (hand[i][1] as Rect2).end.x < (hand[i + 1][1] as Rect2).position.x))
 	key(overlay, KEY_2)
 	check("2 opens the settings, still paused", overlay.screen == "settings" and paused)
 	key(overlay, KEY_ESCAPE)
