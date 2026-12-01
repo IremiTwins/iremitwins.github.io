@@ -72,7 +72,9 @@ const BLEND_LOOKS := {
 	"plasma": {"layers": [["lightning", {"bolt": Color(1.0, 0.55, 0.95), "width": 0.22, "glints": Color(1.0, 0.7, 0.95)}], ["fire", {"hot": Color(1.0, 0.95, 1.0), "cool": Color(0.95, 0.25, 0.85), "size": 0.45, "rise": 0.1}]],
 		"flare": {"peak": 2.2, "end": Color(1.0, 0.4, 0.9), "time": 0.4, "flicker": 0.5}, "sparks": Color(1.0, 0.6, 0.95)},
 	# One great stroke and a wide shockwave of air rolling out (no whirlwind).
-	"thunderclap": {"layers": [["lightning", {"strokes": 1, "width": 0.32, "crackles": 0}], ["shockwave", {"color": Color(1.0, 0.95, 0.6, 0.9), "rings": 3, "reach": 2.3}]]},
+	# Then a ring of sparks crackles on the ground for a moment where it ended (run 251).
+	"thunderclap": {"layers": [["lightning", {"strokes": 1, "width": 0.32, "crackles": 0}], ["shockwave", {"color": Color(1.0, 0.95, 0.6, 0.9), "rings": 3, "reach": 2.3}],
+		["crackle", {"color": Color(1.0, 0.9, 0.25), "reach": 1.2}]]},
 	# Everything frozen at once: a dense crown of upright ice crystals and one cold ring.
 	"ice": {"layers": [["frost", {"ice": Color(0.62, 0.86, 1.0, 0.95), "ice_glow": Color(0.3, 0.6, 1.0), "spikes": 1.6, "lean": 0.4, "shatter_at": 1.0}], ["shockwave", {"color": Color(0.7, 0.9, 1.0, 0.85), "rings": 1, "reach": 1.3}]]},
 	# A wide downpour: rain streaking down over the whole area, rings spreading where it lands.

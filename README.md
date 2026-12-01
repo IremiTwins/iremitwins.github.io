@@ -281,7 +281,7 @@ become a new element. A seal blends two kinds at most; a third is left out.
 | Blizzard | chills, then freezes whoever stays in it |
 | Hail | 2 damage and chilled |
 | Glacier | a tall pillar of ice that freezes what it lifts |
-| Thunderclap | a 3 s stun and a shove over 1.5x the area |
+| Thunderclap | a 3 s stun and a shove over 1.5x the area; a ring of yellow sparks crackles on the ground for a moment after it (run 251: `_crackle` in `spells/burst_extras.gd`, `CRACKLE_TIME`, `CRACKLE_PER_METRE`) |
 | Boulder | a rock rolls the way the spell was heading: 2 damage to each creature it meets. Its burst throws up chunks and dust but no smoke and only a faint ball (`"smoke": false`, `"flash"` in its `BLEND_LOOKS` row), so nothing looks like a pillar |
 | Lodestone | everything within 1.5x the area is dragged to the centre |
 

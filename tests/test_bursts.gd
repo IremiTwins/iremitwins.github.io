@@ -183,8 +183,24 @@ func _initialize() -> void:
 	check("magma's ball has a dark crust, not fire's bright orange", lava_ball.size() == 1 and lava_ball[0].material_override.get_shader_parameter("cool").get_luminance() < 0.15)
 	# Run 84: rupture, plasma and thunderclap.
 	check("rupture is ice tearing out with a shockwave, no fireball", Burst.layers("rupture", ["fire", "frost"]).map(func(l): return l[0]) == ["frost", "shockwave"])
-	check("thunderclap is one stroke and a shockwave, no whirlwind", Burst.layers("thunderclap", ["lightning", "wind"]).map(func(l): return l[0]) == ["lightning", "shockwave"]
+	check("thunderclap is one stroke, a shockwave and a crackling ring (run 251), no whirlwind", Burst.layers("thunderclap", ["lightning", "wind"]).map(func(l): return l[0]) == ["lightning", "shockwave", "crackle"]
 		and Burst.BLEND_LOOKS["thunderclap"]["layers"][0][1]["strokes"] == 1)
+	# Run 251: a thunderclap's ring of sparks crackles on the ground for a moment, after the shockwave.
+	var clap := burst("thunderclap")
+	await frames(2)
+	var crackle: Array = clap.find_children("Crackle", "CPUParticles3D", true, false)
+	check("a thunderclap leaves a crackling ring", crackle.size() == 1, str(crackle.size()))
+	if crackle.size() == 1:
+		var ring: CPUParticles3D = crackle[0]
+		check("...on the ground, round the burst, wider than the burst", ring.emission_shape == CPUParticles3D.EMISSION_SHAPE_RING and ring.emission_ring_axis == Vector3.UP
+			and ring.emission_ring_radius > clap.radius and ring.position.y <= 0.0, str(ring.emission_ring_radius))
+		check("...not at once: it waits for the shockwave", not ring.emitting)
+		await create_timer(Burst.CRACKLE_DELAY + 0.1).timeout
+		check("...then crackles", is_instance_valid(ring) and ring.emitting)
+		check("...in blinks (each spark short-lived, so it flickers)", ring.lifetime < 0.3 and not ring.one_shot)
+		await create_timer(Burst.CRACKLE_TIME).timeout
+		check("...and stops before the burst is gone", is_instance_valid(ring) and not ring.emitting)
+	check("only the thunderclap crackles", Burst.BLEND_LOOKS.keys().filter(func(k): return Burst.BLEND_LOOKS[k]["layers"].any(func(l): return l[0] == "crackle")) == ["thunderclap"])
 	var before_arcs: Array = player.get_parent().get_children().filter(func(c): return c.get_script() == Burst.ARC)
 	burst("plasma")
 	await frames(2)

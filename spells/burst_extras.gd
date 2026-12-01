@@ -7,10 +7,17 @@ extends "res://spells/burst_layers.gd"
 ##   _pull       stone chunks dragged in to the middle (lodestone)
 ##   _plume      a billowing cloud rising (steam)
 ##   _flurry     snow whirling round the spot, rising and spreading (blizzard)
+##   _crackle    a ring of sparks crackling on the ground after the burst (thunderclap, run 251)
 ## Each takes (strength, look) like a signature, so a BLEND_LOOKS row can name it.
 
 ## How long a flurry's snow whirls before it is gone, in seconds.
 const FLURRY_TIME := 1.6
+## A crackling ring (run 251): it starts as the shockwave passes and crackles this long.
+const CRACKLE_DELAY := 0.2     ## seconds after the burst before the ring starts crackling
+const CRACKLE_TIME := 1.2      ## seconds it crackles (each spark lives a blink, so it flickers)
+const CRACKLE_SPARK_LIFE := 0.16   ## seconds one spark lasts
+const CRACKLE_PER_METRE := 24.0     ## sparks alive at once per metre of the ring's radius
+const CRACKLE_MOST := 90           ## never more sparks at once than this, however wide the burst
 
 
 ## Embers drifting up: look's count (14), spread (40 degrees) and speed (2 m/s at most).
@@ -149,3 +156,37 @@ func _flurry(strength: float, look := {}) -> void:
 	turn.tween_property(spin, "rotation:y", -TAU * look.get("turns", 1.6), FLURRY_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	turn.tween_property(snow, "albedo_color:a", 0.0, FLURRY_TIME * 0.5).set_delay(FLURRY_TIME * 0.5)
 	turn.chain().tween_callback(spin.queue_free)
+
+
+## A ring of short bright sparks crackling on the ground where the shockwave ended, for
+## CRACKLE_TIME, flickering because each lives only a blink: look's color, reach (times the
+## burst's radius, 1.5), size (0.035 m).
+func _crackle(strength: float, look := {}) -> void:
+	var reach: float = radius * look.get("reach", 1.2) * strength
+	var count := clampi(int(reach * CRACKLE_PER_METRE), 16, CRACKLE_MOST)
+	var sparks := _particles(count, CRACKLE_SPARK_LIFE, look.get("color", Color(1.0, 0.95, 0.6)), look.get("size", 0.03), false, false)   # solid, not added: added light washes out on sunlit ground
+	sparks.name = "Crackle"
+	(sparks.mesh as SphereMesh).height *= 6.0   # short streaks, not dots
+	sparks.particle_flag_align_y = true
+	sparks.one_shot = false
+	sparks.explosiveness = 0.0
+	sparks.lifetime_randomness = 0.6
+	sparks.emitting = false
+	sparks.position.y = -0.1   # bursts are centred a little above the ground; the ring hugs it
+	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	sparks.emission_ring_axis = Vector3.UP
+	sparks.emission_ring_radius = reach
+	sparks.emission_ring_inner_radius = reach * 0.85
+	sparks.emission_ring_height = 0.0
+	sparks.direction = Vector3.UP
+	sparks.spread = 70.0   # every which way off the ground: a crackle, not a fountain
+	sparks.gravity = Vector3.ZERO
+	sparks.initial_velocity_min = 0.4
+	sparks.initial_velocity_max = 1.4
+	sparks.color_ramp = _fade(Color(1.0, 1.0, 1.0, 1.0), Color(0.6, 0.8, 1.0, 0.0))   # white-hot to a cold blue as it dies
+	get_tree().create_timer(CRACKLE_DELAY, false).timeout.connect(func():
+		if is_instance_valid(sparks):
+			sparks.emitting = true)
+	get_tree().create_timer(CRACKLE_DELAY + CRACKLE_TIME, false).timeout.connect(func():
+		if is_instance_valid(sparks):
+			sparks.emitting = false)
