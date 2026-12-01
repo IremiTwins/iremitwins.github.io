@@ -91,7 +91,8 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
   a mark of that essence for the run (bigger, or a blend); a seal that cannot take
   it gives mana instead. A soft column of light in its colour stands over it, pulsing, so it
   is seen over the grass from across the clearing (run 217: `COLUMN_HEIGHT`, `COLUMN_STRENGTH`,
-  `world/fragment_column.gdshader`). It fades after a while (`world/fragment.gd`). Within `NOTICE`
+  `world/fragment_column.gdshader`); off screen, an arrow in its colour at the screen's edge points
+  to it (run 244, `ui/hud_pointer.gd`: `MARGIN`, `SIZE`, `RANGE`). It fades after a while (`world/fragment.gd`). Within `NOTICE`
   (6 m) the chosen slot glows in its colour and a line beside the slots says what that
   slot would become, so pressing 1 to 5 first picks another.
 - When you fall, the end screen shows the wave, whether it is a new best for the hero you played (run 213: "Best as the Knight: wave 12", `BEST_AS` in `ui/overlay.gd`; "Best ever" before any hero has a record), and
@@ -447,6 +448,7 @@ godot --headless --path . -s tests/test_seal_map.gd     # the board's map: the s
 godot --headless --path . -s tests/test_colossus.gd    # the wave 10 boss: slam and sweep in turn, its own name
 godot --headless --path . -s tests/test_knight_lessons.gd   # the Knight's own lessons: shown instead of the seal lessons, passed by doing each
 godot --headless --path . -s tests/test_knight.gd      # the Knight: its body, sword and shield, the sword's combo hitting in front, the shield blocking from in front, E charging the sword, the dash
+godot --headless --path . -s tests/test_hud_pointer.gd # the arrow to an off-screen fragment: none in view, at the edge it lies past, behind too
 godot --headless --path . -s tests/test_hud_kinds.gd   # the kinds row under the wave counter: counted, most first, plain ones left out
 godot --headless --path . -s tests/test_new_tags.gd    # a word learned in a run is "new" on the board until a seal uses it
 godot --headless --path . -s tests/test_splitter.gd    # splitters from wave 6; two splitlings climb out when one falls; they do not split

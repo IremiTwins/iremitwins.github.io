@@ -219,6 +219,7 @@ func _draw_run() -> void:
 		return
 	HudDanger.draw(self, _player.health, Time.get_ticks_msec() / 1000.0)   # low health: the edges pulse red (ui/hud_danger.gd)
 	HudBoss.draw(self, _boss_age)   # a boss rising: the edges darken a moment (ui/hud_boss.gd)
+	HudPointer.draw(self)   # a seal fragment off screen: an arrow at the edge points to it (ui/hud_pointer.gd)
 	if _player.hurt_flash > 0.0:
 		var strength: float = _player.hurt_flash / 0.45
 		for edge in [Rect2(0, 0, size.x, 70), Rect2(0, size.y - 70, size.x, 70), Rect2(0, 0, 70, size.y), Rect2(size.x - 70, 0, 70, size.y)]:
