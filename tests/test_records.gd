@@ -68,7 +68,15 @@ func _initialize() -> void:
 	root.add_child(overlay)
 	await process_frame
 	overlay.show_fallen(3, 4)
-	check("the end-of-run screen says the best ever", overlay._detail.contains("Best ever: wave 9"), overlay._detail)
+	check("the end-of-run screen says the hero's best (run 213)", overlay._detail.contains("Best as the Mage: wave 9"), overlay._detail)
+	Settings.hero = "knight"
+	Records.reached(3, "knight")   # (a wave run records each wave reached before the fall)
+	overlay.show_fallen(3, 4)
+	check("...the Knight's own when playing the Knight", overlay._detail.contains("Best as the Knight: wave 3") and overlay._headline.contains("new best"), overlay._detail + " / " + overlay._headline)
+	Settings.hero = "mage"
+	Records.best_by_hero = {}
+	overlay.show_fallen(3, 4)
+	check("...and with no hero records yet, the best ever", overlay._detail.contains("Best ever: wave 9"), overlay._detail)
 	check("...and a run past the best is a new best", (func(): overlay.show_fallen(12, 12); return overlay._headline.contains("new best")).call())
 	get_root().get_tree().paused = false
 	overlay.queue_free()

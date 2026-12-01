@@ -10,6 +10,8 @@ extends Control
 ## While one is up the world is paused and the HUD is hidden (its spoken line would sit on
 ## the cards' hint). Pick with the mouse or the number keys.
 
+const BEST_AS := "Best as the %s: wave %d."   ## the end screen's record line: the hero, their furthest wave (run 213)
+const BEST_EVER := "Best ever: wave %d."         ## ...before any hero has a record of their own
 const INK := Look.INK
 const MUTED := Look.MUTED
 const GOLD := Look.GOLD
@@ -58,11 +60,15 @@ func offer_cards(cards: Array) -> void:
 	_show("cards", cards, "Wave cleared. Choose one.", "1, 2 or 3, or click.")
 
 
+## The best line names the hero you played (run 213, as the title's Waves card does): their
+## furthest wave, and "a new best" is theirs. With no hero records yet, the best of all.
 func show_fallen(wave: int, best: int, lines: Array = []) -> void:
-	var ever := maxi(Records.best(), best)
+	var mine := Records.best_for(Settings.hero)
+	var ever := maxi(mine if mine > 0 else Records.best(), wave)
 	var headline := "You fell on wave %d." % wave + ("  A new best!" if wave >= ever and wave > 1 else "")
+	var record := (BEST_AS % [Title.HERO_NAMES.get(Settings.hero, "Mage"), ever]) if mine > 0 else BEST_EVER % ever
 	_show("fallen", [{"id": "again", "title": "Again", "text": "Start a new run from wave 1. (Enter)"}, {"id": "menu", "title": "Menu", "text": "Back to choosing waves or sandbox."}],
-		headline, "Furthest this session: wave %d.   Best ever: wave %d.     1 or 2, Enter, or click." % [best, ever])
+		headline, "Furthest this session: wave %d.   %s     1 or 2, Enter, or click." % [best, record])
 	_lines = lines
 
 
