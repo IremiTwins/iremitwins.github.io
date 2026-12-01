@@ -49,6 +49,8 @@ const DASH_BOOST := 1.35     ## the dash is this much faster than the mage's dod
 const DASH_REACH := 1.1      ## what comes this close to the Knight during a dash is bowled over
 const DASH_DAMAGE := 1
 const DASH_PUSH := 8.0       ## how hard it is thrown aside (and a little up)
+const SHIELD_FLASH := 0.35    ## seconds the shield flashes gold when it takes a hit (run 238; 0 = none)
+const SHIELD_FLASH_ALPHA := 0.85   ## how solid the gold is at the flash's start
 const DASH_DUST := 26         ## puffs of dust a dash throws up behind it (run 236; 0 = none)
 const DASH_DUST_SIZE := 0.32  ## metres across a puff
 const ARC_STEEL := Color(0.7, 0.85, 1.0)   ## the arc a plain swing leaves (player/sword_trail.gd): a cool steel, to show on daylight
@@ -313,9 +315,35 @@ func blocks(from: Node) -> bool:
 ## The shield took a hit: a jolt in the arm, sparks off the shield, a clang, a small shove back.
 func on_block(from: Node) -> void:
 	mage._anim.play_once("Block_Hit", 0.3, 1.5)
+	flash_shield()
 	SkeletonLook.hit_spark(mage, BLOCK_SPARK)
 	Sound.at(mage.get_parent(), "hit", mage.global_position + Vector3.UP, -2.0, 1.6, 0.05)
 	mage.shaker.kick("beat")
 	var away: Vector3 = mage.global_position - (from as Node3D).global_position
 	away.y = 0.0
 	mage.apply_push(away.normalized() * BLOCK_SHOVE if away.length() > 0.01 else Vector3.ZERO)
+
+
+## The shield flashes gold a moment (an unlit layer over it, fading), as it takes a hit (run 238).
+var _flash_tween: Tween
+func flash_shield() -> void:
+	if SHIELD_FLASH <= 0.0:
+		return
+	var holder: Node = mage.find_child("handslot_l", true, false)
+	if holder == null:
+		return
+	var gold := StandardMaterial3D.new()
+	gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gold.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gold.albedo_color = Color(BLOCK_SPARK, SHIELD_FLASH_ALPHA)
+	var meshes := holder.find_children("*", "MeshInstance3D", true, false)
+	for mesh in meshes:
+		(mesh as MeshInstance3D).material_overlay = gold
+	if _flash_tween != null:
+		_flash_tween.kill()
+	_flash_tween = mage.create_tween()
+	_flash_tween.tween_property(gold, "albedo_color:a", 0.0, SHIELD_FLASH)
+	_flash_tween.tween_callback(func():
+		for mesh in meshes:
+			if is_instance_valid(mesh) and mesh.material_overlay == gold:
+				mesh.material_overlay = null)

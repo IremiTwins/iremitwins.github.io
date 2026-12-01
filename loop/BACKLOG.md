@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` The Knight's shield flashes gold for a moment when it takes a hit (an unlit overlay on the shield, as the charged blade's glow).
 
 ## Next
 
@@ -53,6 +52,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 238: `looks` The Knight's shield flashes gold for a moment when it takes a hit: an unlit gold layer over the shield (the block spark's colour), fading over `SHIELD_FLASH` 0.35 s (`Knight.flash_shield`, `SHIELD_FLASH_ALPHA`). Pictured from in front, before and during the flash. Test: `tests/test_knight.gd` (+2). Run 237's deploy confirmed.
 - Run 237: `content` Two new example seals on the board (E in the sandbox): Mortar (fire and earth, Comet and Sentry: a magma bolt arcs over walls and shields, lands, and its rune fires from there, 39 mana) and Hive (frost, Scatter and Sentry: a ring of five small bursts, then three bolts at whatever is left, 53 mana). 24 examples now; every reading still ends on screen. Pictured Mortar on the board at 960x540 and cast in the sandbox. Test: `tests/test_sentry.gd` (examples check widened). Run 236's deploy confirmed.
 - Run 236: `looks` The Knight's dash throws up a short trail of dust at its feet, in the place's colours, that stops with the dash (`DASH_DUST`, `DASH_DUST_SIZE` in `player/knight.gd`). The boulder's trail emitter moved into `world/dust_trail.gd` (`DustTrail.emitter`) so both share it. Pictured mid-dash in slow motion. Test: `tests/test_knight.gd` (+2). Run 235 was not published.
 - Run 235: `health` Health run. What each key and button does in play (mouse look, cast or swing, shield, surge, charge, beats, the board, seal slots) moved out of `player/player.gd`'s `_unhandled_input` into `player/player_keys.gd` (`PlayerKeys.handle`), beside where the keys are made. `player.gd` 362 to 314. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board at 960x540; board, cards, paused, grimoire, a cast in the sandbox, a wave with a walk and slot 2 chosen by key): all as before. README updated. Run 234's deploy confirmed. Not published (nothing visible).
