@@ -64,6 +64,7 @@ var _knock: Tween
 var _blocked := 0.0     ## seconds it has been walking into something
 var _detour := 0.0      ## seconds left of going round it
 var _detour_side := 1.0 if randf() < 0.5 else -1.0
+var burrow: SkeletonBurrow = null   ## a burrower's going under (creatures/burrow.gd), null for other kinds
 
 
 func _ready() -> void:
@@ -86,6 +87,8 @@ func _ready() -> void:
 		_rest = 3.0
 	damage = traits["damage"]
 	armour = traits.get("armour", 0)
+	if traits.has("burrows"):
+		burrow = SkeletonBurrow.new()
 	status.immune = traits.get("immune", [])
 	status.burn_damage = traits.get("burn_damage", 1)
 	status.hurt_by_water = traits.get("hurt_by_water", false)
@@ -123,6 +126,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	_stagger = maxf(_stagger - delta, 0.0)
 	var able := not _down and _stagger <= 0.0 and status.can_move()
+	if burrow != null and hostile and not _down and burrow.update(self, delta, able):
+		return   # under the ground, or going under (creatures/burrow.gd)
 
 	var wanted := Vector3.ZERO
 	var target := get_tree().get_first_node_in_group("player") as Node3D

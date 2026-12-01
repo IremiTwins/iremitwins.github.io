@@ -17,6 +17,7 @@ const EYES := {   ## each kind's eye colour (a kind not listed has `PLAIN_COLOR`
 	"shield": Color(1.0, 0.75, 0.3),
 	"wraith": Color(0.7, 0.85, 1.0),
 	"splitter": Color(1.0, 0.9, 0.35),
+	"burrower": Color(0.95, 0.55, 0.2),
 	"splitling": Color(1.0, 0.9, 0.35),
 	"colossus": Color(1.0, 0.2, 0.1),
 	"king": Color(1.0, 0.8, 0.25),

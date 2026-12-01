@@ -37,6 +37,7 @@ static func lineup(number: int, rng: RandomNumberGenerator, words: Array = Spell
 		"shield": clampf((number - 3) * 0.05, 0.0, 0.14),
 		"wraith": clampf((number - 4) * 0.04, 0.0, 0.12),
 		"splitter": clampf((number - 5) * 0.05, 0.0, 0.12),   # run 229: from wave 6
+		"burrower": clampf((number - 6) * 0.04, 0.0, 0.1),    # run 247: from wave 7
 	}
 	# Together they may take at most AWKWARD_MOST of the wave; past that they are all scaled
 	# down alike, so every kind still comes (the ones tried last were crowded out before).
