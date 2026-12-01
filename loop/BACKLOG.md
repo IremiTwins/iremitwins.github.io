@@ -13,11 +13,15 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `looks` A rolling boulder throws up a trail of dust and small stones behind it.
+- `content` A new skeleton kind, the splitter (from wave 6): when felled it breaks into two minions that climb out of its bones. One row in `creatures/skeleton_kinds.gd` and a spawn on its fall.
+- `health` Largest game files after run 225 (health run 230): `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355, `sigil/seal.gd` 348.
+- `ui` On the board in a wave run, a stamp or essence learned this run carries a small gold "new" tag until it is first used.
+- `ui` Under "Wave 3" at the top right, small marks for the awkward kinds coming in this wave (an ember's flame, a frost flake, a wraith's wisp...), so you can pick seals before they arrive.
 
 ## Next
 
 ### Looks
-- `looks` A rolling boulder throws up a trail of dust and small stones behind it.
 
 ### UI and UX
 - `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
@@ -31,15 +35,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
 
 ### Content
-- `content` A new skeleton kind, the splitter (from wave 6): when felled it breaks into two minions that climb out of its bones. One row in `creatures/skeleton_kinds.gd` and a spawn on its fall.
-- `ui` On the board in a wave run, a stamp or essence learned this run carries a small gold "new" tag until it is first used.
 - `content` (`loop/ARENA_PLAN.md` slice 5, Nika's call) The ruins change the fight: more frost skeletons, fewer embers, ice patches already on the ground, deeper footprints. Wait for Nika's answer to the plan's question 3.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 225 (health run 230): `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355, `sigil/seal.gd` 348.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
