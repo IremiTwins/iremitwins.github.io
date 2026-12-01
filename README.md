@@ -356,7 +356,7 @@ seal, two essences blend instead.
 | `world/ambience.gd` | The forest's small life: the campfire by the clearing (flames, a flickering light, `FIRE_ENERGY`) and the pollen drifting round the mage. |
 | `world/patches.gd` | The patches spells leave and what spells do to them: the reaction table `CHANGES`, applying it (keeping reactions found in wave runs), `reactions()` for the grimoire, laying a patch (`MAX_ZONES` at once) and finding the patches a spell lands on. |
 | `world/zone.gd`, `world/patch.gdshader` | Ground patches (puddle, ice, flames, steam, magma, rain, storm pool, mud, blizzard), one table row each; each row's `look` (one of `LOOKS`) picks how the shader draws it: a soft blob with a wandering edge, water rippling with a tide line (rain with drops, storm pool with arcs), ice cracked with a bright rim, flames rolling, magma's glowing cracks, mist drifting, mud bubbling. Tunables at the top of the shader. |
-| `world/pillar.gd`, `boulder.gd`, `arc.gd` | Stone and ice pillars, rolling rocks, lightning streaks. |
+| `world/pillar.gd`, `boulder.gd`, `arc.gd` | Stone and ice pillars, rolling rocks, lightning streaks. A rolling boulder throws up dust and small stones behind it in the place's colours (run 228: `TRAIL_SPEED`, `DUST_AMOUNT`, `STONE_AMOUNT`, `DUST_SIZE`, `DUST_LIGHTER`). |
 | `creatures/status.gd` | A creature's states: wet, burning, chilled, frozen, stunned, mired; its state tint and the flash of a hit. |
 | `creatures/bone_burst.gd` | A fallen skeleton's bones flying apart and sinking away (made in code, one MultiMesh). |
 | `player/spellbook.gd` | The five slots, mana, found blends, saving. |
@@ -446,6 +446,7 @@ godot --headless --path . -s tests/test_seal_map.gd     # the board's map: the s
 godot --headless --path . -s tests/test_colossus.gd    # the wave 10 boss: slam and sweep in turn, its own name
 godot --headless --path . -s tests/test_knight_lessons.gd   # the Knight's own lessons: shown instead of the seal lessons, passed by doing each
 godot --headless --path . -s tests/test_knight.gd      # the Knight: its body, sword and shield, the sword's combo hitting in front, the shield blocking from in front, E charging the sword, the dash
+godot --headless --path . -s tests/test_boulder_trail.gd # a rolling boulder trails dust and stones at its foot, in the place's colours
 godot --headless --path . -s tests/test_bolt_sparks.gd # a lightning bolt crackles as it flies; fire and frost do not
 godot --headless --path . -s tests/test_self_harm.gd  # the hero immune to their own magic by default; turned up, harmful bursts and patches hurt them, water never
 godot --headless --path . -s tests/test_shield_bash.gd # the Knight's shield bash: stuns what is in front, not behind, the shield back up after it, a rest between bashes
