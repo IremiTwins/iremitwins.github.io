@@ -226,7 +226,7 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clip
 		c.draw_rect(box, GOLD if hover else EDGE, false, 3.0 if hover else 1.5)
 	c.draw_string(font, Vector2(LEFT + 2.0, footer_y()), footer(), HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_SIZE, MUTED)
 	parts.append(["footer", text_box(Vector2(LEFT + 2.0, footer_y()), footer(), FOOTER_SIZE)])
-	Settings.draw_button(c, mouse, parts)
+	SettingsPanel.draw_button(c, mouse, parts)
 	Grimoire.draw_button(c, mouse, parts)
 
 

@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 210 (health run 215): `ui/settings.gd` 364, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359. Split the largest along a real seam (settings: the panel's drawing apart from what is kept and loaded).
 - `ui` The pause screen shows the run so far (wave, felled, biggest hit), the same lines as the end screen.
 - `looks` A seal fragment on the ground pulses a soft column of light, visible over the grass from across the clearing.
 
@@ -44,6 +43,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 215 (health run 220): `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -53,6 +53,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 215: `health` Health run. The settings panel's layout and drawing (the panel, rows, bars, switches, Back, the Settings button, `HINT` and the layout constants and colours) moved out of `ui/settings.gd` into `ui/settings_panel.gd` (`SettingsPanel`); `Settings` keeps the values, the file and what each row does. 364 to 236. Callers in `ui/overlay.gd`, `ui/title.gd`, `ui/grimoire.gd` and the tests point at `SettingsPanel`. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board, cards, paused, grimoire, a wave): all as before, except the end screen in the picture tool (no records) said "A new best!" on wave 3 under "Furthest this session: wave 4": run 213's best line now counts the session's furthest when no hero has a record (`tests/test_records.gd` +1). README updated. Run 214's deploy confirmed. Not published (nothing a player meets changes; the fix goes out with the next build).
 - Run 214: `looks` A bolt carrying lightning crackles as it flies: tiny blue-white streaks thrown out every way and left behind along its path (`spells/bolt_sparks.gd`: `CRACKLE` lists lightning and its blends, `AMOUNT` 36, `LIFE` 0.18 s, `LENGTH`, `SPEED`, `HOT` toward `SPARK_WHITE` so they stand out on the sand and the bolt's own glow); one particle emitter, unlit, no light. The caster now tells a bolt its `element`; warmed up at the title. `loop/bolt_shot.gd` gained `clear`. Pictured from beside the path and from behind the mage. Note: a seal's bolt takes its first essence (`Runes.first_essence`), so a fire+lightning bolt is fire-coloured and does not crackle. Test: `tests/test_bolt_sparks.gd` (7). Run 213's deploy confirmed.
 - Run 213: `ui` The end-of-run screen's record line names the hero you played ("Best as the Mage: wave 7.", `BEST_AS` in `ui/overlay.gd`), and "A new best!" is that hero's; before any hero has a record of their own it still says "Best ever" (`BEST_EVER`). Matches the title's Waves card (run 208). Pictured at 960x540. Test: `tests/test_records.gd` (+2). Run 212 was not published.
 - Run 212: `feel` Self-harm behind constants, off by default (`world/self_harm.gd`): `SPELLS`, health a burst of a harmful element (`HARMFUL`: fire, lightning, firestorm, magma, rupture, plasma, storm pool, hail, thunderclap) takes from the hero caught in it, and `PATCHES`, health a harmful patch takes when it would hurt a creature standing in it (steam's scald, magma, storm pool). Both 0, so nothing changes until Nika says; only in a wave run, through the hero's own `hurt` (grace after a hit; the Knight's shield does not stop it). Hooked in `Elements.infuse` and the zone's tick. Listed for Nika. Test: `tests/test_self_harm.gd` (8). Run 211's deploy confirmed. Not published (nothing changes by default).

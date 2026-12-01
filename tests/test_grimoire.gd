@@ -24,14 +24,14 @@ func _initialize() -> void:
 	var inside := true
 	var crossing: Array = []
 	for i in Grimoire.blends().size():
-		inside = inside and Settings.PANEL.encloses(Grimoire.tile_rect(i))
+		inside = inside and SettingsPanel.PANEL.encloses(Grimoire.tile_rect(i))
 		for j in range(i + 1, Grimoire.blends().size()):
 			if Grimoire.tile_rect(i).intersects(Grimoire.tile_rect(j)):
 				crossing.append([i, j])
 	check("the tiles sit inside the panel", inside)
 	check("...and clear of each other", crossing.is_empty(), str(crossing))
-	check("the hover line sits under the grid and above Back", Grimoire.tile_rect(14).end.y < Settings.PANEL.position.y + Grimoire.NOTE_Y - Grimoire.NOTE_SIZE
-		and Settings.PANEL.position.y + Grimoire.NOTE_Y + 4.0 < Grimoire.back_rect().position.y)
+	check("the hover line sits under the grid and above Back", Grimoire.tile_rect(14).end.y < SettingsPanel.PANEL.position.y + Grimoire.NOTE_Y - Grimoire.NOTE_SIZE
+		and SettingsPanel.PANEL.position.y + Grimoire.NOTE_Y + 4.0 < Grimoire.back_rect().position.y)
 	Records.blends = ["mud"]
 	var mud := Grimoire.blends().find("mud")
 	var steam := Grimoire.blends().find("steam")
@@ -39,7 +39,7 @@ func _initialize() -> void:
 	check("an unfound blend's line says what to cast", Grimoire.note(steam).contains("fire") and Grimoire.note(steam).contains("water") and not Grimoire.note(steam).contains("Steam"), Grimoire.note(steam))
 	check("no line when the mouse is on no tile", Grimoire.note(-1) == "" and Grimoire.tile_at(Vector2(5, 5)) == -1)
 	check("the mouse on a tile finds it", Grimoire.tile_at(Grimoire.tile_rect(7).get_center()) == 7)
-	check("the button sits beside Settings, not on it", not Grimoire.button_rect().intersects(Settings.button_rect()) and is_equal_approx(Grimoire.button_rect().position.y, Settings.button_rect().position.y))
+	check("the button sits beside Settings, not on it", not Grimoire.button_rect().intersects(SettingsPanel.button_rect()) and is_equal_approx(Grimoire.button_rect().position.y, SettingsPanel.button_rect().position.y))
 	# On the title: G opens it, G, Esc and Back go back.
 	Game.mode = ""
 	var level: Node = load("res://forest.tscn").instantiate()
@@ -68,7 +68,7 @@ func _initialize() -> void:
 	check("the reactions page has a tile for each reaction", Grimoire.total(1) == list.size() and list.size() > 5)
 	var inside2 := true
 	for i in list.size():
-		inside2 = inside2 and Settings.PANEL.encloses(Grimoire.tile_rect(i, 1)) and Grimoire.tile_rect(i, 1).end.y < Settings.PANEL.position.y + Grimoire.NOTE_Y - Grimoire.NOTE_SIZE
+		inside2 = inside2 and SettingsPanel.PANEL.encloses(Grimoire.tile_rect(i, 1)) and Grimoire.tile_rect(i, 1).end.y < SettingsPanel.PANEL.position.y + Grimoire.NOTE_Y - Grimoire.NOTE_SIZE
 	check("its tiles sit inside the panel, above the line", inside2)
 	Records.reactions = ["puddle>ice"]
 	var iced: int = list.find_custom(func(r): return r["from"] == "puddle" and r["to"] == "ice")
@@ -76,7 +76,7 @@ func _initialize() -> void:
 	check("a seen reaction's line says which spells do it", Grimoire.note(iced, 1).begins_with("Frost") and Grimoire.note(iced, 1).contains("puddle") and Grimoire.note(iced, 1).ends_with("ice."), Grimoire.note(iced, 1))
 	check("an unseen one says what to try", Grimoire.note(steamed, 1).begins_with("Not found yet") and Grimoire.note(steamed, 1).contains("fire on a puddle"), Grimoire.note(steamed, 1))
 	check("the tabs count what is found on each page", Grimoire.found(1) == 1 and Grimoire.found(0) == Records.blends.size())
-	check("the tabs sit right of the heading, apart", Grimoire.tab_rect(0).position.x > Settings.PANEL.position.x + 160.0 and not Grimoire.tab_rect(0).intersects(Grimoire.tab_rect(1)))
+	check("the tabs sit right of the heading, apart", Grimoire.tab_rect(0).position.x > SettingsPanel.PANEL.position.x + 160.0 and not Grimoire.tab_rect(0).intersects(Grimoire.tab_rect(1)))
 	overlay._input(key(Grimoire.KEY))
 	check("the grimoire opens on the blends page", overlay.screen == "grimoire" and overlay.grimoire_page == 0)
 	overlay._input(key(Grimoire.PAGE_KEY))

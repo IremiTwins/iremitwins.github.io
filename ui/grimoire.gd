@@ -63,7 +63,7 @@ static func found(page: int) -> int:
 
 
 static func tab_rect(page: int) -> Rect2:
-	return Rect2(Settings.PANEL.position + Vector2(TAB_X + page * (TAB_SIZE.x + TAB_GAP), 22.0), TAB_SIZE)
+	return Rect2(SettingsPanel.PANEL.position + Vector2(TAB_X + page * (TAB_SIZE.x + TAB_GAP), 22.0), TAB_SIZE)
 
 
 ## The two essences that make `blend`, in the order the recipe names them.
@@ -72,19 +72,19 @@ static func recipe(blend: String) -> Array:
 
 
 static func button_rect() -> Rect2:
-	var settings := Settings.button_rect()
+	var settings := SettingsPanel.button_rect()
 	return Rect2(Vector2(settings.end.x + BUTTON_GAP, settings.position.y), BUTTON_SIZE)
 
 
 static func tile_rect(i: int, page := 0) -> Rect2:
-	var panel := Settings.PANEL
+	var panel := SettingsPanel.PANEL
 	var across: int = COLUMNS[page]
 	var width := (panel.size.x - GRID_SIDE * 2.0 - TILE_GAP * (across - 1)) / across
 	return Rect2(panel.position.x + GRID_SIDE + (i % across) * (width + TILE_GAP), panel.position.y + GRID_TOP + (i / across) * (TILE_HEIGHT + TILE_GAP), width, TILE_HEIGHT)
 
 
 static func back_rect() -> Rect2:
-	return Settings.row_rect(Settings.ROWS.find("back"))
+	return SettingsPanel.row_rect(Settings.ROWS.find("back"))
 
 
 ## The line under the grid for the tile under the mouse ("" when none is).
@@ -124,20 +124,20 @@ static func draw_button(c: CanvasItem, mouse: Vector2, parts := []) -> void:
 	c.draw_rect(box, Title.GOLD if hover else Title.EDGE, false, 3.0 if hover else 1.5)
 	_book(c, box.position + Vector2(24.0, box.size.y / 2.0), Title.GOLD if hover else Title.INK)
 	var font := ThemeDB.fallback_font
-	c.draw_string(font, box.position + Vector2(46.0, 29.0), HEADING, HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE, Title.GOLD if hover else Title.INK)
-	c.draw_string(font, box.position + Vector2(box.size.x - 26.0, 29.0), "G", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE - 3, Title.MUTED)
+	c.draw_string(font, box.position + Vector2(46.0, 29.0), HEADING, HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE, Title.GOLD if hover else Title.INK)
+	c.draw_string(font, box.position + Vector2(box.size.x - 26.0, 29.0), "G", HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE - 3, Title.MUTED)
 
 
 ## The page, where the title screen's cards were. `parts` and `clipped` as Title.draw.
 static func draw_panel(c: CanvasItem, mouse: Vector2, parts := [], clipped := [], page := 0) -> void:
 	Records.load_once()
 	var font := ThemeDB.fallback_font
-	var panel := Settings.PANEL
+	var panel := SettingsPanel.PANEL
 	Look.panel(c, panel)
 	parts.append(["grimoire panel", panel])
-	var heading_at := panel.position + Vector2(Settings.LABEL_X, 48.0)
-	c.draw_string(font, heading_at, HEADING, HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.HEADING_SIZE, Title.GOLD)
-	parts.append(["grimoire heading", Title.text_box(heading_at, HEADING, Settings.HEADING_SIZE)])
+	var heading_at := panel.position + Vector2(SettingsPanel.LABEL_X, 48.0)
+	c.draw_string(font, heading_at, HEADING, HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.HEADING_SIZE, Title.GOLD)
+	parts.append(["grimoire heading", Title.text_box(heading_at, HEADING, SettingsPanel.HEADING_SIZE)])
 	for p in TABS.size():
 		_tab(c, p, p == page, tab_rect(p).has_point(mouse), parts)
 	var hovered := tile_at(mouse, page)
@@ -156,12 +156,12 @@ static func draw_panel(c: CanvasItem, mouse: Vector2, parts := [], clipped := []
 	var back := back_rect()
 	var lit := back.has_point(mouse)
 	Look.button(c, back, lit)
-	var back_w := font.get_string_size("Back", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE).x
-	c.draw_string(font, Vector2(back.get_center().x - back_w / 2.0, back.get_center().y + Settings.LABEL_SIZE * 0.36), "Back", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE, Title.GOLD if lit else Title.INK)
+	var back_w := font.get_string_size("Back", HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE).x
+	c.draw_string(font, Vector2(back.get_center().x - back_w / 2.0, back.get_center().y + SettingsPanel.LABEL_SIZE * 0.36), "Back", HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE, Title.GOLD if lit else Title.INK)
 	parts.append(["back row", back])
-	var hint_at := Vector2(Title.LEFT + 2.0, Settings.hint_y())
-	c.draw_string(font, hint_at, HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.HINT_SIZE, Title.MUTED)
-	parts.append(["grimoire hint", Title.text_box(hint_at, HINT, Settings.HINT_SIZE)])
+	var hint_at := Vector2(Title.LEFT + 2.0, SettingsPanel.hint_y())
+	c.draw_string(font, hint_at, HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.HINT_SIZE, Title.MUTED)
+	parts.append(["grimoire hint", Title.text_box(hint_at, HINT, SettingsPanel.HINT_SIZE)])
 
 
 ## One blend's tile: its recipe as two essence marks, and its name once found.

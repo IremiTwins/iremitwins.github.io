@@ -77,6 +77,9 @@ func _initialize() -> void:
 	Records.best_by_hero = {}
 	overlay.show_fallen(3, 4)
 	check("...and with no hero records yet, the best ever", overlay._detail.contains("Best ever: wave 9"), overlay._detail)
+	Records.best_wave = 0
+	overlay.show_fallen(3, 4)
+	check("...which counts this session's furthest (no new best below it)", overlay._detail.contains("Best ever: wave 4") and not overlay._headline.contains("new best"), overlay._detail + " / " + overlay._headline)
 	check("...and a run past the best is a new best", (func(): overlay.show_fallen(12, 12); return overlay._headline.contains("new best")).call())
 	get_root().get_tree().paused = false
 	overlay.queue_free()

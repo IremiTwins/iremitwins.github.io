@@ -64,7 +64,7 @@ func offer_cards(cards: Array) -> void:
 ## furthest wave, and "a new best" is theirs. With no hero records yet, the best of all.
 func show_fallen(wave: int, best: int, lines: Array = []) -> void:
 	var mine := Records.best_for(Settings.hero)
-	var ever := maxi(mine if mine > 0 else Records.best(), wave)
+	var ever := maxi(mine if mine > 0 else maxi(Records.best(), best), wave)   # no hero record yet: the session's best counts too
 	var headline := "You fell on wave %d." % wave + ("  A new best!" if wave >= ever and wave > 1 else "")
 	var record := (BEST_AS % [Title.HERO_NAMES.get(Settings.hero, "Mage"), ever]) if mine > 0 else BEST_EVER % ever
 	_show("fallen", [{"id": "again", "title": "Again", "text": "Start a new run from wave 1. (Enter)"}, {"id": "menu", "title": "Menu", "text": "Back to choosing waves or sandbox."}],
@@ -172,7 +172,7 @@ func _input(event: InputEvent) -> void:
 		Biomes.current = Settings.arena
 		Settings.save()
 		get_tree().reload_current_scene()
-	elif screen == "menu" and (_clicked(event, Settings.button_rect()) or _pressed(event, KEY_S)):
+	elif screen == "menu" and (_clicked(event, SettingsPanel.button_rect()) or _pressed(event, KEY_S)):
 		open_settings()
 	elif screen == "menu" and (_clicked(event, Grimoire.button_rect()) or _pressed(event, Grimoire.KEY)):
 		show_grimoire(true)
@@ -230,11 +230,11 @@ func _settings_input(event: InputEvent) -> void:
 			return
 		for i in rows.size():
 			var id: String = rows[i]
-			if id in Settings.BARS and Settings.bar_hit(i).has_point(event.position):
+			if id in Settings.BARS and SettingsPanel.bar_hit(i).has_point(event.position):
 				_row = i
 				_dragging = id
 				Settings.set_value(id, Settings.value_at(id, event.position.x))
-			elif Settings.row_rect(i).has_point(event.position):
+			elif SettingsPanel.row_rect(i).has_point(event.position):
 				_row = i
 				_activate(id)
 	elif event is InputEventKey and event.pressed:
@@ -313,6 +313,6 @@ func _draw() -> void:
 			Title.draw_backdrop(self, size, parts)
 		else:
 			draw_rect(Rect2(Vector2.ZERO, size), Look.DIM)
-		Settings.draw_panel(self, get_tree(), _mouse, _row, parts)
+		SettingsPanel.draw_panel(self, get_tree(), _mouse, _row, parts)
 		return
 	OverlayCards.draw(self)   # the cards, the end of a run, the pause screen (ui/overlay_cards.gd)

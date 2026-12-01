@@ -37,7 +37,7 @@ func _initialize() -> void:
 	check("the forest opens on the title screen", overlay.screen == "menu")
 
 	# The way in.
-	var button := Settings.button_rect()
+	var button := SettingsPanel.button_rect()
 	check("the Settings button is on screen, under the footer", view.encloses(button) and button.position.y > Title.footer_y())
 	check("...clear of both cards", not button.intersects(Title.card(0)) and not button.intersects(Title.card(1)))
 	key(overlay, KEY_S)
@@ -49,26 +49,26 @@ func _initialize() -> void:
 
 	# Layout, in the 1280x720 canvas.
 	var font := ThemeDB.fallback_font
-	var panel := Settings.PANEL
+	var panel := SettingsPanel.PANEL
 	check("the panel is on screen", view.encloses(panel))
 	for i in Settings.ROWS.size():
 		var id: String = Settings.ROWS[i]
-		var row := Settings.row_rect(i)
+		var row := SettingsPanel.row_rect(i)
 		check("row '%s' is inside the panel" % id, panel.encloses(row), str(row))
 		for j in range(i + 1, Settings.ROWS.size()):
-			check("rows '%s' and '%s' do not overlap" % [id, Settings.ROWS[j]], not row.intersects(Settings.row_rect(j)))
+			check("rows '%s' and '%s' do not overlap" % [id, Settings.ROWS[j]], not row.intersects(SettingsPanel.row_rect(j)))
 		if id == "back":
 			continue
-		var label_w := font.get_string_size(Settings.LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE).x
+		var label_w := font.get_string_size(Settings.LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE).x
 		if Settings.KEYS.has(id):
-			label_w += 12.0 + font.get_string_size(Settings.KEYS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE - 3).x
-		check("'%s' label ends before its control" % id, Settings.LABEL_X + label_w + 12.0 < Settings.CONTROL_X, "%.0f" % label_w)
-		var widest := font.get_string_size("3.00x" if id == "look" else "muted" if id == "volume" else "100%", HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.LABEL_SIZE).x
-		check("'%s' value fits in the panel" % id, Settings.bar_rect(i).end.x + 22.0 + widest < panel.end.x)
-	var hint_w := font.get_string_size(Settings.HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.HINT_SIZE).x
-	check("the hint sits below the panel", Settings.hint_y() - Settings.HINT_SIZE > panel.end.y and Settings.hint_y() < view.size.y)
+			label_w += 12.0 + font.get_string_size(Settings.KEYS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE - 3).x
+		check("'%s' label ends before its control" % id, SettingsPanel.LABEL_X + label_w + 12.0 < SettingsPanel.CONTROL_X, "%.0f" % label_w)
+		var widest := font.get_string_size("3.00x" if id == "look" else "muted" if id == "volume" else "100%", HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE).x
+		check("'%s' value fits in the panel" % id, SettingsPanel.bar_rect(i).end.x + 22.0 + widest < panel.end.x)
+	var hint_w := font.get_string_size(SettingsPanel.HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.HINT_SIZE).x
+	check("the hint sits below the panel", SettingsPanel.hint_y() - SettingsPanel.HINT_SIZE > panel.end.y and SettingsPanel.hint_y() < view.size.y)
 	check("the hint stays left of the mage", Title.LEFT + hint_w < view.size.x * 0.6, "%.0f" % hint_w)
-	check("smallest settings text is at least 12 px in the 960x540 frame", minf(Settings.HINT_SIZE, Settings.LABEL_SIZE) * 0.75 >= 12.0)
+	check("smallest settings text is at least 12 px in the 960x540 frame", minf(SettingsPanel.HINT_SIZE, SettingsPanel.LABEL_SIZE) * 0.75 >= 12.0)
 
 	# Keys.
 	check("volume starts at its default", is_equal_approx(Settings.volume, Settings.VOLUME_DEFAULT))
@@ -83,8 +83,8 @@ func _initialize() -> void:
 	check("Right on Sound turns every sound off", not Settings.sound and AudioServer.is_bus_mute(0))
 	key(overlay, KEY_ENTER)
 	check("Enter turns it back on", Settings.sound and not AudioServer.is_bus_mute(0))
-	var switch := Settings.bar_rect(Settings.ROWS.find("sound"))
-	check("the sound switch is a switch, not a bar", switch.size.x < Settings.BAR_WIDTH / 2.0)
+	var switch := SettingsPanel.bar_rect(Settings.ROWS.find("sound"))
+	check("the sound switch is a switch, not a bar", switch.size.x < SettingsPanel.BAR_WIDTH / 2.0)
 	click(overlay, switch.get_center())
 	click(overlay, switch.get_center(), false)
 	check("clicking the switch turns the sound off", not Settings.sound and AudioServer.is_bus_mute(0))
@@ -105,7 +105,7 @@ func _initialize() -> void:
 	check("volume stops at silent", Settings.volume == 0.0)
 
 	# The mouse: click on a bar, drag along it.
-	var look_bar := Settings.bar_rect(Settings.ROWS.find("look"))
+	var look_bar := SettingsPanel.bar_rect(Settings.ROWS.find("look"))
 	click(overlay, look_bar.get_center())
 	var middle := lerpf(Settings.LOOK_MIN, Settings.LOOK_MAX, 0.5)
 	check("clicking the middle of the look bar sets the middle speed", absf(Settings.look - middle) < 0.051, str(Settings.look))
@@ -117,7 +117,7 @@ func _initialize() -> void:
 	drag.position = look_bar.end
 	overlay._input(drag)
 	check("letting go stops the drag", is_equal_approx(Settings.look, Settings.LOOK_MIN))
-	var vol_bar := Settings.bar_rect(Settings.ROWS.find("volume"))
+	var vol_bar := SettingsPanel.bar_rect(Settings.ROWS.find("volume"))
 	click(overlay, vol_bar.position + Vector2(vol_bar.size.x * 0.75, 0))
 	click(overlay, Vector2.ZERO, false)
 	check("clicking three quarters along the volume bar gives 75%", absf(Settings.volume - 0.75) < 0.011, str(Settings.volume))
@@ -138,7 +138,7 @@ func _initialize() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	# Back.
-	click(overlay, Settings.row_rect(Settings.ROWS.find("back")).get_center())
+	click(overlay, SettingsPanel.row_rect(Settings.ROWS.find("back")).get_center())
 	check("Back returns to the menu", overlay.screen == "menu")
 	key(overlay, KEY_S)
 	for k in Settings.ROWS.size() - 1:

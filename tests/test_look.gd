@@ -8,7 +8,7 @@ func check(label: String, ok: bool, detail := "") -> void:
 	print(("PASS  " if ok else "FAIL  ") + label + ("" if ok else "  " + detail))
 	if not ok: failures += 1
 
-const SCREENS := ["ui/title.gd", "ui/settings.gd", "ui/grimoire.gd", "ui/overlay.gd",
+const SCREENS := ["ui/title.gd", "ui/settings_panel.gd", "ui/grimoire.gd", "ui/overlay.gd",
 	"sigil/inscription.gd", "sigil/seal_card.gd", "sigil/seal_map.gd", "ui/hud.gd", "ui/hud_lesson.gd"]
 ## The panel fills and the full-screen dim these files each had before run 158.
 const OLD_FILLS := ["Color(0.07, 0.08, 0.12", "Color(0.07, 0.08, 0.13", "Color(0.1, 0.12, 0.18", "Color(0.03, 0.04, 0.07",
@@ -16,7 +16,7 @@ const OLD_FILLS := ["Color(0.07, 0.08, 0.12", "Color(0.07, 0.08, 0.13", "Color(0
 
 func _initialize() -> void:
 	check("the title's colours are the look's", Title.GOLD == Look.GOLD and Title.EDGE == Look.EDGE and Title.CARD == Look.CARD and Title.INK == Look.INK)
-	check("the settings' colours and heading are the look's", Settings.GOLD == Look.GOLD and Settings.CARD == Look.CARD and Settings.HEADING_SIZE == Look.HEADING_SIZE)
+	check("the settings' colours and heading are the look's", SettingsPanel.GOLD == Look.GOLD and SettingsPanel.CARD == Look.CARD and SettingsPanel.HEADING_SIZE == Look.HEADING_SIZE)
 	var overlay = load("res://ui/overlay.gd").new()
 	check("the cards and pause screens' colours are the look's", overlay.GOLD == Look.GOLD and overlay.INK == Look.INK and overlay.MUTED == Look.MUTED)
 	overlay.free()
