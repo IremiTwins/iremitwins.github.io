@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 190 (health run 195): `creatures/skeleton.gd` 372, `sigil/inscription.gd` 369, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362, `world/waves.gd` 358. `skeleton.gd`'s seam: walking round obstacles and the kinds' table.
 - `ui` Low health warning in wave runs: at 1 or 2 health the screen's edges pulse a dim red, slowly, behind a constant (`ui/hud.gd` or its own small file). The player notices danger without looking at the bar.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag. Run 193 found a key and its release, or a key and a picture, could share one slow frame; the same may have broken this drag.
 - `looks` In the frozen ruins the mage's breath shows: a small pale puff in front of the face every couple of seconds (one tiny particle burst; none in the forest).
@@ -46,6 +45,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 195 (health run 200): `sigil/inscription.gd` 378, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362, `world/waves.gd` 358, `player/player.gd` 361. `overlay.gd`'s seam: drawing the cards apart from choosing them.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 
 ## Blocked
@@ -56,6 +56,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 195: `health` Health run. The kinds table moved out of `creatures/skeleton.gd` into `creatures/skeleton_kinds.gd` (`SkeletonKinds.KINDS`, with its key of quirks; `Skeleton.KINDS` points at it, so every caller is unchanged), 372 to 334. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu, keys at 960x540, board, a wave run's board at 960x540, cards, fallen at 960x540, paused, grimoire, settings at 960x540, a wave, the line-up of kinds): all as before. README updated. Run 194's deploy checked next run. Not published (nothing to see).
 - Run 194: `looks` A skeleton rising throws up the place's own ground: the colours moved out of `creatures/spawn_dirt.gd` into a `rise` row per biome (`world/biomes.gd`: clods, dust, the churned patch and its cracks). The forest is as before (brown clods, earthy dust); the frozen ruins throw white clods and a pale puff and leave churned grey snow with dark cracks, where before brown earth lay on the snow. Pictured mid-rise and just after in both places. Test: `tests/test_biomes.gd` (+1, and every row must have `rise`).
 - Run 193: `health` Why `loop/shot.sh keys=2.0:K` seemed to lose the K: frames take 0.4 s or more here, and when the key and the picture fell due in the same frame the picture was taken before the game handled the key (three tries: frames at 1.66 s and 2.5 s showed the sheet, frames at 1.70 s and 2.61 s did not). `loop/shot.gd` now takes no picture in a frame that sent anything, sends nothing timed after a picture that is waiting for it, and never lets a key go in the frame it went down in. Four tries of `keys=2.0:K at=2.6` all show the sheet; Q, Tab, Tab with two pictures shows ink then pieces and leaves the save in pieces. Pictures now come a frame later than before when a key was due with them. Not published (tool only).
 - Run 192: `health` The fuzz suite's cost, measured (a throwaway copy printing every 5 rounds; RSS sampled every 5 s): the 60 rounds take about 190 s, the whole suite about 3.5 minutes; Godot's own memory goes 135 MB, 290, 390, 440 at most, and back to 360 by the end, peak RSS about 580 MB. It rises and falls with what is alive (up to about 320 wards waiting their minute, up to 240 pillars, bursts and arcs as they come and go), and the level ends clean (no zones or effects left). No leak, and nothing like run 127's 10 minutes and 3.7 GB, so no change. Run 189's deploy confirmed (in run 190).
