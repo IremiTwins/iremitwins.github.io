@@ -4,11 +4,15 @@ extends RefCounted
 ## ever reached in a wave run (shown on the title's Waves card and on the end-of-run
 ## screen), the blends ever cast in a wave run (the count is on the Waves card), and the
 ## reactions seen in a wave run that turned one patch into another ("puddle>steam").
+## Run 208: the furthest wave is kept for each hero as well (mage, Knight), for the title's
+## Waves card; a file from before then has only the overall one, and the card shows that.
 ## It lives in its own small file, so no older save has to change.
 ## Tests turn saves off (Spellbook.use_saves), and then nothing is read or written.
 
 static var path := "user://records.cfg"   ## a variable only so tests can point it elsewhere
-static var best_wave := 0   ## the furthest wave ever reached
+static var best_wave := 0   ## the furthest wave ever reached, by any hero
+static var best_by_hero := {}   ## hero ("mage", "knight") -> the furthest wave they reached (run 208)
+const HEROES := ["mage", "knight"]   ## the heroes a record is kept for
 static var blends: Array = []   ## the blends ever cast in a wave run (element names)
 static var reactions: Array = []   ## the reactions seen in a wave run, as "from>to" (Patches.reactions())
 static var _loaded := false
@@ -24,6 +28,11 @@ static func load_once() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) == OK:
 		best_wave = maxi(best_wave, int(cfg.get_value("records", "best_wave", 0)))
+		var per = cfg.get_value("records", "best_by_hero", {})
+		if per is Dictionary:
+			for hero in HEROES:
+				if per.has(hero):
+					best_by_hero[hero] = maxi(int(best_by_hero.get(hero, 0)), int(per[hero]))
 		var kept = cfg.get_value("records", "blends", [])
 		if kept is Array:
 			for blend in kept:
@@ -37,13 +46,21 @@ static func load_once() -> void:
 					reactions.append(reaction)
 
 
-## A wave run has reached `wave`: keep it if it is the furthest yet.
-static func reached(wave: int) -> void:
+## A wave run has reached `wave` (played as `hero`, by default the one picked now): keep it if it is the furthest yet,
+## overall or for that hero.
+static func reached(wave: int, hero := "") -> void:
 	load_once()
-	if wave <= best_wave:
-		return
-	best_wave = wave
-	_save()
+	if hero == "":
+		hero = Settings.hero
+	var changed := false
+	if wave > best_wave:
+		best_wave = wave
+		changed = true
+	if hero in HEROES and wave > int(best_by_hero.get(hero, 0)):
+		best_by_hero[hero] = wave
+		changed = true
+	if changed:
+		_save()
 
 
 ## Blends cast in a wave run: keep any not seen before. Returns how many were new.
@@ -81,6 +98,7 @@ static func _save() -> void:
 	cfg.set_value("records", "best_wave", best_wave)
 	cfg.set_value("records", "blends", blends)
 	cfg.set_value("records", "reactions", reactions)
+	cfg.set_value("records", "best_by_hero", best_by_hero)
 	cfg.save(path)
 
 
@@ -88,3 +106,9 @@ static func _save() -> void:
 static func best() -> int:
 	load_once()
 	return best_wave
+
+
+## The furthest wave `hero` ever reached (0 if they have not played a wave run since run 208).
+static func best_for(hero: String) -> int:
+	load_once()
+	return int(best_by_hero.get(hero, 0))

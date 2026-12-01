@@ -191,7 +191,7 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 180 | 2026-12-01 | health: recipe-to-ink to `sigil/ink_writer.gd` (ink_reader.gd 400 to 362), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
 | 181 | 2026-12-01 | ui (arena plan slice 4): A on the title goes to the frozen ruins, with their own card pictures; page text | done | all quick pass (+title 3) | 833 | #151 | yes (deploy confirmed in run 182) | - |
 | 182 | 2026-12-01 | ui: the key sheet and pause screen mention C (hero) and A (place) | done | all quick pass | 833 | #152 | yes (deploy confirmed in run 183) | - |
-| 183 | 2026-12-01 | looks: the mana bar flashes red on a refused cast, lights as mana comes back | done | all quick pass (+hud 4) | 833 | #153 | yes (deploy pending) | session ended after this run (a fresh session picks up) |
+| 183 | 2026-12-01 | looks: the mana bar flashes red on a refused cast, lights as mana comes back | done | all quick pass (+hud 4) | 833 | #153 | yes (deploy confirmed in run 208) | session ended after this run (a fresh session picks up) |
 | 184 | 2026-12-01 | looks: skeletons' eyes glow, brightly in their kind's colour for the awkward kinds | done | all quick pass (+eye_glow 4) | 833 | #154 | yes (deploy confirmed in run 185) | - |
 | 185 | 2026-12-01 | health: the key sheet out of hud.gd into `ui/hud_keys.gd` (408 to 325), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
 | 186 | 2026-12-01 | looks: the frozen ruins sound of a cold wind with hollow gusts instead of the forest's birds | done | all quick pass (+biomes 1) | 833 | #155 | yes (deploy confirmed in run 187) | - |
@@ -215,4 +215,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 204 | 2026-12-01 | health: stumps, logs and old stones drawn one MultiMesh per model (forest draw calls 833 to 739, ruins 782 to 649) | done | all quick pass (+biomes 2) | 739 | #165 | yes (deploy confirmed in run 206) | - |
 | 205 | 2026-12-01 | health: where things are on the board out of inscription.gd into `sigil/board_layout.gd` (378 to 332), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
 | 206 | 2026-12-01 | ui: a HUD size row in Settings (90% to 125%) | done | all quick pass (+hud_size 6) | 739 | #166 | yes (deploy confirmed in run 207) | - |
-| 207 | 2026-12-01 | looks: a boss rising darkens the screen's edges for a moment and sounds a low horn | done | all quick pass (+hud_boss 5) | 739 | #167 | yes (deploy pending) | session ended after this run (a fresh session picks up) |
+| 207 | 2026-12-01 | looks: a boss rising darkens the screen's edges for a moment and sounds a low horn | done | all quick pass (+hud_boss 5) | 739 | #167 | yes (deploy confirmed in run 208) | session ended after this run (a fresh session picks up) |
+| 208 | 2026-12-01 | ui: the Waves card shows the best wave of the hero you play now (each hero's kept) | done | all quick pass (+records 7) | 739 (title only) | #PR | yes | - |

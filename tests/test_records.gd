@@ -30,6 +30,33 @@ func _initialize() -> void:
 	Records.blends = []
 	Records._loaded = false
 	check("...and read back next time", Records.best() == 5 and Records.blends.size() == 2, str(Records.blends))
+	# Run 208: each hero's furthest wave is kept too, and the title's Waves card shows the
+	# one for the hero picked now.
+	var was_hero := Settings.hero
+	Records.reached(4, "knight")
+	check("a hero's best is kept even below the overall best", Records.best_for("knight") == 4 and Records.best() == 5, str(Records.best_by_hero))
+	Records.reached(6, "mage")
+	Records.best_by_hero = {}
+	Records._loaded = false
+	check("...and each read back next time", Records.best_for("mage") == 6 and Records.best_for("knight") == 4 and Records.best() == 6, str(Records.best_by_hero))
+	Settings.hero = "knight"
+	check("the Waves card names the Knight's best when playing the Knight", Title.best_line()[0] == "Knight best: wave 4", str(Title.best_line()))
+	Settings.hero = "mage"
+	check("...and the Mage's when playing the Mage", Title.best_line()[0] == "Mage best: wave 6", str(Title.best_line()))
+	Records.best_by_hero = {"knight": 4}
+	check("a hero with no run yet says so, muted", Title.best_line() == ["Mage: no run yet", Title.MUTED], str(Title.best_line()))
+	Records.best_by_hero = {}
+	check("a save from before run 208 shows the overall best", Title.best_line()[0] == "best: wave 6", str(Title.best_line()))
+	Settings.hero = was_hero
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
+	# An old file (no per-hero records) still reads.
+	var old := ConfigFile.new()
+	old.set_value("records", "best_wave", 8)
+	old.save(Records.path)
+	Records.best_wave = 0
+	Records.best_by_hero = {}
+	Records._loaded = false
+	check("an old records file still reads, with no hero records", Records.best() == 8 and Records.best_by_hero.is_empty())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.path))
 
 	Spellbook.use_saves = false

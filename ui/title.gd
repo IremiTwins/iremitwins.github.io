@@ -23,6 +23,19 @@ static func picture(entry: Dictionary) -> Texture2D:
 	return entry.get(key, entry["picture"])
 
 
+## The Waves card's record line, [text, colour], for the hero you play now (C switches it):
+## their best wave in gold; a save from before run 208, which kept no hero, its overall best;
+## and when only the other hero has a record, that this one has no run yet (muted).
+static func best_line() -> Array:
+	var name: String = HERO_NAMES.get(Settings.hero, "Mage")
+	var mine := Records.best_for(Settings.hero)
+	if mine > 0:
+		return [HERO_BEST_FORMAT % [name, mine], GOLD]
+	if Records.best_by_hero.is_empty():
+		return [BEST_FORMAT % Records.best(), GOLD]
+	return [HERO_NONE_FORMAT % name, MUTED]
+
+
 ## The footer, with what C and A would change to.
 static func footer() -> String:
 	return FOOTER % [HERO_SWITCH[Settings.hero], ARENA_SWITCH.get(Settings.arena, ARENA_SWITCH["forest"])]
@@ -50,7 +63,10 @@ const TITLE_SIZE := 26
 const TEXT_SIZE := 17
 const FOOTER_SIZE := 17
 const HOVER_LIFT := 6.0        ## how far a card rises under the mouse
-const BEST_FORMAT := "best: wave %d"   ## on the Waves card, right of its name, once a run has been played
+const BEST_FORMAT := "best: wave %d"   ## on the Waves card, right of its name: a save from before run 208 (no hero kept)
+const HERO_BEST_FORMAT := "%s best: wave %d"   ## the same for the hero you play now (run 208): name, wave
+const HERO_NONE_FORMAT := "%s: no run yet"   ## when the other hero has a record and this one has none
+const HERO_NAMES := {"mage": "Mage", "knight": "Knight"}
 const BLENDS_FORMAT := "blends: %d of %d"   ## under it: the blends ever cast in wave runs
 const BEST_SIZE := 15
 
@@ -192,9 +208,10 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clip
 		c.draw_string(font, Vector2(box.position.x + 18.0, pic.end.y + 40.0), entry["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, GOLD if hover else INK)
 		parts.append([entry["title"] + " title", text_box(Vector2(box.position.x + 18.0, pic.end.y + 40.0), entry["title"], TITLE_SIZE)])
 		if i == 0 and Records.best() > 0:   # the Waves card: the furthest wave ever reached
-			var record := BEST_FORMAT % Records.best()
+			var line := best_line()
+			var record: String = line[0]
 			var rw := font.get_string_size(record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE).x
-			c.draw_string(font, Vector2(box.end.x - 18.0 - rw, pic.end.y + 30.0), record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE, GOLD)
+			c.draw_string(font, Vector2(box.end.x - 18.0 - rw, pic.end.y + 30.0), record, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE, line[1])
 			parts.append(["best wave", text_box(Vector2(box.end.x - 18.0 - rw, pic.end.y + 30.0), record, BEST_SIZE)])
 			var found := BLENDS_FORMAT % [Records.blends.size(), Elements.BLENDS.size()]
 			var fw := font.get_string_size(found, HORIZONTAL_ALIGNMENT_LEFT, -1, BEST_SIZE - 2).x
