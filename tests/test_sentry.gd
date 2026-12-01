@@ -20,7 +20,7 @@ func _initialize() -> void:
 	Spellbook.use_saves = false
 	check("Sentry is a stamp with a scroll", Seal.TRAITS.has("sentry") and Spellbook.WORDS.has("sentry"))
 	check("...in the board's In flight group", "sentry" in StampRow.group_of("sentry")[2] and StampRow.group_of("sentry")[0] == "In flight")
-	check("...and an example to load", Seal.EXAMPLES.any(func(e): return e["seal"].get("sentry", false)))
+	check("...and examples to load: Watchtower, Mortar, Hive (run 237)", ["Watchtower", "Mortar", "Hive"].all(func(n): return Seal.EXAMPLES.any(func(e): return e["name"] == n and e["seal"].get("sentry", false))))
 	var recipe := Seal.recipe({"fire": 2, "arrows": [0.0], "sentry": true})
 	var tree = Seal.to_tree(recipe)
 	var volley = Runes.find(tree, "pulse")

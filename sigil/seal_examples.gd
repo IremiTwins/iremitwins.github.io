@@ -25,6 +25,8 @@ const ALL := [
 	{"name": "Long shot", "note": "Grow: aim far. A small bolt that has flown the length of the clearing lands twice as wide.", "seal": {"fire": 1, "wind": 1, "arrows": [0.0], "grow": true}},
 	{"name": "Back to back", "note": "Mirror: three forking bolts ahead and the same three straight behind, all at once. Nothing gets round you.", "seal": {"lightning": 2, "arrows": [-30.0, 0.0, 30.0], "fork": true, "mirror": true}},
 	{"name": "Starfall", "note": "Comet and Scatter: one bolt arcs over everything, lands, and five more bursts come down around it. Shields do not help.", "seal": {"fire": 2, "arrows": [0.0], "comet": true, "scatter": true}},
+	{"name": "Mortar", "note": "Comet and Sentry: the bolt arcs over walls and shields, lands, and its rune keeps firing from there.", "seal": {"fire": 1, "earth": 1, "arrows": [0.0], "comet": true, "sentry": true}},
+	{"name": "Hive", "note": "Scatter and Sentry: a ring of five small bursts where it lands, then three bolts fired at whatever is left.", "seal": {"frost": 2, "arrows": [0.0], "scatter": true, "sentry": true}},
 	{"name": "Leech", "note": "Siphon and Shatter on a huge burst: every kill gives mana back, and so does every kill its shards make.", "seal": {"lightning": 3, "arrows": [0.0], "siphon": true, "shatter": true}},
 	{"name": "Everything", "note": "Fork, bounce, trail, orbit and curse at once. Expensive. Try it with a full surge.", "seal": {"fire": 2, "water": 2, "arrows": [-45.0, 0.0, 45.0], "fork": true, "bounce": true, "trail": true, "orbit": true, "curse": true}},
 ]
