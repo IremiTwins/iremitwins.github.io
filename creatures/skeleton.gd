@@ -100,6 +100,9 @@ func _ready() -> void:
 	var stars := StunStars.new()   # sparks circling its head while it is stunned (run 233)
 	stars.status = status
 	add_child(stars)
+	var glint := FrostGlint.new()   # sparkles on the ice while it is frozen (run 241)
+	glint.status = status
+	add_child(glint)
 	status.damaged.connect(hurt)
 	status.shrugged_off.connect(func(_what):
 		if _immune_said <= 0.0:   # say it once, not on every tick of a patch of flames

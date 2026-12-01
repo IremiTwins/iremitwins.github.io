@@ -145,6 +145,12 @@ func _initialize() -> void:
 	dazed.status.stun(2.0)
 	await frames(2)
 	check("...shown, circling, while it is stunned", stars != null and stars.visible and stars.get_child_count() == StunStars.COUNT)
+	# Run 241: a frozen skeleton glints; not when it is not frozen.
+	var glint: CPUParticles3D = dazed.get_children().filter(func(c): return c is FrostGlint).front() if dazed.get_children().any(func(c): return c is FrostGlint) else null
+	check("a skeleton has frost glints, not glinting while it is not frozen", glint != null and not glint.emitting)
+	dazed.status.freeze()
+	await frames(2)
+	check("...glinting while it is frozen", glint != null and glint.emitting)
 	dazed.queue_free()
 	print("DONE failures=", failures)
 	quit(1 if failures > 0 else 0)
