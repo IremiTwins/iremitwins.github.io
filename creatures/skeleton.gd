@@ -112,7 +112,7 @@ func _ready() -> void:
 		anim.play("Spawn_Ground")
 		_stagger = 1.3
 		if not _traits.has("hover"):   # earth thrown up where it comes out (creatures/spawn_dirt.gd)
-			SpawnDirt.show.call_deferred(get_parent(), global_position, scale.x)
+			SpawnDirt.show.call_deferred(get_parent(), global_position, scale.x, SpawnDirt.BONES if kind == "splitling" else {})   # a splitling: bone dust (run 243)
 
 
 func _physics_process(delta: float) -> void:

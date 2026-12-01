@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` Splitlings climb out of the splitter's bones with a puff of bone dust (the spawn dirt in bone colours).
 
 ## Next
 
@@ -48,6 +47,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 243: `looks` Splitlings climb out of a fallen splitter throwing up bone chips, pale bone dust and a pale patch instead of the place's earth (`SpawnDirt.show` takes a look, `SpawnDirt.BONES`, the same keys as a biome's "rise" row). Pictured a splitter falling 3 m in front of the mage. Test: `tests/test_spawn_dirt.gd` (+1). Run 242's deploy confirmed.
 - Run 242: `feel` A shield bash that meets something holds the world still a moment (`HitStop.hit` with `BASH_SECONDS` 0.04 s, shorter than a big hit's 0.06), so it lands with weight. Off headless as every hit-stop. Cannot be pictured (a 40 ms hold); checked by its test. Listed for Nika. Test: `tests/test_hit_stop.gd` (+3). Run 241's deploy confirmed.
 - Run 241: `looks` A frozen skeleton glints: a few small bright diamonds wink on its ice (swelling in and shrinking away) while it is frozen (`creatures/frost_glint.gd`: `AMOUNT` 9, `LIFE`, `SIZE`, `GLOW` 4 so they catch the screen's glow on pale ice; drawn over the body). Tried first: a soft four-point star billboard, which did not show on the pale ice. Pictured close in slow motion. Test: `tests/test_hits.gd` (+2). Run 240 was not published.
 - Run 240: `health` Health run. The board map's pen (the inner class `SealMap.Pen`: drawing in metres, measuring bounds, bursts and arcs, recording the steps the map plays) moved out of `sigil/seal_map.gd` into `sigil/map_pen.gd` (`MapPen`); `seal_play.gd` and the map's test use it by name. 360 to 245. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board with an example loaded, cards, paused, grimoire, a wave): all as before. README updated. Run 239's deploy confirmed. Not published (nothing visible).

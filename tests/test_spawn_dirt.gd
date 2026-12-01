@@ -38,5 +38,11 @@ func _initialize() -> void:
 		waves._spawn("minion", Vector2(at.x + i * 0.5, at.z - 3.0))
 	await frames(3)
 	check("the patches count among the level's capped ground marks", get_nodes_in_group("burst_mark").size() <= preload("res://spells/burst_layers.gd").MAX_MARKS)
+	# Run 243: a splitling throws up bone, not the place's earth.
+	var at2: Vector3 = mage.global_position + Vector3(6, 0, -6)
+	waves._spawn("splitling", Vector2(at2.x, at2.z))
+	await frames(3)
+	var chips: Array = scene.find_children("*", "CPUParticles3D", true, false).filter(func(p): return p.one_shot and p.global_position.distance_to(at2) < 2.0 and p.mesh is BoxMesh)
+	check("a splitling throws up bone chips, not earth", chips.size() == 1 and chips[0].mesh.material.albedo_color.is_equal_approx(SpawnDirt.BONES["clod"]), str(chips.size()))
 	print("FAILURES: ", failures)
 	quit(failures)

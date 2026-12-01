@@ -12,20 +12,26 @@ const CLODS := 14          ## clods flung up
 const DUST := 10           ## puffs in the ring of dust
 const LINGER := 6.0        ## seconds the churned patch stays before it fades
 const FADE := 1.5          ## seconds it takes to fade
+## Run 243: what a splitling climbing out of a fallen splitter's bones throws up instead of the
+## place's earth: bone chips and pale bone dust, a pale patch (the same keys as a biome's "rise").
+const BONES := {"clod": Color(0.93, 0.89, 0.78), "dust": Color(0.95, 0.92, 0.84, 0.75),
+	"patch": Color(0.75, 0.71, 0.62, 0.55), "cracks": Color(0.45, 0.42, 0.36)}
 
 
-## Earth thrown up at `at` (on the ground) for a skeleton of this `size`.
-static func show(world: Node, at: Vector3, size := 1.0) -> void:
+## Earth thrown up at `at` (on the ground) for a skeleton of this `size`, in the place's colours,
+## or in `look`'s (a dictionary like a biome's "rise" row, e.g. BONES).
+static func show(world: Node, at: Vector3, size := 1.0, look := {}) -> void:
+	var rise: Dictionary = look if not look.is_empty() else Biomes.now()["rise"]
 	var spot := Node3D.new()
 	world.add_child(spot)
 	spot.global_position = at
-	_clods(spot, size)
-	_dust(spot, size)
-	_mark(world, at, size)
+	_clods(spot, size, rise)
+	_dust(spot, size, rise)
+	_mark(world, at, size, rise)
 	spot.get_tree().create_timer(2.0, false).timeout.connect(spot.queue_free)
 
 
-static func _clods(spot: Node3D, size: float) -> void:
+static func _clods(spot: Node3D, size: float, rise: Dictionary) -> void:
 	var clods := CPUParticles3D.new()
 	clods.amount = CLODS
 	clods.lifetime = 0.9
@@ -34,7 +40,7 @@ static func _clods(spot: Node3D, size: float) -> void:
 	var lump := BoxMesh.new()
 	lump.size = Vector3.ONE * 0.13 * size
 	var dirt := StandardMaterial3D.new()
-	dirt.albedo_color = Biomes.now()["rise"]["clod"]
+	dirt.albedo_color = rise["clod"]
 	dirt.roughness = 1.0
 	lump.material = dirt
 	clods.mesh = lump
@@ -55,7 +61,7 @@ static func _clods(spot: Node3D, size: float) -> void:
 	clods.emitting = true
 
 
-static func _dust(spot: Node3D, size: float) -> void:
+static func _dust(spot: Node3D, size: float, rise: Dictionary) -> void:
 	var dust := CPUParticles3D.new()
 	dust.amount = DUST
 	dust.lifetime = 1.3
@@ -90,7 +96,7 @@ static func _dust(spot: Node3D, size: float) -> void:
 	swell.add_point(Vector2(1.0, 1.3))
 	dust.scale_amount_curve = swell
 	var fade := Gradient.new()
-	var dust_color: Color = Biomes.now()["rise"]["dust"]
+	var dust_color: Color = rise["dust"]
 	fade.set_color(0, dust_color)
 	fade.set_color(1, Color(dust_color, 0.0))
 	dust.color_ramp = fade
@@ -102,7 +108,7 @@ static func _dust(spot: Node3D, size: float) -> void:
 
 ## The churned patch: the burst marks' cracked-earth look, one of the marks the level keeps a
 ## few of at once ("burst_mark", the oldest goes past spells/burst_layers.gd MAX_MARKS).
-static func _mark(world: Node, at: Vector3, size: float) -> void:
+static func _mark(world: Node, at: Vector3, size: float, rise: Dictionary) -> void:
 	var marks := world.get_tree().get_nodes_in_group("burst_mark")
 	if marks.size() >= preload("res://spells/burst_layers.gd").MAX_MARKS:
 		var oldest: Node = marks[0]
@@ -115,8 +121,8 @@ static func _mark(world: Node, at: Vector3, size: float) -> void:
 	mark.mesh = quad
 	var material := ShaderMaterial.new()
 	material.shader = MARK
-	material.set_shader_parameter("tint", Biomes.now()["rise"]["patch"])
-	material.set_shader_parameter("glow", Biomes.now()["rise"]["cracks"])
+	material.set_shader_parameter("tint", rise["patch"])
+	material.set_shader_parameter("glow", rise["cracks"])
 	material.set_shader_parameter("pattern", 5)
 	material.set_shader_parameter("seed", randf() * 10.0)
 	material.set_shader_parameter("grow", 0.0)

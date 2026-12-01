@@ -250,4 +250,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 239 | 2026-12-01 | ui: the board's header names the example seal on it | done | all quick pass (+board_layout 2) | 739 | #192 | yes (deploy confirmed in run 240) | - |
 | 240 | 2026-12-01 | health: the board map's pen out of seal_map.gd into `sigil/map_pen.gd` (360 to 245), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
 | 241 | 2026-12-01 | looks: a frozen skeleton glints | done | all quick pass (+hits 2) | 739 | #193 | yes (deploy confirmed in run 242) | - |
-| 242 | 2026-12-01 | feel: a shield bash that meets something holds the world a moment | done | all quick pass (+hit_stop 3) | 739 | #194 | yes (deploy pending) | - |
+| 242 | 2026-12-01 | feel: a shield bash that meets something holds the world a moment | done | all quick pass (+hit_stop 3) | 739 | #194 | yes (deploy confirmed in run 243) | - |
+| 243 | 2026-12-01 | looks: splitlings climb out in a puff of bone dust | done | all quick pass (+spawn_dirt 1) | 739 | #PR | yes | - |
