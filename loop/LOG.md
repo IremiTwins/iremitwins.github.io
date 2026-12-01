@@ -254,3 +254,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 243 | 2026-12-01 | looks: splitlings climb out in a puff of bone dust | done | all quick pass (+spawn_dirt 1) | 739 | #195 | yes (deploy confirmed in run 244) | - |
 | 244 | 2026-12-01 | ui: an arrow at the screen's edge points to an off-screen seal fragment | done | all quick pass (+hud_pointer 4) | 739 | #196 | yes (deploy confirmed in run 245) | - |
 | 245 | 2026-12-01 | health: the HUD's health bars out of hud.gd into `ui/hud_health.gd` (358 to 308), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
+| 246 | 2026-12-01 | looks: the bosses have a wider, darker shadow on the ground | done | all quick pass (+contact_shadow 1) | 739 | #PR | yes | - |

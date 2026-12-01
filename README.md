@@ -127,7 +127,7 @@ up whole). The feel numbers are constants: `FLASH_COLOR`, `FLASH_TIME` in
 
 A spell's hit flashes the creature in the colour of what hit it (its element's colour, made vivid: `HIT_SATURATION` in `creatures/status.gd`; a burn, a zap or a patch on the ground likewise) and flings a few bits of that colour (`SPARKS`, `SPARK_SPEED`, `SPARK_TIME` in `creatures/skeleton_look.gd`). Its floating number is in that colour too (run 199; `NUMBER_LIGHTEN`); a hit with no element keeps yellow, or orange for 3 or more. A hit with no element (a burster's blast) flashes `FLASH_COLOR` red.
 
-The mage and every skeleton have a soft dark blob on the ground under their feet, so they sit on the ground even when the sun's shadow falls behind them. In the air (a jump, a floating wraith) it stays on the ground below, fainter and smaller the higher they are, gone at `FADE_HEIGHT` (4 m). `RADIUS` (0.55 m), `STRENGTH` (0.4), `SHRINK` in `characters/contact_shadow.gd`.
+The mage and every skeleton have a soft dark blob on the ground under their feet (a boss's wider and darker, run 246: `HEAVY_SPREAD`, `HEAVY_STRENGTH` in `characters/contact_shadow.gd`), so they sit on the ground even when the sun's shadow falls behind them. In the air (a jump, a floating wraith) it stays on the ground below, fainter and smaller the higher they are, gone at `FADE_HEIGHT` (4 m). `RADIUS` (0.55 m), `STRENGTH` (0.4), `SHRINK` in `characters/contact_shadow.gd`.
 
 ## Two ways to make a seal
 

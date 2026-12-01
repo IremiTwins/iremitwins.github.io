@@ -43,6 +43,14 @@ func _initialize() -> void:
 	s.visual.visible = false
 	await frames(2)
 	check("a hidden body's shadow hides too", not s.get_node("ContactShadow").visible)
+	# Run 246: a boss's ("heavy") is wider and darker.
+	var king: Node3D = load("res://creatures/skeleton.tscn").instantiate()
+	king.kind = "king"
+	scene.add_child(king)
+	await frames(2)
+	var big: ContactShadow = king.get_node("ContactShadow")
+	var plain: ContactShadow = skeletons[1].get_node("ContactShadow")
+	check("a boss's shadow is wider and darker than a plain skeleton's", big.mesh.size.x > plain.mesh.size.x * 1.5 and big.strength > plain.strength, "%s / %s" % [big.mesh.size, plain.mesh.size])
 	scene.queue_free()
 	await frames(5)
 	print("contact_shadow: %d failures" % failures)

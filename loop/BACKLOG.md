@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` The Bone King and the Colossus cast a dark ring of shadow on the ground around them as they walk (a soft dark disc, larger than the contact shadow), so a boss feels heavy.
 - `content` A burrower skeleton (from wave 7): it sinks into the ground and comes up next to the mage a moment later, throwing up earth; a ring on the ground shows where. One row and a short state in `creatures/skeleton.gd`.
 - `ui` The end-of-run screen names the kind that felled you ("Felled by an ember on wave 6"), if the last hit came from a skeleton.
 
@@ -54,6 +53,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 246: `looks` The bosses (the Bone King, the Colossus: "heavy" in their kinds row) have a wider, darker shadow pool on the ground around them (`ContactShadow.attach(..., heavy)`: `HEAVY_SPREAD` 1.9 times as wide, `HEAVY_STRENGTH` 0.55), so a boss feels heavy. Pictured the King from above, before and after. Test: `tests/test_contact_shadow.gd` (+1). Run 245 was not published.
 - Run 245: `health` Health run. The HUD's health bars (the mage's, with its notches and the pale stretch that holds and drains, and a boss's across the top) moved out of `ui/hud.gd` into `ui/hud_health.gd` (`HudHealth`: `drain`, `draw_bar`, `draw_boss_bar`, the `HEALTH_*` and `BOSS_NAME*` constants). 358 to 308. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board, cards, paused, grimoire, a wave with the health bar; the Bone King's bar with `loop/king_shot.gd`): all as before. README updated. Run 244's deploy confirmed. Not published (nothing visible).
 - Run 244: `ui` A seal fragment off screen, within `RANGE` 40 m, has an arrow at the screen's edge pointing the way to it, in its colour, pulsing, on a dark disc with a coloured ring (`ui/hud_pointer.gd`: `MARGIN`, `SIZE`, `RANGE`, `PULSE`; behind the camera too). Pictured a fragment behind the mage and one far to the right at 960x540. Test: `tests/test_hud_pointer.gd` (4). Run 243's deploy confirmed.
 - Before run 244 (a check, no change): the Now item "a Knight's charged swing leaves its element on the ground" was already true: a charged swing that hits goes through `Elements.infuse`, which leaves the burst's ground mark and the element's patch (a fire sword's hit left one scorch mark and one patch of flames). Item removed.

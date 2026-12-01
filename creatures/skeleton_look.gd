@@ -46,7 +46,7 @@ static func dress(sk: Node3D, traits: Dictionary, kind: String) -> void:
 	KindFx.attach(visual, kind)   # embers, frost or a glowing core: creatures/kind_fx.gd
 	if traits.has("guard"):
 		SkeletonShield.attach(visual)   # the shield held in front of it (creatures/shield.gd)
-	ContactShadow.attach(sk, visual)   # a soft dark blob under its feet (characters/contact_shadow.gd)
+	ContactShadow.attach(sk, visual, traits.get("heavy", false))   # a soft dark blob under its feet (characters/contact_shadow.gd); a boss's wider and darker (run 246)
 	EyeGlow.light(visual, kind)   # its eyes glow in its kind's colour (creatures/eye_glow.gd)
 
 
