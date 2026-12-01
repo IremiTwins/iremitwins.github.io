@@ -1,7 +1,9 @@
 {
   "status": "running",
   "run_count": 207,
-  "lock": {},
+  "lock": {
+    "started_at": "2026-12-01T07:30:00Z"
+  },
   "last_notice": null,
   "stopped_at": null
 }
