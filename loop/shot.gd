@@ -275,7 +275,7 @@ func _screen(which: String) -> void:
 		var w: Node = root.get_tree().get_first_node_in_group("waves")
 		if w != null:   # a run's worth of numbers to show
 			w.tally = {"felled": 23, "cast": 41, "blends": ["steam", "magma", "boulder"], "best_hit": 9, "best_seal": "Wildfire"}
-		overlay.show_fallen(3, 4, w.tally_lines() if w != null else [])
+		overlay.show_fallen(3, 4, w.tally_lines() if w != null else [], "ember")
 	else:
 		print("ERROR shot: unknown screen ", which)
 

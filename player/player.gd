@@ -92,6 +92,7 @@ var _cooldown := 0.0
 var _aim_direction := Vector3.FORWARD
 var health := 10
 var dead := false
+var felled_by := ""   ## the kind of skeleton whose hit last hurt the hero (MageHurt; the end screen names it, run 248)
 var dodging := MageDodge.new(self)   ## the dodge (player/mage_dodge.gd)
 var aura := MageAura.new()           ## boons the mage is wrapped in (player/mage_aura.gd)
 var _air_time := 0.0

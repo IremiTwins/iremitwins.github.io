@@ -77,6 +77,15 @@ func _initialize() -> void:
 	Records.best_by_hero = {}
 	overlay.show_fallen(3, 4)
 	check("...and with no hero records yet, the best ever", overlay._detail.contains("Best ever: wave 9"), overlay._detail)
+	# Run 248: the headline names what felled you.
+	overlay.show_fallen(3, 4, [], "ember")
+	check("the end screen names the kind that felled you", overlay._headline.begins_with("Felled by an ember on wave 3."), overlay._headline)
+	overlay.show_fallen(3, 4, [], "king")
+	check("...a boss by its name", overlay._headline.begins_with("Felled by the Bone King on wave 3."), overlay._headline)
+	overlay.show_fallen(3, 4, [], "minion")
+	check("...a plain one as a skeleton", overlay._headline.begins_with("Felled by a skeleton on wave 3."), overlay._headline)
+	overlay.show_fallen(3, 4)
+	check("...and with nothing known, you fell", overlay._headline.begins_with("You fell on wave 3."), overlay._headline)
 	Records.best_wave = 0
 	overlay.show_fallen(3, 4)
 	check("...which counts this session's furthest (no new best below it)", overlay._detail.contains("Best ever: wave 4") and not overlay._headline.contains("new best"), overlay._detail + " / " + overlay._headline)

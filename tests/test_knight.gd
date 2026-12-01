@@ -71,6 +71,7 @@ func _initialize() -> void:
 	p._grace = 0.0
 	p.hurt(3, back)
 	check("...one from behind is not", p.health == hp - 3, "%d -> %d" % [hp, p.health])
+	check("...and the hero knows what hit them (run 248)", p.felled_by == back.kind, p.felled_by)
 	p.health = hp
 	p._grace = 0.0
 	Game.mode = "sandbox"

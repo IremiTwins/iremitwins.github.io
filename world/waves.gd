@@ -321,4 +321,4 @@ func _on_mage_died() -> void:
 	state = "over"
 	var overlay := get_tree().get_first_node_in_group("overlay")
 	if overlay != null:
-		overlay.show_fallen(wave, Game.best_wave, tally_lines())
+		overlay.show_fallen(wave, Game.best_wave, tally_lines(), mage.felled_by)

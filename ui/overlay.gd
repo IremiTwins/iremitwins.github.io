@@ -12,6 +12,8 @@ extends Control
 
 const BEST_AS := "Best as the %s: wave %d."   ## the end screen's record line: the hero, their furthest wave (run 213)
 const PAUSED_ON := "Paused on wave %d."          ## the pause screen's headline in a wave run (run 216)
+const FELLED_BY := "Felled by %s on wave %d."   ## the end screen's headline when the last hit came from a skeleton (run 248)
+const FELLED_NAMES := {"minion": "skeleton", "training": "skeleton"}   ## kinds named otherwise in it
 const BEST_EVER := "Best ever: wave %d."         ## ...before any hero has a record of their own
 const INK := Look.INK
 const MUTED := Look.MUTED
@@ -63,14 +65,26 @@ func offer_cards(cards: Array) -> void:
 
 ## The best line names the hero you played (run 213, as the title's Waves card does): their
 ## furthest wave, and "a new best" is theirs. With no hero records yet, the best of all.
-func show_fallen(wave: int, best: int, lines: Array = []) -> void:
+func show_fallen(wave: int, best: int, lines: Array = [], by := "") -> void:
 	var mine := Records.best_for(Settings.hero)
 	var ever := maxi(mine if mine > 0 else maxi(Records.best(), best), wave)   # no hero record yet: the session's best counts too
-	var headline := "You fell on wave %d." % wave + ("  A new best!" if wave >= ever and wave > 1 else "")
+	var headline := (FELLED_BY % [felled_name(by), wave] if felled_name(by) != "" else "You fell on wave %d." % wave) + ("  A new best!" if wave >= ever and wave > 1 else "")
 	var record := (BEST_AS % [Title.HERO_NAMES.get(Settings.hero, "Mage"), ever]) if mine > 0 else BEST_EVER % ever
 	_show("fallen", [{"id": "again", "title": "Again", "text": "Start a new run from wave 1. (Enter)"}, {"id": "menu", "title": "Menu", "text": "Back to choosing waves or sandbox."}],
 		headline, "Furthest this session: wave %d.   %s     1 or 2, Enter, or click." % [best, record])
 	_lines = lines
+
+
+## How the end screen names the kind of skeleton that felled you (run 248): "an ember", "the
+## Bone King"; "" when it is not known (the headline then just says you fell).
+static func felled_name(kind: String) -> String:
+	if kind == "" or not SkeletonKinds.KINDS.has(kind):
+		return ""
+	if SkeletonKinds.KINDS[kind].has("boss_name"):   # "The Bone King" -> "the Bone King"
+		var title: String = SkeletonKinds.KINDS[kind]["boss_name"]
+		return title.left(1).to_lower() + title.substr(1)
+	var word: String = FELLED_NAMES.get(kind, kind)
+	return ("an " if word[0] in "aeiou" else "a ") + word
 
 
 ## Stops the fight and offers to go on, change settings, or go back to the menu.

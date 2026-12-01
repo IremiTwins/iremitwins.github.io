@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` The end-of-run screen names the kind that felled you ("Felled by an ember on wave 6"), if the last hit came from a skeleton.
 
 ## Next
 
@@ -52,6 +51,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 248: `ui` The end-of-run screen names what felled you: "Felled by an ember on wave 6.", a boss by its name ("the Bone King"), a plain one as "a skeleton"; with nothing known it still says you fell (`FELLED_BY`, `FELLED_NAMES`, `felled_name` in `ui/overlay.gd`). The hero keeps the kind of the last hit (`felled_by`, set in `MageHurt`; a hex carries its thrower's kind). The picture tool's end screen now says an ember felled you. Pictured at 960x540. Tests: `tests/test_records.gd` (+4), `tests/test_knight.gd` (+1). Run 247's deploy confirmed.
 - Run 247: `content` A new skeleton kind, the burrower (from wave 7, up to 10% of a wave): further than `FROM` 7 m from the mage it sinks into the ground in a spray of earth (the spawn animation backwards), untouchable while under; a bright orange ring (the Delay mark's closing fuse) warns `BESIDE` 1.9 m from the mage for `UNDER_TIME` 1.3 s; then it climbs out there and rests `REST` 6 s (`creatures/burrow.gd`, `SkeletonBurrow`; `burrows` in its kinds row). Its word the first time: watch for the ring and step away. Pictured going under, the ring, and coming up. Listed for Nika. Test: `tests/test_burrower.gd` (7). Run 246's deploy confirmed.
 - Run 246: `looks` The bosses (the Bone King, the Colossus: "heavy" in their kinds row) have a wider, darker shadow pool on the ground around them (`ContactShadow.attach(..., heavy)`: `HEAVY_SPREAD` 1.9 times as wide, `HEAVY_STRENGTH` 0.55), so a boss feels heavy. Pictured the King from above, before and after. Test: `tests/test_contact_shadow.gd` (+1). Run 245 was not published.
 - Run 245: `health` Health run. The HUD's health bars (the mage's, with its notches and the pale stretch that holds and drains, and a boss's across the top) moved out of `ui/hud.gd` into `ui/hud_health.gd` (`HudHealth`: `drain`, `draw_bar`, `draw_boss_bar`, the `HEALTH_*` and `BOSS_NAME*` constants). 358 to 308. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board, cards, paused, grimoire, a wave with the health bar; the Bone King's bar with `loop/king_shot.gd`): all as before. README updated. Run 244's deploy confirmed. Not published (nothing visible).

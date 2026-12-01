@@ -13,6 +13,8 @@ static func hurt(m: CharacterBody3D, amount: int, from: Node = null) -> void:
 		return
 	amount = m.aura.guarded(amount)
 	m.health = maxi(m.health - amount, 0)
+	var kind = from.get("kind") if from != null else null
+	m.felled_by = kind if kind is String else ""   # who it was, for the end screen (run 248)
 	m._grace = m.HURT_GRACE
 	if not m._casting and m.health > 0:
 		m._anim.play_once("Hit_A", 0.3, 1.4)   # a flinch

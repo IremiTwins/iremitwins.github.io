@@ -7,6 +7,7 @@ const COLOR := Color(0.75, 0.35, 1.0)
 
 var velocity := Vector3.ZERO   ## set before adding to the scene
 var damage := 1
+var kind := ""                 ## the kind of skeleton that threw it (the end screen names it, run 248)
 var life := 3.5                ## seconds before it fades by itself
 
 

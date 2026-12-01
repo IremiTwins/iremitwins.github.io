@@ -64,6 +64,7 @@ func land(target: Node3D, to_target: Vector3) -> void:
 		var from: Vector3 = b.global_position + Vector3.UP * 1.3 * b.scale.y
 		hex.velocity = (target.global_position + Vector3.UP * 0.9 - from).normalized() * b.HEX_SPEED
 		hex.damage = b.damage
+		hex.kind = b.kind
 		Elements.place(b.get_parent(), hex, from)
 		Sound.at(b.get_parent(), "cast_bolt", from, -6.0, 0.7)
 	elif b._traits.has("calls"):
