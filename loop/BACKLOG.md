@@ -13,18 +13,24 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `health` Largest game files after run 195 (health run 200): `sigil/inscription.gd` 378, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362, `world/waves.gd` 358, `player/player.gd` 361. `overlay.gd`'s seam: drawing the cards apart from choosing them.
+- `looks` Wave cleared: a short gold sweep across the screen with the chime, so clearing a wave feels like an event (check what `loop/clear_shot.gd` shows first).
+- `looks` The frozen ruins at the edge of the clearing: a few broken pillars and arches with snow on top, so the place reads as ruins and not only a snowy wood (KayKit pieces already in the library).
+- `looks` Footprints in snow (ruins) a little deeper and bluer than on earth, from the biome row.
+- `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
+- `ui` Settings, first slice: a UI scale row (90% to 125%) for the HUD's text and slots, kept with the settings; rebinding keys and colour-blind shapes stay in Next.
 
 ## Next
 
 ### Looks
-- `looks` Wave cleared: a short gold sweep across the screen with the chime, so clearing a wave feels like an event (check what `loop/clear_shot.gd` shows first).
-- `looks` The frozen ruins at the edge of the clearing: a few broken pillars and arches with snow on top, so the place reads as ruins and not only a snowy wood (KayKit pieces already in the library).
-- `looks` Footprints in snow (ruins) a little deeper and bluer than on earth, from the biome row.
+- `looks` A boss's arrival: a short low horn and the screen's edges darkening for a second as the Bone King or the Colossus rises.
+- `looks` Ember skeletons light the ground under them a little (a tiny warm light or an unlit glow decal, whichever costs less), so a wave with embers flickers at dusk-like moments.
 
 ### UI and UX
+- `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
+- `ui` The title screen shows the hero's best wave per hero (mage, Knight) under the Waves card, if the records keep it.
 - `content` A third Knight skill: a shield bash (right click held, then left click: a short stun in front), if George's Knight wants more.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
-- `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale (shake has a setting; flashes in run 129).
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
@@ -41,8 +47,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 195 (health run 200): `sigil/inscription.gd` 378, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362, `world/waves.gd` 358, `player/player.gd` 361. `overlay.gd`'s seam: drawing the cards apart from choosing them.
-- `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
