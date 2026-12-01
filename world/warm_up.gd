@@ -3,7 +3,7 @@ extends Node3D
 ## Shader warm-up (Nika, 2026-11-29: "there's always a big lag when I do something new").
 ## A browser builds each shader the first time something using it is drawn, and stalls while
 ## it does. So once a visit, while the title screen is up, one of everything a fight shows
-## (every element's burst, every ground patch, a bolt, a fuse, shards, the bits of a hit, a
+## (every element's burst, every ground patch, a bolt (crackling), a fuse, shards, the bits of a hit, a
 ## mana spark, a spawn's earth, an ember's glow on the ground) is set off for a moment in the forest itself, with its own
 ## sky and lights, far off under the title's dark left side, then cleared away. No sound, no
 ## shake. Started by ui/overlay.gd when the menu first shows.
@@ -70,6 +70,8 @@ func _set_off(camera: Camera3D) -> void:
 			k += 1
 		SpawnDirt.show(self, ground, 0.3)
 	var bolt := BOLT.instantiate()
+	bolt.element = "lightning"   # run 214: its crackle too
+	bolt.tint = Elements.INFO["lightning"]["color"]
 	bolt.target = global_position + across * 50.0
 	bolt.position = Vector3.UP * GAP * 3.0
 	add_child(bolt)

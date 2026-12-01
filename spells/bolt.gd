@@ -14,6 +14,7 @@ signal passed(position: Vector3)   ## sent along the way, if trail_gap is set
 var target := Vector3.ZERO     ## where it is flying to
 var shooter: Node              ## the caster, so the bolt can't hit them
 var tint := Color(1.0, 0.55, 0.2)   ## the bolt's colour: that of the essence it carries
+var element := ""              ## the element it carries ("" if none): lightning's bolts crackle (spells/bolt_sparks.gd)
 var arc_height := 0.0          ## above 0: it flies in an arc this high over the middle of its path (Comet), over whatever is in the way
 
 ## How it reads in daylight: the head, glow, tail and trail are drawn as colour, not added
@@ -55,6 +56,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	_recolor(tint)
 	_add_tail()
+	BoltSparks.attach(self, element, tint)
 
 
 ## A tapering streak of light behind the bolt, pointing back the way it came,

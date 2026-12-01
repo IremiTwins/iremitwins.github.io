@@ -223,6 +223,7 @@ func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null,
 		bolt.arc_height = clampf(from.distance_to(to) * comet_rise, comet_low, comet_high)
 	var essence := Runes.first_essence(on_landing)
 	bolt.tint = Elements.INFO[essence]["color"] if essence != "" else Color(0.8, 0.8, 0.9)
+	bolt.element = essence
 	var landing := _with(env, "above", comet)   # what a comet brings down comes from above (no shield stops it)
 	bolt.landed.connect(func(where: Vector3): _run(on_landing, _with(_with(landing, "land", where), "flown", from.distance_to(where)), 0.0))
 	if behind != null:
@@ -264,6 +265,7 @@ func _bounce(effect, env: Dictionary, from, visited: Array, left: int) -> void:
 	bolt.speed = 22.0
 	var essence := Runes.first_essence(effect)
 	bolt.tint = Elements.INFO[essence]["color"] if essence != "" else Color(0.8, 0.8, 0.9)
+	bolt.element = essence
 	bolt.landed.connect(func(where: Vector3):
 		_run(effect, _with(_with(env, "land", where), "above", false), 0.0)
 		_bounce(effect, env, where, visited, left - 1))
