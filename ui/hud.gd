@@ -33,12 +33,6 @@ const SHORT_COLOR := Color(1.0, 0.3, 0.25)
 const SHORT_TIME := 0.6
 const GAIN_COLOR := Color(0.85, 0.95, 1.0)
 const GAIN_TIME := 0.5
-const HEALTH := Color(0.85, 0.25, 0.25)           ## the mage's health bar
-const HEALTH_LOST := Color(1.0, 0.85, 0.75, 0.8)  ## what a hit just took, draining away after it
-const HEALTH_DRAIN := 3.0   ## points a second the pale stretch drains at, once it starts
-const HEALTH_HOLD := 0.35   ## seconds it holds before it drains
-const BOSS_NAME := "The Bone King"   ## when the boss's KINDS row has no boss_name
-const BOSS_NAME_SIZE := 17
 var showing_keys := false   ## the key sheet is open
 var _player: Node
 var _ring := HudRing.new()   ## the casting ring round the crosshair (ui/hud_ring.gd)
@@ -46,8 +40,7 @@ var slots := HudSlots.new()  ## the seal slots, bottom left (ui/hud_slots.gd)
 var _short := 0.0          ## seconds of the mana bar's red flash left (mana_short)
 var _gain := 0.0           ## seconds of the bright filling edge left
 var _mana_was := -1.0      ## the mana last frame, to see it come back
-var _health_shown := 0.0   ## the health the bar's pale stretch reaches to (drains down to the real health)
-var _health_hold := 0.0    ## seconds before it starts draining
+var health := HudHealth.new()   ## the mage's health bar and a boss's, across the top (ui/hud_health.gd, run 245)
 var _cleared_age := 99.0   ## seconds since a wave was cleared (HudCleared draws while under its TIME)
 var _boss_age := 99.0      ## seconds since a boss rose (HudBoss draws while under its TIME)
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
@@ -78,7 +71,7 @@ func _process(delta: float) -> void:
 	if _player != null:
 		_ring.update(_player.cast_view(), delta)
 		slots.update(_player.spellbook.active, delta)
-		_drain_health(delta)
+		health.drain(_player.health, delta)
 		_mana_flashes(_player.spellbook, delta)
 		_cleared_age += delta
 		_boss_age += delta
@@ -191,19 +184,6 @@ func seal_flare(slot: int) -> void:
 	slots.seal_flare(slot)
 
 
-## The pale stretch on the health bar: it jumps up with a heal, holds a moment after a hit,
-## then drains down to the real health.
-func _drain_health(delta: float) -> void:
-	var real := float(_player.health)
-	if real >= _health_shown:
-		_health_shown = real
-		_health_hold = HEALTH_HOLD
-	elif _health_hold > 0.0:
-		_health_hold -= delta
-	else:
-		_health_shown = maxf(_health_shown - HEALTH_DRAIN * delta, real)
-
-
 ## The top of the row of seal slots (above the mana bar), and slot `i`'s box.
 func slots_top() -> float:
 	return size.y - 58.0 - ICON - 18.0
@@ -224,19 +204,7 @@ func _draw_run() -> void:
 		var strength: float = _player.hurt_flash / 0.45
 		for edge in [Rect2(0, 0, size.x, 70), Rect2(0, size.y - 70, size.x, 70), Rect2(0, 0, 70, size.y), Rect2(size.x - 70, 0, 70, size.y)]:
 			draw_rect(edge, Color(0.9, 0.1, 0.1, 0.4 * strength))
-	var bar := Rect2(20.0, slots_top() - 30.0, 240.0, 14.0)
-	var most := float(_player.max_health)
-	draw_rect(bar, Color(0, 0, 0, 0.45))
-	# What was just lost stays a moment as a pale stretch that drains away after the hit.
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(_health_shown / most, 0.0, 1.0), bar.size.y)), HEALTH_LOST)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _player.health / most, bar.size.y)), HEALTH)
-	for point in range(1, _player.max_health):   # a notch for every point of health
-		var x := bar.position.x + bar.size.x * point / most
-		draw_line(Vector2(x, bar.position.y + 2.0), Vector2(x, bar.end.y - 2.0), Color(0, 0, 0, 0.5), 1.0)
-	var hit: float = clampf(_player.hurt_flash / 0.45, 0.0, 1.0)
-	draw_rect(bar.grow(hit * 2.0), Color(1, 1, 1, 0.5 + 0.5 * hit), false, 1.0 + hit * 2.0)   # it flashes when hit
-	_part("health bar", bar)
-	backed_text(Vector2(bar.end.x + 10.0, bar.end.y - 1.0), "Health %d / %d" % [_player.health, _player.max_health], LABEL_SIZE, INK)
+	health.draw_bar(self, _player)   # the mage's health (ui/hud_health.gd)
 	var waves := get_tree().get_first_node_in_group("waves")
 	if waves != null:
 		if waves.intro_left > 0.0:
@@ -247,25 +215,7 @@ func _draw_run() -> void:
 			HudKinds.draw(self, waves.alive)   # the awkward kinds in the fight, under the counter (ui/hud_kinds.gd)
 		# The Bone King's health, across the top.
 		if is_instance_valid(waves.boss) and waves.boss.health_fraction() > 0.0:
-			_draw_boss_bar(waves.boss.health_fraction(), waves.boss.KINDS[waves.boss.kind].get("boss_name", BOSS_NAME))
-
-
-## A boss's health across the top, on a panel like the title's: a dark backing with a
-## gold edge, its name (`title`) in gold, a notch every tenth.
-func _draw_boss_bar(fraction: float, title := BOSS_NAME) -> void:
-	var long := Rect2(size.x / 2.0 - 230.0, 122.0, 460.0, 16.0)
-	var name_at := Vector2(long.position.x, long.position.y - 8.0)
-	var panel := long.merge(text_rect(name_at, title, BOSS_NAME_SIZE)).grow_individual(12.0, 8.0, 12.0, 8.0)
-	_box(panel)
-	draw_rect(panel, Color(Title.GOLD, 0.55), false, 1.5)
-	draw_rect(long, Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(long.position, Vector2(long.size.x * fraction, long.size.y)), Color(0.95, 0.75, 0.25))
-	for tenth in range(1, 10):
-		var x := long.position.x + long.size.x * tenth / 10.0
-		draw_line(Vector2(x, long.position.y + 3.0), Vector2(x, long.end.y - 3.0), Color(0, 0, 0, 0.45), 1.0)
-	draw_rect(long, Color(Title.GOLD, 0.8), false, 1.0)
-	_text(name_at, title, BOSS_NAME_SIZE, Title.GOLD)
-	_part("boss bar", panel)
+			HudHealth.draw_boss_bar(self, waves.boss.health_fraction(), waves.boss.KINDS[waves.boss.kind].get("boss_name", HudHealth.BOSS_NAME))
 
 
 ## The first wave run's three lines, in the middle of the upper screen, fading at the end.

@@ -252,4 +252,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 241 | 2026-12-01 | looks: a frozen skeleton glints | done | all quick pass (+hits 2) | 739 | #193 | yes (deploy confirmed in run 242) | - |
 | 242 | 2026-12-01 | feel: a shield bash that meets something holds the world a moment | done | all quick pass (+hit_stop 3) | 739 | #194 | yes (deploy confirmed in run 243) | - |
 | 243 | 2026-12-01 | looks: splitlings climb out in a puff of bone dust | done | all quick pass (+spawn_dirt 1) | 739 | #195 | yes (deploy confirmed in run 244) | - |
-| 244 | 2026-12-01 | ui: an arrow at the screen's edge points to an off-screen seal fragment | done | all quick pass (+hud_pointer 4) | 739 | #196 | yes (deploy pending) | - |
+| 244 | 2026-12-01 | ui: an arrow at the screen's edge points to an off-screen seal fragment | done | all quick pass (+hud_pointer 4) | 739 | #196 | yes (deploy confirmed in run 245) | - |
+| 245 | 2026-12-01 | health: the HUD's health bars out of hud.gd into `ui/hud_health.gd` (358 to 308), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
