@@ -110,6 +110,7 @@ func _show(which: String, choices: Array, headline: String, detail: String) -> v
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if which == "menu":
 		Title.stage(get_tree())
+		Title.start_flare()   # a new best since the title last showed: the Waves card flares (run 221)
 	show()
 	queue_redraw()
 
@@ -124,6 +125,8 @@ func _process(_delta: float) -> void:
 	# for before this screen came up can land after it. Keep the pointer free while a screen is up.
 	if screen != "" and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if screen == "menu" and Title.flare() >= 0.0:
+		queue_redraw()   # the Waves card's flare is moving
 
 
 func _box(i: int) -> Rect2:

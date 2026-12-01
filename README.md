@@ -40,7 +40,7 @@ setting, lesson progress, found blends and board mode are saved.
 The game opens on a title screen: its name, the mage standing in the forest, and a
 card with a picture for each way to play (1 or 2, or click). F1 brings it back at any
 time. Its words, layout and the camera behind it are named numbers at the top of
-`ui/title.gd`; the card pictures are `ui/menu/*.jpg`, taken with `loop/shot.sh ... hud=0` (the Knight's own, `knight_*.jpg`, show when playing the Knight, and the frozen ruins' own, `*ruins_*.jpg`, there: `Title.picture`). **A** on the title changes the place (run 181): the forest or the frozen ruins (`Settings.arena`, kept with the settings; `world/biomes.gd`); the level is built again as it, both modes work in both, the best wave is one for both. The Waves card shows the best wave of the hero you play now (run 208: "Mage best: wave 7", `Title.best_line`; each hero's is kept in `Records.best_by_hero`; a save from before then shows the overall best).
+`ui/title.gd`; the card pictures are `ui/menu/*.jpg`, taken with `loop/shot.sh ... hud=0` (the Knight's own, `knight_*.jpg`, show when playing the Knight, and the frozen ruins' own, `*ruins_*.jpg`, there: `Title.picture`). **A** on the title changes the place (run 181): the forest or the frozen ruins (`Settings.arena`, kept with the settings; `world/biomes.gd`); the level is built again as it, both modes work in both, the best wave is one for both. The Waves card shows the best wave of the hero you play now (run 208: "Mage best: wave 7", `Title.best_line`; each hero's is kept in `Records.best_by_hero`; a save from before then shows the overall best) The first time the title shows after a new best of the hero you play, the Waves card flares gold, a gold edge swelling out and fading twice (run 221: `FLARE_TIME`, `FLARE_PULSES`, `FLARE_GROW` in `ui/title.gd`; `Records.fresh_best`).
 
 The **Settings** button under the cards (or S) opens a panel in their place: volume,
 sound on/off (the same switch as M in play), mouse look speed (0.25x to 3x) and full
@@ -431,6 +431,7 @@ godot --headless --path . -s tests/test_tally.gd       # the end of a run: felle
 godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc; a wave run's run so far
 godot --headless --path . -s tests/test_return.gd      # the Return stamp: a smaller burst a few steps in front of the mage after the first
 godot --headless --path . -s tests/test_grow.gd        # the Grow stamp: a burst wider the further its bolt flew, up to grow_most
+godot --headless --path . -s tests/test_title_flare.gd # the Waves card flares once after a new best of the hero played
 godot --headless --path . -s tests/test_records.gd     # the best wave (overall and each hero's) is kept in its own file, read back, never lowered; the Waves card's line
 godot --headless --path . -s tests/test_scatter.gd     # the Scatter stamp: a burst, then five smaller ones in a ring round it
 godot --headless --path . -s tests/test_mirror.gd      # the Mirror stamp: the whole seal again at once, straight behind

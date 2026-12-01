@@ -15,6 +15,7 @@ static var best_by_hero := {}   ## hero ("mage", "knight") -> the furthest wave 
 const HEROES := ["mage", "knight"]   ## the heroes a record is kept for
 static var blends: Array = []   ## the blends ever cast in a wave run (element names)
 static var reactions: Array = []   ## the reactions seen in a wave run, as "from>to" (Patches.reactions())
+static var fresh_best := ""   ## run 208/221: the hero who reached a new best of their own this visit, until the title has shown it
 static var _loaded := false
 
 
@@ -58,6 +59,7 @@ static func reached(wave: int, hero := "") -> void:
 		changed = true
 	if hero in HEROES and wave > int(best_by_hero.get(hero, 0)):
 		best_by_hero[hero] = wave
+		fresh_best = hero   # the title's Waves card flares for it (ui/title.gd, run 221)
 		changed = true
 	if changed:
 		_save()

@@ -36,6 +36,35 @@ static func best_line() -> Array:
 	return [HERO_NONE_FORMAT % name, MUTED]
 
 
+## The title is up: if the hero you play has a new best not yet shown, start the flare.
+static func start_flare() -> void:
+	if Records.fresh_best != "" and Records.fresh_best == Settings.hero and FLARE_PULSES > 0:
+		_flare_start = Time.get_ticks_msec() / 1000.0
+	Records.fresh_best = ""
+
+
+## How far through the flare it is, 0 to 1 (FLARE_PULSES swells), or -1 when there is none.
+static func flare() -> float:
+	if _flare_start < 0.0:
+		return -1.0
+	var t := (Time.get_ticks_msec() / 1000.0 - _flare_start) / (FLARE_TIME * FLARE_PULSES)
+	if t >= 1.0:
+		_flare_start = -1.0
+		return -1.0
+	return t
+
+
+## The flare round the Waves card `box`: one swell of the gold edge per pulse.
+static func _draw_flare(c: CanvasItem, box: Rect2) -> void:
+	var t := flare()
+	if t < 0.0:
+		return
+	var swell := fmod(t * FLARE_PULSES, 1.0)   # 0 to 1 within this pulse
+	var fade := (1.0 - swell) * (1.0 - swell)
+	c.draw_rect(box.grow(FLARE_GROW * swell), Color(GOLD, 0.9 * fade), false, FLARE_WIDTH * (1.0 - swell * 0.6))
+	c.draw_rect(box, Color(GOLD, 0.18 * fade))   # (a passing light over the card: not one of its parts)
+
+
 ## The footer, with what C and A would change to.
 static func footer() -> String:
 	return FOOTER % [HERO_SWITCH[Settings.hero], ARENA_SWITCH.get(Settings.arena, ARENA_SWITCH["forest"])]
@@ -69,6 +98,13 @@ const HERO_NONE_FORMAT := "%s: no run yet"   ## when the other hero has a record
 const HERO_NAMES := {"mage": "Mage", "knight": "Knight"}
 const BLENDS_FORMAT := "blends: %d of %d"   ## under it: the blends ever cast in wave runs
 const BEST_SIZE := 15
+## Run 221: the first time the title shows after a hero's new best wave, the Waves card flares gold:
+## a gold edge swelling out from it and fading, FLARE_PULSES times, each FLARE_TIME seconds.
+const FLARE_TIME := 1.1       ## seconds one swell takes
+const FLARE_PULSES := 2       ## how many swells (0 = no flare)
+const FLARE_GROW := 22.0      ## pixels the edge swells out by
+const FLARE_WIDTH := 6.0      ## the swelling edge's thickness at its start
+static var _flare_start := -1.0   ## when the flare began (seconds, Time), or -1 for none
 
 # Colours: the game's one look (ui/look.gd).
 const INK := Look.INK
@@ -224,6 +260,8 @@ static func draw(c: CanvasItem, size: Vector2, mouse: Vector2, parts := [], clip
 		if tall > text.size.y:
 			clipped.append(entry["title"] + " text")
 		c.draw_rect(box, GOLD if hover else EDGE, false, 3.0 if hover else 1.5)
+		if i == 0:
+			_draw_flare(c, box)
 	c.draw_string(font, Vector2(LEFT + 2.0, footer_y()), footer(), HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_SIZE, MUTED)
 	parts.append(["footer", text_box(Vector2(LEFT + 2.0, footer_y()), footer(), FOOTER_SIZE)])
 	SettingsPanel.draw_button(c, mouse, parts)

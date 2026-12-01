@@ -229,3 +229,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 218 | 2026-12-01 | content: Sentry, a new behaviour stamp (stays where it lands, fires three smaller bolts at the nearest creature); stamp grid 4x4 | done | all full pass, fuzz clean (+sentry 11) | 739 | #175 | yes (deploy confirmed in run 219) | - |
 | 219 | 2026-12-01 | looks: frost skeletons lay a faint cold glow on the ground under them | done | all quick pass (+hits 2) | 739 | #176 | yes (deploy confirmed in run 220) | - |
 | 220 | 2026-12-01 | health: the example seals out of seal.gd into `sigil/seal_examples.gd` (370 to 347), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
+| 221 | 2026-12-01 | ui: the Waves card flares gold the first time the title shows after a new best | done | all quick pass (+title_flare 6) | 739 | #PR | yes | - |

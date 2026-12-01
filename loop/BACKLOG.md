@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` The title's Waves card flares gold once the first time it shows after a new best wave, so a new record is noticed.
 - `looks` Wraiths cast a faint blue glow on the ground below them as they float (same `pool` row), so their height off the ground reads.
 - `looks` A blended seal's bolt shows its blend: its colour from the blend (plasma pink, steam white...) rather than the first essence (`Runes.first_essence` in `sigil/spell_caster.gd` `_launch`), and lightning blends crackle (run 214's `CRACKLE` already lists them).
 
@@ -50,6 +49,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 221: `ui` The first time the title shows after a new best wave of the hero you play, the Waves card flares gold: a gold edge swells out from it and fades, twice (`FLARE_TIME` 1.1 s, `FLARE_PULSES` 2, `FLARE_GROW` 22 px, `FLARE_WIDTH` in `ui/title.gd`), with a faint gold wash over the card. `Records.fresh_best` holds the hero until the title shows it; the overlay redraws while it moves. Pictured mid-swell at 1280x720 and 960x540. Test: `tests/test_title_flare.gd` (6). Run 220 was not published.
 - Run 220: `health` Health run. `sigil/seal.gd` had become the largest file (370, with run 218's Sentry): its example seals moved into `sigil/seal_examples.gd` (`SealExamples.ALL`; `Seal.EXAMPLES` points at it, so every caller is unchanged), 370 to 347. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board with the 4x4 stamps, cards, paused, grimoire, a wave): all as they should be. README updated. Run 219's deploy confirmed. Not published (nothing visible).
 - Run 219: `looks` Frost skeletons lay a faint cold glow on the ground under them, like rime (a `pool` colour and `pool_strength` 0.5 in their `KindFx.FX` row; `KindFx.ground_glow` takes a strength, materials shared per colour and strength). Pictured beside one with `loop/kind_shot.gd frost`, before and after. Test: `tests/test_hits.gd` (+2). Run 218's deploy confirmed.
 - Run 218: `content` A new behaviour stamp, Sentry: where the bolt lands it bursts, then stays and fires `Seal.SENTRY_SHOTS` (3) smaller bolts at the nearest creature, a beat apart (`pulse` of `dart(here, seek(here), one size smaller)` in `Seal._landing`), each shot picking the nearest again. Its scroll (Scroll of the Sentry), a picture (a diamond firing three darts), its words, the example Watchtower, in the In flight group. Sixteen stamps: the stamp grid is four rows of four now (`StampRow.ROWS` 4, `HEIGHT` 22, `GAP` 2, the line beneath 4 px closer), so every name shows whole where six across cut them; the long readings (Everything) still end on screen. The Wall idea in Now was dropped: a line right through, across a line out, already lays a row across the bolt's path where it lands. Pictured the board at 1280x720 and 960x540, and Watchtower cast in the sandbox. Full tests pass, fuzz clean (241 casts). Test: `tests/test_sentry.gd` (11). Run 217's deploy confirmed.
