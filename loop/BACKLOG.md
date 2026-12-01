@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `health` Largest game files after run 250 (health run 255): `sigil/seal.gd` 348, `creatures/skeleton.gd` 346, `ui/overlay.gd` 353, `sigil/inscription.gd` 341.
 - `looks` On the title screen the mage turns its head a little toward the mouse (a few degrees on the head bone, easing), so the menu feels alive.
 - `ui` The pause screen shows the five seals in hand (the HUD's slot icons, small, under the run's lines), so a pause is a moment to plan.
 - `looks` In the frozen ruins the hero's running steps kick up a small puff of snow (the dust trail's emitter, snow-coloured, from `Biomes` `rise`).
@@ -52,6 +51,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `ui` The board's slot tabs (1 to 5) show each slot's cost under its number.
 
 ### Health
+- `health` Largest game files after run 255 (health run 260): `sigil/seal.gd` 348, `creatures/skeleton.gd` 346, `sigil/inscription.gd` 341.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -61,6 +61,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 255: `health` What keys and clicks do on the settings panel and the grimoire out of `ui/overlay.gd` into `ui/overlay_menus.gd` (`OverlayMenus.settings_input`, `activate`, `grimoire_input`; 353 to 285 lines). Every screen pictured at 960x540 (menu, settings, grimoire, waves, sandbox and its lesson, the board in both modes, cards, end of run, pause): nothing new looks wrong. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 254's deploy confirmed.
 - Run 254: `looks` Grass stays pressed flat for a moment where the hero walked: a short trail of the last four places trodden (`player/grass_trail.gd`: `SPACING` 0.6 m, `POINTS` 4, `LIFE` 2 s, none laid in the air), handed to the grass shader as four global vec4s (`grass_trail_0`..`3` in `project.godot`), where blades near a place lose up to `GRASS_PRESS` (0.7, `world/forest.gd`) of their height and splay out. Pictured from above beside a trail and without it (`loop/shots/after_254_trail.png`). Test: `tests/test_grass_trail.gd` (15). Run 253's deploy confirmed.
 - Run 253: `looks` The mage's hat sways as it runs: it leans back with speed (`LEAN` 7 degrees at a run), its tip swings side to side with the stride (`FLUTTER` 3.5, `FLUTTER_RATE`), and it springs upright on stopping (`SPRING`). The model has no hat bone (the hat is skinned to the head), so `player/hat_sway.gd` takes it off the skin and hangs it from the head on a pivot at its brim; it sits exactly where the skin had it. The first try leaned it forwards (the model faces its -z); the test now checks it goes behind. Pictured walking away and running across. Listed for Nika (feel). Test: `tests/test_hat_sway.gd` (11). Run 252's deploy confirmed.
 - Run 252: `ui` On the board, a hovered stamp's words now have its price under them, in gold: "Adds 16 mana to this seal (8 to 24)." (or "Costs nothing more on this seal.", or "Already on this seal."; nothing with no whole seal yet or no scroll for it). `StampRow.price`, `PRICE`, `PRICE_GAP` in `sigil/stamp_row.gd`. Pictured at 1280x720 and 960x540 (Sentry's two lines of words and the price fit). Test: `tests/test_board_layout.gd` (+6). Run 251's deploy confirmed.

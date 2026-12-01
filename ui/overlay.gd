@@ -164,24 +164,10 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()   # nothing behind the screen should react (done first: picking can reload the level)
 	if screen == "settings":
-		_settings_input(event)
+		OverlayMenus.settings_input(self, event)
 		return
 	if screen == "grimoire":
-		if event is InputEventMouseMotion:
-			_mouse = event.position
-			queue_redraw()
-		elif _pressed(event, KEY_ESCAPE) or _pressed(event, Grimoire.KEY) or _clicked(event, Grimoire.back_rect()):
-			show_grimoire(false)
-		elif _pressed(event, Grimoire.PAGE_KEY):
-			grimoire_page = 1 - grimoire_page
-			Sound.ui(self, "ui_click", -6.0)
-			queue_redraw()
-		else:
-			for page in Grimoire.TABS.size():
-				if _clicked(event, Grimoire.tab_rect(page)):
-					grimoire_page = page
-					Sound.ui(self, "ui_click", -6.0)
-					queue_redraw()
+		OverlayMenus.grimoire_input(self, event)
 		return
 	if screen == "paused" and _pressed(event, KEY_ESCAPE):
 		pick(0)
@@ -245,60 +231,6 @@ func close_settings() -> void:
 	_dragging = ""
 	Sound.ui(self, "ui_click", -6.0)
 	queue_redraw()
-
-
-func _settings_input(event: InputEvent) -> void:
-	var rows := Settings.ROWS
-	if event is InputEventMouseMotion:
-		_mouse = event.position
-		if _dragging != "":
-			Settings.set_value(_dragging, Settings.value_at(_dragging, _mouse.x))
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if not event.pressed:
-			if _dragging != "":
-				Sound.ui(self, "ui_click", -6.0)   # so the new volume is heard
-			_dragging = ""
-			return
-		for i in rows.size():
-			var id: String = rows[i]
-			if id in Settings.BARS and SettingsPanel.bar_hit(i).has_point(event.position):
-				_row = i
-				_dragging = id
-				Settings.set_value(id, Settings.value_at(id, event.position.x))
-			elif SettingsPanel.row_rect(i).has_point(event.position):
-				_row = i
-				_activate(id)
-	elif event is InputEventKey and event.pressed:
-		match event.physical_keycode:
-			KEY_ESCAPE:
-				close_settings()
-			KEY_UP:
-				_row = posmod(_row - 1, rows.size())
-			KEY_DOWN:
-				_row = posmod(_row + 1, rows.size())
-			KEY_LEFT, KEY_RIGHT:
-				if Settings.step(get_tree(), rows[_row], 1 if event.physical_keycode == KEY_RIGHT else -1):
-					Sound.ui(self, "ui_click", -6.0)
-			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-				_activate(rows[_row])
-	queue_redraw()
-
-
-## Enter, or a click on a row that has no bar.
-func _activate(id: String) -> void:
-	match id:
-		"back":
-			close_settings()
-		"reset":
-			if not Settings.at_defaults():
-				Settings.reset()
-				Sound.ui(self, "ui_click", -6.0)
-		"sound":
-			Settings.toggle_sound()
-			Sound.ui(self, "ui_click", -6.0)   # heard only when it comes back on
-		"fullscreen":
-			Settings.toggle_fullscreen(get_tree())
-			Sound.ui(self, "ui_click", -6.0)
 
 
 ## Takes choice number `i` of whatever is on show.
