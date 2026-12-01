@@ -49,6 +49,8 @@ const DASH_BOOST := 1.35     ## the dash is this much faster than the mage's dod
 const DASH_REACH := 1.1      ## what comes this close to the Knight during a dash is bowled over
 const DASH_DAMAGE := 1
 const DASH_PUSH := 8.0       ## how hard it is thrown aside (and a little up)
+const DASH_DUST := 26         ## puffs of dust a dash throws up behind it (run 236; 0 = none)
+const DASH_DUST_SIZE := 0.32  ## metres across a puff
 const ARC_STEEL := Color(0.7, 0.85, 1.0)   ## the arc a plain swing leaves (player/sword_trail.gd): a cool steel, to show on daylight
 const BLADE_GLOW := 0.8      ## how much of the charged blade's look is its element's colour (drawn over it, unlit)
 
@@ -64,6 +66,7 @@ var last_burst := 0.0         ## the radius of the last charged swing's burst (t
 var bashing := false          ## a shield bash is under way (the shield is not up for it)
 var _since_bash := 99.0      ## seconds since the last bash started
 var _bowled: Array = []      ## what this dash has already run into
+var dust: CPUParticles3D = null   ## the dash's dust at the Knight's feet (world/dust_trail.gd), made at the first dash
 var trail: SwordTrail = null ## the arc the blade leaves (player/sword_trail.gd), made once the sword is in hand
 
 
@@ -111,11 +114,17 @@ func update(delta: float) -> void:
 		_lesson("block")
 	if mage.dodging.left > 0.0:
 		_bowl()
+	if dust != null:   # the dash's dust stays at the Knight's feet and stops with the dash
+		dust.global_position = mage.global_position + Vector3.UP * 0.1
+		dust.emitting = mage.dodging.left > 0.05
 
 
 ## A dash starts (player.dodged): the shield goes up in front for it.
 func dashed() -> void:
 	_bowled.clear()
+	if dust == null and DASH_DUST > 0:
+		dust = DustTrail.emitter(mage, 0.3, DASH_DUST, 0.7, SphereMesh.new(), DASH_DUST_SIZE,
+			Color(Biomes.now()["rise"]["dust"]).lightened(0.25), Vector3(0, 0.5, 0), 0.6, 1.6, 60.0)
 	_lesson("dash")
 	mage._anim.play_once("Blocking", MageDodge.SECONDS, 1.0)
 	Sound.at(mage.get_parent(), "earth", mage.global_position, -10.0, 1.5)

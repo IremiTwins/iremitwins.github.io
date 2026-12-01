@@ -134,6 +134,9 @@ func _initialize() -> void:
 	await create_timer(MageDodge.SECONDS, false).timeout
 	check("...and bowls over what it runs into", front._health_left == 50 - Knight.DASH_DAMAGE, str(front._health_left))
 	check("...once per dash", p.knight._bowled.count(front) == 1)
+	check("a dash throws up dust at the Knight's feet (run 236)", p.knight.dust != null and p.knight.dust.top_level and p.knight.dust.global_position.distance_to(p.global_position) < 0.5)
+	await create_timer(0.2, false).timeout
+	check("...which stops with the dash", not p.knight.dust.emitting)
 	# Run 171: the sword's arc.
 	var k: Knight = p.knight
 	await create_timer(Knight.SWING_TIME + 0.1).timeout

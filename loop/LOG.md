@@ -244,3 +244,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 233 | 2026-12-01 | looks: sparks circle a stunned skeleton's head | done | all quick pass (+hits 2) | 739 | #187 | yes (deploy confirmed in run 234) | - |
 | 234 | 2026-12-01 | ui: the key sheet shows only the keys of the hero you play | done | all quick pass (+hud 3) | 739 | #188 | yes (deploy confirmed in run 235) | - |
 | 235 | 2026-12-01 | health: what the keys do in play out of player.gd into `PlayerKeys.handle` (362 to 314), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
+| 236 | 2026-12-01 | looks: the Knight's dash throws up dust | done | all quick pass (+knight 2) | 739 | #PR | yes | - |
