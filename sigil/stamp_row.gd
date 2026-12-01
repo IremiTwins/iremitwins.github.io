@@ -10,9 +10,9 @@ extends RefCounted
 ## which colour is which (and, over a stamp, its group).
 
 const TOP := 232.0           ## the first row's top, measured from the top of the behaviours column
-const ROWS := 3              ## rows of stamp buttons; the buttons are as wide as the rows allow
-const HEIGHT := 26.0         ## one button
-const GAP := 4.0             ## between buttons, across and down
+const ROWS := 4              ## rows of stamp buttons; the buttons are as wide as the rows allow (4 since run 218: sixteen stamps, four across, so their names fit)
+const HEIGHT := 22.0         ## one button (26 until run 218; four rows now fit where three did)
+const GAP := 2.0             ## between buttons, across and down
 const ICON_SIZE := 15.0
 const ICON_X := 13.0         ## the picture's middle, from the button's left
 const TITLE_X := 25.0        ## where the name starts
@@ -20,7 +20,7 @@ const TITLE_SIZE := 13
 const HINT := "Click a stamp to add it to the seal."
 ## The groups the stamps are shown in, in order: a name, a colour, the stamps (Seal.TRAITS keys).
 const GROUPS := [
-	["In flight", Color(0.45, 0.72, 1.0), ["fork", "bounce", "trail", "return", "grow", "scatter", "comet"]],
+	["In flight", Color(0.45, 0.72, 1.0), ["fork", "bounce", "trail", "return", "grow", "scatter", "comet", "sentry"]],
 	["Where and when", Color(0.76, 0.56, 1.0), ["orbit", "mirror", "delay", "curse", "pull"]],
 	["On a kill", Color(0.95, 0.47, 0.42), ["shatter", "siphon"]],
 	["On you", Color(0.5, 0.85, 0.5), ["aura"]],
@@ -73,7 +73,7 @@ static func at(right: Vector2, screen: Vector2, column: float) -> String:
 
 ## Where the line about the stamps starts.
 static func beneath(right: Vector2) -> Vector2:
-	return right + Vector2(0, TOP + ROWS * (HEIGHT + GAP) + 12.0)
+	return right + Vector2(0, TOP + ROWS * (HEIGHT + GAP) + 8.0)   # (12 until run 218)
 
 
 ## The row and the line beneath it. `board` is the board: its colours and text helpers.

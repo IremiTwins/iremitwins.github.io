@@ -65,6 +65,7 @@ const WORDS := {
 	"grow": {"title": "Scroll of the Grow", "text": "The further a bolt flies, the bigger it bursts where it lands."},
 	"siphon": {"title": "Scroll of the Siphon", "text": "Every creature a spell kills gives back a little mana."},
 	"comet": {"title": "Scroll of the Comet", "text": "A bolt arcs high and drops from above: over cover, and past shields."},
+	"sentry": {"title": "Scroll of the Sentry", "text": "Where a bolt lands it stays and fires three smaller bolts at the nearest creature."},
 	"mirror": {"title": "Scroll of the Mirror", "text": "A whole seal is cast twice at once: ahead of you and straight behind."},
 }
 var known: Array = []      ## the words the mage has in this run (not used outside a run)

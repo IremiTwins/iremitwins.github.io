@@ -169,6 +169,13 @@ static func stamp(item: CanvasItem, trait_name: String, center: Vector2, size: f
 			item.draw_line(tip, tip + Vector2.from_angle(spread) * far, color, width, true)
 			item.draw_arc(tip, far, -spread, spread, 12, color, width * 1.3, true)
 			item.draw_arc(tip, far * 0.55, -spread, spread, 8, color, width * 0.8, true)
+		"sentry":    # a diamond (the rune that stays) firing three short darts up and out
+			var gem := center + Vector2(0, h * 0.45)
+			var g := h * 0.38
+			item.draw_polyline(PackedVector2Array([gem + Vector2(0, -g), gem + Vector2(g, 0), gem + Vector2(0, g), gem + Vector2(-g, 0), gem + Vector2(0, -g)]), color, width, true)
+			for k in 3:
+				var dir := Vector2.from_angle(-PI / 2.0 + (k - 1) * 0.7)
+				item.draw_line(gem + dir * h * 0.6, gem + dir * h * 1.35, color, width, true)
 		"curse":     # a crossed-out mark
 			item.draw_line(center + Vector2(-h, -h) * 0.75, center + Vector2(h, h) * 0.75, color, width, true)
 			item.draw_line(center + Vector2(h, -h) * 0.75, center + Vector2(-h, h) * 0.75, color, width, true)

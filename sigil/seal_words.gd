@@ -93,6 +93,8 @@ static func describe(recipe) -> String:
 		text += " Then it flies back toward you and bursts again, smaller."
 	if recipe["scatter"] and flies and Seal.essence_count(recipe) > 0:
 		text += " A moment after it lands, five smaller bursts pop up in a ring around it."
+	if recipe["sentry"] and flies and Seal.essence_count(recipe) > 0:
+		text += " Where it lands it stays and fires %d smaller bolts at the nearest creature, a beat apart." % Seal.SENTRY_SHOTS
 	if recipe["comet"] and flies:
 		text += " It arcs high and comes down onto the spot from above: over cover, and no shield stops it."
 		if recipe["trail"]:
@@ -101,7 +103,7 @@ static func describe(recipe) -> String:
 		text += " The further it flies before it lands, the bigger that burst, up to twice as wide."
 	if recipe["aura"] and not arrows.is_empty():
 		text += " (Aura works only with no line out.)"
-	var idle: Array = ["fork", "bounce", "trail", "return", "grow", "scatter", "comet"].filter(func(stamp): return recipe[stamp] and not flies)
+	var idle: Array = ["fork", "bounce", "trail", "return", "grow", "scatter", "comet", "sentry"].filter(func(stamp): return recipe[stamp] and not flies)
 	if not idle.is_empty():
 		text += " (%s needs a line out, with no ring, to do anything.)" % _capital(_list(idle))
 	return text

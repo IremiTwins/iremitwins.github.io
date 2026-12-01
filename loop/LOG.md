@@ -225,4 +225,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 214 | 2026-12-01 | looks: a lightning bolt crackles with tiny blue-white sparks as it flies | done | all quick pass (+bolt_sparks 7) | 739 | #172 | yes (deploy confirmed in run 215) | - |
 | 215 | 2026-12-01 | health: the settings panel's drawing out of settings.gd into `ui/settings_panel.gd` (364 to 236), every screen pictured; end screen best counts the session when no hero record | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
 | 216 | 2026-12-01 | ui: the pause screen in a wave run says the wave and the run so far | done | all quick pass (+pause 5) | 739 | #173 | yes (deploy confirmed in run 217) | - |
-| 217 | 2026-12-01 | looks: a soft pulsing column of light over a seal fragment, seen from across the clearing | done | all quick pass (+fragment 2, warm_up 1) | 739 | #174 | yes (deploy pending) | - |
+| 217 | 2026-12-01 | looks: a soft pulsing column of light over a seal fragment, seen from across the clearing | done | all quick pass (+fragment 2, warm_up 1) | 739 | #174 | yes (deploy confirmed in run 218) | - |
+| 218 | 2026-12-01 | content: Sentry, a new behaviour stamp (stays where it lands, fires three smaller bolts at the nearest creature); stamp grid 4x4 | done | all full pass, fuzz clean (+sentry 11) | 739 | #PR | yes | - |

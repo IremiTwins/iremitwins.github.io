@@ -16,7 +16,7 @@ extends RefCounted
 ##     dots                         it REPEATS: one more pulse per dot
 ##     a small loop (an eye)        it SEEKS the nearest creature
 ##     another slot's seal          it CHAINS: that seal goes off from wherever this one does
-##   and fifteen stamped marks (TRAITS below):
+##   and sixteen stamped marks (TRAITS below):
 ##     fork      where the bolt lands it SPLITS into three that fly on
 ##     bounce    it JUMPS on to the next nearest creature, three times
 ##     trail     the bolt LEAVES its burst all along its path
@@ -32,6 +32,7 @@ extends RefCounted
 ##     mirror    the whole seal is cast TWICE at the same moment: once ahead, once straight behind you
 ##     comet     the bolt ARCS high and drops onto the spot: over cover, and no shield stops it
 ##     siphon    every creature it KILLS gives back a little mana
+##     sentry    where it lands it STAYS and fires three smaller bolts at the nearest creature, a beat apart
 ##
 ## With no line out, the spell happens where you stand.
 ##
@@ -76,10 +77,14 @@ const TRAITS := {
 	"mirror": {"title": "Mirror", "text": "The whole seal is cast twice at once: once the way you aim, once straight behind you."},
 	"comet": {"title": "Comet", "text": "The bolt arcs high and drops onto the spot: over walls, and past shields. Needs a line out."},
 	"siphon": {"title": "Siphon", "text": "Every creature it kills gives back 2 mana. A big seal that clears a crowd pays for itself."},
+	"sentry": {"title": "Sentry", "text": "It stays where it lands and fires at the nearest creature: three smaller bolts, a beat apart. Needs a line out."},
 }
 
 ## Where Scatter's five smaller bursts go around the spot, in degrees from the aim (spell_caster's orbit_reach away).
 const SCATTER_TURNS := [0.0, 72.0, 144.0, 216.0, 288.0]
+
+## How many smaller bolts a Sentry fires from where it landed, one per pulse (run 218).
+const SENTRY_SHOTS := 3
 
 ## Where Mirror's second copy is aimed, in degrees from the first (straight behind).
 const MIRROR_TURN := 180.0
@@ -274,6 +279,16 @@ static func _landing(recipe: Dictionary, slots: Array, chain: Array):
 		var ring := Runes.make("echo", [_placed(smaller, Runes.make("beside", [Runes.make("here")]), slots, chain)])
 		ring["turns"] = SCATTER_TURNS.duplicate()
 		parts[0] = Runes.make("then", [parts[0], ring])
+	if recipe["sentry"] and essence_count(recipe) > 0:
+		# Run 218: it stays where it landed and fires smaller bolts at the nearest creature, a beat
+		# apart (each picks the nearest again as it goes; no other stamps, no chains).
+		var shot := _shrunk(recipe)
+		for stamp in TRAITS:
+			shot[stamp] = false
+		shot["tokens"] = []
+		var volley := Runes.make("pulse", [Runes.make("dart", [Runes.make("here"), Runes.make("seek", [Runes.make("here")]), _placed(shot, Runes.make("here"), slots, chain)])])
+		volley["n"] = SENTRY_SHOTS
+		parts.append(volley)
 	if recipe["return"]:
 		# One bolt back from where it landed, bursting smaller a few steps short of the mage.
 		var back := _shrunk(recipe)
@@ -327,6 +342,7 @@ const EXAMPLES := [
 	{"name": "Plague", "note": "Curse and bounce: every creature it jumps to is marked too.", "seal": {"fire": 1, "lightning": 1, "arrows": [0.0], "curse": true, "bounce": true}},
 	{"name": "Glacier road", "note": "Trail, fork and a row: a lot of ice, very quickly.", "seal": {"frost": 1, "earth": 1, "arrows": [0.0], "trail": true, "fork": true, "rows": [90.0]}},
 	{"name": "Thunder garden", "note": "A seeking ward that sets off rows of lightning, over and over.", "seal": {"lightning": 4, "ward": true, "eye": true, "rows": [90.0], "dots": 4, "arrows": [0.0]}},
+	{"name": "Watchtower", "note": "Sentry: the bolt lands and stays, firing three smaller bolts at whatever comes nearest.", "seal": {"lightning": 2, "arrows": [0.0], "sentry": true}},
 	{"name": "Fuse", "note": "Delay with a line out: the bolt lands, a ring closes in, then it bursts. Lure them onto it.", "seal": {"fire": 2, "arrows": [0.0], "delay": true}},
 	{"name": "Ripple mine", "note": "Delay with no line out and dots: step away before it goes, then it pulses where you stood.", "seal": {"water": 1, "lightning": 1, "delay": true, "dots": 2}},
 	{"name": "Second wind", "note": "Aura with no line out: wind and earth wrap you, fast and hard to hurt, for a while.", "seal": {"wind": 1, "earth": 1, "aura": true}},
