@@ -13,11 +13,19 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
+- `looks` A skeleton rising in the frozen ruins throws up snow, not brown earth (`creatures/spawn_dirt.gd` `EARTH`, `DUST_COLOR` from the biome row).
+- `health` Largest game files after run 190 (health run 195): `creatures/skeleton.gd` 372, `sigil/inscription.gd` 369, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362, `world/waves.gd` 358. `skeleton.gd`'s seam: walking round obstacles and the kinds' table.
+- `ui` Low health warning in wave runs: at 1 or 2 health the screen's edges pulse a dim red, slowly, behind a constant (`ui/hud.gd` or its own small file). The player notices danger without looking at the bar.
+- `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag. Run 193 found a key and its release, or a key and a picture, could share one slow frame; the same may have broken this drag.
+- `looks` In the frozen ruins the mage's breath shows: a small pale puff in front of the face every couple of seconds (one tiny particle burst; none in the forest).
+- `looks` A hit's floating number takes the colour of what hit it (the element's colour, as the hit flash already does), so a blend's hit reads as that blend.
 
 ## Next
 
 ### Looks
+- `looks` Wave cleared: a short gold sweep across the screen with the chime, so clearing a wave feels like an event (check what `loop/clear_shot.gd` shows first).
+- `looks` The frozen ruins at the edge of the clearing: a few broken pillars and arches with snow on top, so the place reads as ruins and not only a snowy wood (KayKit pieces already in the library).
+- `looks` Footprints in snow (ruins) a little deeper and bluer than on earth, from the biome row.
 
 ### UI and UX
 - `content` A third Knight skill: a shield bash (right click held, then left click: a short stun in front), if George's Knight wants more.
@@ -39,8 +47,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 190 (health run 195): `creatures/skeleton.gd` 372, `sigil/inscription.gd` 369, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362, `world/waves.gd` 358. `skeleton.gd`'s seam: walking round obstacles and the kinds' table.
-- `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 
 ## Blocked
@@ -51,6 +57,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 193: `health` Why `loop/shot.sh keys=2.0:K` seemed to lose the K: frames take 0.4 s or more here, and when the key and the picture fell due in the same frame the picture was taken before the game handled the key (three tries: frames at 1.66 s and 2.5 s showed the sheet, frames at 1.70 s and 2.61 s did not). `loop/shot.gd` now takes no picture in a frame that sent anything, sends nothing timed after a picture that is waiting for it, and never lets a key go in the frame it went down in. Four tries of `keys=2.0:K at=2.6` all show the sheet; Q, Tab, Tab with two pictures shows ink then pieces and leaves the save in pieces. Pictures now come a frame later than before when a key was due with them. Not published (tool only).
 - Run 192: `health` The fuzz suite's cost, measured (a throwaway copy printing every 5 rounds; RSS sampled every 5 s): the 60 rounds take about 190 s, the whole suite about 3.5 minutes; Godot's own memory goes 135 MB, 290, 390, 440 at most, and back to 360 by the end, peak RSS about 580 MB. It rises and falls with what is alive (up to about 320 wards waiting their minute, up to 240 pillars, bursts and arcs as they come and go), and the level ends clean (no zones or effects left). No leak, and nothing like run 127's 10 minutes and 3.7 GB, so no change. Run 189's deploy confirmed (in run 190).
 - Run 191: `feel` Slow motion instead of a pause while the board is open, behind a switch (`sigil/board_pause.gd`, `BoardPause.SLOW_MOTION`, 0 = pause as always, the default until Nika says). Above 0, in wave runs only, the world runs at that speed (`Engine.time_scale` multiplied, divided back on shutting) and the mage's node is switched off so no held key moves it; if the mage falls with the board open, the board shuts first (`Inscription.drop`, from `player/mage_hurt.gd`) and the end screen comes up as usual. Hit-stop now divides its scale back too (`player/hit_stop.gd`), so the two combine. Nothing a player sees changes (default pause); the board pictured in a wave run as before. Listed for Nika. Test: `tests/test_board_pause.gd` (11). Not published (no visible change).
 - Run 190: `health` Health run. Where a spell goes moved out of `sigil/spell_caster.gd` into `sigil/spell_aim.gd` (`SpellAim`: `gaze`, `turned`, `creature_near`, `nearest_point`; the caster keeps `gaze_point()` as a one-line pass for its callers; Curse, Bounce and `sigil/rune_values.gd` call `SpellAim`), 374 to 328. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu and board at 960x540, keys, ink and back, a wave run's board, cards and paused at 960x540, fallen, grimoire at 960x540, settings, a cast, the ruins and the forest): all as before. README updated. Run 189's deploy confirmed. Not published (nothing to see).

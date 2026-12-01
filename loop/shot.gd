@@ -13,9 +13,10 @@ extends SceneTree
 #   keys   timed presses, comma separated: <seconds>:<key>. Key names are
 #          Godot's (Q, F, F1, Tab, Space, Enter, 1...) plus LMB / RMB.
 #          hold a key with <seconds>:<key>:<hold seconds>, e.g. 0.5:W:2.0
-#          Presses before about 2 s can land before the scene is ready and be lost
-#          (more so at small sizes, which load faster); 2.5 is safe, but with tests running
-#          beside it presses at 2.5 s can be lost too: use 4.0 then.
+#          Frames are slow here (0.4 s or more), so times are rounded up to a frame. A picture
+#          is never taken in the frame that sent a key, and nothing timed after a picture is sent
+#          before it (run 193: an early key used to look lost when it shared the picture's frame).
+#          Presses before about 1.7 s land with the scene's first frame; 2.0 or later is clearer.
 #   at     seconds at which to take a picture (default 2.0)
 #          The run ends at the last picture: a key timed after it never presses (run 85: a Tab
 #          meant to switch the board back to pieces never came, and the save kept ink mode).
@@ -119,35 +120,51 @@ func _run() -> void:
 	shots.sort()
 	var t := 0.0
 	var n := 0
+	var frame := 0
+	var pressed_in := {}   # key -> the frame it went down in: it is not let go in that same frame
 	var last := Time.get_ticks_msec()
 	while not shots.is_empty():
 		await process_frame
+		frame += 1
 		var now := Time.get_ticks_msec()
 		t += (now - last) / 1000.0
 		last = now
+		# Software frames are slow (0.4 s or more), so a key and a picture can fall due in the same
+		# frame. Something sent this frame is handled by the game in the next, so no picture is taken
+		# in a frame that sent anything (run 193: a K at 2.0 s with a picture at 2.6 s, in one frame,
+		# showed no key sheet); while a picture waits, nothing timed after it is sent; and a key is
+		# never let go in the frame it went down in.
+		var sent := false
+		var upto: float = minf(t, shots[0])   # a picture that is due first: what comes after it waits for it
 		for e in events.duplicate():
-			if t >= e["t"]:
+			if upto >= e["t"] and (e["down"] or pressed_in.get(e["key"], -1) < frame):
 				if e["key"] == "MOVE":
 					_move_mouse(e["at"])
 				else:
 					_send(e["key"], e["down"])
+					if e["down"]:
+						pressed_in[e["key"]] = frame
 				events.erase(e)
+				sent = true
 		for b in bursts.duplicate():
-			if t >= b["t"]:
+			if upto >= b["t"]:
 				_burst(scene, b["element"], b["radius"])
 				bursts.erase(b)
+				sent = true
 		var laid := 0
 		for z in zones.duplicate():
-			if t >= z["t"]:
+			if upto >= z["t"]:
 				_zone(scene, z["kind"], z["radius"], laid)
 				laid += 1
 				zones.erase(z)
+				sent = true
 		for h in hits.duplicate():
-			if t >= h["t"]:
+			if upto >= h["t"]:
 				_hit(h["damage"], h["n"])
 				hits.erase(h)
+				sent = true
 		for c in casts.duplicate():
-			if t >= c["t"]:
+			if upto >= c["t"]:
 				var found: Array = Seal.EXAMPLES.filter(func(ex): return ex["name"] == c["name"])
 				var caster: Node = root.get_tree().get_first_node_in_group("player")
 				if found.is_empty() or caster == null:
@@ -161,21 +178,25 @@ func _run() -> void:
 					else:
 						caster.spell_caster.cast(tree)
 				casts.erase(c)
+				sent = true
 		for f in frags.duplicate():
-			if t >= f:
+			if upto >= f:
 				_fragment()
 				frags.erase(f)
+				sent = true
 		for sy in says.duplicate():
-			if t >= sy["t"]:
+			if upto >= sy["t"]:
 				var mage: Node = root.get_tree().get_first_node_in_group("player")
 				if mage != null:
 					mage.say(sy["text"], 5.0)
 				says.erase(sy)
+				sent = true
 		for sc in screens.duplicate():
-			if t >= sc["t"]:
+			if upto >= sc["t"]:
 				_screen(sc["which"])
 				screens.erase(sc)
-		if t >= shots[0]:
+				sent = true
+		if t >= shots[0] and not sent:
 			shots.pop_front()
 			if opts["hud"] == "0":
 				var hud: Node = root.get_tree().get_first_node_in_group("hud")
