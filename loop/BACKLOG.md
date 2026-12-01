@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` A third Knight skill: a shield bash (right click held, then left click: a short stun in front), if George's Knight wants more.
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ## Next
@@ -51,6 +50,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 211: `content` The Knight's shield bash: with the shield up (right click held), a left click thrusts it out (KayKit's `Melee_Block_Attack`, as `Shield_Bash`): what is in front within `BASH_REACH` 1.9 m and `BASH_ARC` 100 degrees is stunned `BASH_STUN` 1.2 s, hurt `BASH_DAMAGE` 1 and shoved `BASH_PUSH`; sparks, a clang and a kick if it meets anything. The shield is down for `BASH_TIME` 0.5 s and back up after it while right click is held; `BASH_REST` 1.5 s between bashes so it is not a stun lock. On the key sheet (fits at 960x540) and on the game page. Listed for Nika. Test: `tests/test_shield_bash.gd` (13). Run 210 was not published.
 - Run 210: `health` Health run. The level's places to find (the camp, the ring of old stones, the frozen ruins' columns, stumps and logs: `_add_props`, `_prop`, `_draw_many`, `CAMP`, `RUIN`, `KENNEY`) moved out of `world/forest.gd` into `world/forest_props.gd` (`ForestProps.new(forest).build()`), in the same order so from the same random numbers: forest draw calls and primitives exactly as before (739 / 389,875). `forest.gd` 371 to 284. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu, settings, fallen, a wave run's board and keys at 960x540; board, cards, paused, grimoire, a wave): all as before; noticed the end screen's best line is not per hero yet (added to Next). README updated. Run 209's deploy confirmed. Not published (nothing to see).
 - Run 209: `looks` Ember skeletons light the ground under them: a warm glow that fades to nothing at its rim and flickers (swells and shrinks unevenly), an unlit additive disc (`creatures/kind_pool.gdshader`, fog off so it does not add the haze's colour) rather than a light, so one draw call and no lighting pass; a `pool` colour in a `KindFx.FX` row gives any kind one (`POOL_RADIUS` 1.3 m, `POOL_STRENGTH` 0.8, `POOL_FLICKER` 12%). Warmed up with the rest at the title (`world/warm_up.gd`). Pictured from the mage's camera and beside it with `loop/kind_shot.gd ember`. Listed for Nika. Tests: `tests/test_hits.gd` (+6), `tests/test_warm_up.gd` (+1). Run 208's deploy confirmed.
 - Run 208: `ui` The Waves card shows the best wave of the hero you play now ("Mage best: wave 7", "Knight best: wave 12"; C switches it). Records keeps each hero's furthest wave (`Records.best_by_hero`, `best_for`) beside the overall one; a records file from before keeps showing its overall best, and a hero with no run while the other has one shows "Knight: no run yet" in muted text (`Title.best_line`). Pictured both heroes at 1280x720 and 960x540. Test: `tests/test_records.gd` (+7). Run 207's deploy confirmed.

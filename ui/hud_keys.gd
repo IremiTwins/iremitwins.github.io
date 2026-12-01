@@ -22,6 +22,7 @@ const SHEET := [
 	["Q", "open the board and change the seal", ["inscribe"]],
 	["Right click or H", "with a full surge: cast it free", ["surge_cast"]],
 	["Knight: right click", "hold the shield up (surge: H)", ["block"]],
+	["Knight: shield up + click", "shield bash: stuns what is in front", ["block"]],
 	["Knight: E", "charge the sword with the chosen seal", ["charge"]],
 	["Knight: tap Shift", "dash, shield first, bowling them over", []],
 	["", "", []],

@@ -32,9 +32,9 @@ const MAGE := {
 }
 
 ## The Knight: everything the mage plays (the player script is the same), its sword's combo,
-## and the shield held up and taking a hit.
+## the shield held up and taking a hit, and the shield bash (run 211).
 static var KNIGHT := _with(MAGE, {"Sword_1": "Melee_1H_Attack_Chop", "Sword_2": "Melee_1H_Attack_Slice_Diagonal", "Sword_3": "Melee_1H_Attack_Slice_Horizontal",
-	"Blocking": "Melee_Blocking", "Block_Hit": "Melee_Block_Hit"})
+	"Blocking": "Melee_Blocking", "Block_Hit": "Melee_Block_Hit", "Shield_Bash": "Melee_Block_Attack"})
 
 static var _all := {}        ## every shared animation by its own name, once loaded
 static var _built := {}      ## the library built for each map, by the map's first name

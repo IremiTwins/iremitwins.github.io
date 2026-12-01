@@ -36,6 +36,14 @@ const CHARGE_COST := 8       ## mana a charge costs (a one-mark bolt's price), w
 const CHARGE_RADIUS := 1.0   ## the burst a charged swing sets off where it hits (Elements.infuse radius)
 const CHARGE_AHEAD := 0.6    ## that burst's centre, as a share of REACH in front of the Knight
 const FINISH_SCALE := 1.6     ## a charged swing that fells something: its burst is this much wider (a finishing flourish; 1 = as any other)
+const BASH_TIME := 0.5        ## seconds a shield bash takes (left click with the shield up); the shield is back up after it
+const BASH_HIT_AT := 0.18     ## seconds into the bash that the shield connects
+const BASH_REST := 1.5        ## seconds after a bash before the next (so it is not a stun lock)
+const BASH_REACH := 1.9       ## metres in front the shield reaches
+const BASH_ARC := 100.0       ## degrees across in front that it covers
+const BASH_STUN := 1.2        ## seconds what it hits stands stunned
+const BASH_DAMAGE := 1
+const BASH_PUSH := 4.0        ## how hard it shoves what it hits
 const DASH_BOOST := 1.35     ## the dash is this much faster than the mage's dodge (MageDodge.SPEED)
 const DASH_REACH := 1.1      ## what comes this close to the Knight during a dash is bowled over
 const DASH_DAMAGE := 1
@@ -52,6 +60,8 @@ var blocking := false        ## the shield is up: held, and not mid-swing or cas
 var charge_element := ""     ## what the sword is charged with ("" for nothing)
 var charges_left := 0        ## swings left on the charge
 var last_burst := 0.0         ## the radius of the last charged swing's burst (tests read it)
+var bashing := false          ## a shield bash is under way (the shield is not up for it)
+var _since_bash := 99.0      ## seconds since the last bash started
 var _bowled: Array = []      ## what this dash has already run into
 var trail: SwordTrail = null ## the arc the blade leaves (player/sword_trail.gd), made once the sword is in hand
 
@@ -92,8 +102,10 @@ func update(delta: float) -> void:
 	_since += delta
 	if _since > SWING_TIME:
 		swinging = false
+	_since_bash += delta
+	bashing = _since_bash < BASH_TIME
 	var was_blocking := blocking
-	blocking = shield_held and not swinging and not mage.dead and not mage._casting
+	blocking = shield_held and not swinging and not bashing and not mage.dead and not mage._casting
 	if blocking and not was_blocking:
 		_lesson("block")
 	if mage.dodging.left > 0.0:
@@ -128,9 +140,12 @@ func _bowl() -> void:
 		Sound.at(mage.get_parent(), "hit", creature.global_position + Vector3.UP, -4.0, 0.8, 0.05)
 
 
-## A left click: the next swing of the combo, if the last one is over. Returns true if it swung.
+## A left click: the next swing of the combo, if the last one is over; with the shield up, a
+## shield bash instead (run 211). Returns true if it swung or bashed.
 func swing() -> bool:
-	if swinging or mage.dead:
+	if blocking:
+		return bash()
+	if swinging or bashing or mage.dead:
 		return false
 	_combo = _combo + 1 if _since < SWING_TIME + COMBO_WINDOW and _combo < SWINGS.size() - 1 else 0
 	if _since >= SWING_TIME + COMBO_WINDOW:
@@ -154,6 +169,48 @@ func swing() -> bool:
 	Sound.at(mage.get_parent(), "cast_bolt", mage.global_position, -8.0, 0.6 + 0.15 * which)
 	mage.get_tree().create_timer(HIT_AT, false).timeout.connect(func(): _strike(which, element))
 	return true
+
+
+## A shield bash: the shield thrust out in front, stunning what it meets for a moment.
+## Returns true if it bashed (not while the last one rests, BASH_REST).
+func bash() -> bool:
+	if bashing or swinging or mage.dead or _since_bash < BASH_REST:
+		return false
+	_since_bash = 0.0
+	bashing = true
+	blocking = false
+	mage._anim.play_once("Shield_Bash", BASH_TIME, 1.6)
+	Sound.at(mage.get_parent(), "earth", mage.global_position, -8.0, 1.8)
+	mage.get_tree().create_timer(BASH_HIT_AT, false).timeout.connect(_bash_hit)
+	return true
+
+
+## The shield connects: what is in front, within BASH_REACH and BASH_ARC, is stunned, hurt a
+## little and shoved back.
+func _bash_hit() -> void:
+	if not is_instance_valid(mage) or mage.dead:
+		return
+	var facing: Vector3 = mage.facing()
+	var hit := false
+	for creature in mage.get_tree().get_nodes_in_group("creature"):
+		if creature == mage or not creature is Node3D:
+			continue
+		var to: Vector3 = creature.global_position - mage.global_position
+		to.y = 0.0
+		if to.length() > BASH_REACH or (to.length() > 0.3 and rad_to_deg(facing.angle_to(to.normalized())) > BASH_ARC / 2.0):
+			continue
+		var status = creature.get_node_or_null("Status")
+		if status != null:
+			status.hit_tint = Status.TINTS["stunned"]
+			status.hurt(BASH_DAMAGE)
+			status.stun(BASH_STUN)
+		if creature.has_method("apply_push"):
+			creature.apply_push(to.normalized() * BASH_PUSH)
+		hit = true
+	if hit:
+		SkeletonLook.hit_spark(mage, BLOCK_SPARK)
+		Sound.at(mage.get_parent(), "hit", mage.global_position + Vector3.UP, -2.0, 1.3, 0.05)
+		mage.shaker.kick("beat")
 
 
 ## E: charges the sword with the chosen seal's element, for CHARGES swings. Returns true if it did.
