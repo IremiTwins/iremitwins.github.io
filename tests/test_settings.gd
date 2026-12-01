@@ -57,7 +57,7 @@ func _initialize() -> void:
 		check("row '%s' is inside the panel" % id, panel.encloses(row), str(row))
 		for j in range(i + 1, Settings.ROWS.size()):
 			check("rows '%s' and '%s' do not overlap" % [id, Settings.ROWS[j]], not row.intersects(SettingsPanel.row_rect(j)))
-		if id == "back":
+		if id in Settings.BUTTONS:
 			continue
 		var label_w := font.get_string_size(Settings.LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE).x
 		if Settings.KEYS.has(id):
@@ -145,6 +145,39 @@ func _initialize() -> void:
 		key(overlay, KEY_DOWN)
 	key(overlay, KEY_ENTER)
 	check("Enter on Back returns to the menu", overlay.screen == "menu")
+
+	# Reset to defaults (run 249): beside Back, dimmed while there is nothing to put back.
+	var reset_i := Settings.ROWS.find("reset")
+	var back_box := SettingsPanel.row_rect(Settings.ROWS.find("back"))
+	var reset_box := SettingsPanel.row_rect(reset_i)
+	check("Reset to defaults sits beside Back, on its line", reset_i >= 0 and is_equal_approx(reset_box.position.y, back_box.position.y) and reset_box.position.x > back_box.end.x)
+	check("...and inside the panel", SettingsPanel.PANEL.encloses(reset_box), str(reset_box))
+	var reset_w := ThemeDB.fallback_font.get_string_size("Reset to defaults", HORIZONTAL_ALIGNMENT_LEFT, -1, SettingsPanel.LABEL_SIZE).x
+	check("...wide enough for its words", reset_box.size.x > reset_w + 20.0, "%.0f" % reset_box.size.x)
+	check("...and it is not on the pause screen's list of settings", not overlay._pause_choices()[1]["text"].to_lower().contains("reset"))
+	Settings.reset()
+	check("at the defaults, Reset has nothing to do", Settings.at_defaults())
+	Settings.set_value("volume", 0.3)
+	Settings.set_value("look", 2.5)
+	Settings.set_value("hud", 1.2)
+	Settings.sound = false
+	Settings.apply_volume()
+	var hero_before := Settings.hero
+	check("changed values are not the defaults", not Settings.at_defaults())
+	key(overlay, KEY_S)
+	click(overlay, reset_box.get_center())
+	check("a click on Reset puts every value back", Settings.volume == Settings.VOLUME_DEFAULT and Settings.look == Settings.LOOK_DEFAULT and Settings.hud == Settings.HUD_DEFAULT and Settings.sound and Settings.at_defaults())
+	check("...the sound is back on at full volume", not AudioServer.is_bus_mute(0) and is_equal_approx(AudioServer.get_bus_volume_linear(0), Settings.VOLUME_DEFAULT))
+	check("...the hero is not a setting it touches", Settings.hero == hero_before)
+	check("...and the panel stays open", overlay.screen == "settings")
+	Settings.set_value("shake", 0.25)
+	key(overlay, KEY_ESCAPE)
+	key(overlay, KEY_S)   # opens on the first row
+	for k in reset_i:
+		key(overlay, KEY_DOWN)
+	key(overlay, KEY_ENTER)
+	check("Down to Reset and Enter does the same", Settings.shake == Settings.SHAKE_DEFAULT and overlay.screen == "settings")
+	key(overlay, KEY_ESCAPE)
 
 	# Screen shake: a bar from off to full, and every shake in the game follows it.
 	var shake_row := Settings.ROWS.find("shake")

@@ -27,15 +27,30 @@ const EDGE := Title.EDGE
 const CARD := Title.CARD
 const TRACK := Color(0.22, 0.25, 0.34)
 const QUIET := 0.4   ## how bright the volume row is while the sound is off (it does nothing then)
+const BUTTON_HEIGHT := 44.0
+const BUTTON_GAP := 16.0     ## between Back and Reset to defaults
+const BUTTON_PAD := 22.0     ## each side of a button's words
+const BUTTON_MIN := 150.0    ## Back's width
+const BUTTON_ORDER := ["back", "reset"]   ## left to right (the keys reach Reset first, from the rows above)
 
 
 # --- Layout --------------------------------------------------------------------------
 
 ## The whole row, for hovering and clicking.
 static func row_rect(i: int) -> Rect2:
-	if Settings.ROWS[i] == "back":
-		return Rect2(PANEL.position + Vector2(LABEL_X, PANEL.size.y - 66.0), Vector2(150.0, 44.0))
+	var id: String = Settings.ROWS[i]
+	if id in Settings.BUTTONS:   # side by side on the bottom line: Back, then Reset to defaults
+		var x := PANEL.position.x + LABEL_X
+		for other in BUTTON_ORDER.slice(0, BUTTON_ORDER.find(id)):
+			x += button_width(other) + BUTTON_GAP
+		return Rect2(Vector2(x, PANEL.end.y - 66.0), Vector2(button_width(id), BUTTON_HEIGHT))
 	return Rect2(PANEL.position.x + 12.0, PANEL.position.y + ROW_TOP + i * ROW_HEIGHT, PANEL.size.x - 24.0, ROW_HEIGHT - 6.0)
+
+
+## A bottom button's width: its words and some room, never narrower than Back.
+static func button_width(id: String) -> float:
+	var w := ThemeDB.fallback_font.get_string_size(Settings.LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
+	return maxf(BUTTON_MIN, ceilf(w + BUTTON_PAD * 2.0))
 
 
 ## The bar (volume, look) or the switch (sound, full screen) on a row.
@@ -89,10 +104,12 @@ static func draw_panel(c: CanvasItem, tree: SceneTree, mouse: Vector2, selected:
 		var lit := i == selected or row.has_point(mouse)
 		var text_y := row.position.y + row.size.y / 2.0 + LABEL_SIZE * 0.36
 		parts.append([id + " row", row])
-		if id == "back":
-			Look.button(c, row, lit)
+		if id in Settings.BUTTONS:
+			var idle := id == "reset" and Settings.at_defaults()   # nothing to put back: dimmed
+			var shade := QUIET if idle else 1.0
+			Look.button(c, row, lit and not idle)
 			var w := font.get_string_size(Settings.LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
-			c.draw_string(font, Vector2(row.get_center().x - w / 2.0, text_y), Settings.LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, GOLD if lit else INK)
+			c.draw_string(font, Vector2(row.get_center().x - w / 2.0, text_y), Settings.LABELS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, Color(GOLD if lit and not idle else INK, shade))
 			parts.append([id + " label", Title.text_box(Vector2(row.get_center().x - w / 2.0, text_y), Settings.LABELS[id], LABEL_SIZE)])
 			continue
 		if lit:

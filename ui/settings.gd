@@ -29,11 +29,12 @@ const HUD_MIN := 0.9
 const HUD_MAX := 1.25
 const HUD_STEP := 0.05
 
-const ROWS := ["volume", "sound", "look", "shake", "flashes", "hud", "fullscreen", "back"]
-const LABELS := {"volume": "Volume", "sound": "Sound", "look": "Mouse look speed", "shake": "Screen shake", "flashes": "Bright flashes", "hud": "HUD size", "fullscreen": "Full screen", "back": "Back"}
+const ROWS := ["volume", "sound", "look", "shake", "flashes", "hud", "fullscreen", "reset", "back"]
+const LABELS := {"volume": "Volume", "sound": "Sound", "look": "Mouse look speed", "shake": "Screen shake", "flashes": "Bright flashes", "hud": "HUD size", "fullscreen": "Full screen", "reset": "Reset to defaults", "back": "Back"}
 const BARS := ["volume", "look", "shake", "flashes", "hud"]   ## rows that are a bar to drag
 const KEYS := {"sound": "M"}               ## a key that does the same in play, shown small after the label
 const SWITCHES := ["sound", "fullscreen"]  ## rows that are an on/off switch, not a bar
+const BUTTONS := ["reset", "back"]          ## rows that are a button side by side under the others (run 249)
 static var volume := VOLUME_DEFAULT
 static var look := LOOK_DEFAULT
 static var shake := SHAKE_DEFAULT
@@ -139,6 +140,26 @@ static func set_value(id: String, value: float) -> void:
 		"hud":
 			hud = clampf(snappedf(value, 0.05), HUD_MIN, HUD_MAX)
 	save()
+
+
+## Puts every value on the panel back as it was made (sound on), saves, and puts it into
+## effect. Full screen is the window, not a saved value, and the hero, the place and what
+## has been shown once are not settings on the panel, so they stay (run 249).
+static func reset() -> void:
+	volume = VOLUME_DEFAULT
+	look = LOOK_DEFAULT
+	shake = SHAKE_DEFAULT
+	flashes = FLASHES_DEFAULT
+	hud = HUD_DEFAULT
+	sound = true
+	apply_volume()
+	save()
+
+
+## True while every value Reset would change is already as made (the button is shown dimmed).
+static func at_defaults() -> bool:
+	return volume == VOLUME_DEFAULT and look == LOOK_DEFAULT and shake == SHAKE_DEFAULT \
+		and flashes == FLASHES_DEFAULT and hud == HUD_DEFAULT and sound
 
 
 ## Left (-1) or Right (+1) on a row. Returns true if anything changed.

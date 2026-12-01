@@ -44,7 +44,7 @@ time. Its words, layout and the camera behind it are named numbers at the top of
 
 The **Settings** button under the cards (or S) opens a panel in their place: volume,
 sound on/off (the same switch as M in play), mouse look speed (0.25x to 3x) and full
-screen, or from the pause screen: volume, sound on/off, mouse look speed, screen shake (off to full; every shake in the game follows it), bright flashes (25% to full: a hit's flash, the light of bursts, lightning and the casting flare follow it, `Settings.flash`), HUD size (90% to 125%: the HUD's text, bars and slots, run 206) and full screen. Arrow keys or the mouse; Esc or Back returns to where it was opened from. Volume, sound on/off, look
+screen, or from the pause screen: volume, sound on/off, mouse look speed, screen shake (off to full; every shake in the game follows it), bright flashes (25% to full: a hit's flash, the light of bursts, lightning and the casting flare follow it, `Settings.flash`), HUD size (90% to 125%: the HUD's text, bars and slots, run 206) and full screen. Arrow keys or the mouse; Esc or Back returns to where it was opened from. **Reset to defaults**, beside Back (run 249), puts volume, sound, look speed, shake, flashes and HUD size back as made (`Settings.reset`; full screen, the hero and the place stay); it is dimmed while there is nothing to put back (`Settings.at_defaults`). The bottom buttons are `Settings.BUTTONS`, laid out left to right by `SettingsPanel.BUTTON_ORDER`. Volume, sound on/off, look
 speed, shake, flashes and HUD size are kept in `user://settings.cfg`, apart from the
 spellbook's save, so they hold in wave runs too; full screen is not kept (a browser
 only allows it straight after a click). Sound off used to be a spellbook note; an old

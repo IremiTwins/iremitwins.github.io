@@ -101,7 +101,7 @@ func pause() -> void:
 ## The pause screen's cards, the Settings card naming what is in the settings, so it stays true.
 func _pause_choices() -> Array:
 	var choices: Array = PAUSE_CHOICES.duplicate(true)
-	var names: Array = Settings.ROWS.filter(func(id): return id != "back").map(func(id): return Settings.LABELS[id].to_lower())
+	var names: Array = Settings.ROWS.filter(func(id): return not id in Settings.BUTTONS).map(func(id): return Settings.LABELS[id].to_lower())
 	var line: String = ", ".join(names.slice(0, -1)) + " and " + names[-1] + "."
 	choices[1]["text"] = line.substr(0, 1).to_upper() + line.substr(1)
 	return choices
@@ -282,6 +282,10 @@ func _activate(id: String) -> void:
 	match id:
 		"back":
 			close_settings()
+		"reset":
+			if not Settings.at_defaults():
+				Settings.reset()
+				Sound.ui(self, "ui_click", -6.0)
 		"sound":
 			Settings.toggle_sound()
 			Sound.ui(self, "ui_click", -6.0)   # heard only when it comes back on
