@@ -239,3 +239,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 228 | 2026-12-01 | looks: a rolling boulder trails dust and small stones | done | all quick pass (+boulder_trail 4) | 739 | #183 | yes (deploy confirmed in run 229) | - |
 | 229 | 2026-12-01 | content: a new skeleton kind, the splitter (two splitlings climb out when it falls) | done | all quick pass (+splitter 7) | 739 | #184 | yes (deploy confirmed in run 230) | - |
 | 230 | 2026-12-01 | health: who comes in each wave out of waves.gd into `world/wave_lineup.gd` (366 to 324), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
+| 231 | 2026-12-01 | ui: words learned this run are marked new on the board until used | done | all quick pass (+new_tags 6) | 739 | #PR | yes | - |

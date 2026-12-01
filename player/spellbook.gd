@@ -69,6 +69,7 @@ const WORDS := {
 	"mirror": {"title": "Scroll of the Mirror", "text": "A whole seal is cast twice at once: ahead of you and straight behind."},
 }
 var known: Array = []      ## the words the mage has in this run (not used outside a run)
+var fresh: Array = []      ## words learned from a scroll this run that no seal has used yet (run 231)
 var cast_haste := 1.0      ## casts take this share of their usual time (boons lower it)
 var beat_ease := 1.0
 var run_while_casting := false   ## a boon: otherwise the mage can only walk while casting
@@ -116,6 +117,32 @@ func knows(word: String) -> bool:
 func unknown_in(recipe) -> Array:
 	if recipe == null or not in_run():
 		return []
+	return words_in(recipe).filter(func(word): return not word in known)
+
+
+## Run 231: a word learned from a scroll this run is "new" on the board until a seal uses it.
+func learn(word: String) -> void:
+	if not word in known:
+		known.append(word)
+	if not word in fresh:
+		fresh.append(word)
+
+
+## Whether `word` was learned this run and no seal has used it yet (a "new" tag on the board).
+func is_fresh(word: String) -> bool:
+	return in_run() and word in fresh
+
+
+## A seal was made: the words it uses are no longer new.
+func used(recipe) -> void:
+	if recipe == null:
+		return
+	var in_it := words_in(recipe)
+	fresh = fresh.filter(func(word): return not word in in_it)
+
+
+## Every word a seal uses: its essences, its pieces, its stamps.
+static func words_in(recipe) -> Array:
 	var used: Array = Seal.essences_of(recipe)
 	var pairs: Array = [["row", not recipe["rows"].is_empty()], ["ward", recipe["ward"]], ["dot", recipe["dots"] > 0], ["eye", recipe["eye"]], ["token", not recipe["tokens"].is_empty()]]
 	for stamp in Seal.TRAITS:
@@ -123,7 +150,7 @@ func unknown_in(recipe) -> Array:
 	for pair in pairs:
 		if pair[1]:
 			used.append(pair[0])
-	return used.filter(func(word): return not word in known)
+	return used
 
 
 ## The chosen slot.

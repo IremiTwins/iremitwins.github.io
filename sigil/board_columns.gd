@@ -128,6 +128,8 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 		if not known:
 			draw_locked(board, essence_box(board, at, Seal.ESSENCE_ORDER.find(essence)))
 		board._text(at + Vector2(46, y + ESSENCE_NAME_DROP), essence.capitalize(), ESSENCE_NAME_SIZE, Color(Seal.COLORS[essence], 1.0 if known else 0.45), board.LEFT_WIDTH - 50.0 - 34.0)
+		if board._book.is_fresh(essence):
+			new_tag(board, at + Vector2(46 + board._font.get_string_size(essence.capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, ESSENCE_NAME_SIZE).x + 8.0, y + ESSENCE_NAME_DROP))
 		y += 43.0
 	y += 16.0
 	var width: float = board.LEFT_WIDTH - 8.0
@@ -201,10 +203,24 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 		var room = board.RIGHT_WIDTH - 46.0 - (Spellbook.SLOT_COUNT * 32.0 + 4.0 if PIECES[i][0] == "token" and board._mode == "pieces" and known else 40.0)
 		var headline: String = PIECES[i][1] if board._mode == "pieces" else BEHAVIOURS[i][1]
 		board._text(at + Vector2(46, y + PIECE_NAME_DROP), headline if known else headline.trim_suffix(":"), PIECE_NAME_SIZE, board.INK if known else Color(board.INK, 0.45), room)
+		var said: float = board._font.get_string_size(headline, HORIZONTAL_ALIGNMENT_LEFT, -1, PIECE_NAME_SIZE).x
+		if known and board._book.is_fresh(PIECES[i][0]) and said + 50.0 < room:
+			new_tag(board, at + Vector2(46 + said + 8.0, y + PIECE_NAME_DROP))
 		y += 36.0
 	StampRow.draw(board, at, board.RIGHT_WIDTH, board._reading["recipe"], board._mouse, board._book, help_at(board, at))
 	for k in Seal.TRAITS.size():
 		point_at(board, StampRow.box(at, k, board.RIGHT_WIDTH), {"kind": "stamp", "value": StampRow.order()[k]}, wants)
+
+
+## Run 231: a small gold "new" tag after a name, for a word learned this run that no seal has
+## used yet. `at` is the name's baseline end.
+const NEW_TAG := "new"
+const NEW_TAG_SIZE := 12
+static func new_tag(board: Control, at: Vector2) -> void:
+	var w: float = board._font.get_string_size(NEW_TAG, HORIZONTAL_ALIGNMENT_LEFT, -1, NEW_TAG_SIZE).x
+	var box := Rect2(at + Vector2(0, -NEW_TAG_SIZE - 1.0), Vector2(w + 8.0, NEW_TAG_SIZE + 5.0))
+	board.draw_rect(box, Look.GOLD)
+	board._text(Vector2(box.position.x + 4.0, at.y + 1.0), NEW_TAG, NEW_TAG_SIZE, Look.SHADE)
 
 
 ## The line of help for the essence or behaviour under the mouse (either mode), or "".

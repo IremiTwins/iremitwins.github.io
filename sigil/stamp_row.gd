@@ -25,6 +25,7 @@ const GROUPS := [
 	["On a kill", Color(0.95, 0.47, 0.42), ["shatter", "siphon"]],
 	["On you", Color(0.5, 0.85, 0.5), ["aura"]],
 ]
+const NEW_CORNER := 9.0      ## a stamp learned this run and not used yet has a gold corner this big (run 231)
 const EDGE_WIDTH := 3.0      ## the group's colour down a button's left edge
 const SWATCH := 9.0          ## the little square before each group's name on the line beneath
 const LEGEND_GAP := 14.0     ## between one group's name and the next swatch
@@ -96,6 +97,8 @@ static func draw(board: Control, right: Vector2, column: float, recipe, mouse: V
 		board._text(b.position + Vector2(TITLE_X, b.size.y / 2.0 + TITLE_SIZE * 0.36), title, TITLE_SIZE, board.INK if on else board.MUTED, title_room(b))
 		if not book.knows(names[i]):
 			board.draw_rect(b, Color(0.04, 0.05, 0.08, 0.8))
+		elif book.is_fresh(names[i]):   # learned this run, not used yet (run 231): a gold corner
+			board.draw_colored_polygon(PackedVector2Array([b.position + Vector2(b.size.x - NEW_CORNER, 0), Vector2(b.end.x, b.position.y), b.position + Vector2(b.size.x, NEW_CORNER)]), Look.GOLD)
 	if hovered != "":
 		var group := group_of(hovered)
 		var kind: String = "" if group.is_empty() else "%s, %s: " % [Seal.TRAITS[hovered]["title"], group[0].to_lower()]

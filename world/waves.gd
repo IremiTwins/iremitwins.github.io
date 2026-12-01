@@ -256,7 +256,7 @@ func cards() -> Array:
 func chose(id: String) -> void:
 	var book: Spellbook = mage.spellbook
 	if Spellbook.WORDS.has(id):
-		book.known.append(id)
+		book.learn(id)   # known, and "new" on the board until a seal uses it
 		mage.say("%s. Press Q to use it in a seal." % Spellbook.WORDS[id]["title"], 6.0)
 	match id:
 		"vigour":

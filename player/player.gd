@@ -266,6 +266,7 @@ func open_inscription() -> void:
 ## Called when the board is sealed: the new drawing replaces the chosen slot.
 func _on_inscription_sealed(marks: Array) -> void:
 	spellbook.set_marks(spellbook.active, marks)
+	spellbook.used(spellbook.chosen()["reading"]["recipe"])   # its words are no longer "new" (run 231)
 	get_tree().call_group("hud", "seal_flare", spellbook.active)   # the slot glows gold (ui/hud.gd)
 	var slot := spellbook.chosen()
 	var tutorial := _tutorial()
