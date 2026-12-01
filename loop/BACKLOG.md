@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 195 (health run 200): `sigil/inscription.gd` 378, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362, `world/waves.gd` 358, `player/player.gd` 361. `overlay.gd`'s seam: drawing the cards apart from choosing them.
 - `looks` Wave cleared: a short gold sweep across the screen with the chime, so clearing a wave feels like an event (check what `loop/clear_shot.gd` shows first).
 - `looks` The frozen ruins at the edge of the clearing: a few broken pillars and arches with snow on top, so the place reads as ruins and not only a snowy wood (KayKit pieces already in the library).
 - `looks` Footprints in snow (ruins) a little deeper and bluer than on earth, from the biome row.
@@ -47,6 +46,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 200 (health run 205): `sigil/inscription.gd` 378, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 358, `ui/hud.gd` 332. `inscription.gd`'s seam: where things are on screen (layout), with its callers in board_draw, board_mouse, board_ink and board_columns.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -56,6 +56,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 200: `health` Health run. Drawing the cards, the end of a run and the pause screen moved out of `ui/overlay.gd` into `ui/overlay_cards.gd` (`OverlayCards.draw`, `kind_of`, `centred`, and the cards' look: `EDGE_RESTING`, `PICTURE_Y`, `TITLE_Y`, `CARD_TEXT_*`, `LINE_SIZE`...); the overlay keeps what is on show and what a choice does. 369 to 312. Tests point at `OverlayCards`. Full tests all pass, fuzz clean (244 casts). Every screen pictured (cards, fallen, paused, menu, keys, board, a wave run's board, grimoire, settings, a wave; half at 960x540): all as before. README updated. Run 198's deploy confirmed.
 - Run 199: `looks` A hit's floating number takes the colour of what hit it (`SkeletonLook.damage_number` takes a colour; `Skeleton._show_damage` passes `status.hit_color()` while the hit's tint is still set, before the flash uses it up): fire orange, lightning yellow, frost blue, the Knight's sword steel; `NUMBER_LIGHTEN` 0.08 towards white (0.3 first: a pale peach that read worse than the old yellow). With no element, as before (yellow, orange for 3 or more). Pictured a fire hit before and after, and lightning on a brute. Test: `tests/test_hit_colour.gd` (+2). Run 198's deploy checked next run.
 - Run 198: `looks` The hero's breath shows in the frozen ruins (`Ambience.breath`, a biome's `breath`: off in the forest, on in the ruins): one small emitter in the level, moved to the mouth (`BREATH_AT` from the head bone, facing where the hero faces) and puffed every `BREATH_EVERY` 2.3 s: 9 pale balls (`BREATH_COLOR`) drifting forward, swelling and fading over 1.3 s, left behind as the hero walks on. Works for the Knight too (any skeleton with a head bone). First placed at the forehead, then lowered; first too faint on snow, then denser. Pictured from the side and from the game camera walking sideways. Test: `tests/test_biomes.gd` (+2). Run 196's deploy confirmed.
 - Run 197: `health` Why a held mouse button from `loop/shot.sh` did not drag on the board (run 123): the tool kept key and mouse-move events in one list, keys first, so when a move and the press after it fell due in the same slow frame, the press went first, at the middle of the window (a probe in `BoardMouse.pieces_mouse` showed the press at 640,360 with nothing under it). `loop/shot.gd` now sorts its events by time. `keys=2.8:Q,4.0:LMB:1.4 mouse=3.6:127:123,4.7:556:300` now carries Fire onto the circle (Fire x2); nothing sealed, the save unchanged. Not published (tool only). Run 196's deploy checked next run.

@@ -76,7 +76,7 @@ func _initialize() -> void:
 	var font := ThemeDB.fallback_font
 	var widest := 0.0
 	for line in lines:
-		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, overlay.LINE_SIZE).x)
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, OverlayCards.LINE_SIZE).x)
 	check("the tally fits across the screen", widest < 1200.0)
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_ENTER

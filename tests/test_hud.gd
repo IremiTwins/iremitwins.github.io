@@ -110,8 +110,8 @@ func _initialize() -> void:
 			for boon_id in Waves.BOONS:
 				all_texts.append(Waves.BOONS[boon_id]["text"])
 			for card_text in all_texts:
-				var whole: float = card_font.get_multiline_string_size(card_text, HORIZONTAL_ALIGNMENT_LEFT, card_screen.CARD_TEXT_WIDTH, card_screen.CARD_TEXT_SIZE).y
-				var shown: float = card_font.get_multiline_string_size(card_text, HORIZONTAL_ALIGNMENT_LEFT, card_screen.CARD_TEXT_WIDTH, card_screen.CARD_TEXT_SIZE, card_screen.CARD_TEXT_LINES).y
+				var whole: float = card_font.get_multiline_string_size(card_text, HORIZONTAL_ALIGNMENT_LEFT, OverlayCards.CARD_TEXT_WIDTH, OverlayCards.CARD_TEXT_SIZE).y
+				var shown: float = card_font.get_multiline_string_size(card_text, HORIZONTAL_ALIGNMENT_LEFT, OverlayCards.CARD_TEXT_WIDTH, OverlayCards.CARD_TEXT_SIZE, OverlayCards.CARD_TEXT_LINES).y
 				if whole > shown + 1.0 or 134.0 + shown > 230.0:
 					cards_cut.append(card_text)
 			check("every scroll's and boon's words fit on a card", cards_cut.is_empty(), str(cards_cut))
@@ -122,8 +122,8 @@ func _initialize() -> void:
 			var was_screen: String = card_screen.screen
 			card_screen.screen = "cards"
 			# Run 59: the card under the mouse rises like a title card; the others' edges rest quieter.
-			check("cards under the mouse stand out: a lift and a brighter edge", Title.HOVER_LIFT > 0.0 and card_screen.EDGE_RESTING < 1.0)
-			check("a scroll card and a boon card each say what kind they are", card_screen.kind_of({"scroll": true}) == card_screen.KIND_SCROLL and card_screen.kind_of({}) == card_screen.KIND_BOON)
+			check("cards under the mouse stand out: a lift and a brighter edge", Title.HOVER_LIFT > 0.0 and OverlayCards.EDGE_RESTING < 1.0)
+			check("a scroll card and a boon card each say what kind they are", OverlayCards.kind_of("cards", {"scroll": true}) == OverlayCards.KIND_SCROLL and OverlayCards.kind_of("cards", {}) == OverlayCards.KIND_BOON)
 			card_screen.screen = was_screen
 			card_screen.free()
 			# The two lines under the casting ring: each short enough, and every beat key on them.

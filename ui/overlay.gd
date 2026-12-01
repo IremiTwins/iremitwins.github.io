@@ -13,22 +13,6 @@ extends Control
 const INK := Look.INK
 const MUTED := Look.MUTED
 const GOLD := Look.GOLD
-const BOON_EDGE := Color(0.55, 0.75, 1.0)   ## a boon's (and a plain choice's) title and resting edge; a scroll's is gold
-const KEY_AT := Vector2(30.0, 30.0)         ## a card's key disc, from the card's top left
-## The cards after a wave: what kind of card each is (a line under its title, so the three
-## look alike) and the sizes of that line and of what it does.
-const KIND_SCROLL := "a new word for your seals"
-const KIND_BOON := "a boon for this run"
-const KIND_SIZE := 15
-const EDGE_RESTING := 0.65       ## how bright a card's edge is when the mouse is not on it (hovered: full)
-const PICTURE_Y := 34.0         ## a card's picture, its middle this far below the card's top (top right corner)
-const TITLE_Y := 82.0           ## a card's title (its baseline), below the picture so a long title runs clear of it
-const KIND_Y := 104.0
-const CARD_TEXT_SIZE := 16
-const CARD_TEXT_LINES := 4
-const CARD_TEXT_WIDTH := 264.0   ## the card's width less its margins
-const LINE_SIZE := 17            ## the end-of-run tally under the headline
-const LINE_GAP := 26.0
 const PAUSE_CHOICES := [
 	{"id": "resume", "title": "Go on", "text": "Back to it. Click the game to look around again."},
 	{"id": "settings", "title": "Settings", "text": ""},   # the text is the settings' own names (_pause_choices)
@@ -325,45 +309,4 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2.ZERO, size), Look.DIM)
 		Settings.draw_panel(self, get_tree(), _mouse, _row, parts)
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Look.DIM)
-	_centred(size.y / 2.0 - 160.0 - LINE_GAP * _lines.size(), _headline, Look.HEADING_SIZE, GOLD)
-	for n in _lines.size():
-		_centred(size.y / 2.0 - 150.0 - LINE_GAP * (_lines.size() - 1 - n), _lines[n], LINE_SIZE, MUTED)
-	for i in _choices.size():
-		var card: Dictionary = _choices[i]
-		var hover := _box(i).has_point(_mouse)
-		# Under the mouse a card rises a little, as on the title screen, and its edge and number light up.
-		var box := _box(i)
-		box.position.y -= Title.HOVER_LIFT if hover else 0.0
-		var edge := GOLD if card.get("scroll", false) else BOON_EDGE
-		Look.panel(self, box, hover, Color(edge, EDGE_RESTING))
-		Look.key_disc(self, box.position + KEY_AT, str(i + 1), hover)
-		parts.append(["card %d" % (i + 1), _box(i)])
-		if screen == "cards":   # a picture of what it gives, in the top right corner
-			var picture := box.position + Vector2(box.size.x - 40.0, PICTURE_Y)
-			CardArt.draw(self, card["id"], picture, 1.0 if hover else 0.0)
-			parts.append(["card %d picture" % (i + 1), CardArt.rect(picture)])
-		var title_width := _font.get_string_size(card["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		if title_width > box.size.x - 36.0:
-			clipped.append(card["title"])
-		parts.append(["card %d title" % (i + 1), Rect2(box.position + Vector2(18, TITLE_Y - 24 * 0.95), Vector2(title_width, 24 * 1.25))])
-		draw_string(_font, box.position + Vector2(18, TITLE_Y), card["title"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 24, edge)
-		var kind := kind_of(card)
-		if kind != "":
-			draw_string(_font, box.position + Vector2(18, KIND_Y), kind, HORIZONTAL_ALIGNMENT_LEFT, -1, KIND_SIZE, MUTED)
-		draw_multiline_string(_font, box.position + Vector2(18, 134), card["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_TEXT_WIDTH, CARD_TEXT_SIZE, CARD_TEXT_LINES, INK)
-	_centred(size.y / 2.0 + 160.0, _detail, 15, MUTED)
-
-
-## The line under a card's title: what kind of card it is ("" on the end-of-run screen).
-func kind_of(card: Dictionary) -> String:
-	if screen != "cards":
-		return ""
-	return KIND_SCROLL if card.get("scroll", false) else KIND_BOON
-
-
-func _centred(y: float, text: String, font_size: int, color: Color) -> void:
-	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(_font, Vector2(size.x / 2.0 - width / 2.0, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-	if text != "":
-		parts.append([text, Rect2(size.x / 2.0 - width / 2.0, y - font_size * 0.95, width, font_size * 1.25)])
+	OverlayCards.draw(self)   # the cards, the end of a run, the pause screen (ui/overlay_cards.gd)
