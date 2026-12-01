@@ -207,5 +207,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 196 | 2026-12-01 | ui: at 2 health or less the screen's edges pulse a dim red | done | all quick pass (+hud_danger 6) | 833 | #159 | yes (deploy confirmed in run 198) | - |
 | 197 | 2026-12-01 | health: the picture tool sends its timed events in time order, so a held mouse button drags on the board | done | - (tool only) | 833 | - | no (tool only) | - |
 | 198 | 2026-12-01 | looks: the hero's breath shows in the frozen ruins, a pale puff every couple of seconds | done | all quick pass (+biomes 2) | 833 | #160 | yes (deploy confirmed in run 200) | - |
-| 199 | 2026-12-01 | looks: a hit's floating number is in the colour of what hit it | done | all quick pass (+hit_colour 2) | 833 | #161 | yes (deploy pending) | - |
+| 199 | 2026-12-01 | looks: a hit's floating number is in the colour of what hit it | done | all quick pass (+hit_colour 2) | 833 | #161 | yes (deploy confirmed in run 201) | - |
 | 200 | 2026-12-01 | health: drawing the card screens out of overlay.gd into `ui/overlay_cards.gd` (369 to 312), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
