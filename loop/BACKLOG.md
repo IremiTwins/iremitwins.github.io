@@ -13,14 +13,18 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `looks` The skeletons' glowing eyes (run 184) were pictured up close only: picture a wave from wave 5 at its usual distance; if the awkward kinds' colours do not read there, a tiny unlit spark in each eye (still no draw call: part of the eyes mesh) rather than a stronger glow.
+- `feel` A charged Knight's swing that kills sets off a slightly bigger burst (a finishing flourish), behind a constant.
+- `health` Largest game files after run 185 (health run 190): `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362. Find the cleanest seam in `spell_caster.gd`.
+- `feel` The board pauses the fight in wave mode. Try slow motion instead behind a constant; default stays pause until Nika says.
+- `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (about 5 minutes in runs 160 to 170) (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
+- `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
 
 ## Next
 
 ### Looks
-- `looks` The skeletons' glowing eyes (run 184) were pictured up close only: picture a wave from wave 5 at its usual distance; if the awkward kinds' colours do not read there, a tiny unlit spark in each eye (still no draw call: part of the eyes mesh) rather than a stronger glow.
 
 ### UI and UX
-- `feel` A charged Knight's swing that kills sets off a slightly bigger burst (a finishing flourish), behind a constant.
 - `content` A third Knight skill: a shield bash (right click held, then left click: a short stun in front), if George's Knight wants more.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Settings: rebind keys; colour-blind friendly essence shapes; UI scale (shake has a setting; flashes in run 129).
@@ -31,7 +35,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Late waves have more plain skeletons since run 109 (awkward kinds capped at 85% of a wave; before, from about wave 8, there were none and the last kinds never came). Listed for Nika: easier or harder now?
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
-- `feel` The board pauses the fight in wave mode. Try slow motion instead behind a constant; default stays pause until Nika says.
 - `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
@@ -41,9 +44,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 185 (health run 190): `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362. Find the cleanest seam in `spell_caster.gd`.
-- `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
-- `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (about 5 minutes in runs 160 to 170) (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 
