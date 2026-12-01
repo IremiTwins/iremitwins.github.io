@@ -12,6 +12,12 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
+- `health` Largest game files after run 255 (health run 260): `sigil/seal.gd` 348, `creatures/skeleton.gd` 346, `sigil/inscription.gd` 341.
+- `ui` The HUD's mana bar shows a small notch at the chosen seal's cost, so you can see at a glance whether you can afford it.
+- `looks` Skeletons leave footprints in the snow of the frozen ruins (the hero's footprint MultiMesh, fainter, for creatures).
+- `looks` Walking through a water puddle (world/zone.gd) leaves a ring of ripples where each step lands.
+- `looks` A boss's entrance: the camera nudges toward it for half a second as it climbs out (a look, not a lock), so it is noticed.
+- `ui` The board's slot tabs (1 to 5) show each slot's cost under its number.
 
 
 ## Next
@@ -36,18 +42,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Ideas (run 254)
-- `looks` A boss's entrance: the camera nudges toward it for half a second as it climbs out (a look, not a lock), so it is noticed.
-- `ui` The HUD's mana bar shows a small notch at the chosen seal's cost, so you can see at a glance whether you can afford it.
-- `looks` Skeletons leave footprints in the snow of the frozen ruins (the hero's footprint MultiMesh, fainter, for creatures).
 - `ui` The end screen's "Furthest this session" line gets a row of small pips, one per wave reached, the best ones gold.
-- `looks` Walking through a water puddle (world/zone.gd) leaves a ring of ripples where each step lands.
 - `ui` Settings: colour-blind friendly essence shapes, first slice: a small shape drawn on each essence's mark on the board (triangle fire, flake frost...).
 - `looks` The Knight's sword catches a glint of light now and then while idle (a small star at the blade's tip).
 - `feel` A felled skeleton's bones scatter a little further with a bigger hit (the push of the last hit carried into the bones).
-- `ui` The board's slot tabs (1 to 5) show each slot's cost under its number.
 
 ### Health
-- `health` Largest game files after run 255 (health run 260): `sigil/seal.gd` 348, `creatures/skeleton.gd` 346, `sigil/inscription.gd` 341.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
