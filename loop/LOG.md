@@ -204,4 +204,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 193 | 2026-12-01 | health: the picture tool no longer takes a picture in the frame that sent a key (an early K seemed lost); keys not let go in the same frame | done | - (tool only) | 833 | - | no (tool only) | - |
 | 194 | 2026-12-01 | looks: skeletons rising in the frozen ruins throw up snow, not earth (colours in each biome's `rise` row) | done | all quick pass (+biomes 1) | 833 | #158 | yes (deploy confirmed in run 196) | - |
 | 195 | 2026-12-01 | health: the kinds table out of skeleton.gd into `creatures/skeleton_kinds.gd` (372 to 334), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
-| 196 | 2026-12-01 | ui: at 2 health or less the screen's edges pulse a dim red | done | all quick pass (+hud_danger 6) | 833 | #PR | yes (deploy pending) | - |
+| 196 | 2026-12-01 | ui: at 2 health or less the screen's edges pulse a dim red | done | all quick pass (+hud_danger 6) | 833 | #159 | yes (deploy pending) | - |
