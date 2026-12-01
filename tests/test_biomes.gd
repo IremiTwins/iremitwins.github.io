@@ -35,6 +35,9 @@ func _initialize() -> void:
 	var warm := Atmosphere.build()
 	check("...and the forest's is as it was", warm.fog_light_color == Atmosphere.SKY_HORIZON and is_equal_approx(warm.fog_density, Atmosphere.FOG_DENSITY))
 	check("snow falls in the ruins, pollen drifts in the forest", Biomes.FROZEN_RUINS["motes"] == "snow" and Ambience.SNOW["gravity"].y < 0.0 and Ambience.POLLEN["gravity"] == Vector3.ZERO)
+	# Run 186: each place has its own sound; the ruins' is a cold wind, not the forest's birds.
+	check("every place's sound exists, and the ruins sound unlike the forest", Biomes.ALL.values().all(func(r): return Sound.FILES.has(r["ambient"]))
+		and Biomes.FROZEN_RUINS["ambient"] != Biomes.FOREST["ambient"])
 	var text := FileAccess.get_file_as_string("res://world/forest.gd")
 	check("the level keeps no lists of its own (one home: the biome)", not text.contains("const TREE_MODELS") and not text.contains("const LEAF_SHADES") and text.contains("Biomes.now()"))
 	Spellbook.use_saves = false

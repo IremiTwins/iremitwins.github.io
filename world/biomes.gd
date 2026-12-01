@@ -46,7 +46,7 @@ const FROZEN_RUINS := {
 	"mushroom_count": 0,
 	"petals": [Color(0.9, 0.95, 1.0)],
 	"flower_count": 0,
-	"ambient": "ambient_forest",
+	"ambient": "ambient_ruins",   ## run 186: a cold wind with hollow gusts, no birds (audio/make_sounds.py)
 	"air": {   ## run 179 (slice 3): a pale winter sky, thicker cold fog, a white low sun
 		"sky_top": Color(0.42, 0.53, 0.7), "sky_horizon": Color(0.84, 0.87, 0.92), "sky_ground": Color(0.6, 0.62, 0.66),
 		"cloud_cover": 0.68, "fog_density": 0.016, "ambient": Color(0.7, 0.76, 0.88),

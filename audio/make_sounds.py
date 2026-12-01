@@ -126,3 +126,14 @@ for start in np.sort(rng.uniform(0.5, 22.0, 13)):
 forest += place(26.0, birds)
 save("ambient_forest", loopable(forest), 0.5)
 save("ambient_yard", loopable(wind_bed(14.0, 200, 1200) * 0.5), 0.3)
+# The frozen ruins (run 186): no birds; a colder, thinner wind that rises into long hollow
+# gusts whistling over the broken stones, and now and then a faint creak of ice.
+ruins = wind_bed(18.0, 350, 3000) * 0.4
+gusts = []
+for start, sec, mid, loud in ((0.6, 4.2, 880, 0.5), (5.9, 5.6, 960, 0.35), (12.3, 3.6, 780, 0.45)):   # uneven, so the loop does not tick
+    n = noise(sec); sh = np.sin(np.pi * np.arange(len(n)) / len(n)) ** 2
+    gusts.append((start, swept_band(n, 420, 520, 14.0, mid=mid) * sh * loud))
+for start in np.sort(rng.uniform(1.0, 16.0, 4)):
+    x = t(0.5); gusts.append((start, sweep(0.5, rng.uniform(1700, 2100), rng.uniform(2300, 2700)) * np.sin(np.pi * x / 0.5) ** 4 * 0.025))
+ruins += place(18.0, gusts)
+save("ambient_ruins", loopable(ruins), 0.45, top=5000)

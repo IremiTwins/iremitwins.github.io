@@ -220,7 +220,7 @@ Every sound is made from noise and sine waves by `audio/make_sounds.py`
 change a sound, edit its recipe there and run the script from inside the
 `audio` folder. `audio/sound.gd` plays them: `Sound.at(...)` for a sound at a
 place in the world, `Sound.ui(...)` for the board and chimes. A blend sounds
-like its two essences together.
+like its two essences together. Each place has its own loop behind it all (`ambient` in its `world/biomes.gd` row): birds in a light wind in the forest, a cold wind with long hollow gusts in the frozen ruins.
 
 ## Lessons
 
