@@ -13,17 +13,29 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `looks` A stunned skeleton shows a few small yellow sparks circling its head while the stun lasts (one particle ring on the body), so a stun reads at a glance.
+- `ui` The K key sheet shows only the keys of the hero you play: the Knight's rows for the Knight, the casting rows (beats, Z X C V B N, E R G) for the Mage.
+- `health` Health run 235: the largest game files (`player/player.gd` 361, `ui/hud.gd` 357, `sigil/seal.gd` 348); split the largest along a real seam; every screen pictured; README.
+- `looks` The Knight's dash leaves a short trail of dust behind it (the boulder's trail from run 228, at the Knight's feet while dashing).
+- `content` Two new example seals for the board: Mortar (Comet and Sentry: the bolt arcs over everything and the rune fires from where it lands) and Hive (Scatter and Sentry).
+- `looks` The Knight's shield flashes gold for a moment when it takes a hit (an unlit overlay on the shield, as the charged blade's glow).
 
 ## Next
 
 ### Looks
+- `looks` A Knight's charged swing leaves its element on the ground where it lands (a small patch of the element, as a burst's mark), so a fire sword scorches.
+- `looks` Splitlings climb out of the splitter's bones with a puff of bone dust (the spawn dirt in bone colours).
+- `looks` Frozen skeletons glint: a few slow white sparkles on the ice while they are frozen.
 
 ### UI and UX
+- `ui` The grimoire's blends page shows, for a blend found, a one-line note of what it does (`Elements.INFO` note) under its name.
+- `ui` The board's reading names the example seal loaded ("Example: Watchtower") in the header too, so it is clear the slot holds an example until sealed.
 - `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
+- `feel` A shield bash that meets something holds the world still a moment (the hit-stop from run 172, a shorter one). Listed for Nika.
 - `health` Simulator, next slice: a better bot (hit beats, put a learned word into a seal, strafe instead of only backing off) so its waves say more about the game than about the bot.
 - `feel` Late waves have more plain skeletons since run 109 (awkward kinds capped at 85% of a wave; before, from about wave 8, there were none and the last kinds never came). Listed for Nika: easier or harder now?
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
@@ -36,7 +48,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 230 (health run 235): `player/player.gd` 361, `ui/hud.gd` 355, `sigil/seal.gd` 348, `ui/title.gd`.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
