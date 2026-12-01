@@ -14,6 +14,7 @@ const BOLT := preload("res://spells/bolt.tscn")
 const WARD := preload("res://spells/ward.tscn")
 const BURST := preload("res://spells/explosion.tscn")
 const FUSE := preload("res://spells/fuse.gd")
+const SENTRY_RUNE := preload("res://spells/sentry_rune.gd")
 const SHARDS := preload("res://spells/shards.gd")
 const MANA_SPARK := preload("res://spells/mana_spark.gd")
 
@@ -184,6 +185,12 @@ func _run(node, env: Dictionary, delay: float) -> void:
 		"pulse":
 			for i in Runes.repeats(node):
 				_run(kids[0], env, i * pulse_delay)
+			if node.get("sentry", false) and env.has("land"):   # Sentry's rune over the spot (run 224)
+				var rune := SENTRY_RUNE.new()
+				rune.time = (Runes.repeats(node) - 1) * pulse_delay + 0.5
+				var element := Runes.first_essence(kids[0])
+				rune.color = Elements.INFO[element]["color"] if Elements.INFO.has(element) else Seal.COLORS["stamp"]
+				Elements.place(_world(), rune, env["land"])
 		"row":
 			# A line of bursts centred on the spot, running at the row's angle from the aim.
 			var count := Runes.repeats(node)

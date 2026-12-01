@@ -288,6 +288,7 @@ static func _landing(recipe: Dictionary, slots: Array, chain: Array):
 		shot["tokens"] = []
 		var volley := Runes.make("pulse", [Runes.make("dart", [Runes.make("here"), Runes.make("seek", [Runes.make("here")]), _placed(shot, Runes.make("here"), slots, chain)])])
 		volley["n"] = SENTRY_SHOTS
+		volley["sentry"] = true   # the caster hangs its rune over the spot while it fires (run 224)
 		parts.append(volley)
 	if recipe["return"]:
 		# One bolt back from where it landed, bursting smaller a few steps short of the mage.

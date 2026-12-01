@@ -57,9 +57,13 @@ func _initialize() -> void:
 	caster._run(tree["k"][1], {"aim": Vector3.FORWARD, "land": land}, 0.0)
 	await frames(3)
 	check("as it lands the first smaller bolt flies", bolts.size() == 1, str(bolts.size()))
+	var runes: Array = world.get_children().filter(func(n): return n.get_script() == SpellCaster.SENTRY_RUNE)
+	check("...and its rune hangs over the spot (run 224)", runes.size() == 1 and Vector2(runes[0].global_position.x - land.x, runes[0].global_position.z - land.z).length() < 0.1)
 	check("...from where it landed, at the nearest creature", bolts.size() > 0 and Vector2(bolts[0].target.x - target.global_position.x, bolts[0].target.z - target.global_position.z).length() < 1.0)
 	await create_timer(caster.pulse_delay * (Seal.SENTRY_SHOTS - 1) + 0.2).timeout
 	check("...then the rest, a beat apart: %d in all" % Seal.SENTRY_SHOTS, bolts.size() == Seal.SENTRY_SHOTS, str(bolts.size()))
+	await create_timer(0.6).timeout
+	check("...and the rune is gone after the last", runes.all(func(r): return not is_instance_valid(r)))
 	scene.queue_free()
 	await frames(5)
 	print("sentry: %d failures" % failures)
