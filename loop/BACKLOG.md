@@ -12,18 +12,19 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
+- `ui` The settings panel gets a "Reset to defaults" button under the rows.
+- `health` Largest game files after run 245 (health run 250): `player/knight.gd` 350, `sigil/seal.gd` 348, `sigil/inscription.gd` 341, `creatures/skeleton.gd`.
+- `looks` A Thunderclap seal's burst leaves a ring of crackling sparks on the ground for a moment.
+- `ui` The board's stamp help line shows the stamp's price (what it adds to this seal) beside its words.
+- `looks` The mage's hat brim flutters a little while running (a small sway on the hat bone).
+- `looks` Footprints in the forest press the grass flat for a moment where the hero walks (the grass part already leans; a short trail of flattened blades).
 
 
 ## Next
 
 ### Looks
-- `looks` A Thunderclap seal's burst leaves a ring of crackling sparks on the ground for a moment.
-- `looks` The mage's hat brim flutters a little while running (a small sway on the hat bone).
-- `looks` Footprints in the forest press the grass flat for a moment where the hero walks (the grass part already leans; a short trail of flattened blades).
 
 ### UI and UX
-- `ui` The board's stamp help line shows the stamp's price (what it adds to this seal) beside its words.
-- `ui` The settings panel gets a "Reset to defaults" button under the rows.
 - `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
@@ -41,7 +42,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 245 (health run 250): `player/knight.gd` 350, `sigil/seal.gd` 348, `sigil/inscription.gd` 341, `creatures/skeleton.gd`.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
