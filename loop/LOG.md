@@ -222,4 +222,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 211 | 2026-12-01 | content: the Knight's shield bash (left click with the shield up: a short stun in front) | done | all quick pass (+shield_bash 13) | 739 | #170 | yes (deploy confirmed in run 212) | - |
 | 212 | 2026-12-01 | feel: the hero can be hurt by their own bursts and patches, behind constants that are 0 (off) | done | all quick pass (+self_harm 8) | 739 | - | no (off by default) | - |
 | 213 | 2026-12-01 | ui: the end screen's best line and "new best" are the hero's own | done | all quick pass (+records 2) | 739 | #171 | yes (deploy confirmed in run 214) | - |
-| 214 | 2026-12-01 | looks: a lightning bolt crackles with tiny blue-white sparks as it flies | done | all quick pass (+bolt_sparks 7) | 739 | #PR | yes | - |
+| 214 | 2026-12-01 | looks: a lightning bolt crackles with tiny blue-white sparks as it flies | done | all quick pass (+bolt_sparks 7) | 739 | #172 | yes (deploy pending) | - |
