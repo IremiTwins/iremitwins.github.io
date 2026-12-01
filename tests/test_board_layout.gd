@@ -42,7 +42,7 @@ func _initialize() -> void:
 			await frames(2)
 			var where := "%s, %s" % [mode, board_mode]
 			check(where + ": the board opens and draws with nothing cut off", (await redraw()).is_empty(), str(board.clipped))
-			var total: float = board.LEFT_WIDTH + board.GAP + board._board_side() + board.GAP + board.RIGHT_WIDTH
+			var total: float = board.LEFT_WIDTH + board.GAP + BoardLayout.side(board) + board.GAP + board.RIGHT_WIDTH
 			if mode == "waves":
 				# Run 54: locked rows show only their dimmed name; the column says why once,
 				# beside its header, with room between them.
@@ -50,10 +50,10 @@ func _initialize() -> void:
 				var beside: float = f.get_string_size(BoardColumns.BEHAVIOURS_HEADER + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + f.get_string_size(BoardColumns.LOCKED_NOTE, HORIZONTAL_ALIGNMENT_LEFT, -1, board.SMALL).x
 				check(where + ": the locked note fits beside the behaviours header", beside <= board.RIGHT_WIDTH, "%.0f > %.0f" % [beside, board.RIGHT_WIDTH])
 				check(where + ": some pieces are locked, so the note shows", not BoardColumns.PIECES.all(func(piece): return p.spellbook.knows(piece[0])))
-			check(where + ": the three columns fit across the screen", board._layout_origin().x + total <= board.size.x, "%.0f > %.0f" % [board._layout_origin().x + total, board.size.x])
+			check(where + ": the three columns fit across the screen", BoardLayout.layout_origin(board).x + total <= board.size.x, "%.0f > %.0f" % [BoardLayout.layout_origin(board).x + total, board.size.x])
 			# Each stamp's hover text.
 			var cut: Array = []
-			var right: Vector2 = board._board_origin() + Vector2(board._board_side() + board.GAP, board.BEHAVIOURS_TOP)
+			var right: Vector2 = BoardLayout.origin(board) + Vector2(BoardLayout.side(board) + board.GAP, board.BEHAVIOURS_TOP)
 			# Run 56: three rows of stamps; run 124 went five across (thirteen). Each button stays wide
 			# enough for the longest stamp name at its own size.
 			var n := Seal.TRAITS.size()
@@ -100,7 +100,7 @@ func _initialize() -> void:
 				check(where + ": every example's reading ends on screen", low.is_empty(), str(low))
 				# Run 107: a short reading sits just under the board, beside the right column; one that
 				# runs past READING_LINES there goes full width, below the right column.
-				var layout: Vector2 = board._layout_origin()
+				var layout: Vector2 = BoardLayout.layout_origin(board)
 				# Run 153: the columns show names only; the help for what is under the mouse shows under the stamps.
 				board._mouse = BoardColumns.essence_box(board, layout, 0).get_center()
 				var essence_help: String = BoardColumns.help_at(board, right)
@@ -110,11 +110,11 @@ func _initialize() -> void:
 				check(where + ": an essence's and a behaviour's help show while the mouse is over them, not otherwise",
 					essence_help.begins_with(Seal.ESSENCE_ORDER[0].capitalize()) and piece_help.contains((BoardColumns.PIECES if board._mode == "pieces" else BoardColumns.BEHAVIOURS)[0][2]) and BoardColumns.help_at(board, right) == "",
 					"%s | %s" % [essence_help, piece_help])
-				var full: float = board.LEFT_WIDTH + board.GAP + board._board_side() + board.GAP + board.RIGHT_WIDTH
+				var full: float = board.LEFT_WIDTH + board.GAP + BoardLayout.side(board) + board.GAP + board.RIGHT_WIDTH
 				board._marks = InkWriter.ink_for(Seal.recipe({"fire": 1, "arrows": [0.0]}))
 				board._reread()
-				var short: Rect2 = board.reading_place(layout, full)
-				check(where + ": a short reading sits just under the board, no wider than the board's right edge", short.position.y >= layout.y + board._board_side() + board.READING_GAP - 0.5
+				var short: Rect2 = BoardLayout.reading_place(board, layout, full)
+				check(where + ": a short reading sits just under the board, no wider than the board's right edge", short.position.y >= layout.y + BoardLayout.side(board) + board.READING_GAP - 0.5
 					and short.size.x < full - board.RIGHT_WIDTH)
 				# Run 115: with a blend on the board the left column runs longer; the reading starts below it.
 				var crowded: Array = []
@@ -122,7 +122,7 @@ func _initialize() -> void:
 					board._marks = InkWriter.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
 					board._reread()
 					await redraw()
-					if board.reading_place(layout, full).position.y - 12.0 < board.left_bottom:
+					if BoardLayout.reading_place(board, layout, full).position.y - 12.0 < board.left_bottom:
 						crowded.append(ex["name"])
 				check(where + ": the reading never runs into the left column's text", crowded.is_empty(), str(crowded))
 				# Run 116: the cost line says what a click would do to the cost.
@@ -134,7 +134,7 @@ func _initialize() -> void:
 				var plain: String = BoardColumns.cost_preview(board, Seal.cost(board._recipe, board._recipes(), board._slot))
 				board._mouse = BoardColumns.essence_box(board, layout, Seal.ESSENCE_ORDER.find("frost")).get_center()
 				var frost: String = BoardColumns.cost_preview(board, Seal.cost(board._recipe, board._recipes(), board._slot))
-				var column: Vector2 = board._board_origin() + Vector2(board._board_side() + board.GAP, board.BEHAVIOURS_TOP)
+				var column: Vector2 = BoardLayout.origin(board) + Vector2(BoardLayout.side(board) + board.GAP, board.BEHAVIOURS_TOP)
 				board._mouse = StampRow.box(column, 0, board.RIGHT_WIDTH).get_center()
 				var stamped: String = BoardColumns.cost_preview(board, Seal.cost(board._recipe, board._recipes(), board._slot))
 				check(where + ": with nothing under the mouse, the cost line says what one size bigger costs", plain.begins_with("; one size bigger, "), plain)
@@ -145,10 +145,10 @@ func _initialize() -> void:
 				for ex in Seal.EXAMPLES:
 					board._marks = InkWriter.ink_for(Seal.recipe(ex["seal"].duplicate(true)))
 					board._reread()
-					var place: Rect2 = board.reading_place(layout, full)
+					var place: Rect2 = BoardLayout.reading_place(board, layout, full)
 					if place.size.x > widest.size.x:
 						widest = place
-				check(where + ": the longest readings go full width, below the right column", is_equal_approx(widest.size.x, full) and is_equal_approx(widest.position.y, layout.y + board.reading_top()))
+				check(where + ": the longest readings go full width, below the right column", is_equal_approx(widest.size.x, full) and is_equal_approx(widest.position.y, layout.y + BoardLayout.reading_top(board)))
 			board._input(_key(KEY_ESCAPE))
 			await frames(2)
 		scene.queue_free()

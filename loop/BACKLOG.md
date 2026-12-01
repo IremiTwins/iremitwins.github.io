@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 200 (health run 205): `sigil/inscription.gd` 378, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 358, `ui/hud.gd` 332. `inscription.gd`'s seam: where things are on screen (layout), with its callers in board_draw, board_mouse, board_ink and board_columns.
 - `ui` Settings, first slice: a UI scale row (90% to 125%) for the HUD's text and slots, kept with the settings; rebinding keys and colour-blind shapes stay in Next.
 
 ## Next
@@ -43,6 +42,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 205 (health run 210): `world/forest.gd` 371, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359. `forest.gd`'s seam: the props (camp, stones, stumps, `_prop`, `_draw_many`) apart from the land and the scatter.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -52,6 +52,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 205: `health` Health run. Where things are on the seal board moved out of `sigil/inscription.gd` into `sigil/board_layout.gd` (`BoardLayout`: `side`, `layout_origin`, `origin`, `to_screen`, `to_canvas`, `on_canvas`, `reading_top`, `reading_place`; static, each taking the board); every caller in `board_draw`, `board_mouse`, `board_ink`, `board_columns` and the tests now calls `BoardLayout`. 378 to 332. Full tests all pass, fuzz clean (244 casts). Every screen pictured (board, ink and back at 960x540, a mouse drag onto the circle, a wave run's board at 960x540, keys at 960x540, menu, cards, fallen at 960x540, paused, settings at 960x540): all as before. README updated. Run 204's deploy checked next run. Not published (nothing to see).
 - Run 204: `health` Repeated props drawn together: `_prop` takes `many`, gathering the stumps, logs, the old ring of stones and the ruins' edge pieces by model, and `_draw_many` draws each model as one MultiMesh with the model's own colours (colliders unchanged; `world/forest.gd`). Standard forest picture: draw calls 833 to 739 (-11%), objects 1,142 to 1,048; the frozen ruins 782 to 649. The standard picture looks the same (differences only swaying grass, animation and shadow edges); the stone ring up close is identical before and after, and a scattered log keeps its colours. Test: `tests/test_biomes.gd` (+2, and the edge-ruins check now counts MultiMesh copies: headless keeps no places). Run 203's deploy checked next run.
 - Run 203: `looks` Footprints in snow: a biome's `prints` overrides `player/footprints.gd`'s colour, darkness and life (`Footprints._look`, merged at `_ready`; the forest's row is empty, so its damp dirt is as before). The ruins: blue-grey (0.24, 0.3, 0.45), `strength` 0.72, lasting 9 s. A first, paler blue (0.36, 0.43, 0.58 at 0.6) read fainter than the old brown on snow. Pictured a run through the snow before and after, and the forest. Test: `tests/test_biomes.gd` (+2). Run 201's deploy confirmed.
 - Run 202: `looks` The frozen ruins read as ruins: a biome's `edge_ruins` (forest 0, ruins 16) stands broken columns, damaged columns and stone rings (the Kenney statue pieces already in `nature/kenney/`) round the clearing's edge, 3 to 11 m beyond it, sized 3.6 to 5 and turned at random, each with a collider like the other props (`world/forest.gd` `_add_props`). No snow caps (the pieces have no part to whiten; left out). Ruins draw calls 724 to 782 (+8%); the forest's 833 unchanged. Pictured in the sandbox and a wave run at 960x540. Test: `tests/test_biomes.gd` (+1). Run 201's deploy checked next run.

@@ -211,7 +211,7 @@ func _refuse_unknown(word: String) -> bool:
 
 ## Which stamp button is under the mouse ("" if none). The buttons work in both modes.
 func _stamp_at(screen: Vector2) -> String:
-	return StampRow.at(_board_origin() + Vector2(_board_side() + GAP, BEHAVIOURS_TOP), screen, RIGHT_WIDTH)
+	return StampRow.at(BoardLayout.origin(self) + Vector2(BoardLayout.side(self) + GAP, BEHAVIOURS_TOP), screen, RIGHT_WIDTH)
 
 
 ## E: loads the next example seal onto the board (sandbox only). Z brings back what was there.
@@ -245,7 +245,7 @@ func _draw_ghost() -> void:
 	var holds_something: bool = recipe != null and (Seal.essence_count(recipe) > 0 or not recipe["tokens"].is_empty())
 	if _lesson < 0 or _lesson_passed() or holds_something:
 		return
-	SealArt.draw(_ghost, _ghost_marks, InkReader.read(_ghost_marks), _board_origin(), _board_side() / InkReader.CANVAS, 1.0, _book.slots)
+	SealArt.draw(_ghost, _ghost_marks, InkReader.read(_ghost_marks), BoardLayout.origin(self), BoardLayout.side(self) / InkReader.CANVAS, 1.0, _book.slots)
 
 
 ## Every slot's recipe, with this board's drawing standing in for the slot being edited.
@@ -255,53 +255,7 @@ func _recipes() -> Array:
 	return all
 
 
-# --- Where things are on screen ------------------------------------------------
-
-## Side length of the square drawing area, in screen units.
-## How far below the top of the layout the reading starts: under the board, and under
-## the stamp buttons and their line in the right column.
-func reading_top() -> float:
-	return maxf(maxf(_board_side(), 500.0) + 34.0, BEHAVIOURS_TOP + StampRow.beneath(Vector2.ZERO).y + 13.0 * 2.6 + 12.0)
-
-
-## Where the reading goes, as a Rect2 (its top left and width; the height is not used): just
-## under the board (and under the left column's text, when that runs longer), as wide as the left column and the board, when the seal's description
-## fits in READING_LINES there; otherwise the full width, below the right column too.
-func reading_place(layout: Vector2, full_width: float) -> Rect2:
-	var narrow := LEFT_WIDTH + GAP + _board_side()
-	var recipe = _reading["recipe"]
-	if Seal.is_complete(recipe):
-		var lines := _font.get_multiline_string_size(SealWords.describe(recipe), HORIZONTAL_ALIGNMENT_LEFT, narrow, 16).y / _font.get_height(16)
-		if lines > READING_LINES + 0.5:
-			return Rect2(layout + Vector2(0, reading_top()), Vector2(full_width, 0))
-	var top := maxf(layout.y + _board_side() + READING_GAP, left_bottom + READING_GAP)   # below the board and the left column's text
-	return Rect2(Vector2(layout.x, top), Vector2(narrow, 0))
-
-
-func _board_side() -> float:
-	return clampf(size.y - 250.0, 300.0, 440.0)
-
-
-## Top-left corner of the whole layout (left column, board, right column).
-func _layout_origin() -> Vector2:
-	var total := LEFT_WIDTH + GAP + _board_side() + GAP + RIGHT_WIDTH
-	return Vector2(maxf((size.x - total) / 2.0, 12.0), 74.0)
-
-
-func _board_origin() -> Vector2:
-	return _layout_origin() + Vector2(LEFT_WIDTH + GAP, 0)
-
-
-func _to_screen(p: Vector2) -> Vector2:
-	return _board_origin() + p * (_board_side() / InkReader.CANVAS)
-
-
-func _to_canvas(p: Vector2) -> Vector2:
-	return (p - _board_origin()) * (InkReader.CANVAS / _board_side())
-
-
-func _on_canvas(p: Vector2) -> bool:
-	return Rect2(0, 0, InkReader.CANVAS, InkReader.CANVAS).has_point(p)
+# --- Where things are on screen: sigil/board_layout.gd (BoardLayout) -------------------
 
 
 # --- Input ------------------------------------------------------------------------
@@ -319,7 +273,7 @@ func _input(event: InputEvent) -> void:
 		BoardInk.mouse(self, event)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
-		_pointer = _to_canvas(event.position)
+		_pointer = BoardLayout.to_canvas(self, event.position)
 		_mouse = event.position
 		if _mode == "pieces":
 			if not _grab.is_empty():

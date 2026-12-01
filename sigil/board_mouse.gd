@@ -74,11 +74,11 @@ static func turn_grabbed(board: Control, p: Vector2) -> void:
 static func palette_at(board: Control, screen: Vector2) -> Dictionary:
 	if board._mode != "pieces":
 		return {}
-	var layout: Vector2 = board._layout_origin()
+	var layout: Vector2 = BoardLayout.layout_origin(board)
 	for i in Seal.ESSENCE_ORDER.size():
 		if BoardColumns.essence_box(board, layout, i).has_point(screen):
 			return {"kind": "essence", "value": Seal.ESSENCE_ORDER[i]}
-	var right: Vector2 = board._board_origin() + Vector2(board._board_side() + board.GAP, board.BEHAVIOURS_TOP)
+	var right: Vector2 = BoardLayout.origin(board) + Vector2(BoardLayout.side(board) + board.GAP, board.BEHAVIOURS_TOP)
 	if board._stamp_at(screen) != "":
 		return {"kind": "stamp", "value": board._stamp_at(screen)}
 	for i in BoardColumns.PIECES.size():
@@ -93,12 +93,12 @@ static func palette_at(board: Control, screen: Vector2) -> Dictionary:
 
 ## Pieces mode: a mouse button pressed or let go over the board.
 static func pieces_mouse(board: Control, event: InputEventMouseButton) -> void:
-	var p: Vector2 = board._to_canvas(event.position)
+	var p: Vector2 = BoardLayout.to_canvas(board, event.position)
 	var under := palette_at(board, event.position)
 	if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if not under.is_empty():
 			board._carry = under
-		elif board._on_canvas(p):
+		elif BoardLayout.on_canvas(p):
 			board._grab = InkMarks.line_near(board._marks, board._reading["roles"], p)
 			if not board._grab.is_empty():
 				board._history.append(board._marks.duplicate(true))
@@ -109,12 +109,12 @@ static func pieces_mouse(board: Control, event: InputEventMouseButton) -> void:
 			var piece: Dictionary = board._carry
 			board._carry = {}
 			# Let go over the circle, or without having left the piece: it goes in.
-			if board._on_canvas(p) or under == piece:
-				add_piece(board, piece["kind"], piece["value"], p if board._on_canvas(p) else null)
+			if BoardLayout.on_canvas(p) or under == piece:
+				add_piece(board, piece["kind"], piece["value"], p if BoardLayout.on_canvas(p) else null)
 		board._grab = {}
 		board.queue_redraw()
 	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 		if not under.is_empty():
 			remove_piece(board, under["kind"], under["value"])
-		elif board._on_canvas(p):
+		elif BoardLayout.on_canvas(p):
 			remove_mark_at(board, p)

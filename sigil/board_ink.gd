@@ -13,9 +13,9 @@ static func mouse(board: Control, event: InputEventMouseButton) -> void:
 	if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and stamp != "":
 		toggle_stamp(board, stamp)
 		return
-	var p: Vector2 = board._to_canvas(event.position)
+	var p: Vector2 = BoardLayout.to_canvas(board, event.position)
 	if event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed and board._on_canvas(p):
+		if event.pressed and BoardLayout.on_canvas(p):
 			board._drawing = true
 			board._stroke = [p]
 		elif not event.pressed and board._drawing:
@@ -51,7 +51,7 @@ static func stamp_token(board: Control, slot: int) -> void:
 		board.queue_redraw()
 		return
 	var at: Vector2 = board._pointer
-	if not board._on_canvas(at):
+	if not BoardLayout.on_canvas(at):
 		at = Vector2(InkReader.CANVAS / 2.0, InkReader.CANVAS * 0.68)
 	add_mark(board, InkReader.token(slot, at))
 

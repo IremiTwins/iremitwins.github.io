@@ -142,7 +142,7 @@ static func draw_essences(board: Control, at: Vector2) -> void:
 		var names := ", ".join(found.map(func(blend): return Elements.INFO[blend]["name"].to_lower()))
 		board._para(at + Vector2(0, y + 15), names, board.SMALL - 1, board.MUTED, board.LEFT_WIDTH - 8.0, 4)
 		bottom = y + 15.0 + board._font.get_multiline_string_size(names, HORIZONTAL_ALIGNMENT_LEFT, board.LEFT_WIDTH - 8.0, board.SMALL - 1, 4).y - (board.SMALL - 1)
-	board.left_bottom = at.y + bottom   # the reading starts below this (Inscription.reading_place)
+	board.left_bottom = at.y + bottom   # the reading starts below this (BoardLayout.reading_place)
 
 
 ## A paragraph, drawn; returns how tall it came out (a line's baseline to the next block).
@@ -210,7 +210,7 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 ## The line of help for the essence or behaviour under the mouse (either mode), or "".
 ## `right` is where the behaviours column starts. Shown under the stamps (StampRow.draw).
 static func help_at(board: Control, right: Vector2) -> String:
-	var layout: Vector2 = board._layout_origin()
+	var layout: Vector2 = BoardLayout.layout_origin(board)
 	for i in Seal.ESSENCE_ORDER.size():
 		if essence_box(board, layout, i).has_point(board._mouse):
 			var essence: String = Seal.ESSENCE_ORDER[i]

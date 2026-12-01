@@ -475,8 +475,8 @@ func _initialize() -> void:
 	BoardMouse.add_piece(board, "arrow"); BoardMouse.add_piece(board, "arrow")
 	check("pieces: more lines out fan to either side", board._reading["recipe"]["arrows"].size() == 3 and board._recipe["arrows"] == [0.0, -30.0, 30.0], str(board._recipe["arrows"]))
 	# Drag the tip of the first line (straight up) round to the right.
-	var tip: Vector2 = board._to_screen(Vector2(200, 208 - 150))
-	board._input(_mouse_button(tip, true)); board._input(_mouse_move(board._to_screen(Vector2(330, 208)))); board._input(_mouse_button(board._to_screen(Vector2(330, 208)), false))
+	var tip: Vector2 = BoardLayout.to_screen(board, Vector2(200, 208 - 150))
+	board._input(_mouse_button(tip, true)); board._input(_mouse_move(BoardLayout.to_screen(board, Vector2(330, 208)))); board._input(_mouse_button(BoardLayout.to_screen(board, Vector2(330, 208)), false))
 	check("pieces: dragging a line's tip aims it", board._recipe["arrows"].has(90.0) and not board._recipe["arrows"].has(0.0) and is_equal_approx(absf(board._reading["recipe"]["arrows"].max()), 90.0), str(board._reading["recipe"]["arrows"]))
 	board._input(_key(KEY_Z))
 	check("pieces: Z undoes the drag", board._recipe["arrows"].has(0.0), str(board._recipe["arrows"]))
@@ -492,10 +492,10 @@ func _initialize() -> void:
 	check("pieces: a seal cannot chain itself", board._status.contains("cannot hold itself"))
 	# Right-click the fire mark in the circle.
 	var fire_mark: Dictionary = board._marks.filter(func(m): return m["k"] == "glyph" and m["rune"] == "fire")[0]
-	board._input(_mouse_button(board._to_screen(fire_mark["c"]), true, MOUSE_BUTTON_RIGHT))
+	board._input(_mouse_button(BoardLayout.to_screen(board, fire_mark["c"]), true, MOUSE_BUTTON_RIGHT))
 	check("pieces: right click takes a piece out", board._recipe["fire"] == 0 and board._recipe["water"] == 1)
 	# Click a piece in the side column with the real mouse path.
-	var layout: Vector2 = board._layout_origin()
+	var layout: Vector2 = BoardLayout.layout_origin(board)
 	var frost_at: Vector2 = BoardColumns.essence_box(board, layout, 1).get_center()
 	board._input(_mouse_move(frost_at)); board._input(_mouse_button(frost_at, true)); board._input(_mouse_button(frost_at, false))
 	check("pieces: clicking an essence in the side column adds it (water + frost = ice)", board._recipe["frost"] == 1 and Seal.element_of(board._reading["recipe"]) == "ice")

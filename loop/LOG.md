@@ -213,3 +213,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 202 | 2026-12-01 | looks: broken columns and stone rings round the frozen ruins' clearing | done | all quick pass (+biomes 1) | 833 (ruins 782) | #163 | yes (deploy confirmed in run 204) | - |
 | 203 | 2026-12-01 | looks: footprints in the frozen ruins are blue-grey and last longer | done | all quick pass (+biomes 2) | 833 | #164 | yes (deploy confirmed in run 204) | - |
 | 204 | 2026-12-01 | health: stumps, logs and old stones drawn one MultiMesh per model (forest draw calls 833 to 739, ruins 782 to 649) | done | all quick pass (+biomes 2) | 739 | #165 | yes (deploy pending) | - |
+| 205 | 2026-12-01 | health: where things are on the board out of inscription.gd into `sigil/board_layout.gd` (378 to 332), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
