@@ -7,20 +7,22 @@ extends RefCounted
 ## Not when headless: the tests and the wave simulator count frames, and a stop would skew them.
 
 const SECONDS := 0.06   ## real seconds the world holds still (0 = no hit-stop)
+const BASH_SECONDS := 0.04   ## a shield bash that meets something holds the world this long (run 242; 0 = none)
 const SCALE := 0.05     ## how fast the world runs meanwhile (0 would stop timers too)
 
 static var stopping := false   ## a stop is on now
 
 
 ## A big hit landed: stop the world for a moment, in `tree`. `even_headless` is for the test.
-static func hit(tree: SceneTree, even_headless := false) -> bool:
-	if SECONDS <= 0.0 or stopping or tree == null or tree.paused:
+## `seconds` for a stop of another length (the Knight's shield bash, run 242: BASH_SECONDS).
+static func hit(tree: SceneTree, even_headless := false, seconds := SECONDS) -> bool:
+	if seconds <= 0.0 or stopping or tree == null or tree.paused:
 		return false
 	if DisplayServer.get_name() == "headless" and not even_headless:
 		return false
 	stopping = true
 	Engine.time_scale *= SCALE
-	tree.create_timer(SECONDS, true, false, true).timeout.connect(_end)
+	tree.create_timer(seconds, true, false, true).timeout.connect(_end)
 	return true
 
 

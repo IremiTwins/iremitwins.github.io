@@ -224,6 +224,7 @@ func _bash_hit() -> void:
 	if hit:
 		SkeletonLook.hit_spark(mage, BLOCK_SPARK)
 		mage.shaker.kick("beat")
+		HitStop.hit(mage.get_tree(), false, HitStop.BASH_SECONDS)   # a short hold, so the bash lands with weight (run 242)
 
 
 ## E: charges the sword with the chosen seal's element, for CHARGES swings. Returns true if it did.
