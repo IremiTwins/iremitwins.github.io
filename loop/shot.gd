@@ -108,6 +108,7 @@ func _run() -> void:
 	for part in String(opts["mouse"]).split(",", false):
 		var b := part.split(":")
 		events.append({"t": float(b[0]), "down": true, "key": "MOVE", "at": Vector2(float(b[1]), float(b[2]))})
+	events.sort_custom(func(a, b): return a["t"] < b["t"])   # by time, so a mouse move goes before a press due after it in the same frame (run 197)
 	var frags: Array = []   # seconds
 	for part in String(opts["frag"]).split(",", false):
 		frags.append(float(part))
