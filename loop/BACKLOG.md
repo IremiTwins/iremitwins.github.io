@@ -13,6 +13,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `health` Largest game files after run 200 (health run 205): `sigil/inscription.gd` 378, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 358, `ui/hud.gd` 332. `inscription.gd`'s seam: where things are on screen (layout), with its callers in board_draw, board_mouse, board_ink and board_columns.
 - `ui` Settings, first slice: a UI scale row (90% to 125%) for the HUD's text and slots, kept with the settings; rebinding keys and colour-blind shapes stay in Next.
 
 ## Next
@@ -42,7 +43,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 200 (health run 205): `sigil/inscription.gd` 378, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 358, `ui/hud.gd` 332. `inscription.gd`'s seam: where things are on screen (layout), with its callers in board_draw, board_mouse, board_ink and board_columns.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
