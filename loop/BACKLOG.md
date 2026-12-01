@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` A Knight's charged swing leaves its element on the ground where it lands (a small patch of the element, as a burst's mark), so a fire sword scorches.
 - `ui` A seal fragment on the HUD: while one lies within NOTICE, a small arrow at the screen's edge points to it when it is off screen, in its colour.
 - `health` Largest game files after run 240 (health run 245): `ui/hud.gd` 357, `player/knight.gd` 349, `sigil/seal.gd` 348, `sigil/inscription.gd` 347.
 - `looks` The Bone King and the Colossus cast a dark ring of shadow on the ground around them as they walk (a soft dark disc, larger than the contact shadow), so a boss feels heavy.
@@ -56,6 +55,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Before run 244 (a check, no change): the Now item "a Knight's charged swing leaves its element on the ground" was already true: a charged swing that hits goes through `Elements.infuse`, which leaves the burst's ground mark and the element's patch (a fire sword's hit left one scorch mark and one patch of flames). Item removed.
 - Run 243: `looks` Splitlings climb out of a fallen splitter throwing up bone chips, pale bone dust and a pale patch instead of the place's earth (`SpawnDirt.show` takes a look, `SpawnDirt.BONES`, the same keys as a biome's "rise" row). Pictured a splitter falling 3 m in front of the mage. Test: `tests/test_spawn_dirt.gd` (+1). Run 242's deploy confirmed.
 - Run 242: `feel` A shield bash that meets something holds the world still a moment (`HitStop.hit` with `BASH_SECONDS` 0.04 s, shorter than a big hit's 0.06), so it lands with weight. Off headless as every hit-stop. Cannot be pictured (a 40 ms hold); checked by its test. Listed for Nika. Test: `tests/test_hit_stop.gd` (+3). Run 241's deploy confirmed.
 - Run 241: `looks` A frozen skeleton glints: a few small bright diamonds wink on its ice (swelling in and shrinking away) while it is frozen (`creatures/frost_glint.gd`: `AMOUNT` 9, `LIFE`, `SIZE`, `GLOW` 4 so they catch the screen's glow on pale ice; drawn over the body). Tried first: a soft four-point star billboard, which did not show on the pale ice. Pictured close in slow motion. Test: `tests/test_hits.gd` (+2). Run 240 was not published.
