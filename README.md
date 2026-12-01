@@ -77,7 +77,7 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
   (embers need water, lightning, earth or frost; brutes need lightning or
   frost), so a run cannot get stuck. "immune" or "blocked" shows over a
   skeleton when a hit does nothing.
-- Each skeleton climbs out of the ground throwing up clods and a ring of dust, leaving a churned patch that fades (`creatures/spawn_dirt.gd`; none for a floating wraith).
+- Each skeleton climbs out of the ground throwing up clods and a ring of dust, leaving a churned patch that fades, in the place's colours (earth in the forest, snow in the frozen ruins: the biome's `rise` row) (`creatures/spawn_dirt.gd`; none for a floating wraith).
 - Skeletons walk straight at the mage; one that walks into a trunk or rock for a moment (`BLOCKED_TIME`) angles off to one side (`DETOUR_ANGLE`, for `DETOUR_TIME`) to get round it.
 - When the last skeleton of a wave falls, big gold words (`CLEARED_WORDS`) and a chime mark it; the cards come up `CLEARED_PAUSE` (1 s) later.
 - Each wave is bigger and a little faster, and every four waves all

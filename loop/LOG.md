@@ -202,3 +202,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 191 | 2026-12-01 | feel: slow motion instead of a pause while the board is open, behind `BoardPause.SLOW_MOTION` (default 0: pause, as before) | done | all quick pass (+board_pause 11) | 833 | - | no (default unchanged) | - |
 | 192 | 2026-12-01 | health: the fuzz suite measured: about 3.5 min, peak about 580 MB, memory follows live wards and pillars, no leak; no change | done | fuzz clean (244 casts) | 833 | - | no (nothing changed) | - |
 | 193 | 2026-12-01 | health: the picture tool no longer takes a picture in the frame that sent a key (an early K seemed lost); keys not let go in the same frame | done | - (tool only) | 833 | - | no (tool only) | - |
+| 194 | 2026-12-01 | looks: skeletons rising in the frozen ruins throw up snow, not earth (colours in each biome's `rise` row) | done | all quick pass (+biomes 1) | 833 | #PR | yes (deploy pending) | - |

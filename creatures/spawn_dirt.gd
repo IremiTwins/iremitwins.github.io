@@ -3,7 +3,8 @@ extends RefCounted
 ## Earth thrown up where a skeleton climbs out of the ground (creatures/skeleton.gd calls it
 ## as it starts to rise): clods of earth flung up, a low ring of dust rolling out, and a patch
 ## of churned earth left behind that fades (the burst marks' own shader, earth's look). No light,
-## no sound and no shake: a wave raises many at once.
+## no sound and no shake: a wave raises many at once. Its colours are the place's (the "rise"
+## row in world/biomes.gd): earth in the forest, snow in the frozen ruins.
 
 const MARK := preload("res://spells/fx/ground_mark.gdshader")
 const SIZE := 1.7          ## how wide the churned patch is, in metres (times the skeleton's size)
@@ -11,8 +12,6 @@ const CLODS := 14          ## clods flung up
 const DUST := 10           ## puffs in the ring of dust
 const LINGER := 6.0        ## seconds the churned patch stays before it fades
 const FADE := 1.5          ## seconds it takes to fade
-const EARTH := Color(0.36, 0.27, 0.19)
-const DUST_COLOR := Color(0.62, 0.53, 0.42, 0.75)
 
 
 ## Earth thrown up at `at` (on the ground) for a skeleton of this `size`.
@@ -35,7 +34,7 @@ static func _clods(spot: Node3D, size: float) -> void:
 	var lump := BoxMesh.new()
 	lump.size = Vector3.ONE * 0.13 * size
 	var dirt := StandardMaterial3D.new()
-	dirt.albedo_color = EARTH
+	dirt.albedo_color = Biomes.now()["rise"]["clod"]
 	dirt.roughness = 1.0
 	lump.material = dirt
 	clods.mesh = lump
@@ -91,8 +90,9 @@ static func _dust(spot: Node3D, size: float) -> void:
 	swell.add_point(Vector2(1.0, 1.3))
 	dust.scale_amount_curve = swell
 	var fade := Gradient.new()
-	fade.set_color(0, DUST_COLOR)
-	fade.set_color(1, Color(DUST_COLOR, 0.0))
+	var dust_color: Color = Biomes.now()["rise"]["dust"]
+	fade.set_color(0, dust_color)
+	fade.set_color(1, Color(dust_color, 0.0))
 	dust.color_ramp = fade
 	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dust.position.y = 0.1
@@ -115,8 +115,8 @@ static func _mark(world: Node, at: Vector3, size: float) -> void:
 	mark.mesh = quad
 	var material := ShaderMaterial.new()
 	material.shader = MARK
-	material.set_shader_parameter("tint", Color(0.18, 0.12, 0.08, 0.9))
-	material.set_shader_parameter("glow", Color(0.5, 0.4, 0.3))
+	material.set_shader_parameter("tint", Biomes.now()["rise"]["patch"])
+	material.set_shader_parameter("glow", Biomes.now()["rise"]["cracks"])
 	material.set_shader_parameter("pattern", 5)
 	material.set_shader_parameter("seed", randf() * 10.0)
 	material.set_shader_parameter("grow", 0.0)

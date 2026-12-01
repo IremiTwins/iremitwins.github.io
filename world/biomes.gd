@@ -25,6 +25,10 @@ const FOREST := {
 	"ambient": "ambient_forest",   ## the loop of sound behind it all
 	"air": {},                     ## world/atmosphere.gd's sky, fog and light, where they differ (none: the forest is its default)
 	"motes": "pollen",             ## what drifts round the hero (world/ambience.gd): "pollen" or "snow"
+	"rise": {   ## what a skeleton climbing out of the ground throws up (creatures/spawn_dirt.gd): clods, dust, the churned patch's colour and its cracks
+		"clod": Color(0.36, 0.27, 0.19), "dust": Color(0.62, 0.53, 0.42, 0.75),
+		"patch": Color(0.18, 0.12, 0.08, 0.9), "cracks": Color(0.5, 0.4, 0.3),
+	},
 }
 
 ## Run 178 (loop/ARENA_PLAN.md slice 2): the same ground in deep winter. Snow, bare trees, more
@@ -53,6 +57,10 @@ const FROZEN_RUINS := {
 		"sun_color": Color(0.92, 0.94, 1.0), "sun_energy": 1.15, "saturation": 0.92,
 	},
 	"motes": "snow",
+	"rise": {   ## run 194: snow thrown up, a soft white puff, churned snow with a little dark earth in its cracks
+		"clod": Color(0.9, 0.92, 0.97), "dust": Color(0.93, 0.95, 1.0, 0.8),
+		"patch": Color(0.55, 0.58, 0.66, 0.7), "cracks": Color(0.3, 0.27, 0.25),
+	},
 }
 
 const ALL := {"forest": FOREST, "frozen_ruins": FROZEN_RUINS}
