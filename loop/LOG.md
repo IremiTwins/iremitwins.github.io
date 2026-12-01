@@ -209,4 +209,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 198 | 2026-12-01 | looks: the hero's breath shows in the frozen ruins, a pale puff every couple of seconds | done | all quick pass (+biomes 2) | 833 | #160 | yes (deploy confirmed in run 200) | - |
 | 199 | 2026-12-01 | looks: a hit's floating number is in the colour of what hit it | done | all quick pass (+hit_colour 2) | 833 | #161 | yes (deploy confirmed in run 201) | - |
 | 200 | 2026-12-01 | health: drawing the card screens out of overlay.gd into `ui/overlay_cards.gd` (369 to 312), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
-| 201 | 2026-12-01 | looks: a wave cleared sweeps a gold band of light behind the words | done | all quick pass (+hud_cleared 5) | 833 | #PR | yes (deploy pending) | - |
+| 201 | 2026-12-01 | looks: a wave cleared sweeps a gold band of light behind the words | done | all quick pass (+hud_cleared 5) | 833 | #162 | yes (deploy pending) | - |
