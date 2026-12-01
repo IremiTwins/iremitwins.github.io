@@ -313,7 +313,8 @@ func _crumble() -> void:
 
 ## A number that floats up from the skeleton: how much that hit took (0 = blocked, -1 = immune).
 func _show_damage(amount: int) -> void:
-	SkeletonLook.damage_number(get_parent(), position, amount)
+	# In the colour of what hit it, while the hit's colour is still set (the flash after uses it up).
+	SkeletonLook.damage_number(get_parent(), position, amount, status.hit_color() if status.hit_tint.a > 0.0 else Color(0, 0, 0, 0))
 
 
 # --- Health ---------------------------------------------------------------------

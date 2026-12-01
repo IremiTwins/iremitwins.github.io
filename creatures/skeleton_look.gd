@@ -17,6 +17,7 @@ const KNOCK_TIME := 0.18     ## seconds the jolt takes to settle
 const NUMBER_RISE := 1.1     ## how far a hit's number floats up, in metres
 const NUMBER_TIME := 0.8     ## seconds it takes to rise
 const NUMBER_FADE := 0.35    ## seconds it takes to fade, at the end of its rise
+const NUMBER_LIGHTEN := 0.08 ## a hit's number in the colour of what hit it, lightened this much towards white so it reads
 const SPARKS := 10           ## bits flung out where a hit lands, in the colour of what hit it
 const SPARK_SPEED := 3.5     ## metres per second they fly out at
 const SPARK_TIME := 0.35     ## seconds they last
@@ -105,14 +106,17 @@ static func headgear(visual: Node3D) -> MeshInstance3D:
 
 
 ## A number that floats up from `at` and fades: how much that hit took (0 = "blocked",
-## below 0 = "immune").
-static func damage_number(parent: Node, at: Vector3, amount: int) -> void:
+## below 0 = "immune"), in `color` (what hit it: its element's colour, run 199), or yellow to
+## orange by size when no colour is given.
+static func damage_number(parent: Node, at: Vector3, amount: int, color := Color(0, 0, 0, 0)) -> Label3D:
 	var number := Label3D.new()
 	number.text = str(amount) if amount > 0 else "blocked" if amount == 0 else "immune"
 	number.font_size = 96
 	number.pixel_size = (0.005 + 0.0015 * mini(amount, 4)) if amount > 0 else 0.004   # bigger hits, bigger numbers
 	number.outline_size = 24
 	number.modulate = Color(0.7, 0.72, 0.78) if amount <= 0 else Color(1.0, 0.9, 0.35) if amount < 3 else Color(1.0, 0.45, 0.25)
+	if amount > 0 and color.a > 0.0:
+		number.modulate = Color(color, 1.0).lerp(Color.WHITE, NUMBER_LIGHTEN)
 	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	number.no_depth_test = true
 	number.position = at + Vector3(randf_range(-0.3, 0.3), 1.9, randf_range(-0.3, 0.3))
@@ -122,6 +126,7 @@ static func damage_number(parent: Node, at: Vector3, amount: int) -> void:
 	tween.tween_property(number, "modulate:a", 0.0, NUMBER_FADE).set_delay(NUMBER_TIME - NUMBER_FADE)
 	tween.tween_property(number, "outline_modulate:a", 0.0, NUMBER_FADE).set_delay(NUMBER_TIME - NUMBER_FADE)
 	tween.chain().tween_callback(number.queue_free)
+	return number
 
 
 ## A small burst of bits where a hit lands, in `color` (the colour of what hit it), that

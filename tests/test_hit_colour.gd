@@ -41,6 +41,10 @@ func _initialize() -> void:
 	check("a lightning hit flashes its colour, not red", hue_gap(shown, lightning) < 0.06 and hue_gap(shown, Status.FLASH_COLOR) > 0.06,
 		"%s vs %s" % [shown, lightning])
 	check("...and flings bits", not sparks.is_empty(), str(sparks.size()))
+	# Run 199: the hit's number is in that colour too.
+	var numbers: Array = world.get_children().filter(func(c): return c is Label3D and c.text.is_valid_int())
+	check("...and its number is in that colour", not numbers.is_empty() and hue_gap(numbers[-1].modulate, lightning) < 0.08,
+		str(numbers.map(func(n): return n.modulate)))
 	check("...that free themselves", sparks.is_empty() or is_instance_valid(sparks[0]))
 	await create_timer(SkeletonLook.SPARK_TIME + 0.5, false).timeout
 	check("...soon after", sparks.all(func(b): return not is_instance_valid(b)))
@@ -50,6 +54,8 @@ func _initialize() -> void:
 	status.hurt(1)
 	await frames(1)
 	check("a hit with no element flashes red", hue_gap(status._flash.albedo_color, Status.FLASH_COLOR) < 0.02)
+	var plain: Label3D = SkeletonLook.damage_number(world, Vector3.ZERO, 1)
+	check("...and a number with no colour given stays yellow", plain.modulate.is_equal_approx(Color(1.0, 0.9, 0.35)))
 	scene.queue_free()
 	await frames(5)
 	print("hit_colour: %d failures" % failures)
