@@ -13,17 +13,22 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `looks` A boss's arrival: a short low horn and the screen's edges darkening for a second as the Bone King or the Colossus rises.
+- `ui` The title screen shows the hero's best wave per hero (mage, Knight) under the Waves card, if the records keep it.
+- `looks` Ember skeletons light the ground under them a little (a tiny warm light or an unlit glow decal, whichever costs less), so a wave with embers flickers at dusk-like moments.
+- `health` Largest game files after run 205 (health run 210): `world/forest.gd` 371, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359. `forest.gd`'s seam: the props (camp, stones, stumps, `_prop`, `_draw_many`) apart from the land and the scatter.
+- `content` A third Knight skill: a shield bash (right click held, then left click: a short stun in front), if George's Knight wants more.
+- `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ## Next
 
 ### Looks
-- `looks` A boss's arrival: a short low horn and the screen's edges darkening for a second as the Bone King or the Colossus rises.
-- `looks` Ember skeletons light the ground under them a little (a tiny warm light or an unlit glow decal, whichever costs less), so a wave with embers flickers at dusk-like moments.
+- `looks` Lightning bolts in flight crackle with a few tiny branching sparks along their path (one particle trail, no light), so a lightning seal reads before it lands.
+- `looks` A seal fragment on the ground pulses a soft column of light, visible over the grass from across the clearing.
 
 ### UI and UX
+- `ui` The pause screen shows the run so far (wave, felled, biggest hit), the same lines as the end screen.
 - `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
-- `ui` The title screen shows the hero's best wave per hero (mage, Knight) under the Waves card, if the records keep it.
-- `content` A third Knight skill: a shield bash (right click held, then left click: a short stun in front), if George's Knight wants more.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
@@ -32,7 +37,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Late waves have more plain skeletons since run 109 (awkward kinds capped at 85% of a wave; before, from about wave 8, there were none and the last kinds never came). Listed for Nika: easier or harder now?
 - `feel` Aura: is the earth guard (half) or the wind speed too strong with a cheap two-mark seal in waves? Listed for Nika; the simulator item would give numbers.
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
-- `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
 
 ### Content
 - `content` (`loop/ARENA_PLAN.md` slice 5, Nika's call) The ruins change the fight: more frost skeletons, fewer embers, ice patches already on the ground, deeper footprints. Wait for Nika's answer to the plan's question 3.
@@ -41,7 +45,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 205 (health run 210): `world/forest.gd` 371, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359. `forest.gd`'s seam: the props (camp, stones, stumps, `_prop`, `_draw_many`) apart from the land and the scatter.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
