@@ -13,11 +13,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` The grimoire's blends page shows, for a blend found, a one-line note of what it does (`Elements.INFO` note) under its name.
 - `health` Largest game files after run 235 (health run 240): `sigil/seal_map.gd` 360, `ui/hud.gd` 357, `sigil/seal.gd` 348, `creatures/skeleton.gd` 341.
 - `looks` Frozen skeletons glint: a few slow white sparkles on the ice while they are frozen.
 - `feel` A shield bash that meets something holds the world still a moment (the hit-stop from run 172, a shorter one). Listed for Nika.
-- `ui` The board's reading names the example seal loaded ("Example: Watchtower") in the header too, so it is clear the slot holds an example until sealed.
 - `looks` Splitlings climb out of the splitter's bones with a puff of bone dust (the spawn dirt in bone colours).
 
 ## Next
@@ -52,6 +50,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 239: `ui` While an example seal (E in the sandbox) is on the board as loaded, the board's header names it in gold at the right ("Example: Watchtower"; `EXAMPLE_TAG` in `sigil/board_columns.gd`, `Inscription.example_shown`); any change to the seal and the name goes, as it is your own seal then. Board constants `NEW_TAG` and the new ones moved to the top of the file. Pictured at 960x540. Test: `tests/test_board_layout.gd` (+2). Run 238's deploy confirmed.
+- Before run 239 (a check, no change): the Now item "the grimoire's blends page shows what a found blend does" was already true: hovering a found blend's tile writes "Steam: a scalding cloud that lingers" under the grid (`Grimoire.note`). Item removed.
 - Run 238: `looks` The Knight's shield flashes gold for a moment when it takes a hit: an unlit gold layer over the shield (the block spark's colour), fading over `SHIELD_FLASH` 0.35 s (`Knight.flash_shield`, `SHIELD_FLASH_ALPHA`). Pictured from in front, before and during the flash. Test: `tests/test_knight.gd` (+2). Run 237's deploy confirmed.
 - Run 237: `content` Two new example seals on the board (E in the sandbox): Mortar (fire and earth, Comet and Sentry: a magma bolt arcs over walls and shields, lands, and its rune fires from there, 39 mana) and Hive (frost, Scatter and Sentry: a ring of five small bursts, then three bolts at whatever is left, 53 mana). 24 examples now; every reading still ends on screen. Pictured Mortar on the board at 960x540 and cast in the sandbox. Test: `tests/test_sentry.gd` (examples check widened). Run 236's deploy confirmed.
 - Run 236: `looks` The Knight's dash throws up a short trail of dust at its feet, in the place's colours, that stops with the dash (`DASH_DUST`, `DASH_DUST_SIZE` in `player/knight.gd`). The boulder's trail emitter moved into `world/dust_trail.gd` (`DustTrail.emitter`) so both share it. Pictured mid-dash in slow motion. Test: `tests/test_knight.gd` (+2). Run 235 was not published.

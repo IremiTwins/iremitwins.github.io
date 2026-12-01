@@ -14,6 +14,10 @@ const KEYS_MAIN := {"pieces": "Click a piece: add it    Right click: take it out
 	"ink": "Draw with the mouse    Right click: erase    Q: seal    Esc or Backspace: cancel"}
 const KEYS_MORE := {"pieces": "Tab: draw by hand    Z: undo    X: clear    E: examples    1-5: chain    - = 0: mana",
 	"ink": "Tab: use pieces    Z: undo    X: clear    E: examples    1-5: chain    - = 0: mana"}
+const EXAMPLE_TAG := "Example: %s"   ## the header's right end while an example seal is on the board (run 239)
+const EXAMPLE_TAG_SIZE := 18
+const NEW_TAG := "new"         ## after a word learned this run and not used yet (run 231)
+const NEW_TAG_SIZE := 12
 const KEYS_SIZE := 14
 const KEYS_GAP := 28.0
 const PIECES := [
@@ -212,10 +216,8 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 		point_at(board, StampRow.box(at, k, board.RIGHT_WIDTH), {"kind": "stamp", "value": StampRow.order()[k]}, wants)
 
 
-## Run 231: a small gold "new" tag after a name, for a word learned this run that no seal has
-## used yet. `at` is the name's baseline end.
-const NEW_TAG := "new"
-const NEW_TAG_SIZE := 12
+## Run 231: a small gold "new" tag (NEW_TAG) after a name, for a word learned this run that no
+## seal has used yet. `at` is the name's baseline end.
 static func new_tag(board: Control, at: Vector2) -> void:
 	var w: float = board._font.get_string_size(NEW_TAG, HORIZONTAL_ALIGNMENT_LEFT, -1, NEW_TAG_SIZE).x
 	var box := Rect2(at + Vector2(0, -NEW_TAG_SIZE - 1.0), Vector2(w + 8.0, NEW_TAG_SIZE + 5.0))
@@ -316,6 +318,12 @@ static func draw_header(board: Control, layout: Vector2, full_width: float) -> v
 		board._text(layout + Vector2(0, -27), ("Done: Enter seals it.   " + lesson["why"]) if board._lesson_passed() else lesson["place" if board._mode == "pieces" else "do"], 14, board.INK if not board._lesson_passed() else board.GOOD, full_width)
 	else:
 		board._text(layout + Vector2(0, -38), "Inscription: slot %d" % (board._slot + 1), 24, Look.GOLD)
+	# Run 239: an example seal still as loaded is named at the right, so it is clear the slot holds it until sealed.
+	var shown: String = board.example_shown()
+	if shown != "":
+		var tag: String = EXAMPLE_TAG % shown
+		var w: float = board._font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, EXAMPLE_TAG_SIZE).x
+		board._text(layout + Vector2(full_width - w, -38), tag, EXAMPLE_TAG_SIZE, Look.GOLD)
 	# The keys: the few everyone needs, bright; the rest after them, quieter (loop/BOARD_PLAN.md slice D).
 	var main: String = KEYS_MAIN[board._mode]
 	board._text(layout + Vector2(0, -8), main, KEYS_SIZE, board.INK, full_width)

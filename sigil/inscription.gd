@@ -67,6 +67,7 @@ var _lesson := -1               ## the lesson being drawn for (-1 = none)
 var _ghost_marks: Array = []    ## the lesson's example seal, shown faintly to trace
 var _ghost := Control.new()     ## draws it (a separate node so it can be made faint as a whole)
 var _example := -1              ## which of Seal.EXAMPLES was loaded last (E steps through them)
+var _example_recipe = null      ## the loaded example's recipe: while the board still shows it, the header names it (run 239)
 var _opened_with = null         ## the seal's recipe as it was when the board opened
 var _mode := "pieces"           ## "pieces" or "ink"
 var _recipe: Dictionary = {}    ## pieces mode: what the seal holds. The marks are laid out from this.
@@ -226,8 +227,16 @@ func _load_example() -> void:
 	_marks = InkWriter.ink_for(Seal.recipe(example["seal"].duplicate(true)))
 	_reread()
 	_adopt_recipe()
+	_example_recipe = _reading["recipe"]
 	_status = "Example %d of %d, %s. %s  (E: next   Z: back to yours)" % [_example + 1, Seal.EXAMPLES.size(), example["name"], example["note"]]
 	Sound.ui(self, "ui_click", -4.0)
+
+
+## The name of the example seal on the board, while it is still as loaded ("" otherwise).
+func example_shown() -> String:
+	if _example < 0 or _example_recipe == null or _reading["recipe"] != _example_recipe:
+		return ""
+	return Seal.EXAMPLES[_example]["name"]
 
 
 ## True once the drawing shows what the lesson asks for.

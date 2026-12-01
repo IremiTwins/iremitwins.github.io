@@ -246,4 +246,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 235 | 2026-12-01 | health: what the keys do in play out of player.gd into `PlayerKeys.handle` (362 to 314), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
 | 236 | 2026-12-01 | looks: the Knight's dash throws up dust | done | all quick pass (+knight 2) | 739 | #189 | yes (deploy confirmed in run 237) | - |
 | 237 | 2026-12-01 | content: two new example seals, Mortar and Hive | done | all quick pass | 739 | #190 | yes (deploy confirmed in run 238) | - |
-| 238 | 2026-12-01 | looks: the Knight's shield flashes gold when it takes a hit | done | all quick pass (+knight 2) | 739 | #191 | yes (deploy pending) | - |
+| 238 | 2026-12-01 | looks: the Knight's shield flashes gold when it takes a hit | done | all quick pass (+knight 2) | 739 | #191 | yes (deploy confirmed in run 239) | - |
+| 239 | 2026-12-01 | ui: the board's header names the example seal on it | done | all quick pass (+board_layout 2) | 739 | #PR | yes | - |

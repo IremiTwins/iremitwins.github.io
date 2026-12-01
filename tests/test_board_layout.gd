@@ -98,6 +98,11 @@ func _initialize() -> void:
 				check(where + ": every example seal's note and reading fits", cut.is_empty(), str(cut))
 				# Run 62: and ends above the bottom of the screen (the biggest one ran off it).
 				check(where + ": every example's reading ends on screen", low.is_empty(), str(low))
+				# Run 239: the header names the example while the board still shows it, not after a change.
+				var named: String = board.example_shown()
+				board._marks.append(InkReader.stamp("sentry", Vector2(InkReader.CANVAS / 2.0, InkReader.CANVAS / 2.0)))
+				board._reread()
+				check(where + ": the header names the example on the board, until it is changed", named == Seal.EXAMPLES[-1]["name"] and board.example_shown() == "", named)
 				# Run 107: a short reading sits just under the board, beside the right column; one that
 				# runs past READING_LINES there goes full width, below the right column.
 				var layout: Vector2 = BoardLayout.layout_origin(board)
