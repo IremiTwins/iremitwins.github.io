@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 225 (health run 230): `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355, `sigil/seal.gd` 348.
 - `ui` On the board in a wave run, a stamp or essence learned this run carries a small gold "new" tag until it is first used.
 - `ui` Under "Wave 3" at the top right, small marks for the awkward kinds coming in this wave (an ember's flame, a frost flake, a wraith's wisp...), so you can pick seals before they arrive.
 
@@ -39,6 +38,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 230 (health run 235): `player/player.gd` 361, `ui/hud.gd` 355, `sigil/seal.gd` 348, `ui/title.gd`.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -48,6 +48,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 230: `health` Health run. Who comes in each wave (`lineup`, `ANSWERS`, `can_hurt`, `AWKWARD_MOST`) moved out of `world/waves.gd` into `world/wave_lineup.gd` (`WaveLineup`; `Waves.lineup`, `Waves.can_hurt` and `Waves.AWKWARD_MOST` pass to it, so callers are unchanged). 366 to 324. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board, cards, paused, grimoire, a wave): all as before. README updated. Run 229's deploy confirmed. Not published (nothing visible).
 - Run 229: `content` A new skeleton kind, the splitter (from wave 6, up to 12% of a wave): bigger, golden bones and golden eyes; when it falls, two splitlings (small, quick, 1 health, the same gold) climb out of its bones `SPLIT_SPREAD` 1.3 m away, so the wave is not cleared until they fall too; splitlings do not split. One row each in `creatures/skeleton_kinds.gd` (`splits`), its chance in `lineup`, the spawn in `_on_skeleton_fell`. Its word the first time one comes: catch all three in one burst. Pictured in a line-up with a minion and a brute (`loop/crowd_shot.gd`). Listed for Nika. Test: `tests/test_splitter.gd` (7). Run 228's deploy confirmed.
 - Run 228: `looks` A rolling boulder throws up a trail of dust and small stones behind it while it rolls faster than `TRAIL_SPEED`: two emitters kept at its foot (top level, so they do not turn as it rolls), in the place's "rise" colours (`Biomes`: earth in the forest, snow in the ruins), the dust a little lighter (`DUST_LIGHTER`) so it shows on the ground (`world/boulder.gd`: `DUST_AMOUNT`, `STONE_AMOUNT`, `DUST_SIZE`). Pictured before and after, a boulder rolling across in front of the mage. Test: `tests/test_boulder_trail.gd` (4). Run 227's deploy confirmed.
 - Run 227: `feel` The shield bash has its own sound: a short heavy wooden thud (a falling sweep and low noise) with a ring of metal (three partials) over it, made at the end of `audio/make_sounds.py` (`bash`; every other sound byte for byte the same), played as the bash starts, at `BASH_DB` when it meets something and 6 dB quieter when it meets nothing. Checked by its waveform and spectrogram. Listed for Nika. Test: `tests/test_shield_bash.gd` (+1). Run 226's deploy confirmed.
