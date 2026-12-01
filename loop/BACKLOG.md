@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `content` A new skeleton kind, the splitter (from wave 6): when felled it breaks into two minions that climb out of its bones. One row in `creatures/skeleton_kinds.gd` and a spawn on its fall.
 - `health` Largest game files after run 225 (health run 230): `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355, `sigil/seal.gd` 348.
 - `ui` On the board in a wave run, a stamp or essence learned this run carries a small gold "new" tag until it is first used.
 - `ui` Under "Wave 3" at the top right, small marks for the awkward kinds coming in this wave (an ember's flame, a frost flake, a wraith's wisp...), so you can pick seals before they arrive.
@@ -49,6 +48,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 229: `content` A new skeleton kind, the splitter (from wave 6, up to 12% of a wave): bigger, golden bones and golden eyes; when it falls, two splitlings (small, quick, 1 health, the same gold) climb out of its bones `SPLIT_SPREAD` 1.3 m away, so the wave is not cleared until they fall too; splitlings do not split. One row each in `creatures/skeleton_kinds.gd` (`splits`), its chance in `lineup`, the spawn in `_on_skeleton_fell`. Its word the first time one comes: catch all three in one burst. Pictured in a line-up with a minion and a brute (`loop/crowd_shot.gd`). Listed for Nika. Test: `tests/test_splitter.gd` (7). Run 228's deploy confirmed.
 - Run 228: `looks` A rolling boulder throws up a trail of dust and small stones behind it while it rolls faster than `TRAIL_SPEED`: two emitters kept at its foot (top level, so they do not turn as it rolls), in the place's "rise" colours (`Biomes`: earth in the forest, snow in the ruins), the dust a little lighter (`DUST_LIGHTER`) so it shows on the ground (`world/boulder.gd`: `DUST_AMOUNT`, `STONE_AMOUNT`, `DUST_SIZE`). Pictured before and after, a boulder rolling across in front of the mage. Test: `tests/test_boulder_trail.gd` (4). Run 227's deploy confirmed.
 - Run 227: `feel` The shield bash has its own sound: a short heavy wooden thud (a falling sweep and low noise) with a ring of metal (three partials) over it, made at the end of `audio/make_sounds.py` (`bash`; every other sound byte for byte the same), played as the bash starts, at `BASH_DB` when it meets something and 6 dB quieter when it meets nothing. Checked by its waveform and spectrogram. Listed for Nika. Test: `tests/test_shield_bash.gd` (+1). Run 226's deploy confirmed.
 - Run 226: `content` A fifth Knight lesson in the sandbox: Shield bash (hold right click, then left click), passed by bashing once. Added last in `KNIGHT_LESSONS`, so a save's place in the lessons still means the same lesson; a Knight who had finished the four is shown the new one. Pictured the lesson panel at 960x540. Test: `tests/test_knight_lessons.gd` (+1). Run 225 was not published.

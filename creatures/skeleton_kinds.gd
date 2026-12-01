@@ -16,6 +16,7 @@ extends RefCounted
 ##   guard        it carries a shield: spells landing in front of it are blocked (creatures/shield.gd)
 ##   sweep        a boss's second attack, every other one: its axe swings round this far, on the ground or not
 ##   boss_name    a boss's name over its health bar (ui/hud.gd)
+##   splits       when it falls, this many splitlings climb out of its bones (world/waves.gd; run 229)
 const KINDS := {
 	"training": {"health": 6, "speed": 1.0, "damage": 0, "size": 1.0, "tint": Color.WHITE},
 	"minion": {"health": 3, "speed": 2.3, "damage": 1, "size": 1.0, "tint": Color.WHITE},
@@ -37,6 +38,9 @@ const KINDS := {
 		"word": "Shield skeletons block spells from the front. Hit them from the side, from behind or from above, or shove them first."},
 	"wraith": {"health": 3, "speed": 2.0, "damage": 1, "size": 1.0, "tint": Color(0.75, 0.9, 1.35), "model": "Mage", "ranged": true, "hover": true, "windup": 0.8,
 		"word": "Wraiths float out of reach of spells on the ground. Hit them with a bolt."},
+	"splitter": {"health": 5, "speed": 2.0, "damage": 1, "size": 1.2, "tint": Color(1.25, 1.15, 0.75), "splits": 2,
+		"word": "Splitters break into two small skeletons when they fall. Catch all three in one burst."},
+	"splitling": {"health": 1, "speed": 2.9, "damage": 1, "size": 0.72, "tint": Color(1.25, 1.15, 0.75)},
 	"colossus": {"health": 40, "speed": 1.6, "damage": 3, "size": 2.9, "tint": Color(0.72, 0.76, 0.88), "model": "Warrior", "armour": 1, "slam": 5.0, "sweep": 3.4, "heavy": true, "windup": 1.2,
 		"boss_name": "The Bone Colossus",
 		"word": "The Bone Colossus. A gold ring: jump as it lands. A red ring: its axe sweeps round; get out, jumping will not help."},

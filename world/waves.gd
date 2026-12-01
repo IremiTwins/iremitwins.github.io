@@ -22,6 +22,7 @@ const CLEARED_COLOR := Color(1.0, 0.85, 0.45)
 const CLEARED_PAUSE := 1.0     ## seconds those words have before the cards come up
 const BOSS_EVERY := 5          ## a boss comes on every wave that divides by this: the Bone King
 const COLOSSUS_EVERY := 10     ## ...and on the waves that divide by this, the Bone Colossus instead
+const SPLIT_SPREAD := 1.3     ## metres from a fallen splitter that its splitlings climb out
 const AWKWARD_MOST := 0.85      ## at most this share of a wave is awkward kinds (brutes, embers...); the rest are plain
 ## The very first wave run shows these three lines before wave 1, with a longer pause; never again.
 const INTRO := [
@@ -147,6 +148,7 @@ static func lineup(number: int, rng: RandomNumberGenerator, words: Array = Spell
 		"burster": clampf((number - 4) * 0.05, 0.0, 0.12),
 		"shield": clampf((number - 3) * 0.05, 0.0, 0.14),
 		"wraith": clampf((number - 4) * 0.04, 0.0, 0.12),
+		"splitter": clampf((number - 5) * 0.05, 0.0, 0.12),   # run 229: from wave 6
 	}
 	# Together they may take at most AWKWARD_MOST of the wave; past that they are all scaled
 	# down alike, so every kind still comes (the ones tried last were crowded out before).
@@ -254,6 +256,11 @@ func _on_skeleton_fell(skeleton: Node) -> void:
 		KingEvents.fall(get_parent(), skeleton.global_position, mage)
 	if _rng.randf() < drop_chance:
 		drop_fragment(skeleton.global_position)
+	var splits: int = skeleton.get("_traits").get("splits", 0) if skeleton.get("_traits") is Dictionary else 0
+	if splits > 0 and state == "fighting":   # run 229: a splitter's splitlings climb out of its bones
+		for i in splits:
+			var off := Vector2.from_angle(TAU * i / splits + _rng.randf() * 0.6) * SPLIT_SPREAD
+			_spawn("splitling", Vector2(skeleton.global_position.x, skeleton.global_position.z) + off)
 	if state != "fighting" or not alive.is_empty():
 		return
 	mage.heal(HEAL_PER_WAVE)
