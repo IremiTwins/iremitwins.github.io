@@ -242,6 +242,8 @@ func _draw_run() -> void:
 			_draw_intro(waves.INTRO, clampf(waves.intro_left, 0.0, 1.0))
 		var banner: String = waves.banner()
 		backed_text(Vector2(size.x - _font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_SIZE).x - 24.0, 40.0), banner, BANNER_SIZE, INK)
+		if waves.state == "fighting":
+			HudKinds.draw(self, waves.alive)   # the awkward kinds in the fight, under the counter (ui/hud_kinds.gd)
 		# The Bone King's health, across the top.
 		if is_instance_valid(waves.boss) and waves.boss.health_fraction() > 0.0:
 			_draw_boss_bar(waves.boss.health_fraction(), waves.boss.KINDS[waves.boss.kind].get("boss_name", BOSS_NAME))

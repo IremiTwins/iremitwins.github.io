@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` Under "Wave 3" at the top right, small marks for the awkward kinds coming in this wave (an ember's flame, a frost flake, a wraith's wisp...), so you can pick seals before they arrive.
 
 ## Next
 
@@ -47,6 +46,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 232: `ui` Under the wave counter, while a wave is fought, a row of the awkward kinds standing: each a dot in its eye colour, its name and how many ("2 embers", "brute"), most first, at most four (`ui/hud_kinds.gd`: `MOST`, `TOP`, `LEAVE_OUT` plain skeletons, splitlings and bosses). Shown during the fight rather than before it (the wave's line-up is drawn as it starts). Pictured at 1280x720 and 960x540 with embers, a brute, frost and a splitter. Test: `tests/test_hud_kinds.gd` (5). Run 231's deploy confirmed.
 - Run 231: `ui` On the board in a wave run, a word learned from a scroll this run and not yet used in a seal is marked new: a small gold "new" tag after an essence's or behaviour's name, a gold corner on a stamp's button; it goes once a seal using it is made (`Spellbook.learn`, `fresh`, `is_fresh`, `used`; `Waves.chose` calls `learn`; the player clears it on sealing). Pictured at 960x540 with frost, a row and fork just learned. Test: `tests/test_new_tags.gd` (6). Run 230 was not published.
 - Run 230: `health` Health run. Who comes in each wave (`lineup`, `ANSWERS`, `can_hurt`, `AWKWARD_MOST`) moved out of `world/waves.gd` into `world/wave_lineup.gd` (`WaveLineup`; `Waves.lineup`, `Waves.can_hurt` and `Waves.AWKWARD_MOST` pass to it, so callers are unchanged). 366 to 324. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board, cards, paused, grimoire, a wave): all as before. README updated. Run 229's deploy confirmed. Not published (nothing visible).
 - Run 229: `content` A new skeleton kind, the splitter (from wave 6, up to 12% of a wave): bigger, golden bones and golden eyes; when it falls, two splitlings (small, quick, 1 health, the same gold) climb out of its bones `SPLIT_SPREAD` 1.3 m away, so the wave is not cleared until they fall too; splitlings do not split. One row each in `creatures/skeleton_kinds.gd` (`splits`), its chance in `lineup`, the spawn in `_on_skeleton_fell`. Its word the first time one comes: catch all three in one burst. Pictured in a line-up with a minion and a brute (`loop/crowd_shot.gd`). Listed for Nika. Test: `tests/test_splitter.gd` (7). Run 228's deploy confirmed.
