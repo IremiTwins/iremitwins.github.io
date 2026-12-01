@@ -48,6 +48,7 @@ var _gain := 0.0           ## seconds of the bright filling edge left
 var _mana_was := -1.0      ## the mana last frame, to see it come back
 var _health_shown := 0.0   ## the health the bar's pale stretch reaches to (drains down to the real health)
 var _health_hold := 0.0    ## seconds before it starts draining
+var _cleared_age := 99.0   ## seconds since a wave was cleared (HudCleared draws while under its TIME)
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
 var parts: Array = []        ## what the last frame drew, [name, Rect2], so tests/test_screens.gd can check nothing overlaps
 var _lesson := HudLesson.new()   ## the lesson panel (ui/hud_lesson.gd)
@@ -77,6 +78,7 @@ func _process(delta: float) -> void:
 		slots.update(_player.spellbook.active, delta)
 		_drain_health(delta)
 		_mana_flashes(_player.spellbook, delta)
+		_cleared_age += delta
 		_lesson.update(get_tree().get_first_node_in_group("tutorial") as Tutorial, delta)
 	queue_redraw()
 
@@ -169,6 +171,7 @@ func _draw_surge(book: Spellbook) -> void:
 	draw_rect(bar, Color(1, 1, 1, 0.4), false, 1.0)
 	_part("surge bar", bar)
 	backed_text(Vector2(bar.end.x + 10.0, bar.end.y + 1.0), "Surge full: right click casts the chosen seal free" if full else "Surge %d%%" % int(book.surge * 100.0), LABEL_SIZE - 1, Look.GOLD if full else MUTED)
+	HudCleared.draw(self, _cleared_age)   # a wave cleared: a gold sweep behind the words (ui/hud_cleared.gd)
 	var pop: Dictionary = _player.beat_pop
 	if pop["time"] > 0.0:
 		# It jumps up a little and fades.
@@ -310,6 +313,11 @@ func _text(at: Vector2, text: String, font_size: int, color: Color, max_width :=
 		clipped.append(text)
 	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, OUTLINE_SIZE, Color(0, 0, 0, OUTLINE_ALPHA * color.a))
 	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
+## A wave was just cleared (world/waves.gd): the gold sweep starts.
+func wave_cleared() -> void:
+	_cleared_age = 0.0
 
 
 ## A cast was refused for lack of mana (player/mage_cast.gd): the mana bar flashes red.

@@ -261,6 +261,7 @@ func _on_skeleton_fell(skeleton: Node) -> void:
 	# A moment to take it in: big gold words and a chime, then the cards.
 	mage.beat_pop = {"text": CLEARED_WORDS % wave, "color": CLEARED_COLOR, "time": 1.0}
 	Sound.ui(self, "chime_lesson", -3.0, 1.2)
+	get_tree().call_group("hud", "wave_cleared")   # a gold sweep behind the words (ui/hud_cleared.gd)
 	await get_tree().create_timer(CLEARED_PAUSE, false).timeout
 	if state != "choosing" or not is_inside_tree():
 		return
