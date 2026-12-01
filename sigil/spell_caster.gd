@@ -98,7 +98,7 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			_bounce(kids[0], env, env.get("land"), [], Runes.BOUNCES)
 		"curse":
 			var near = _value(kids[0], env)
-			var victim = _creature_near(near, curse_range) if near != null else null
+			var victim = SpellAim.creature_near(caster, near, curse_range) if near != null else null
 			if victim == null:
 				_fizzle(env)
 			else:
@@ -240,55 +240,9 @@ func _value(node, env: Dictionary):
 	return RuneValues.of(self, node, env)
 
 
-## The point in the world the mage is looking at: whatever is under the crosshair.
-## The point floats a little off the surface, so a bolt reaches it instead of
-## grazing the ground just short of it.
+## The point in the world the mage is looking at (sigil/spell_aim.gd).
 func gaze_point() -> Vector3:
-	var camera := get_viewport().get_camera_3d()
-	var screen_center := get_viewport().get_visible_rect().size / 2.0
-	var origin := camera.project_ray_origin(screen_center)
-	var direction := camera.project_ray_normal(screen_center)
-	# Start the ray near the mage, not at the camera, so things between the
-	# camera and the mage's back don't count.
-	var start := origin + direction * origin.distance_to(caster.global_position) * 0.8
-	var end := origin + direction * gaze_range
-	var query := PhysicsRayQueryParameters3D.create(start, end)
-	query.exclude = [caster.get_rid()]
-	var hit := caster.get_world_3d().direct_space_state.intersect_ray(query)
-	return hit["position"] + hit["normal"] * 0.3 if not hit.is_empty() else end
-
-
-## Swings a point around the mage by `degrees` (+ = to the mage's right), keeping its height.
-func _turned(point: Vector3, degrees: float) -> Vector3:
-	if degrees == 0.0:
-		return point
-	var offset := point - caster.global_position
-	var flat := Vector3(offset.x, 0.0, offset.z).rotated(Vector3.UP, -deg_to_rad(degrees))
-	return caster.global_position + flat + Vector3(0.0, offset.y, 0.0)
-
-
-## The position of the creature nearest to `point` (not the mage), or `point` itself if none is in range.
-func _nearest_creature_to(point: Vector3) -> Vector3:
-	var best := point
-	var best_distance := seek_range
-	for creature in get_tree().get_nodes_in_group("creature"):
-		var distance: float = creature.global_position.distance_to(point)
-		if creature != caster and distance < best_distance:
-			best_distance = distance
-			best = creature.global_position + Vector3.UP * 0.3
-	return best
-
-
-## The creature nearest to `point` within `reach` (not the mage, and not one in `skip`), or null.
-func _creature_near(point: Vector3, reach: float, skip: Array = []) -> Node3D:
-	var best: Node3D = null
-	var best_distance := reach
-	for creature in get_tree().get_nodes_in_group("creature"):
-		var distance: float = creature.global_position.distance_to(point)
-		if creature != caster and not creature in skip and distance < best_distance:
-			best_distance = distance
-			best = creature
-	return best
+	return SpellAim.gaze(caster, gaze_range)
 
 
 ## Jumps from `from` to the nearest creature not yet visited, does `effect` there, and goes again.
@@ -299,7 +253,7 @@ func _bounce(effect, env: Dictionary, from, visited: Array, left: int) -> void:
 		for creature in get_tree().get_nodes_in_group("creature"):
 			if creature.global_position.distance_to(from) < 1.3:
 				visited.append(creature)
-	var next := _creature_near(from, bounce_range, visited)
+	var next := SpellAim.creature_near(caster, from, bounce_range, visited)
 	if next == null:
 		return
 	visited.append(next)

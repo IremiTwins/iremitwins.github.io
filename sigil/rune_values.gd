@@ -13,7 +13,7 @@ static func of(c: Node, node, env: Dictionary):
 	var kids: Array = node["k"]
 	match node["r"]:
 		"gaze":
-			return c._turned(c.gaze_point(), env.get("turn", 0.0))
+			return SpellAim.turned(c.caster, c.gaze_point(), env.get("turn", 0.0))
 		"here":
 			return env.get("land")
 		"ahead":
@@ -42,7 +42,7 @@ static func of(c: Node, node, env: Dictionary):
 			return base + env.get("shift", Vector3.ZERO) if base != null else null
 		"seek":
 			var near = of(c, kids[0], env)
-			return c._nearest_creature_to(near) if near != null else null
+			return SpellAim.nearest_point(c.caster, near, c.seek_range) if near != null else null
 		"self":
 			return c.caster
 		"it":

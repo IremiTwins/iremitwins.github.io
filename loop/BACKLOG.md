@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 185 (health run 190): `sigil/spell_caster.gd` 374, `creatures/skeleton.gd` 371, `sigil/inscription.gd` 369, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362. Find the cleanest seam in `spell_caster.gd`.
 - `feel` The board pauses the fight in wave mode. Try slow motion instead behind a constant; default stays pause until Nika says.
 - `health` `tests/test_fuzz.gd` took about 10 minutes and 3.7 GB in run 127's full run (about 5 minutes in runs 160 to 170) (Mirror doubles and Comet bolts live longer, with every stamp at 25%). Find what holds the memory (bolts, bursts, timers left from the seals before) and free it between seals, or cap how much one fuzz seal may set off.
 - `health` `loop/shot.sh keys=2.0:K` did not open the key sheet in run 145's pictures (it did in runs 130 and 135; `keys=2.8:K` opened it in run 150): find whether the key press is lost early in a scene's start.
@@ -42,6 +41,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 190 (health run 195): `creatures/skeleton.gd` 372, `sigil/inscription.gd` 369, `ui/overlay.gd` 369, `sigil/ink_reader.gd` 362, `world/waves.gd` 358. `skeleton.gd`'s seam: walking round obstacles and the kinds' table.
 - `health` `loop/shot.sh keys=...:LMB:1.6` with mouse= moves did not start a drag on the board in run 123 (the press over an essence and release over the board added nothing). Find why held mouse buttons from the picture tool do not reach the board's pieces mode as a drag.
 - `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 
@@ -53,6 +53,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 190: `health` Health run. Where a spell goes moved out of `sigil/spell_caster.gd` into `sigil/spell_aim.gd` (`SpellAim`: `gaze`, `turned`, `creature_near`, `nearest_point`; the caster keeps `gaze_point()` as a one-line pass for its callers; Curse, Bounce and `sigil/rune_values.gd` call `SpellAim`), 374 to 328. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu and board at 960x540, keys, ink and back, a wave run's board, cards and paused at 960x540, fallen, grimoire at 960x540, settings, a cast, the ruins and the forest): all as before. README updated. Run 189's deploy confirmed. Not published (nothing to see).
 - Run 189: `feel` The Knight's finishing flourish (`player/knight.gd` `_strike`): a charged swing that fells something (a creature's `health_fraction` at 0 after the hit) sets off its burst `FINISH_SCALE` (1.6) times as wide (`last_burst`); otherwise as before (`CHARGE_RADIUS` 1 m). The wider burst also reaches more of the crowd. Pictured a charged fire swing slowed, a hit and a kill side by side (the kill's ring of fire plainly wider). Listed for Nika. Test: `tests/test_knight.gd` (+2; the dash check now clears a burn left from the charged swings first). Run 187's deploy confirmed.
 - Run 188: `looks` The glowing eyes (run 184) checked at fighting distance with a new picture tool, `loop/crowd_shot.gd` (a line-up of kinds 9 to 14 m in front of the mage, facing it, then twice as far with the HUD hidden). At 9 to 14 m each kind's eyes read as two bright dots in its colour (ember, frost, stalker, brute, caller plainly; the burster's green on its green body least). At 18 to 28 m the eyes are a pixel or two: nothing drawn on the eyes mesh would show there, and the kinds read by their tint and effects. So no change (no spark added); nothing published. Run 187's deploy confirmed.
 - Run 187: `ui` The end-of-run screen's best moment: a third line, "Biggest hit: 9, from Wildfire" (`Waves.note_hit`, called by every skeleton hit after `landed_hit`; `tally` "best_hit", "best_seal"). The seal is the one last cast before the hit (`count_cast` now takes its name, `SealWords.short_name`, from `player/mage_cast.gd`): hits carry no seal of their own, so a delayed or orbiting seal's hit can be credited to a later cast. The Knight's is "the sword". No hit, no line. Pictured at 960x540 and 1280x720 (fits, clear of the cards). Test: `tests/test_tally.gd` (+3). Run 186's deploy confirmed.
