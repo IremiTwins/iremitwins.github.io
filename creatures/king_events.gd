@@ -16,6 +16,7 @@ const COLUMN_WIDTH := 2.6    ## its width at the ground (it narrows upwards)
 const COLUMN_TIME := 2.0     ## seconds it takes to fade
 const COLUMN_GLOW := 0.85    ## how bright it starts (0 to 1)
 const BURST := preload("res://spells/explosion.tscn")
+const HORN_DB := -4.0   ## how loud the horn as a boss rises (audio/make_sounds.py "horn")
 
 
 ## The King comes up out of the ground at `at`.
@@ -23,6 +24,8 @@ static func rise(world: Node, at: Vector3, mage: Node) -> void:
 	_burst(world, at, "earth", RISE_REACH)
 	_column(world, at)
 	_words(mage, RISE_WORDS)
+	world.get_tree().call_group("hud", "boss_arrives")   # the screen's edges darken a moment (ui/hud_boss.gd)
+	Sound.ui(world, "horn", HORN_DB)   # a low horn
 
 
 ## The King has fallen at `at`.

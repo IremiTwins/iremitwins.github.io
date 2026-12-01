@@ -49,6 +49,7 @@ var _mana_was := -1.0      ## the mana last frame, to see it come back
 var _health_shown := 0.0   ## the health the bar's pale stretch reaches to (drains down to the real health)
 var _health_hold := 0.0    ## seconds before it starts draining
 var _cleared_age := 99.0   ## seconds since a wave was cleared (HudCleared draws while under its TIME)
+var _boss_age := 99.0      ## seconds since a boss rose (HudBoss draws while under its TIME)
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
 var parts: Array = []        ## what the last frame drew, [name, Rect2], so tests/test_screens.gd can check nothing overlaps
 var _lesson := HudLesson.new()   ## the lesson panel (ui/hud_lesson.gd)
@@ -80,6 +81,7 @@ func _process(delta: float) -> void:
 		_drain_health(delta)
 		_mana_flashes(_player.spellbook, delta)
 		_cleared_age += delta
+		_boss_age += delta
 		_lesson.update(get_tree().get_first_node_in_group("tutorial") as Tutorial, delta)
 	queue_redraw()
 
@@ -216,6 +218,7 @@ func _draw_run() -> void:
 	if not _player.spellbook.in_run():
 		return
 	HudDanger.draw(self, _player.health, Time.get_ticks_msec() / 1000.0)   # low health: the edges pulse red (ui/hud_danger.gd)
+	HudBoss.draw(self, _boss_age)   # a boss rising: the edges darken a moment (ui/hud_boss.gd)
 	if _player.hurt_flash > 0.0:
 		var strength: float = _player.hurt_flash / 0.45
 		for edge in [Rect2(0, 0, size.x, 70), Rect2(0, size.y - 70, size.x, 70), Rect2(0, 0, 70, size.y), Rect2(size.x - 70, 0, 70, size.y)]:
@@ -326,6 +329,11 @@ func _fit_scale() -> void:
 	position = Vector2.ZERO
 	scale = Vector2(s, s)
 	size = get_viewport_rect().size / s
+
+
+## A boss just rose (creatures/king_events.gd): the edges darken a moment.
+func boss_arrives() -> void:
+	_boss_age = 0.0
 
 
 ## A wave was just cleared (world/waves.gd): the gold sweep starts.

@@ -137,3 +137,8 @@ for start in np.sort(rng.uniform(1.0, 16.0, 4)):
     x = t(0.5); gusts.append((start, sweep(0.5, rng.uniform(1700, 2100), rng.uniform(2300, 2700)) * np.sin(np.pi * x / 0.5) ** 4 * 0.025))
 ruins += place(18.0, gusts)
 save("ambient_ruins", loopable(ruins), 0.45, top=5000)
+# A boss rises (run 207): a low horn, two notes a fifth apart swelling and fading, with a breathy edge.
+x = t(1.6)
+horn = sum(np.sin(2 * np.pi * f * k * x) * a for f in (73.4, 110.0) for k, a in ((1, 1.0), (2, 0.45), (3, 0.25), (4, 0.12)))
+horn = lp(horn, 900, 2) * (np.minimum(x / 0.25, 1.0) * np.exp(-np.maximum(x - 0.6, 0.0) * 2.4)) + 0.05 * bp(noise(1.6), 200, 900) * np.exp(-x * 2.0)
+save("horn", horn, 0.7)

@@ -23,6 +23,7 @@ const FILES := {
 	"chime_lesson": preload("res://audio/chime_lesson.wav"), "chime_blend": preload("res://audio/chime_blend.wav"),
 	"ambient_forest": preload("res://audio/ambient_forest.wav"), "ambient_yard": preload("res://audio/ambient_yard.wav"),
 	"ambient_ruins": preload("res://audio/ambient_ruins.wav"),
+	"horn": preload("res://audio/horn.wav"),
 }
 const MAX_AT_ONCE := 24   ## more than this many world sounds at the same moment and new ones are skipped
 
