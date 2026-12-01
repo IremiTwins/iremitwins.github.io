@@ -11,7 +11,7 @@ func frames(n: int) -> void:
 	for i in n: await physics_frame
 
 const KEYS := ["name", "ground", "trees", "tree_count", "leaf_shades", "rocks", "rock_count", "bushes",
-	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient", "air", "motes", "rise", "breath", "edge_ruins"]
+	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient", "air", "motes", "rise", "breath", "edge_ruins", "prints"]
 
 func _initialize() -> void:
 	check("the forest is the place built by default", Biomes.current == "forest" and Biomes.now() == Biomes.FOREST)
@@ -70,5 +70,11 @@ func _initialize() -> void:
 	var columns := func(level: Node) -> int:
 		return level.get_node("Land/Props").get_children().filter(func(c): return c is Node3D and not c is CollisionShape3D and c.position.length() > 15.0 and c.position.length() < 27.0 and String(c.scene_file_path).contains("statue_")).size()
 	check("the ruins have broken columns round their clearing", columns.call(ruins) >= Biomes.FROZEN_RUINS["edge_ruins"] / 2, str(columns.call(ruins)))
+	# Run 203: footprints in snow are bluer, deeper and last longer; the forest's are as they were.
+	var prints: Footprints = get_nodes_in_group("player")[0].find_children("*", "Footprints", true, false).front() if not get_nodes_in_group("player").is_empty() else null
+	var snow: Dictionary = Biomes.FROZEN_RUINS["prints"]
+	check("footprints in snow are bluer, deeper and last longer", snow["color"].b > snow["color"].r and snow["strength"] >= Footprints.STRENGTH and snow["life"] > Footprints.LIFE
+		and Biomes.FOREST["prints"].is_empty())
+	check("...and the ruins' hero leaves them", prints == null or prints._look["life"] == snow["life"], str(prints._look if prints != null else "no prints node"))
 	Biomes.current = "forest"
 	quit(1 if failures > 0 else 0)

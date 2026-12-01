@@ -26,6 +26,7 @@ var _next := 0                       ## the print to reuse next
 var _left := false                   ## which foot comes next
 var _clock := 0.0                    ## seconds the game has run (stops while it is paused)
 var _gone := 0.0                     ## metres run since the last print
+var _look := {"color": COLOR, "strength": STRENGTH, "life": LIFE}   ## these, or the place's own (a biome's "prints": snow's, run 203)
 
 
 ## Each physics frame, from the player: leaves a print every PRINT_EVERY metres while running on
@@ -50,6 +51,7 @@ static func attach(player: Node3D) -> Footprints:
 
 
 func _ready() -> void:
+	_look.merge(Biomes.now().get("prints", {}), true)
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -89,14 +91,14 @@ func _place(i: int, where: Transform3D) -> void:
 
 func _fade(i: int, alpha: float) -> void:
 	_alphas[i] = alpha
-	multimesh.set_instance_color(i, Color(COLOR, alpha))
+	multimesh.set_instance_color(i, Color(_look["color"], alpha))
 
 
 ## Leaves a print at `feet` (the player's position on the ground), heading along `way` (flat).
 ## `scuff`: a dodge's long smear instead of a foot.
 func stamp(feet: Vector3, way: Vector3, scuff := false) -> void:
 	way.y = 0.0
-	if way.length() < 0.01 or STRENGTH <= 0.0:
+	if way.length() < 0.01 or _look["strength"] <= 0.0:
 		return
 	way = way.normalized()
 	var across := way.cross(Vector3.UP)
@@ -105,7 +107,7 @@ func stamp(feet: Vector3, way: Vector3, scuff := false) -> void:
 	var size := SCUFF_SIZE if scuff else PRINT_SIZE
 	var basis := Basis(across * size.x, Vector3.UP, way * size.y)
 	_place(_next, Transform3D(basis, at + Vector3.UP * 0.02))
-	_fade(_next, STRENGTH)
+	_fade(_next, _look["strength"])
 	_born[_next] = _now()
 	_next = (_next + 1) % MAX
 
@@ -126,11 +128,11 @@ func _process(delta: float) -> void:
 		if _born[i] < 0.0:
 			continue
 		var age := now - _born[i]
-		if age >= LIFE:
+		if age >= _look["life"]:
 			_born[i] = -1.0
 			_fade(i, 0.0)
 		else:
-			_fade(i, STRENGTH * (1.0 - age / LIFE))
+			_fade(i, _look["strength"] * (1.0 - age / _look["life"]))
 
 
 func _now() -> float:
