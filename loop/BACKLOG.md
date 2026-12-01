@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` In the frozen ruins the mage's breath shows: a small pale puff in front of the face every couple of seconds (one tiny particle burst; none in the forest).
 - `looks` A hit's floating number takes the colour of what hit it (the element's colour, as the hit flash already does), so a blend's hit reads as that blend.
 
 ## Next
@@ -54,6 +53,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 198: `looks` The hero's breath shows in the frozen ruins (`Ambience.breath`, a biome's `breath`: off in the forest, on in the ruins): one small emitter in the level, moved to the mouth (`BREATH_AT` from the head bone, facing where the hero faces) and puffed every `BREATH_EVERY` 2.3 s: 9 pale balls (`BREATH_COLOR`) drifting forward, swelling and fading over 1.3 s, left behind as the hero walks on. Works for the Knight too (any skeleton with a head bone). First placed at the forehead, then lowered; first too faint on snow, then denser. Pictured from the side and from the game camera walking sideways. Test: `tests/test_biomes.gd` (+2). Run 196's deploy confirmed.
 - Run 197: `health` Why a held mouse button from `loop/shot.sh` did not drag on the board (run 123): the tool kept key and mouse-move events in one list, keys first, so when a move and the press after it fell due in the same slow frame, the press went first, at the middle of the window (a probe in `BoardMouse.pieces_mouse` showed the press at 640,360 with nothing under it). `loop/shot.gd` now sorts its events by time. `keys=2.8:Q,4.0:LMB:1.4 mouse=3.6:127:123,4.7:556:300` now carries Fire onto the circle (Fire x2); nothing sealed, the save unchanged. Not published (tool only). Run 196's deploy checked next run.
 - Run 196: `ui` Low health warning (`ui/hud_danger.gd`, `HudDanger`, drawn first in the HUD's wave-run layer): at `AT` (2) health or less the screen's edges pulse a dim red (`COLOR`), `PULSE` 0.9 a second, up to `STRENGTH` 0.45 at the very edge and `RISE` 35% stronger at 1 health, fading inwards over `WIDTH` 110 px in `BANDS` 10. First tried at 0.28: too faint on the bright forest. Pictured at 2 and 1 health, twice each, and the corner up close. Listed for Nika. Test: `tests/test_hud_danger.gd` (6). Run 194's deploy confirmed.
 - Run 195: `health` Health run. The kinds table moved out of `creatures/skeleton.gd` into `creatures/skeleton_kinds.gd` (`SkeletonKinds.KINDS`, with its key of quirks; `Skeleton.KINDS` points at it, so every caller is unchanged), 372 to 334. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu, keys at 960x540, board, a wave run's board at 960x540, cards, fallen at 960x540, paused, grimoire, settings at 960x540, a wave, the line-up of kinds): all as before. README updated. Run 194's deploy checked next run. Not published (nothing to see).

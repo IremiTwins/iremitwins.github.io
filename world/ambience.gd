@@ -2,7 +2,7 @@ class_name Ambience
 extends RefCounted
 ## The forest's small life, split out of world/forest.gd: the campfire by the clearing (licks
 ## of flame and a warm light that flickers) and the pollen drifting in the light round the mage
-## (snow falling instead, in the frozen ruins).
+## (snow falling instead, in the frozen ruins), and the hero's breath showing in the cold.
 
 const FIRE_ENERGY := 1.6   ## the campfire light's brightness, before its flicker
 ## What drifts round the hero: pollen in the forest's light, or snow falling in the ruins
@@ -11,6 +11,13 @@ const POLLEN := {"amount": 70, "lifetime": 7.0, "box": Vector3(14, 2.5, 14), "he
 	"spread": 60.0, "gravity": Vector3.ZERO, "speed": [0.1, 0.5], "size": 0.025, "color": Color(1.0, 0.97, 0.75, 0.75)}
 const SNOW := {"amount": 320, "lifetime": 6.0, "box": Vector3(16, 1.0, 16), "height": 7.0, "direction": Vector3(0.4, -1.0, 0.2),
 	"spread": 25.0, "gravity": Vector3(0, -0.4, 0), "speed": [0.5, 1.1], "size": 0.05, "color": Color(0.97, 0.98, 1.0, 0.9)}
+
+
+## The hero's breath in the cold (run 198; a biome's "breath"): a small pale puff from the
+## mouth every BREATH_EVERY seconds, drifting forward and fading.
+const BREATH_EVERY := 2.3                        ## seconds between puffs
+const BREATH_AT := Vector3(0.0, 0.16, -0.36)     ## the mouth, from the head bone: up, and forward (-Z is where the hero faces)
+const BREATH_COLOR := Color(0.96, 0.98, 1.0, 0.7)
 
 
 ## A campfire: a few licks of flame and a warm light that flickers.
@@ -101,3 +108,65 @@ static func motes(tree: SceneTree) -> void:
 	motes.color_ramp = fade
 	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mage.add_child(motes)
+
+
+
+## The hero's breath showing, where the place is cold (Biomes "breath"). One small emitter in the
+## level, moved to the mouth before each puff.
+static func breath(tree: SceneTree) -> void:
+	var hero := tree.get_first_node_in_group("player") as Node3D
+	if hero == null or not Biomes.now().get("breath", false):
+		return
+	var visual: Node3D = hero.get_node_or_null("Visual")
+	var skeleton: Skeleton3D = visual.find_children("*", "Skeleton3D", true, false).front() if visual != null else null
+	if skeleton == null or skeleton.find_bone("head") < 0:
+		return
+	var puff := CPUParticles3D.new()
+	puff.name = "Breath"
+	puff.one_shot = true
+	puff.emitting = false
+	puff.amount = 9
+	puff.lifetime = 1.3
+	puff.explosiveness = 0.75
+	puff.direction = Vector3(0.0, 0.15, -1.0)
+	puff.spread = 18.0
+	puff.gravity = Vector3(0, 0.12, 0)
+	puff.initial_velocity_min = 0.25
+	puff.initial_velocity_max = 0.5
+	puff.damping_min = 0.3
+	puff.damping_max = 0.5
+	var swell := Curve.new()
+	swell.add_point(Vector2(0.0, 0.35))
+	swell.add_point(Vector2(1.0, 1.4))
+	puff.scale_amount_curve = swell
+	var ball := SphereMesh.new()
+	ball.radius = 0.09
+	ball.height = 0.18
+	ball.radial_segments = 6
+	ball.rings = 3
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	ball.material = material
+	puff.mesh = ball
+	var fade := Gradient.new()
+	fade.set_color(0, Color(BREATH_COLOR, 0.0))
+	fade.add_point(0.15, BREATH_COLOR)
+	fade.set_color(fade.get_point_count() - 1, Color(BREATH_COLOR, 0.0))
+	puff.color_ramp = fade
+	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hero.get_parent().add_child(puff)
+	var head := skeleton.find_bone("head")
+	var breathe := func() -> void:
+		if not is_instance_valid(hero) or not is_instance_valid(skeleton) or hero.get("dead"):
+			return
+		var basis: Basis = visual.global_basis.orthonormalized()
+		var at: Vector3 = (skeleton.global_transform * skeleton.get_bone_global_pose(head)).origin + basis * BREATH_AT
+		puff.global_transform = Transform3D(basis, at)
+		puff.restart()
+	var timer := Timer.new()
+	timer.wait_time = BREATH_EVERY
+	timer.autostart = true
+	timer.timeout.connect(breathe)
+	puff.add_child(timer)

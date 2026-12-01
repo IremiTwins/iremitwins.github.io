@@ -46,6 +46,7 @@ func _ready() -> void:
 	for petal in _biome["petals"]:
 		_scatter("flower", _biome["flower_count"] / _biome["petals"].size(), ForestMeshes.flower(petal), 0.7, 1.3, 3.0, 50.0)
 	Ambience.motes.call_deferred(get_tree())   # pollen round the mage (world/ambience.gd)
+	Ambience.breath.call_deferred(get_tree())   # the hero's breath, where it is cold
 	var shafts := LightShafts.new()   # sunlight through the trees (world/light_shafts.gd)
 	add_child(shafts)
 	shafts.build(self)

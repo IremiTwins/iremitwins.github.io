@@ -11,7 +11,7 @@ func frames(n: int) -> void:
 	for i in n: await physics_frame
 
 const KEYS := ["name", "ground", "trees", "tree_count", "leaf_shades", "rocks", "rock_count", "bushes",
-	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient", "air", "motes", "rise"]
+	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient", "air", "motes", "rise", "breath"]
 
 func _initialize() -> void:
 	check("the forest is the place built by default", Biomes.current == "forest" and Biomes.now() == Biomes.FOREST)
@@ -54,4 +54,17 @@ func _initialize() -> void:
 		if n is MultiMeshInstance3D and n.name.begins_with("Grass"):
 			grass_count += n.multimesh.instance_count
 	check("the forest is built from its row (its grass, all of it)", grass_count > 0 and grass_count <= Biomes.FOREST["grass_count"], str(grass_count))
+	# Run 198: the hero's breath shows in the cold ruins, not in the forest.
+	check("no breath in the warm forest", scene.get_node_or_null("Breath") == null and not Biomes.FOREST["breath"])
+	scene.queue_free()
+	await frames(3)
+	Biomes.current = "frozen_ruins"
+	var ruins: Node = load("res://forest.tscn").instantiate()
+	Biomes.current = "frozen_ruins"
+	root.add_child(ruins)
+	await frames(5)
+	var breath: Node = ruins.get_node_or_null("Breath")
+	check("in the ruins the hero's breath shows, a puff now and then", Biomes.FROZEN_RUINS["breath"] and breath is CPUParticles3D and breath.get_child(0) is Timer
+		and is_equal_approx(breath.get_child(0).wait_time, Ambience.BREATH_EVERY))
+	Biomes.current = "forest"
 	quit(1 if failures > 0 else 0)
