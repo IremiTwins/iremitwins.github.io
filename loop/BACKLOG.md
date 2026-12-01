@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` The K key sheet shows only the keys of the hero you play: the Knight's rows for the Knight, the casting rows (beats, Z X C V B N, E R G) for the Mage.
 - `health` Health run 235: the largest game files (`player/player.gd` 361, `ui/hud.gd` 357, `sigil/seal.gd` 348); split the largest along a real seam; every screen pictured; README.
 - `looks` The Knight's dash leaves a short trail of dust behind it (the boulder's trail from run 228, at the Knight's feet while dashing).
 - `content` Two new example seals for the board: Mortar (Comet and Sentry: the bolt arcs over everything and the rune fires from where it lands) and Hive (Scatter and Sentry).
@@ -56,6 +55,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 234: `ui` The K key sheet shows only the keys of the hero you play: for the Knight its own rows (left click swings, right click shield, shield up + click bashes, E, tap Shift), named plainly, and no casting or surge rows; for the Mage the casting rows and no Knight rows (`HudKeys.rows`, `MAGE_ONLY`; `SHEET` still lists every key, so the test that every key is on it holds). A new Knight row: left click swings the sword. Pictured both heroes' sheets at 960x540. Test: `tests/test_hud.gd` (+3). Run 233's deploy confirmed.
 - Run 233: `looks` A stunned skeleton has four small yellow sparks circling its head while the stun lasts, bobbing a little as they go round (`creatures/stun_stars.gd`, added to every skeleton, watching its Status; unlit, one shared mesh; hidden when not stunned or when down). Pictured close beside the mage. Test: `tests/test_hits.gd` (+2). Run 232's deploy confirmed.
 - Run 232: `ui` Under the wave counter, while a wave is fought, a row of the awkward kinds standing: each a dot in its eye colour, its name and how many ("2 embers", "brute"), most first, at most four (`ui/hud_kinds.gd`: `MOST`, `TOP`, `LEAVE_OUT` plain skeletons, splitlings and bosses). Shown during the fight rather than before it (the wave's line-up is drawn as it starts). Pictured at 1280x720 and 960x540 with embers, a brute, frost and a splitter. Test: `tests/test_hud_kinds.gd` (5). Run 231's deploy confirmed.
 - Run 231: `ui` On the board in a wave run, a word learned from a scroll this run and not yet used in a seal is marked new: a small gold "new" tag after an essence's or behaviour's name, a gold corner on a stamp's button; it goes once a seal using it is made (`Spellbook.learn`, `fresh`, `is_fresh`, `used`; `Waves.chose` calls `learn`; the player clears it on sealing). Pictured at 960x540 with frost, a row and fork just learned. Test: `tests/test_new_tags.gd` (6). Run 230 was not published.

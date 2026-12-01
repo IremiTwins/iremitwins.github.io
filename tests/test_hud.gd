@@ -76,6 +76,12 @@ func _initialize() -> void:
 			check("...and the sheet names no key the game does not have", unknown.is_empty(), str(unknown))
 			var box: Rect2 = HudKeys.sheet_rect(hud._font)
 			check("the key sheet fits on the smallest screen (960x540)", Rect2(0, 0, 960, 540).encloses(box), str(box))
+			# Run 234: only the keys of the hero you play.
+			var mage_rows: Array = HudKeys.rows("mage")
+			var knight_rows: Array = HudKeys.rows("knight")
+			check("the Mage's sheet has no Knight rows, and the casting rows", not mage_rows.any(func(r): return r[0].begins_with("Knight")) and mage_rows.any(func(r): return r[0] == "Z X C V B N"))
+			check("the Knight's sheet has its own rows, named plainly, and no casting rows", knight_rows.any(func(r): return r[0] == "Shield up + click") and not knight_rows.any(func(r): return r[0] in HudKeys.MAGE_ONLY))
+			check("...and no two blank lines in a row", range(1, knight_rows.size()).all(func(i): return not (knight_rows[i][0] == "" and knight_rows[i - 1][0] == "")))
 			# Text over the bright world has a backing (run 13).
 			var hint: Rect2 = HudKeys.hint_rect(hud._font)
 			check("the K hint has a backing in the top left corner", hint.position.x < 20.0 and hint.position.y < 20.0 and hint.size.x > 40.0)

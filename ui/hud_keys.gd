@@ -21,6 +21,7 @@ const SHEET := [
 	["1 to 5, mouse wheel", "choose a seal", ["slot_1", "slot_2", "slot_3", "slot_4", "slot_5"]],
 	["Q", "open the board and change the seal", ["inscribe"]],
 	["Right click or H", "with a full surge: cast it free", ["surge_cast"]],
+	["Knight: left click", "swing the sword (three make a combo)", ["cast"]],
 	["Knight: right click", "hold the shield up (surge: H)", ["block"]],
 	["Knight: shield up + click", "shield bash: stuns what is in front", ["block"]],
 	["Knight: E", "charge the sword with the chosen seal", ["charge"]],
@@ -39,6 +40,26 @@ const SHEET := [
 	["F11", "full screen", ["fullscreen"]],
 	["K", "hide this sheet", []],
 ]
+## Run 234: the sheet shows only the keys of the hero you play. These rows are the Mage's only;
+## rows starting KNIGHT are the Knight's only; the rest are for both.
+const MAGE_ONLY := ["Left click or F", "Right click or H", "While casting, on a gem:", "click again", "Z X C V B N", "E   R   G"]
+const KNIGHT := "Knight: "
+
+
+## The sheet's rows for the hero you play (Settings.hero), with no two blank lines in a row.
+static func rows(hero: String = Settings.hero) -> Array:
+	var shown: Array = []
+	for row in SHEET:
+		var knight_row: bool = row[0].begins_with(KNIGHT)
+		if (hero == "knight" and row[0] in MAGE_ONLY) or (hero != "knight" and knight_row):
+			continue
+		if row[0] == "" and (shown.is_empty() or shown[-1][0] == ""):
+			continue
+		var keys: String = row[0].trim_prefix(KNIGHT)
+		shown.append([keys.left(1).to_upper() + keys.substr(1), row[1], row[2]])
+	return shown
+
+
 const KEYS_WIDTH := 170.0   ## width of the keys column on the sheet
 const ROW := 19.0           ## line height on the sheet
 const HEADING := Color(0.6, 0.9, 0.6)   ## a heading line on the sheet ("While casting, on a gem:"), the lessons' green
@@ -63,7 +84,7 @@ static func draw(hud: Control, showing: bool) -> void:
 	var at := box.position + Vector2(14.0, 26.0)
 	hud._text(at, "Keys", 17, Look.GOLD)
 	at.y += 8.0
-	for row in SHEET:
+	for row in rows():
 		at.y += ROW if row[0] != "" else ROW * 0.45
 		var heading: bool = row[1] == "" and row[0] != ""
 		hud._text(at, row[0], 13, HEADING if heading else Look.GOLD)
@@ -74,7 +95,7 @@ static func draw(hud: Control, showing: bool) -> void:
 static func sheet_rect(font: Font) -> Rect2:
 	var height := 44.0
 	var widest := 0.0
-	for row in SHEET:
+	for row in rows():
 		height += ROW if row[0] != "" else ROW * 0.45
 		widest = maxf(widest, font.get_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
 	return Rect2(12.0, 10.0, KEYS_WIDTH + widest + 32.0, height)
