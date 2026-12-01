@@ -214,4 +214,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 203 | 2026-12-01 | looks: footprints in the frozen ruins are blue-grey and last longer | done | all quick pass (+biomes 2) | 833 | #164 | yes (deploy confirmed in run 204) | - |
 | 204 | 2026-12-01 | health: stumps, logs and old stones drawn one MultiMesh per model (forest draw calls 833 to 739, ruins 782 to 649) | done | all quick pass (+biomes 2) | 739 | #165 | yes (deploy confirmed in run 206) | - |
 | 205 | 2026-12-01 | health: where things are on the board out of inscription.gd into `sigil/board_layout.gd` (378 to 332), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
-| 206 | 2026-12-01 | ui: a HUD size row in Settings (90% to 125%) | done | all quick pass (+hud_size 6) | 739 | #PR | yes (deploy pending) | - |
+| 206 | 2026-12-01 | ui: a HUD size row in Settings (90% to 125%) | done | all quick pass (+hud_size 6) | 739 | #166 | yes (deploy pending) | - |
