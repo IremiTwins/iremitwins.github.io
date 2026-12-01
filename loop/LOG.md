@@ -241,4 +241,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 230 | 2026-12-01 | health: who comes in each wave out of waves.gd into `world/wave_lineup.gd` (366 to 324), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
 | 231 | 2026-12-01 | ui: words learned this run are marked new on the board until used | done | all quick pass (+new_tags 6) | 739 | #185 | yes (deploy confirmed in run 232) | - |
 | 232 | 2026-12-01 | ui: under the wave counter, the awkward kinds in the fight | done | all quick pass (+hud_kinds 5) | 739 | #186 | yes (deploy confirmed in run 233) | - |
-| 233 | 2026-12-01 | looks: sparks circle a stunned skeleton's head | done | all quick pass (+hits 2) | 739 | #PR | yes | - |
+| 233 | 2026-12-01 | looks: sparks circle a stunned skeleton's head | done | all quick pass (+hits 2) | 739 | #187 | yes (deploy pending) | - |
