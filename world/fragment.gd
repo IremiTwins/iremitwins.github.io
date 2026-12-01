@@ -11,6 +11,10 @@ const REACH := 1.3            ## metres: how close the mage must come to take it
 const LIFETIME := 14.0        ## seconds before an untaken fragment fades
 const MANA_INSTEAD := 15.0    ## mana given when the chosen seal cannot take the mark
 const SIZE := 0.4             ## metres across the crystal
+const COLUMN_HEIGHT := 4.0    ## metres: the soft column of light over it, seen over the grass from across the clearing (run 217; 0 = none)
+const COLUMN_RADIUS := 0.35   ## metres
+const COLUMN_STRENGTH := 0.7  ## how bright the column is at its foot
+const COLUMN_SHADER := preload("res://world/fragment_column.gdshader")
 const NOTICE := 6.0           ## metres: nearer than this, the HUD says which slot it goes into and what that becomes
 
 var essence := "fire"
@@ -60,6 +64,8 @@ func _ready() -> void:
 	ring.position.y = 0.05
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring)
+	if COLUMN_HEIGHT > 0.0:
+		add_child(column(Seal.COLORS[essence]))
 	var light := OmniLight3D.new()
 	light.light_color = Seal.COLORS[essence]
 	light.light_energy = 2.4
@@ -83,6 +89,31 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):
 		take(body)
+
+
+## The column of light that stands over a fragment of `color`: an open tube, unlit and added
+## to what is behind it, fading upwards and at its edges, pulsing slowly (one draw call).
+static func column(color: Color) -> MeshInstance3D:
+	var tube := CylinderMesh.new()
+	tube.top_radius = COLUMN_RADIUS
+	tube.bottom_radius = COLUMN_RADIUS
+	tube.height = COLUMN_HEIGHT
+	tube.cap_top = false
+	tube.cap_bottom = false
+	tube.radial_segments = 16
+	tube.rings = 1
+	var material := ShaderMaterial.new()
+	material.shader = COLUMN_SHADER
+	material.set_shader_parameter("glow_color", Vector3(color.r, color.g, color.b))
+	material.set_shader_parameter("strength", COLUMN_STRENGTH)
+	material.set_shader_parameter("height", COLUMN_HEIGHT)
+	var beam := MeshInstance3D.new()
+	beam.name = "Column"
+	beam.mesh = tube
+	beam.material_override = material
+	beam.position.y = COLUMN_HEIGHT / 2.0
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return beam
 
 
 ## The fragment nearest `at` within NOTICE, or null.

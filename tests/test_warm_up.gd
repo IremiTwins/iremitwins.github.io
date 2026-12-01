@@ -29,6 +29,7 @@ func _initialize() -> void:
 	var zones := warm.get_children().filter(func(c): return c is Zone)
 	check("one of every ground patch", zones.size() == Zone.KINDS.size(), str(zones.size()))
 	check("...and an ember's glow on the ground (run 209)", warm.get_children().any(func(c): return c.name.begins_with("KindPool")))
+	check("...and a fragment's column of light (run 217)", warm.get_children().any(func(c): return c.name.begins_with("Column")))
 	var camera := scene.get_viewport().get_camera_3d()
 	var far := camera.global_position.distance_to(warm.global_position)
 	check("out in front of the camera, at most DEPTH away", far > 3.0 and far <= WarmUp.DEPTH + 0.1 and (warm.global_position - camera.global_position).dot(-camera.global_basis.z) > 0.0, "%.1f" % far)

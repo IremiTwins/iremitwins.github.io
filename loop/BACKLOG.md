@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` A seal fragment on the ground pulses a soft column of light, visible over the grass from across the clearing.
 
 ## Next
 
@@ -52,6 +51,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 217: `looks` A seal fragment has a soft column of light in its essence's colour over it, `COLUMN_HEIGHT` 4 m tall, brightest at the ground and fading upwards and at its edges, pulsing slowly (`world/fragment_column.gdshader`: unlit, added, fog off; an open tube, one draw call; `Fragment.column`), so it is seen over the grass from across the clearing. Warmed up at the title. Pictured at 12 m behind the mage and at 22 m off to the side at 960x540. Tests: `tests/test_fragment.gd` (+2), `tests/test_warm_up.gd` (+1). Run 216's deploy confirmed.
 - Run 216: `ui` In a wave run the pause screen says the run so far: "Paused on wave 3." (`PAUSED_ON` in `ui/overlay.gd`) over the end screen's own lines (skeletons felled, seals cast, blends, the biggest hit: `Waves.tally_lines`); before the first wave and in the sandbox it just says Paused. Kept through a trip to the settings and back. Also goes out: run 215's fix to the end screen's best line. Pictured at 1280x720 and 960x540. Test: `tests/test_pause.gd` (+5). Run 215 was not published.
 - Run 215: `health` Health run. The settings panel's layout and drawing (the panel, rows, bars, switches, Back, the Settings button, `HINT` and the layout constants and colours) moved out of `ui/settings.gd` into `ui/settings_panel.gd` (`SettingsPanel`); `Settings` keeps the values, the file and what each row does. 364 to 236. Callers in `ui/overlay.gd`, `ui/title.gd`, `ui/grimoire.gd` and the tests point at `SettingsPanel`. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board, cards, paused, grimoire, a wave): all as before, except the end screen in the picture tool (no records) said "A new best!" on wave 3 under "Furthest this session: wave 4": run 213's best line now counts the session's furthest when no hero has a record (`tests/test_records.gd` +1). README updated. Run 214's deploy confirmed. Not published (nothing a player meets changes; the fix goes out with the next build).
 - Run 214: `looks` A bolt carrying lightning crackles as it flies: tiny blue-white streaks thrown out every way and left behind along its path (`spells/bolt_sparks.gd`: `CRACKLE` lists lightning and its blends, `AMOUNT` 36, `LIFE` 0.18 s, `LENGTH`, `SPEED`, `HOT` toward `SPARK_WHITE` so they stand out on the sand and the bolt's own glow); one particle emitter, unlit, no light. The caster now tells a bolt its `element`; warmed up at the title. `loop/bolt_shot.gd` gained `clear`. Pictured from beside the path and from behind the mage. Note: a seal's bolt takes its first essence (`Runes.first_essence`), so a fire+lightning bolt is fire-coloured and does not crackle. Test: `tests/test_bolt_sparks.gd` (7). Run 213's deploy confirmed.

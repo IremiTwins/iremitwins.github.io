@@ -4,7 +4,7 @@ extends Node3D
 ## A browser builds each shader the first time something using it is drawn, and stalls while
 ## it does. So once a visit, while the title screen is up, one of everything a fight shows
 ## (every element's burst, every ground patch, a bolt (crackling), a fuse, shards, the bits of a hit, a
-## mana spark, a spawn's earth, an ember's glow on the ground) is set off for a moment in the forest itself, with its own
+## mana spark, a spawn's earth, an ember's glow on the ground, a fragment's column of light) is set off for a moment in the forest itself, with its own
 ## sky and lights, far off under the title's dark left side, then cleared away. No sound, no
 ## shake. Started by ui/overlay.gd when the menu first shows.
 
@@ -86,6 +86,9 @@ func _set_off(camera: Camera3D) -> void:
 	spark.to = self
 	add_child(spark)
 	SkeletonLook.hit_spark(self, Color(1.0, 0.9, 0.4))
+	var beam := Fragment.column(Color.WHITE)   # run 217: a seal fragment's column of light
+	beam.position += across * GAP * 2.0
+	add_child(beam)
 	for row in KindFx.FX.values():   # run 209: the glow under an ember
 		if row.has("pool"):
 			var glow := KindFx.ground_glow(row["pool"])

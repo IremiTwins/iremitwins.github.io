@@ -26,6 +26,9 @@ func _initialize() -> void:
 	check("a dropped fragment is of an essence the mage knows", piece != null and book.knows(piece.essence))
 	piece.essence = "fire"
 	# Near one, the HUD says which slot it goes into and what that becomes; nothing changes yet.
+	var beam: MeshInstance3D = piece.get_node_or_null("Column")
+	check("a column of light stands over it (run 217)", beam != null and beam.mesh is CylinderMesh and is_equal_approx(beam.mesh.height, Fragment.COLUMN_HEIGHT) and beam.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	check("...its foot on the fragment's ground", beam != null and is_equal_approx(beam.position.y, Fragment.COLUMN_HEIGHT / 2.0))
 	check("the fragment is the nearest one within NOTICE", Fragment.nearest(mage.get_tree(), piece.global_position + Vector3(1, 0, 0)) == piece)
 	check("...and none is near when far off", Fragment.nearest(mage.get_tree(), piece.global_position + Vector3(Fragment.NOTICE + 1.0, 0, 0)) == null)
 	var preview := piece.preview(book)
