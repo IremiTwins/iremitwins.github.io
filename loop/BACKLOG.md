@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `ui` The end-of-run screen shows the run's best moment: the biggest hit and the seal that did it.
 
 ## Next
 
@@ -56,6 +55,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 187: `ui` The end-of-run screen's best moment: a third line, "Biggest hit: 9, from Wildfire" (`Waves.note_hit`, called by every skeleton hit after `landed_hit`; `tally` "best_hit", "best_seal"). The seal is the one last cast before the hit (`count_cast` now takes its name, `SealWords.short_name`, from `player/mage_cast.gd`): hits carry no seal of their own, so a delayed or orbiting seal's hit can be credited to a later cast. The Knight's is "the sword". No hit, no line. Pictured at 960x540 and 1280x720 (fits, clear of the cards). Test: `tests/test_tally.gd` (+3). Run 186's deploy confirmed.
 - Run 186: `looks` The ruins' sound (`ambient_ruins`, made at the end of `audio/make_sounds.py`, which leaves every other sound byte for byte the same): a colder, thinner wind (`wind_bed` 350 to 3000 Hz) with three long hollow gusts, uneven in time, length and pitch (a narrow band gliding 420 up to 780 to 960 Hz and back, so the 16.5 s loop does not tick), and four faint high creaks of ice; no birds. `Biomes.FROZEN_RUINS` "ambient" plays it at the forest's level (-13 dB; a little quieter on average, rms 0.054 to the forest's 0.069). Checked by its waveform and spectrogram, looped twice (no seam); the loop cannot hear it. Imported like the forest's (QOA). Listed for Nika. Test: `tests/test_biomes.gd` (+1). Run 184's deploy confirmed.
 - Run 185: `health` Health run. The key sheet moved out of `ui/hud.gd` into `ui/hud_keys.gd` (`HudKeys`: `SHEET`, the K hint, `sheet_rect`, `hint_rect`, `key_cap_rect`, `draw`; the HUD keeps `showing_keys` and K), `hud.gd` 408 to 325; tests point at `HudKeys`. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu, keys and hint at 960x540, board with an example, ink and back at 960x540, a wave run's board, cards, fallen, paused, grimoire, settings at 960x540, a wave): all as before. README updated. Run 184's deploy confirmed. Not published (nothing to see).
 - Run 184: `looks` Skeletons' eyes glow (`creatures/eye_glow.gd`, `EyeGlow.light`, called last in `SkeletonLook.dress`): the KayKit models already carry their eyes as a mesh of their own (`..._Eyes`), so its material is lit (no light, no mesh, no draw call: the standard picture's 833 unchanged): plain kinds (`PLAIN`) a dim warm yellow at `FAINT` 0.6, every awkward kind in its own colour (`EYES`: ember orange, frost blue, hexer purple, brute red...) at `BRIGHT` 2.6, over the model's own eyes dimmed (`UNDER`) so the colour shows true. Pictured a minion, hexer, brute and frost skeleton up close (`loop/kind_shot.gd`). Listed for Nika. Test: `tests/test_eye_glow.gd` (4). Run 183's deploy confirmed.

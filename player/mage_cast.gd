@@ -88,7 +88,7 @@ func update(delta: float) -> void:
 		if m._surging:
 			m.shaker.kick("surge")
 			Sound.at(m.get_parent(), "lightning", m.global_position + Vector3.UP, 0.0, 0.7)
-		m.get_tree().call_group("waves", "count_cast", m._spell_in_hand)
+		m.get_tree().call_group("waves", "count_cast", m._spell_in_hand, SealWords.short_name(m._cast_recipe))
 		for element in book.discover(m._spell_in_hand):
 			var parts := Elements.parts_of(element)
 			m.say("New blend: %s (%s + %s). %d of %d found." % [Elements.INFO[element]["name"], parts[0], parts[1],

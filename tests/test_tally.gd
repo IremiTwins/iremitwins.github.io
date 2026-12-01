@@ -50,8 +50,24 @@ func _initialize() -> void:
 	sk2.free()
 	waves.tally["felled"] = 1
 	check("falls in a run sometimes leave fragments, without error", count_fragments.call() > before_f)
+	check("no hit yet: no best-hit line", waves.tally_lines().size() == 2)
+	# Run 187: the run's best moment, its biggest single hit and the seal last cast before it.
+	waves.count_cast(Seal.to_tree(Seal.recipe({"fire": 1, "water": 1, "arrows": [0.0]})), "Steam bolt")
+	waves.tally["cast"] -= 1
+	waves.note_hit(2)
+	waves.note_hit(5)
+	waves.count_cast(Seal.to_tree(Seal.recipe({"fire": 1, "arrows": [0.0]})), "Fire bolt")
+	waves.tally["cast"] -= 1
+	waves.note_hit(3)
+	check("the biggest hit is kept, with the seal that dealt it", waves.tally["best_hit"] == 5 and waves.tally["best_seal"] == "Steam bolt", str(waves.tally))
+	var target: Node = waves._spawn("minion", Vector2(30.0, 30.0))
+	await frames(2)
+	target.hurt(8)
+	check("...a skeleton really hurt counts", waves.tally["best_hit"] == 8 and waves.tally["best_seal"] == "Fire bolt", str(waves.tally))
+	waves.tally["felled"] = 1   # it fell, too
 	var lines: Array = waves.tally_lines()
-	check("the tally says all three", lines.size() == 2 and lines[0].contains("1") and lines[0].contains("3") and lines[1].contains("steam"), str(lines))
+	check("the tally says all three, and the best hit", lines.size() == 3 and lines[0].contains("1") and lines[0].contains("3") and lines[1].contains("steam")
+		and lines[2] == "Biggest hit: 8, from Fire bolt", str(lines))
 	Game.best_wave = 2
 	waves.wave = 4
 	waves._on_mage_died()

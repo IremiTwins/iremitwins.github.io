@@ -49,9 +49,11 @@ var break_left := 0.0
 var alive: Array = []          ## the skeletons of this wave still standing
 var boss: Node                 ## the Bone King, while one stands (the HUD draws its health across the top)
 var _met: Array = []           ## the kinds the mage has been told about
-## What this run came to, for the end-of-run screen: skeletons felled, seals cast, and the
-## blends cast at least once (in the order first cast).
-var tally := {"felled": 0, "cast": 0, "blends": []}
+## What this run came to, for the end-of-run screen: skeletons felled, seals cast, the
+## blends cast at least once (in the order first cast), and its best moment: the biggest
+## single hit and the seal that dealt it (the one last cast; the Knight's: "the sword").
+var tally := {"felled": 0, "cast": 0, "blends": [], "best_hit": 0, "best_seal": ""}
+var _last_seal := ""           ## the name of the seal last cast (count_cast), for the best hit
 var intro_left := 0.0          ## seconds the intro still shows (0 = not showing)
 var drop_chance := Fragment.DROP_CHANCE   ## the share of falls that leave a seal fragment (tests set 0)
 var _rng := RandomNumberGenerator.new()
@@ -323,19 +325,30 @@ func drop_fragment(where: Vector3) -> Fragment:
 	return piece
 
 
-## The mage cast a seal (player/player.gd says so as it goes).
-func count_cast(tree) -> void:
+## The mage cast a seal called `seal_name` (player/mage_cast.gd says so as it goes).
+func count_cast(tree, seal_name := "") -> void:
 	tally["cast"] += 1
+	_last_seal = seal_name
 	for element in Runes.elements_in(tree):
 		if not Elements.parts_of(element).is_empty() and not element in tally["blends"]:
 			tally["blends"].append(element)
 
 
-## The end-of-run screen's lines about the run.
+## A creature took `amount` in one hit (creatures/skeleton.gd): keeps the run's biggest.
+func note_hit(amount: int) -> void:
+	if amount > tally["best_hit"]:
+		tally["best_hit"] = amount
+		tally["best_seal"] = "the sword" if Settings.hero == "knight" else _last_seal
+
+
+## The end-of-run screen's lines about the run (the best hit's only once one landed).
 func tally_lines() -> Array:
 	var blends: Array = tally["blends"].map(func(b): return Elements.INFO[b]["name"].to_lower())
-	return ["Skeletons felled: %d     Seals cast: %d" % [tally["felled"], tally["cast"]],
+	var lines := ["Skeletons felled: %d     Seals cast: %d" % [tally["felled"], tally["cast"]],
 		("Blends cast: " + ", ".join(blends)) if not blends.is_empty() else "No blends cast this run. Two essences in one seal make one."]
+	if tally.get("best_hit", 0) > 0:
+		lines.append("Biggest hit: %d%s" % [tally["best_hit"], (", from " + tally["best_seal"]) if tally["best_seal"] != "" else ""])
+	return lines
 
 
 func _on_mage_died() -> void:
