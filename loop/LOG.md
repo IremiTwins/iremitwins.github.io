@@ -262,4 +262,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 251 | 2026-12-01 | looks: a Thunderclap leaves a ring of crackling sparks on the ground | done | all quick pass (+bursts 6) | 739 | #202 | yes (deploy confirmed in run 252) | - |
 | 252 | 2026-12-01 | ui: a hovered stamp shows what it adds to the seal's price | done | all quick pass (+board_layout 6) | 739 | #203 | yes (deploy confirmed in run 253) | - |
 | 253 | 2026-12-01 | looks: the mage's hat sways as it runs | done | all quick pass (+hat_sway 11) | 739 | #204 | yes (deploy confirmed in run 254) | - |
-| 254 | 2026-12-01 | looks: grass stays pressed flat for a moment where the hero walked | done | all quick pass (+grass_trail 15) | 739 | #PR | yes | - |
+| 254 | 2026-12-01 | looks: grass stays pressed flat for a moment where the hero walked | done | all quick pass (+grass_trail 15) | 739 | #205 | yes (deploy pending) | - |
