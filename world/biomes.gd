@@ -26,6 +26,7 @@ const FOREST := {
 	"air": {},                     ## world/atmosphere.gd's sky, fog and light, where they differ (none: the forest is its default)
 	"motes": "pollen",             ## what drifts round the hero (world/ambience.gd): "pollen" or "snow"
 	"breath": false,               ## the hero's breath shows in the cold (world/ambience.gd)
+	"edge_ruins": 0,               ## broken columns and stone rings round the clearing's edge (world/forest.gd)
 	"rise": {   ## what a skeleton climbing out of the ground throws up (creatures/spawn_dirt.gd): clods, dust, the churned patch's colour and its cracks
 		"clod": Color(0.36, 0.27, 0.19), "dust": Color(0.62, 0.53, 0.42, 0.75),
 		"patch": Color(0.18, 0.12, 0.08, 0.9), "cracks": Color(0.5, 0.4, 0.3),
@@ -59,6 +60,7 @@ const FROZEN_RUINS := {
 	},
 	"motes": "snow",
 	"breath": true,   ## run 198
+	"edge_ruins": 16,   ## run 202: so the place reads as ruins, not only a snowy wood
 	"rise": {   ## run 194: snow thrown up, a soft white puff, churned snow with a little dark earth in its cracks
 		"clod": Color(0.9, 0.92, 0.97), "dust": Color(0.93, 0.95, 1.0, 0.8),
 		"patch": Color(0.55, 0.58, 0.66, 0.7), "cracks": Color(0.3, 0.27, 0.25),

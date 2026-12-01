@@ -230,6 +230,14 @@ func _add_props() -> void:
 	_prop(props, "statue_head", RUIN + Vector2(11.0, 3.0), 4.0, 2.4)
 	_taken.append([RUIN, 8.0])
 	_taken.append([RUIN + Vector2(11.0, 3.0), 2.5])
+	# In the frozen ruins, broken columns and stone rings stand round the clearing's edge (run 202).
+	var ruins: Array = ["statue_column", "statue_columnDamaged", "statue_columnDamaged", "statue_ring"]
+	for i in _biome.get("edge_ruins", 0):
+		var at := Vector2.from_angle(i * TAU / _biome["edge_ruins"] + _rng.randf_range(-0.12, 0.12)) * _rng.randf_range(CLEARING + 3.0, CLEARING + 11.0)
+		if not _free(at, 2.0):
+			continue
+		_taken.append([at, 1.5])
+		_prop(props, ruins[i % ruins.size()], at, _rng.randf_range(3.6, 5.0), _rng.randf() * TAU)
 	# Stumps and fallen logs here and there.
 	for i in 26:
 		var at := Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(CLEARING + 2.0, 55.0)

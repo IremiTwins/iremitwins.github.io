@@ -11,7 +11,7 @@ func frames(n: int) -> void:
 	for i in n: await physics_frame
 
 const KEYS := ["name", "ground", "trees", "tree_count", "leaf_shades", "rocks", "rock_count", "bushes",
-	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient", "air", "motes", "rise", "breath"]
+	"bush_count", "grass", "grass_count", "grass_tint", "mushroom_count", "petals", "flower_count", "ambient", "air", "motes", "rise", "breath", "edge_ruins"]
 
 func _initialize() -> void:
 	check("the forest is the place built by default", Biomes.current == "forest" and Biomes.now() == Biomes.FOREST)
@@ -66,5 +66,9 @@ func _initialize() -> void:
 	var breath: Node = ruins.get_node_or_null("Breath")
 	check("in the ruins the hero's breath shows, a puff now and then", Biomes.FROZEN_RUINS["breath"] and breath is CPUParticles3D and breath.get_child(0) is Timer
 		and is_equal_approx(breath.get_child(0).wait_time, Ambience.BREATH_EVERY))
+	# Run 202: broken columns round the ruins' clearing, none added in the forest.
+	var columns := func(level: Node) -> int:
+		return level.get_node("Land/Props").get_children().filter(func(c): return c is Node3D and not c is CollisionShape3D and c.position.length() > 15.0 and c.position.length() < 27.0 and String(c.scene_file_path).contains("statue_")).size()
+	check("the ruins have broken columns round their clearing", columns.call(ruins) >= Biomes.FROZEN_RUINS["edge_ruins"] / 2, str(columns.call(ruins)))
 	Biomes.current = "forest"
 	quit(1 if failures > 0 else 0)
