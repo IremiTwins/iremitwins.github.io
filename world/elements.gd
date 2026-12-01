@@ -132,6 +132,7 @@ static func infuse(caster: Node3D, element: String, center: Vector3, radius: flo
 	for status in statuses:   # a hit from this flashes in its colour, and hits as hard as its size (creatures/status.gd)
 		status.hit_tint = INFO[element]["color"]
 		status.power = power
+	SelfHarm.burst(caster, element, bodies.filter(func(b): return not b in shielded))   # 0 by default: the hero is immune (world/self_harm.gd)
 	var ground = ground_below(caster, center)   # null when there is no ground under it
 	Patches.change(zones, Patches.CHANGES.get(element, {}))
 

@@ -13,17 +13,20 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `feel` The mage is immune to their own spells and ground patches. Add self-effects behind a constant, default off, and list it for Nika's judgment.
+- `ui` The end-of-run screen's best line names the hero ("Best as the Knight: wave 12", from `Records.best_for`, run 208), so it matches the title's Waves card.
+- `looks` Lightning bolts in flight crackle with a few tiny branching sparks along their path (one particle trail, no light), so a lightning seal reads before it lands.
+- `health` Largest game files after run 210 (health run 215): `ui/settings.gd` 364, `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359. Split the largest along a real seam (settings: the panel's drawing apart from what is kept and loaded).
+- `ui` The pause screen shows the run so far (wave, felled, biggest hit), the same lines as the end screen.
+- `looks` A seal fragment on the ground pulses a soft column of light, visible over the grass from across the clearing.
 
 ## Next
 
 ### Looks
-- `looks` Lightning bolts in flight crackle with a few tiny branching sparks along their path (one particle trail, no light), so a lightning seal reads before it lands.
-- `looks` A seal fragment on the ground pulses a soft column of light, visible over the grass from across the clearing.
+- `looks` Frost skeletons lay a faint cold rime glow on the ground under them (the ember's ground glow from run 209, a `pool` colour in its `KindFx` row, fainter), so a frost wave reads at a glance.
+- `looks` Wraiths cast a faint blue glow on the ground below them as they float (same `pool` row), so their height off the ground reads.
 
 ### UI and UX
-- `ui` The end-of-run screen's best line names the hero ("Best as the Knight: wave 12", from `Records.best_for`, run 208), so it matches the title's Waves card.
-- `ui` The pause screen shows the run so far (wave, felled, biggest hit), the same lines as the end screen.
+- `ui` The title's Waves card flares gold once the first time it shows after a new best wave, so a new record is noticed.
 - `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
@@ -35,6 +38,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
 
 ### Content
+- `content` A Wall stamp (behaviour): where the seal lands, its burst spreads into a short line across the bolt's path (a wall of fire, of ice...), so a crowd walks into it. More behaviour marks are wanted (Nika).
 - `content` (`loop/ARENA_PLAN.md` slice 5, Nika's call) The ruins change the fight: more frost skeletons, fewer embers, ice patches already on the ground, deeper footprints. Wait for Nika's answer to the plan's question 3.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
@@ -50,6 +54,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 212: `feel` Self-harm behind constants, off by default (`world/self_harm.gd`): `SPELLS`, health a burst of a harmful element (`HARMFUL`: fire, lightning, firestorm, magma, rupture, plasma, storm pool, hail, thunderclap) takes from the hero caught in it, and `PATCHES`, health a harmful patch takes when it would hurt a creature standing in it (steam's scald, magma, storm pool). Both 0, so nothing changes until Nika says; only in a wave run, through the hero's own `hurt` (grace after a hit; the Knight's shield does not stop it). Hooked in `Elements.infuse` and the zone's tick. Listed for Nika. Test: `tests/test_self_harm.gd` (8). Run 211's deploy confirmed. Not published (nothing changes by default).
 - Run 211: `content` The Knight's shield bash: with the shield up (right click held), a left click thrusts it out (KayKit's `Melee_Block_Attack`, as `Shield_Bash`): what is in front within `BASH_REACH` 1.9 m and `BASH_ARC` 100 degrees is stunned `BASH_STUN` 1.2 s, hurt `BASH_DAMAGE` 1 and shoved `BASH_PUSH`; sparks, a clang and a kick if it meets anything. The shield is down for `BASH_TIME` 0.5 s and back up after it while right click is held; `BASH_REST` 1.5 s between bashes so it is not a stun lock. On the key sheet (fits at 960x540) and on the game page. Listed for Nika. Test: `tests/test_shield_bash.gd` (13). Run 210 was not published.
 - Run 210: `health` Health run. The level's places to find (the camp, the ring of old stones, the frozen ruins' columns, stumps and logs: `_add_props`, `_prop`, `_draw_many`, `CAMP`, `RUIN`, `KENNEY`) moved out of `world/forest.gd` into `world/forest_props.gd` (`ForestProps.new(forest).build()`), in the same order so from the same random numbers: forest draw calls and primitives exactly as before (739 / 389,875). `forest.gd` 371 to 284. Full tests all pass, fuzz clean (244 casts). Every screen pictured (menu, settings, fallen, a wave run's board and keys at 960x540; board, cards, paused, grimoire, a wave): all as before; noticed the end screen's best line is not per hero yet (added to Next). README updated. Run 209's deploy confirmed. Not published (nothing to see).
 - Run 209: `looks` Ember skeletons light the ground under them: a warm glow that fades to nothing at its rim and flickers (swells and shrinks unevenly), an unlit additive disc (`creatures/kind_pool.gdshader`, fog off so it does not add the haze's colour) rather than a light, so one draw call and no lighting pass; a `pool` colour in a `KindFx.FX` row gives any kind one (`POOL_RADIUS` 1.3 m, `POOL_STRENGTH` 0.8, `POOL_FLICKER` 12%). Warmed up with the rest at the title (`world/warm_up.gd`). Pictured from the mage's camera and beside it with `loop/kind_shot.gd ember`. Listed for Nika. Tests: `tests/test_hits.gd` (+6), `tests/test_warm_up.gd` (+1). Run 208's deploy confirmed.

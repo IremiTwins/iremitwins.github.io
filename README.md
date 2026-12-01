@@ -348,6 +348,7 @@ seal, two essences blend instead.
 | `sigil/runes.gd` | The engine's spell tree and its cost rules. |
 | `sigil/spell_caster.gd`, `sigil/rune_values.gd`, `sigil/spell_aim.gd` (where a spell goes: the point under the crosshair, Echo's turn round the mage, the creature nearest a point) | Walks a spell tree: bolts, wards, rows, pulses, chains. The runes that answer a question (where, who, how wide: gaze, landing, ahead, beside, homeward, nearest creature, the four sizes) are `rune_values.gd`. |
 | `world/forces.gd` | What the elements do by force (`Forces`): shoving away from a burst, Lodestone dragging together, a Boulder set rolling, a pillar of stone or ice pushing up (`EARTH_JOLT`, `BOULDER_SPEED`, `LODESTONE_PULL`). `Elements.infuse` says which and how hard. |
+| `world/self_harm.gd` | Whether the hero can be hurt by their own magic (run 212): `SPELLS`, health a burst of a `HARMFUL` element takes from the hero caught in it, and `PATCHES`, health a harmful patch (scald, hurt or zap) takes each time it would hurt a creature in it. Both 0: the hero is immune, as always. Only in a wave run, through the hero's own `hurt`. |
 | `world/elements.gd` | The rulebook: every element and blend, and every reaction above. What each spell does to the patches it lands on is one table, `CHANGES` in `world/patches.gd` (with laying and finding patches); `Patches.reactions()` lists the ones that turn one patch into another, and a wave run keeps those it sees (`Records.reactions`, for the grimoire). |
 | `world/ambience.gd` | The forest's small life: the campfire by the clearing (flames, a flickering light, `FIRE_ENERGY`) and the pollen drifting round the mage. |
 | `world/patches.gd` | The patches spells leave and what spells do to them: the reaction table `CHANGES`, applying it (keeping reactions found in wave runs), `reactions()` for the grimoire, laying a patch (`MAX_ZONES` at once) and finding the patches a spell lands on. |
@@ -441,6 +442,7 @@ godot --headless --path . -s tests/test_seal_map.gd     # the board's map: the s
 godot --headless --path . -s tests/test_colossus.gd    # the wave 10 boss: slam and sweep in turn, its own name
 godot --headless --path . -s tests/test_knight_lessons.gd   # the Knight's own lessons: shown instead of the seal lessons, passed by doing each
 godot --headless --path . -s tests/test_knight.gd      # the Knight: its body, sword and shield, the sword's combo hitting in front, the shield blocking from in front, E charging the sword, the dash
+godot --headless --path . -s tests/test_self_harm.gd  # the hero immune to their own magic by default; turned up, harmful bursts and patches hurt them, water never
 godot --headless --path . -s tests/test_shield_bash.gd # the Knight's shield bash: stuns what is in front, not behind, the shield back up after it, a rest between bashes
 godot --headless --path . -s tests/test_hit_colour.gd  # a hit flashes, and flings bits, in the colour of what hit it
 godot --headless --path . -s tests/test_flashes.gd     # the Bright flashes setting tones down hit flashes and lights

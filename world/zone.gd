@@ -132,9 +132,14 @@ func _physics_process(delta: float) -> void:
 		return
 	_clock = 0.0
 	_ticks += 1
+	var hurts := _every(rules, "hurt_every") or _every(rules, "zap_every")
 	for creature in creatures():
 		var status := creature.get_node_or_null("Status") as Status
 		if status == null:
+			if hurts or (rules.get("scald", false) and not creature in _scalded):   # the hero: immune unless world/self_harm.gd says otherwise
+				if not creature in _scalded:
+					_scalded.append(creature)
+				SelfHarm.patch(creature)
 			continue
 		if rules.get("wet", false):
 			status.soak()
