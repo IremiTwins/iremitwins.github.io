@@ -219,4 +219,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 208 | 2026-12-01 | ui: the Waves card shows the best wave of the hero you play now (each hero's kept) | done | all quick pass (+records 7) | 739 (title only) | #168 | yes (deploy confirmed in run 209) | - |
 | 209 | 2026-12-01 | looks: ember skeletons light the ground under them, a warm flickering glow | done | all quick pass (+hits 6, warm_up 1) | 739 | #169 | yes (deploy confirmed in run 210) | - |
 | 210 | 2026-12-01 | health: the level's props out of forest.gd into `world/forest_props.gd` (371 to 284), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
-| 211 | 2026-12-01 | content: the Knight's shield bash (left click with the shield up: a short stun in front) | done | all quick pass (+shield_bash 13) | 739 | #PR | yes | - |
+| 211 | 2026-12-01 | content: the Knight's shield bash (left click with the shield up: a short stun in front) | done | all quick pass (+shield_bash 13) | 739 | #170 | yes (deploy pending) | - |
