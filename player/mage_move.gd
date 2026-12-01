@@ -80,5 +80,6 @@ static func steps(m: CharacterBody3D, delta: float, falling_speed: float) -> voi
 	if m._stride >= stride_length:
 		m._stride = 0.0
 		Sound.at(m.get_parent(), "step", m.global_position, -9.0 if pace < 2.5 else -5.0, 1.0, 0.18)
+		StepRipple.step(m.get_parent(), m.global_position)   # in water: a ring of ripples (player/step_ripple.gd, run 263)
 		if pace >= 2.5 and StepPuff.here():   # running on snow: a puff kicked up behind (player/step_puff.gd, run 258)
 			StepPuff.puff(m.get_parent(), m.global_position, m.velocity)
