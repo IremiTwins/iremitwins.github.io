@@ -249,4 +249,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 238 | 2026-12-01 | looks: the Knight's shield flashes gold when it takes a hit | done | all quick pass (+knight 2) | 739 | #191 | yes (deploy confirmed in run 239) | - |
 | 239 | 2026-12-01 | ui: the board's header names the example seal on it | done | all quick pass (+board_layout 2) | 739 | #192 | yes (deploy confirmed in run 240) | - |
 | 240 | 2026-12-01 | health: the board map's pen out of seal_map.gd into `sigil/map_pen.gd` (360 to 245), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
-| 241 | 2026-12-01 | looks: a frozen skeleton glints | done | all quick pass (+hits 2) | 739 | #PR | yes | - |
+| 241 | 2026-12-01 | looks: a frozen skeleton glints | done | all quick pass (+hits 2) | 739 | #193 | yes (deploy pending) | - |
