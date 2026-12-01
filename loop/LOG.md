@@ -232,4 +232,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 221 | 2026-12-01 | ui: the Waves card flares gold the first time the title shows after a new best | done | all quick pass (+title_flare 6) | 739 | #177 | yes (deploy confirmed in run 222) | - |
 | 222 | 2026-12-01 | looks: a pale blue glow on the ground below a floating wraith | done | all quick pass (+wraith 1) | 739 | #178 | yes (deploy confirmed in run 223) | - |
 | 223 | 2026-12-01 | looks: the board's map shows Sentry's shots | done | all quick pass (+seal_map 1) | 739 | #179 | yes (deploy confirmed in run 224) | - |
-| 224 | 2026-12-01 | looks: Sentry's rune hangs over the spot while its volley fires | done | all quick pass (+sentry 2) | 739 | #180 | yes (deploy pending) | - |
+| 224 | 2026-12-01 | looks: Sentry's rune hangs over the spot while its volley fires | done | all quick pass (+sentry 2) | 739 | #180 | yes (deploy confirmed in run 225) | - |
+| 225 | 2026-12-01 | health: reading a drawing's recipe out of ink_reader.gd into `sigil/ink_recipe.gd` (362 to 226), every screen pictured | done | all full pass, fuzz clean | 739 | - | no (nothing visible) | - |
