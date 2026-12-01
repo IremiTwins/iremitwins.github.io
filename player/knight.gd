@@ -35,6 +35,7 @@ const CHARGES := 3           ## swings one charge lasts
 const CHARGE_COST := 8       ## mana a charge costs (a one-mark bolt's price), whatever the seal
 const CHARGE_RADIUS := 1.0   ## the burst a charged swing sets off where it hits (Elements.infuse radius)
 const CHARGE_AHEAD := 0.6    ## that burst's centre, as a share of REACH in front of the Knight
+const FINISH_SCALE := 1.6     ## a charged swing that fells something: its burst is this much wider (a finishing flourish; 1 = as any other)
 const DASH_BOOST := 1.35     ## the dash is this much faster than the mage's dodge (MageDodge.SPEED)
 const DASH_REACH := 1.1      ## what comes this close to the Knight during a dash is bowled over
 const DASH_DAMAGE := 1
@@ -50,6 +51,7 @@ var shield_held := false     ## the right mouse button is down (player.gd)
 var blocking := false        ## the shield is up: held, and not mid-swing or casting
 var charge_element := ""     ## what the sword is charged with ("" for nothing)
 var charges_left := 0        ## swings left on the charge
+var last_burst := 0.0         ## the radius of the last charged swing's burst (tests read it)
 var _bowled: Array = []      ## what this dash has already run into
 var trail: SwordTrail = null ## the arc the blade leaves (player/sword_trail.gd), made once the sword is in hand
 
@@ -201,12 +203,14 @@ func _glow(color: Color) -> void:
 
 
 ## The blade connects: everything in front, within REACH and ARC, is hit. A charged swing
-## (`element`) that hits anything sets off a small burst of it there too.
+## (`element`) that hits anything sets off a small burst of it there too; wider (FINISH_SCALE)
+## if the swing felled something.
 func _strike(which: int, element := "") -> void:
 	if not is_instance_valid(mage) or mage.dead:
 		return
 	var facing: Vector3 = mage.facing()
 	var hit := false
+	var felled := false
 	for creature in mage.get_tree().get_nodes_in_group("creature"):
 		if creature == mage or not creature.has_method("hurt"):
 			continue
@@ -218,11 +222,14 @@ func _strike(which: int, element := "") -> void:
 		if status != null:
 			status.hit_tint = STEEL
 			status.hurt(DAMAGE[which])
+			if creature.has_method("health_fraction") and creature.health_fraction() <= 0.0:
+				felled = true
 		if creature.has_method("apply_push"):
 			creature.apply_push(to.normalized() * PUSH[which])
 		hit = true
 	if hit and element != "":
-		Elements.infuse(mage, element, mage.global_position + facing * REACH * CHARGE_AHEAD + Vector3.UP * 0.5, CHARGE_RADIUS, facing, true)
+		last_burst = CHARGE_RADIUS * (FINISH_SCALE if felled else 1.0)
+		Elements.infuse(mage, element, mage.global_position + facing * REACH * CHARGE_AHEAD + Vector3.UP * 0.5, last_burst, facing, true)
 
 
 ## True if the raised shield takes a hit from `from` (a creature, or a hex in flight): it must

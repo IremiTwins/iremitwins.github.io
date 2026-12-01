@@ -107,7 +107,18 @@ func _initialize() -> void:
 	await create_timer(Knight.HIT_AT + 0.1, false).timeout
 	check("a charged swing hits harder than the sword alone", front._health_left < 50 - Knight.DAMAGE[0], str(front._health_left))
 	check("...and burns", status.burning > 0.0, str(status.burning))
-	for k in Knight.CHARGES - 1:
+	check("...with the charge's own burst, as it fells nothing", is_equal_approx(p.knight.last_burst, Knight.CHARGE_RADIUS), str(p.knight.last_burst))
+	# Run 189: a charged swing that fells something bursts wider, a finishing flourish.
+	await create_timer(Knight.SWING_TIME + 0.05, false).timeout
+	var front_at: Vector3 = front.global_position
+	front.global_position = p.global_position - p.facing() * 6.0   # out of the way: the one behind is felled instead
+	back.global_position = p.global_position + p.facing() * 1.6
+	back._health_left = 1
+	p.knight.swing()
+	await create_timer(Knight.HIT_AT + 0.1, false).timeout
+	front.global_position = front_at
+	check("a charged swing that fells one bursts wider", Knight.FINISH_SCALE > 1.0 and is_equal_approx(p.knight.last_burst, Knight.CHARGE_RADIUS * Knight.FINISH_SCALE), str(p.knight.last_burst))
+	for k in Knight.CHARGES - 2:
 		await create_timer(Knight.SWING_TIME + 0.05, false).timeout
 		p.knight.swing()
 	await create_timer(Knight.SWING_TIME, false).timeout
@@ -118,6 +129,7 @@ func _initialize() -> void:
 	await create_timer(MageDodge.REST, false).timeout
 	front.global_position = p.global_position + p.facing() * 1.4
 	front._health_left = 50
+	front.get_node("Status").clear()   # no burn left over from the charged swings to tick during the dash
 	check("standing still, the Knight dashes forwards", p.dodge(Vector3.ZERO) and not p.dodging.backwards and p.dodging.way.dot(p.facing()) > 0.9)
 	await create_timer(MageDodge.SECONDS, false).timeout
 	check("...and bowls over what it runs into", front._health_left == 50 - Knight.DASH_DAMAGE, str(front._health_left))
