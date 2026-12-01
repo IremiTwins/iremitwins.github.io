@@ -76,6 +76,9 @@ const KNIGHT_LESSONS := [
 		"do": "Press E: the chosen seal's element goes on the sword for three swings. Then swing."},
 	{"id": "dash", "title": "Dash, shield first",
 		"do": "Tap Shift: the Knight dashes behind the shield and bowls over whatever it meets."},
+	# Run 226: last, so a save's place in the lessons still means the same one.
+	{"id": "bash", "title": "Shield bash",
+		"do": "Hold the right mouse button, then left click: the shield thrusts out and stuns what is in front."},
 ]
 const KEYS := "Q: open the board (the seal shows faintly)    T: hide lessons"   ## the lesson panel's last line
 const KNIGHT_KEYS := "T: hide lessons"

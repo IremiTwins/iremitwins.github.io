@@ -179,6 +179,7 @@ func bash() -> bool:
 	_since_bash = 0.0
 	bashing = true
 	blocking = false
+	_lesson("bash")
 	mage._anim.play_once("Shield_Bash", BASH_TIME, 1.6)
 	Sound.at(mage.get_parent(), "earth", mage.global_position, -8.0, 1.8)
 	mage.get_tree().create_timer(BASH_HIT_AT, false).timeout.connect(_bash_hit)

@@ -42,7 +42,14 @@ func _initialize() -> void:
 	check("charging the sword passes the third", k.charge() and tutorial.index() == 3, str(tutorial.index()))
 	# A dash.
 	k.dashed()
-	check("a dash passes the last", tutorial.finished())
+	check("a dash passes the fourth", tutorial.index() == 4 and not tutorial.finished(), str(tutorial.index()))
+	# Run 226: the shield bash.
+	await create_timer(Knight.BASH_REST).timeout
+	k.shield_held = true
+	await frames(3)
+	check("a shield bash passes the last", k.swing() and k.bashing and tutorial.finished(), str(tutorial.index()))
+	await create_timer(Knight.BASH_TIME + 0.1).timeout
+	k.shield_held = false
 	check("...and the panel goes", not tutorial.running())
 	check("T starts the Knight's lessons again", tutorial.toggle() != "" and tutorial.index() == 0 and knight_player.spellbook.notes["lesson"] == 0)
 	# The mage's lessons are as they were.
