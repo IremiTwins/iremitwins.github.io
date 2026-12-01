@@ -270,4 +270,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 259 | 2026-12-01 | ui: the Grimoire counts how often each blend was cast | done | all quick pass (+records 3, grimoire 5) | 739 | #209 | yes (deploy confirmed in run 260) | - |
 | 260 | 2026-12-01 | health: the spell tree out of seal.gd into `sigil/seal_tree.gd` (348 to 178), every screen pictured, the picture tool keeps the saved hero and place | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
 | 261 | 2026-12-01 | ui: the mana bar shows red when the chosen seal costs more than you hold | done | all quick pass (+hud 6) | 739 | #210 | yes (deploy confirmed in run 262) | - |
-| 262 | 2026-12-01 | looks: skeletons leave footprints in the snow of the ruins | done | all quick pass (+creature_prints 9) | 739 | #PR | yes | - |
+| 262 | 2026-12-01 | looks: skeletons leave footprints in the snow of the ruins | done | all quick pass (+creature_prints 9) | 739 | #211 | yes (deploy pending) | - |
