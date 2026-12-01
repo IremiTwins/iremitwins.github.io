@@ -10,7 +10,7 @@ func check(label: String, ok: bool, detail := "") -> void:
 	if not ok: failures += 1
 
 
-func measured(parts: Dictionary) -> SealMap.Pen:
+func measured(parts: Dictionary) -> MapPen:
 	return SealMap.fitted(BOX, Seal.recipe(parts), 0, [])
 
 

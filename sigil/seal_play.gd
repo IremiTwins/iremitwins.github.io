@@ -57,7 +57,7 @@ static func _along(tail: Vector2, tip: Vector2, bend: float, t: float) -> Vector
 
 
 ## Over the drawn map: the steps playing now, at `clock` seconds.
-static func play(pen: SealMap.Pen, clock: float) -> void:
+static func play(pen: MapPen, clock: float) -> void:
 	if pen.item == null or pen.steps.is_empty():
 		return
 	var now := playing(pen.steps, clock)
@@ -68,7 +68,7 @@ static func play(pen: SealMap.Pen, clock: float) -> void:
 
 
 ## One step, `p` of the way through.
-static func _play_step(pen: SealMap.Pen, step: Array, p: float) -> void:
+static func _play_step(pen: MapPen, step: Array, p: float) -> void:
 	if step[0] == "fly":
 		for drop in step[4]:   # Trail's bursts flash as the bolt passes them
 			if drop[0] <= p:

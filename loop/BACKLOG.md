@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Largest game files after run 235 (health run 240): `sigil/seal_map.gd` 360, `ui/hud.gd` 357, `sigil/seal.gd` 348, `creatures/skeleton.gd` 341.
 - `looks` Frozen skeletons glint: a few slow white sparkles on the ice while they are frozen.
 - `feel` A shield bash that meets something holds the world still a moment (the hit-stop from run 172, a shorter one). Listed for Nika.
 - `looks` Splitlings climb out of the splitter's bones with a puff of bone dust (the spawn dirt in bone colours).
@@ -41,6 +40,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 240 (health run 245): `ui/hud.gd` 357, `player/knight.gd` 349, `sigil/seal.gd` 348, `sigil/inscription.gd` 347.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -50,6 +50,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 240: `health` Health run. The board map's pen (the inner class `SealMap.Pen`: drawing in metres, measuring bounds, bursts and arcs, recording the steps the map plays) moved out of `sigil/seal_map.gd` into `sigil/map_pen.gd` (`MapPen`); `seal_play.gd` and the map's test use it by name. 360 to 245. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; board with an example loaded, cards, paused, grimoire, a wave): all as before. README updated. Run 239's deploy confirmed. Not published (nothing visible).
 - Run 239: `ui` While an example seal (E in the sandbox) is on the board as loaded, the board's header names it in gold at the right ("Example: Watchtower"; `EXAMPLE_TAG` in `sigil/board_columns.gd`, `Inscription.example_shown`); any change to the seal and the name goes, as it is your own seal then. Board constants `NEW_TAG` and the new ones moved to the top of the file. Pictured at 960x540. Test: `tests/test_board_layout.gd` (+2). Run 238's deploy confirmed.
 - Before run 239 (a check, no change): the Now item "the grimoire's blends page shows what a found blend does" was already true: hovering a found blend's tile writes "Steam: a scalding cloud that lingers" under the grid (`Grimoire.note`). Item removed.
 - Run 238: `looks` The Knight's shield flashes gold for a moment when it takes a hit: an unlit gold layer over the shield (the block spark's colour), fading over `SHIELD_FLASH` 0.35 s (`Knight.flash_shield`, `SHIELD_FLASH_ALPHA`). Pictured from in front, before and during the flash. Test: `tests/test_knight.gd` (+2). Run 237's deploy confirmed.

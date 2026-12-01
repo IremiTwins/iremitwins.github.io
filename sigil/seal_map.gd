@@ -6,7 +6,7 @@ extends RefCounted
 ## Run 152 (loop/BOARD_PLAN.md slice E): the map shows the stamps too: Orbit's eight turns
 ## round you, Mirror's copy behind, Fork's three smaller bolts flying on, Scatter's ring of
 ## smaller bursts, Return's bolt coming back, and Comet's arc. The whole drawing is measured
-## first (a Pen with no canvas) and then fitted into the map, so a big seal shrinks to fit
+## first (a MapPen with no canvas) and then fitted into the map, so a big seal shrinks to fit
 ## instead of running off it.
 
 const SCALE := 8.5            ## map pixels per metre in the world, at most (a big seal is drawn smaller)
@@ -38,121 +38,6 @@ const TRAIL_DROPS := 2        ## bursts drawn along each flight
 const TRAIL_FADE := 0.5       ## drawn this faint, so the burst where it lands still leads
 
 
-## Draws onto a canvas in metres (ahead is up, you at 0, 0), or with no canvas only
-## measures what would be drawn: its bounds and how many bursts and arcs.
-class Pen:
-	var item: CanvasItem      ## null: measure only
-	var font: Font
-	var at := Vector2.ZERO    ## where you are, in pixels
-	var scale := 8.5          ## pixels per metre (SealMap.SCALE until fitted)
-	var fade := 1.0           ## the copy being drawn: 1, or COPY_FADE
-	var low := Vector2(INF, INF)    ## the bounds of everything drawn, in metres
-	var high := Vector2(-INF, -INF)
-	var bursts: Array = []    ## [centre, radius] of every burst, in metres
-	var steps: Array = []     ## what the spell does, for playing it: ["fly", tail, tip, bend, drops, beat] or ["burst", centre, radius, colour, beat]
-	var beat := 0             ## when the next step happens: steps on the same beat play together (run 169)
-	var last := 0             ## the latest beat used
-	var drops := 0            ## Trail's bursts drawn along the way (they play with the flight they fall from)
-	var arcs := 0             ## Comet paths drawn
-
-	func _init(canvas: CanvasItem, text_font: Font) -> void:
-		item = canvas
-		font = text_font
-
-	func px(m: Vector2) -> Vector2:
-		return at + m * scale
-
-	## A length in pixels, in metres.
-	func metres(pixels: float) -> float:
-		return pixels / scale
-
-	func tint(color: Color) -> Color:
-		return Color(color, color.a * fade)
-
-	func _on_beat() -> int:
-		last = maxi(last, beat)
-		return beat
-
-	func _grow(m: Vector2, r: float) -> void:
-		low = low.min(m - Vector2(r, r))
-		high = high.max(m + Vector2(r, r))
-
-	## A burst: a filled circle, or dashed for a ward (it only happens if something steps in).
-	func disc(m: Vector2, r: float, color: Color, dashed: bool) -> void:
-		_grow(m, r)
-		bursts.append([m, r])
-		steps.append(["burst", m, r, color, _on_beat()])
-		if item == null:
-			return
-		if dashed:
-			SealArt.dashed_circle(item, px(m), r * scale, tint(color), 1.5)
-		else:
-			item.draw_circle(px(m), r * scale, tint(Color(color, 0.16)))
-			item.draw_arc(px(m), r * scale, 0.0, TAU, 40, tint(color), 1.6, true)
-
-	func ring(m: Vector2, r: float, color: Color, width: float, fill := 0.0) -> void:
-		_grow(m, r)
-		if item == null:
-			return
-		if fill > 0.0:
-			item.draw_circle(px(m), r * scale, tint(Color(color, fill)))
-		item.draw_arc(px(m), r * scale, 0.0, TAU, 48, tint(color), width, true)
-
-	## One of Trail's bursts, dropped along the flight just drawn: fainter, and played as the bolt passes.
-	func drop(m: Vector2, r: float, color: Color) -> void:
-		_grow(m, r)
-		drops += 1
-		if not steps.is_empty() and steps.back()[0] == "fly":
-			var fly: Array = steps.back()
-			var line: Vector2 = fly[2] - fly[1]
-			fly[4].append([clampf((m - fly[1]).dot(line) / line.length_squared(), 0.0, 1.0), m, r, color])
-		if item == null:
-			return
-		item.draw_circle(px(m), r * scale, tint(Color(color, 0.1 * SealMap.TRAIL_FADE * 2.0)))
-		item.draw_arc(px(m), r * scale, 0.0, TAU, 32, tint(Color(color, SealMap.TRAIL_FADE)), 1.2, true)
-
-	## A mark of a fixed size in pixels (the eye), wherever the seal is drawn.
-	func dot(m: Vector2, radius_px: float, color: Color) -> void:
-		_grow(m, metres(radius_px))
-		if item != null:
-			item.draw_arc(px(m), radius_px, 0.0, TAU, 16, tint(color), 1.5, true)
-			item.draw_circle(px(m), 2.0, tint(color))
-
-	func arrow(tail: Vector2, tip: Vector2, color: Color, width: float) -> void:
-		_grow(tail, 0.0)
-		_grow(tip, 0.0)
-		if tail.distance_to(tip) > 0.01:
-			steps.append(["fly", tail, tip, 0.0, [], _on_beat()])
-		if item != null and tail.distance_to(tip) > 0.01:
-			SealArt.arrow(item, px(tail), px(tip), tint(color), width)
-
-	## A path bent aside (Comet's arc, seen from above), with an arrowhead.
-	func curve(tail: Vector2, tip: Vector2, color: Color, width: float, bend: float) -> void:
-		arcs += 1
-		steps.append(["fly", tail, tip, bend, [], _on_beat()])
-		var side := (tip - tail).orthogonal() * bend
-		var points := PackedVector2Array()
-		for i in 13:
-			var t := i / 12.0
-			var m := tail.lerp(tip, t) + side * 4.0 * t * (1.0 - t)
-			_grow(m, 0.0)
-			points.append(px(m))
-		if item == null:
-			return
-		item.draw_polyline(points, tint(color), width, true)
-		var back := (points[11] - points[12]).normalized() * 7.0
-		item.draw_polyline(PackedVector2Array([points[12] + back.rotated(0.5), points[12], points[12] + back.rotated(-0.5)]), tint(color), width, true)
-
-	## A short line near a point, in pixels from it (Grow's little arrows).
-	func line_px(m: Vector2, from_px: Vector2, to_px: Vector2, color: Color) -> void:
-		if item != null:
-			item.draw_line(px(m) + from_px, px(m) + to_px, tint(color), 1.4, true)
-
-	func text(m: Vector2, offset: Vector2, words: String, color: Color) -> void:
-		if item != null:
-			item.draw_string(font, px(m) + offset, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tint(color))
-
-
 ## Draws the map into `box` on `item`.
 ##   recipe   the seal on the board (null if it is not a seal yet)
 ##   slot     which slot is being edited (a chain back to it fizzles)
@@ -161,7 +46,7 @@ static func draw(item: CanvasItem, font: Font, box: Rect2, recipe, slot: int, re
 	Look.panel(item, box)
 	var fit := fitted(box, recipe, slot, recipes)
 	if Seal.is_complete(recipe):
-		var pen := Pen.new(item, font)
+		var pen := MapPen.new(item, font)
 		pen.at = fit.at
 		pen.scale = fit.scale
 		_seal(pen, recipe, slot, recipes)
@@ -188,10 +73,10 @@ static func draw(item: CanvasItem, font: Font, box: Rect2, recipe, slot: int, re
 
 
 ## Where you go in `box` and how many pixels a metre is, so the whole seal fits (never
-## larger than SCALE). Measured with a Pen that draws nothing. Returns that Pen, with what
+## larger than SCALE). Measured with a MapPen (sigil/map_pen.gd) that draws nothing. Returns that pen, with what
 ## it measured (bounds in metres, bursts, arcs; the tests read them), `at` and `scale` set.
-static func fitted(box: Rect2, recipe, slot: int, recipes: Array) -> Pen:
-	var pen := Pen.new(null, null)
+static func fitted(box: Rect2, recipe, slot: int, recipes: Array) -> MapPen:
+	var pen := MapPen.new(null, null)
 	if Seal.is_complete(recipe):
 		_seal(pen, recipe, slot, recipes)
 	# You, and where you look, are always on the map.
@@ -208,7 +93,7 @@ static func fitted(box: Rect2, recipe, slot: int, recipes: Array) -> Pen:
 
 ## The whole seal: once, or Mirror's two and Orbit's eight copies, each turned its way
 ## (the first drawn full, the others fainter).
-static func _seal(pen: Pen, recipe: Dictionary, slot: int, recipes: Array) -> void:
+static func _seal(pen: MapPen, recipe: Dictionary, slot: int, recipes: Array) -> void:
 	var facings := _facings(recipe)
 	for i in facings.size():
 		pen.fade = 1.0 if i == 0 else COPY_FADE
@@ -237,7 +122,7 @@ static func _facings(recipe: Dictionary) -> Array:
 
 ## One seal's effect, starting at `from` (metres) and facing `facing`. `reach` is how far
 ## a line out carries it. `chain` is the slots already on the way here.
-static func _spell(pen: Pen, recipe: Dictionary, from: Vector2, facing: Vector2,
+static func _spell(pen: MapPen, recipe: Dictionary, from: Vector2, facing: Vector2,
 		reach: float, chain: Array, recipes: Array) -> void:
 	var stops: Array = []   # [where it goes off, which way it was heading]
 	for angle in recipe["arrows"]:
@@ -295,7 +180,7 @@ static func _spell(pen: Pen, recipe: Dictionary, from: Vector2, facing: Vector2,
 
 ## Trail: the plain burst, TRAIL_DROPS of them evenly along the flight (the spell drops one every
 ## few metres; see TRAIL_DROPS), smaller than where it lands so the drawing stays readable.
-static func _trail(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2) -> void:
+static func _trail(pen: MapPen, recipe: Dictionary, from: Vector2, where: Vector2) -> void:
 	var element := Seal.element_of(recipe)
 	var radius := Elements.reach_of(element, Seal.burst_radius(recipe))
 	var color: Color = Elements.INFO[element]["color"]
@@ -305,7 +190,7 @@ static func _trail(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2) 
 
 ## What the stamps add where a bolt lands, each one size smaller (as sigil/seal.gd casts them):
 ## Fork's three bolts flying on, Scatter's ring, Sentry's shots, Return's bolt back towards you.
-static func _landing(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2, heading: Vector2) -> void:
+static func _landing(pen: MapPen, recipe: Dictionary, from: Vector2, where: Vector2, heading: Vector2) -> void:
 	var small := Seal._shrunk(recipe)
 	for stamp in Seal.TRAITS:
 		small[stamp] = false
@@ -340,7 +225,7 @@ static func _landing(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2
 
 ## One burst, in its element's colour and as wide as that element reaches.
 ## Dashed for a ward, since it only happens if something steps in.
-static func _burst(pen: Pen, center: Vector2, recipe: Dictionary, dashed: bool) -> void:
+static func _burst(pen: MapPen, center: Vector2, recipe: Dictionary, dashed: bool) -> void:
 	var element := Seal.element_of(recipe)
 	var radius := Elements.reach_of(element, Seal.burst_radius(recipe))
 	var color: Color = Elements.INFO[element]["color"]
