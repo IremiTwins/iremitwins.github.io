@@ -114,6 +114,7 @@ var _stride := 0.0         ## metres walked since the last footstep sound
 var shaker := CameraShake.new()   ## how hard the camera shakes (player/camera_shake.gd)
 var footprints: Footprints = null   ## the trail of prints it leaves (player/footprints.gd)
 var knight: Knight = null   ## the Knight's sword, when the hero is the Knight (player/knight.gd); null for the mage
+var hat: HatSway = null     ## the mage's hat swaying as it runs (player/hat_sway.gd, run 253); null for the Knight
 var view := MageCamera.new(self)   ## the camera following the mage: offset, shake, widening, easing (player/mage_camera.gd)
 var _anim: MageAnim        ## picks and plays the mage's animations (player/mage_anim.gd)
 
@@ -131,6 +132,8 @@ func _ready() -> void:
 		staff_hand = MageAnim.hold_staff(skeleton)
 	_anim = MageAnim.new(self, anim, visual)
 	_anim.setup(skeleton)
+	if knight == null:
+		hat = HatSway.attach(self, $Visual/Mage)   # the hat sways a little as the mage runs (player/hat_sway.gd)
 	RimLight.apply(visual)   # an edge of light so the mage stands out (characters/rim_light.gd)
 	ContactShadow.attach(self, visual)   # a soft dark blob under the mage's feet (characters/contact_shadow.gd)
 	footprints = Footprints.attach(self)   # prints in the dirt where it runs and dodges (player/footprints.gd)

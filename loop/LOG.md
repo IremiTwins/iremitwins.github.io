@@ -260,4 +260,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 249 | 2026-12-01 | ui: a Reset to defaults button on the settings panel | done | all quick pass (+settings 11) | 739 | #200 | yes (deploy confirmed in run 250) | - |
 | 250 | 2026-12-01 | health: the Knight's shield out of knight.gd into `player/knight_shield.gd` (350 to 264), every screen pictured, pause card says HUD size | done | full pass, fuzz clean (+pause 1) | 739 | #201 | yes (deploy confirmed in run 251) | - |
 | 251 | 2026-12-01 | looks: a Thunderclap leaves a ring of crackling sparks on the ground | done | all quick pass (+bursts 6) | 739 | #202 | yes (deploy confirmed in run 252) | - |
-| 252 | 2026-12-01 | ui: a hovered stamp shows what it adds to the seal's price | done | all quick pass (+board_layout 6) | 739 | #203 | yes (deploy pending) | - |
+| 252 | 2026-12-01 | ui: a hovered stamp shows what it adds to the seal's price | done | all quick pass (+board_layout 6) | 739 | #203 | yes (deploy confirmed in run 253) | - |
+| 253 | 2026-12-01 | looks: the mage's hat sways as it runs | done | all quick pass (+hat_sway 11) | 739 | #PR | yes | - |
