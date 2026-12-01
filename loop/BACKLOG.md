@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `health` Largest game files after run 245 (health run 250): `player/knight.gd` 350, `sigil/seal.gd` 348, `sigil/inscription.gd` 341, `creatures/skeleton.gd`.
 - `looks` A Thunderclap seal's burst leaves a ring of crackling sparks on the ground for a moment.
 - `ui` The board's stamp help line shows the stamp's price (what it adds to this seal) beside its words.
 - `looks` The mage's hat brim flutters a little while running (a small sway on the hat bone).
@@ -41,6 +40,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
+- `health` Largest game files after run 250 (health run 255): `sigil/seal.gd` 348, `creatures/skeleton.gd` 346, `ui/overlay.gd` 353, `sigil/inscription.gd` 341.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -50,6 +50,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 250: `health` The Knight's shield out of `player/knight.gd` into `player/knight_shield.gd` (`KnightShield`: blocking, the gold flash, where a bash lands, and their numbers; 350 to 264 lines; `BASH_TIME` and `BASH_REST` stay with the Knight, which times the bash). Every screen pictured at 960x540 (menu, waves, sandbox, the board in both modes, cards, end of run, pause, lessons): the pause screen's Settings card said "hud size"; now "HUD size" (`_in_line` in `ui/overlay.gd`). README brought up to date. Full tests and fuzz (the hit-stop test's source check now reads `knight_shield.gd`). Test: `tests/test_pause.gd` (+1). Run 249's deploy confirmed.
 - Run 249: `ui` The settings panel has a **Reset to defaults** button beside Back: volume, sound, mouse look speed, screen shake, bright flashes and HUD size go back as made, saved at once; full screen, the hero and the place are left alone (`Settings.reset`, `Settings.at_defaults`). Dimmed while everything is already at its default. Down from Full screen reaches it, then Back. Pictured at the defaults and after a change. Test: `tests/test_settings.gd` (+11). Run 248's deploy confirmed.
 - Run 248: `ui` The end-of-run screen names what felled you: "Felled by an ember on wave 6.", a boss by its name ("the Bone King"), a plain one as "a skeleton"; with nothing known it still says you fell (`FELLED_BY`, `FELLED_NAMES`, `felled_name` in `ui/overlay.gd`). The hero keeps the kind of the last hit (`felled_by`, set in `MageHurt`; a hex carries its thrower's kind). The picture tool's end screen now says an ember felled you. Pictured at 960x540. Tests: `tests/test_records.gd` (+4), `tests/test_knight.gd` (+1). Run 247's deploy confirmed.
 - Run 247: `content` A new skeleton kind, the burrower (from wave 7, up to 10% of a wave): further than `FROM` 7 m from the mage it sinks into the ground in a spray of earth (the spawn animation backwards), untouchable while under; a bright orange ring (the Delay mark's closing fuse) warns `BESIDE` 1.9 m from the mage for `UNDER_TIME` 1.3 s; then it climbs out there and rests `REST` 6 s (`creatures/burrow.gd`, `SkeletonBurrow`; `burrows` in its kinds row). Its word the first time: watch for the ring and step away. Pictured going under, the ring, and coming up. Listed for Nika. Test: `tests/test_burrower.gd` (7). Run 246's deploy confirmed.

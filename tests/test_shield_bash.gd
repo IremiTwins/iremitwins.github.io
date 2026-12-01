@@ -38,10 +38,10 @@ func _initialize() -> void:
 	check("the shield is up", k.blocking)
 	check("a click with the shield up bashes", k.swing() and k.bashing and not k.swinging)
 	check("...and the shield is down for it", not k.blocking)
-	await create_timer(Knight.BASH_HIT_AT + 0.1, false).timeout
+	await create_timer(KnightShield.BASH_HIT_AT + 0.1, false).timeout
 	var status = front.get_node("Status")
 	check("what is in front is stunned", status.stunned > 0.0 and not status.can_move(), str(status.stunned))
-	check("...hurt a little", front._health_left == 50 - Knight.BASH_DAMAGE, str(front._health_left))
+	check("...hurt a little", front._health_left == 50 - KnightShield.BASH_DAMAGE, str(front._health_left))
 	check("...what is behind is not", back._health_left == 50 and back.get_node("Status").stunned <= 0.0)
 	check("no second bash while it rests", not k.swing())
 	await create_timer(Knight.BASH_TIME, false).timeout

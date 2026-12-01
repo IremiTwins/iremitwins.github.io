@@ -98,10 +98,17 @@ func pause() -> void:
 		_lines = waves.tally_lines()
 
 
+## A label as it reads inside a sentence: "Mouse look speed" to "mouse look speed", but a
+## word in capitals stays ("HUD size", run 250).
+static func _in_line(label: String) -> String:
+	var first := label.get_slice(" ", 0)
+	return label if first.length() > 1 and first == first.to_upper() else label.substr(0, 1).to_lower() + label.substr(1)
+
+
 ## The pause screen's cards, the Settings card naming what is in the settings, so it stays true.
 func _pause_choices() -> Array:
 	var choices: Array = PAUSE_CHOICES.duplicate(true)
-	var names: Array = Settings.ROWS.filter(func(id): return not id in Settings.BUTTONS).map(func(id): return Settings.LABELS[id].to_lower())
+	var names: Array = Settings.ROWS.filter(func(id): return not id in Settings.BUTTONS).map(func(id): return _in_line(Settings.LABELS[id]))
 	var line: String = ", ".join(names.slice(0, -1)) + " and " + names[-1] + "."
 	choices[1]["text"] = line.substr(0, 1).to_upper() + line.substr(1)
 	return choices

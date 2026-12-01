@@ -27,30 +27,19 @@ const DAMAGE := [2, 2, 3]    ## what each swing of the combo does; the third hit
 const PUSH := [2.0, 2.0, 6.0]   ## how hard each swing shoves what it hits
 const STEEL := Color(0.85, 0.9, 1.0)   ## a sword hit's flash and bits (creatures/status.gd hit_tint)
 const SWINGS := ["Sword_1", "Sword_2", "Sword_3"]   ## the combo's animations (RigAnims.KNIGHT)
-const BLOCK_ARC := 140.0     ## degrees across in front of the Knight that the raised shield covers
 const BLOCK_SLOW := 0.5      ## walking speed behind the shield, as a share of walking (no running)
-const BLOCK_SHOVE := 3.0     ## how hard a blocked hit still pushes the Knight back
-const BLOCK_SPARK := Color(1.0, 0.82, 0.45)   ## the bits off the shield when it takes a hit
 const CHARGES := 3           ## swings one charge lasts
 const CHARGE_COST := 8       ## mana a charge costs (a one-mark bolt's price), whatever the seal
 const CHARGE_RADIUS := 1.0   ## the burst a charged swing sets off where it hits (Elements.infuse radius)
 const CHARGE_AHEAD := 0.6    ## that burst's centre, as a share of REACH in front of the Knight
 const FINISH_SCALE := 1.6     ## a charged swing that fells something: its burst is this much wider (a finishing flourish; 1 = as any other)
 const BASH_TIME := 0.5        ## seconds a shield bash takes (left click with the shield up); the shield is back up after it
-const BASH_HIT_AT := 0.18     ## seconds into the bash that the shield connects
 const BASH_REST := 1.5        ## seconds after a bash before the next (so it is not a stun lock)
-const BASH_REACH := 1.9       ## metres in front the shield reaches
-const BASH_ARC := 100.0       ## degrees across in front that it covers
-const BASH_STUN := 1.2        ## seconds what it hits stands stunned
-const BASH_DAMAGE := 1
-const BASH_PUSH := 4.0        ## how hard it shoves what it hits
-const BASH_DB := -2.0         ## how loud the bash's thud is when it meets something (6 dB quieter when it meets nothing)
+# The shield's other tunables (blocking, the bash's reach and stun, the gold flash) are in player/knight_shield.gd (run 250).
 const DASH_BOOST := 1.35     ## the dash is this much faster than the mage's dodge (MageDodge.SPEED)
 const DASH_REACH := 1.1      ## what comes this close to the Knight during a dash is bowled over
 const DASH_DAMAGE := 1
 const DASH_PUSH := 8.0       ## how hard it is thrown aside (and a little up)
-const SHIELD_FLASH := 0.35    ## seconds the shield flashes gold when it takes a hit (run 238; 0 = none)
-const SHIELD_FLASH_ALPHA := 0.85   ## how solid the gold is at the flash's start
 const DASH_DUST := 26         ## puffs of dust a dash throws up behind it (run 236; 0 = none)
 const DASH_DUST_SIZE := 0.32  ## metres across a puff
 const ARC_STEEL := Color(0.7, 0.85, 1.0)   ## the arc a plain swing leaves (player/sword_trail.gd): a cool steel, to show on daylight
@@ -70,6 +59,7 @@ var _since_bash := 99.0      ## seconds since the last bash started
 var _bowled: Array = []      ## what this dash has already run into
 var dust: CPUParticles3D = null   ## the dash's dust at the Knight's feet (world/dust_trail.gd), made at the first dash
 var trail: SwordTrail = null ## the arc the blade leaves (player/sword_trail.gd), made once the sword is in hand
+var flash_tween: Tween       ## the shield's gold flash fading (player/knight_shield.gd)
 
 
 func _init(player: CharacterBody3D) -> void:
@@ -184,7 +174,8 @@ func swing() -> bool:
 
 
 ## A shield bash: the shield thrust out in front, stunning what it meets for a moment.
-## Returns true if it bashed (not while the last one rests, BASH_REST).
+## Returns true if it bashed (not while the last one rests, BASH_REST). Where it lands is
+## KnightShield.bash_hit.
 func bash() -> bool:
 	if bashing or swinging or mage.dead or _since_bash < BASH_REST:
 		return false
@@ -193,38 +184,8 @@ func bash() -> bool:
 	blocking = false
 	_lesson("bash")
 	mage._anim.play_once("Shield_Bash", BASH_TIME, 1.6)
-	mage.get_tree().create_timer(BASH_HIT_AT, false).timeout.connect(_bash_hit)
+	mage.get_tree().create_timer(KnightShield.BASH_HIT_AT, false).timeout.connect(func(): KnightShield.bash_hit(self))
 	return true
-
-
-## The shield connects: what is in front, within BASH_REACH and BASH_ARC, is stunned, hurt a
-## little and shoved back.
-func _bash_hit() -> void:
-	if not is_instance_valid(mage) or mage.dead:
-		return
-	var facing: Vector3 = mage.facing()
-	var hit := false
-	for creature in mage.get_tree().get_nodes_in_group("creature"):
-		if creature == mage or not creature is Node3D:
-			continue
-		var to: Vector3 = creature.global_position - mage.global_position
-		to.y = 0.0
-		if to.length() > BASH_REACH or (to.length() > 0.3 and rad_to_deg(facing.angle_to(to.normalized())) > BASH_ARC / 2.0):
-			continue
-		var status = creature.get_node_or_null("Status")
-		if status != null:
-			status.hit_tint = Status.TINTS["stunned"]
-			status.hurt(BASH_DAMAGE)
-			status.stun(BASH_STUN)
-		if creature.has_method("apply_push"):
-			creature.apply_push(to.normalized() * BASH_PUSH)
-		hit = true
-	# Run 227: its own sound, a heavy wooden thud with a ring of metal (louder when it meets something).
-	Sound.at(mage.get_parent(), "bash", mage.global_position + Vector3.UP, BASH_DB if hit else BASH_DB - 6.0)
-	if hit:
-		SkeletonLook.hit_spark(mage, BLOCK_SPARK)
-		mage.shaker.kick("beat")
-		HitStop.hit(mage.get_tree(), false, HitStop.BASH_SECONDS)   # a short hold, so the bash lands with weight (run 242)
 
 
 ## E: charges the sword with the chosen seal's element, for CHARGES swings. Returns true if it did.
@@ -301,50 +262,3 @@ func _strike(which: int, element := "") -> void:
 	if hit and element != "":
 		last_burst = CHARGE_RADIUS * (FINISH_SCALE if felled else 1.0)
 		Elements.infuse(mage, element, mage.global_position + facing * REACH * CHARGE_AHEAD + Vector3.UP * 0.5, last_burst, facing, true)
-
-
-## True if the raised shield takes a hit from `from` (a creature, or a hex in flight): it must
-## be up, and `from` in front of where the Knight looks, within BLOCK_ARC.
-func blocks(from: Node) -> bool:
-	if not blocking or not from is Node3D:
-		return false
-	var to: Vector3 = (from as Node3D).global_position - mage.global_position
-	to.y = 0.0
-	return to.length() < 0.3 or rad_to_deg(mage.facing().angle_to(to.normalized())) <= BLOCK_ARC / 2.0
-
-
-## The shield took a hit: a jolt in the arm, sparks off the shield, a clang, a small shove back.
-func on_block(from: Node) -> void:
-	mage._anim.play_once("Block_Hit", 0.3, 1.5)
-	flash_shield()
-	SkeletonLook.hit_spark(mage, BLOCK_SPARK)
-	Sound.at(mage.get_parent(), "hit", mage.global_position + Vector3.UP, -2.0, 1.6, 0.05)
-	mage.shaker.kick("beat")
-	var away: Vector3 = mage.global_position - (from as Node3D).global_position
-	away.y = 0.0
-	mage.apply_push(away.normalized() * BLOCK_SHOVE if away.length() > 0.01 else Vector3.ZERO)
-
-
-## The shield flashes gold a moment (an unlit layer over it, fading), as it takes a hit (run 238).
-var _flash_tween: Tween
-func flash_shield() -> void:
-	if SHIELD_FLASH <= 0.0:
-		return
-	var holder: Node = mage.find_child("handslot_l", true, false)
-	if holder == null:
-		return
-	var gold := StandardMaterial3D.new()
-	gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	gold.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	gold.albedo_color = Color(BLOCK_SPARK, SHIELD_FLASH_ALPHA)
-	var meshes := holder.find_children("*", "MeshInstance3D", true, false)
-	for mesh in meshes:
-		(mesh as MeshInstance3D).material_overlay = gold
-	if _flash_tween != null:
-		_flash_tween.kill()
-	_flash_tween = mage.create_tween()
-	_flash_tween.tween_property(gold, "albedo_color:a", 0.0, SHIELD_FLASH)
-	_flash_tween.tween_callback(func():
-		for mesh in meshes:
-			if is_instance_valid(mesh) and mesh.material_overlay == gold:
-				mesh.material_overlay = null)

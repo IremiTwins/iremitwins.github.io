@@ -66,7 +66,7 @@ func _initialize() -> void:
 	check("a hit from in front is blocked", p.health == hp, "%d -> %d" % [hp, p.health])
 	var shield_mesh: MeshInstance3D = p.find_child("handslot_l", true, false).find_children("*", "MeshInstance3D", true, false)[0]
 	check("...and the shield flashes gold (run 238)", shield_mesh.material_overlay != null)
-	await create_timer(Knight.SHIELD_FLASH + 0.1, false).timeout
+	await create_timer(KnightShield.SHIELD_FLASH + 0.1, false).timeout
 	check("...for a moment", shield_mesh.material_overlay == null)
 	p._grace = 0.0
 	p.hurt(3, back)

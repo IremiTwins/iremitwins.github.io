@@ -24,6 +24,6 @@ func _initialize() -> void:
 	check("a shield bash's stop is shorter still (run 242)", HitStop.hit(self, true, HitStop.BASH_SECONDS) and HitStop.BASH_SECONDS < HitStop.SECONDS)
 	await create_timer(HitStop.BASH_SECONDS + 0.1, true, false, true).timeout
 	check("...and ends", not HitStop.stopping and is_equal_approx(Engine.time_scale, 1.0))
-	check("the Knight's bash asks for it", FileAccess.get_file_as_string("res://player/knight.gd").contains("HitStop.BASH_SECONDS"))
+	check("the Knight's bash asks for it", FileAccess.get_file_as_string("res://player/knight_shield.gd").contains("HitStop.BASH_SECONDS"))
 	check("only big hits stop it (the player asks at CameraShake.BIG_HIT)", FileAccess.get_file_as_string("res://player/player.gd").contains("HitStop.hit(get_tree())"))
 	quit(1 if failures > 0 else 0)

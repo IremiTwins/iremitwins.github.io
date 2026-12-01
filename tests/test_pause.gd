@@ -37,6 +37,7 @@ func _initialize() -> void:
 	check("...with go on, settings and menu", overlay._choices.map(func(c): return c["id"]) == ["resume", "settings", "menu"])
 	var settings_text: String = overlay._choices[1]["text"]
 	check("...its Settings card names every setting", Settings.ROWS.all(func(id): return id in Settings.BUTTONS or settings_text.to_lower().contains(Settings.LABELS[id].to_lower())), settings_text)
+	check("...with HUD in capitals and the rest in lower case", settings_text.contains("HUD size") and settings_text.contains("mouse look speed"), settings_text)
 	check("...and hides the HUD", not get_first_node_in_group("hud").visible)
 	check("in the sandbox it just says Paused, with no run lines", overlay._headline == "Paused" and overlay._lines.is_empty(), overlay._headline)
 	key(overlay, KEY_2)

@@ -8,8 +8,8 @@ extends RefCounted
 static func hurt(m: CharacterBody3D, amount: int, from: Node = null) -> void:
 	if not m.spellbook.in_run() or m.dead or m._grace > 0.0 or amount <= 0:
 		return
-	if m.knight != null and m.knight.blocks(from):   # the Knight's shield takes it
-		m.knight.on_block(from)
+	if m.knight != null and KnightShield.blocks(m.knight, from):   # the Knight's shield takes it
+		KnightShield.on_block(m.knight, from)
 		return
 	amount = m.aura.guarded(amount)
 	m.health = maxi(m.health - amount, 0)
