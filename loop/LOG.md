@@ -227,4 +227,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 216 | 2026-12-01 | ui: the pause screen in a wave run says the wave and the run so far | done | all quick pass (+pause 5) | 739 | #173 | yes (deploy confirmed in run 217) | - |
 | 217 | 2026-12-01 | looks: a soft pulsing column of light over a seal fragment, seen from across the clearing | done | all quick pass (+fragment 2, warm_up 1) | 739 | #174 | yes (deploy confirmed in run 218) | - |
 | 218 | 2026-12-01 | content: Sentry, a new behaviour stamp (stays where it lands, fires three smaller bolts at the nearest creature); stamp grid 4x4 | done | all full pass, fuzz clean (+sentry 11) | 739 | #175 | yes (deploy confirmed in run 219) | - |
-| 219 | 2026-12-01 | looks: frost skeletons lay a faint cold glow on the ground under them | done | all quick pass (+hits 2) | 739 | #PR | yes | - |
+| 219 | 2026-12-01 | looks: frost skeletons lay a faint cold glow on the ground under them | done | all quick pass (+hits 2) | 739 | #176 | yes (deploy pending) | - |
