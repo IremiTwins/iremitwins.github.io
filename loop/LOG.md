@@ -259,4 +259,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 248 | 2026-12-01 | ui: the end screen names what felled you | done | all quick pass (+records 4, knight 1) | 739 | #199 | yes (deploy confirmed in run 249) | - |
 | 249 | 2026-12-01 | ui: a Reset to defaults button on the settings panel | done | all quick pass (+settings 11) | 739 | #200 | yes (deploy confirmed in run 250) | - |
 | 250 | 2026-12-01 | health: the Knight's shield out of knight.gd into `player/knight_shield.gd` (350 to 264), every screen pictured, pause card says HUD size | done | full pass, fuzz clean (+pause 1) | 739 | #201 | yes (deploy confirmed in run 251) | - |
-| 251 | 2026-12-01 | looks: a Thunderclap leaves a ring of crackling sparks on the ground | done | all quick pass (+bursts 6) | 739 | #202 | yes (deploy pending) | - |
+| 251 | 2026-12-01 | looks: a Thunderclap leaves a ring of crackling sparks on the ground | done | all quick pass (+bursts 6) | 739 | #202 | yes (deploy confirmed in run 252) | - |
+| 252 | 2026-12-01 | ui: a hovered stamp shows what it adds to the seal's price | done | all quick pass (+board_layout 6) | 739 | #PR | yes | - |

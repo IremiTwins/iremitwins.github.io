@@ -145,6 +145,20 @@ func _initialize() -> void:
 				check(where + ": with nothing under the mouse, the cost line says what one size bigger costs", plain.begins_with("; one size bigger, "), plain)
 				check(where + ": over an essence, what the seal would cost with it", frost.begins_with("; with Frost, "), frost)
 				check(where + ": over a stamp, what it would cost stamped", stamped.begins_with("; with " + Seal.TRAITS[StampRow.order()[0]]["title"]), stamped)
+				# Run 252: the stamp's price, under its words.
+				var first: String = StampRow.order()[0]
+				var now: int = Seal.cost(board._recipe, board._recipes(), board._slot)
+				var tag: String = StampRow.price(board, first)
+				var then_cost := int(stamped.get_slice(", ", 1))
+				check(where + ": the stamp's own line says what it adds, the same as the cost line", tag == StampRow.PRICE % [then_cost - now, now, then_cost] or (then_cost == 0 and tag == StampRow.PRICE_FREE), tag + " / " + stamped)
+				var stamped_recipe: Dictionary = board._recipe.duplicate(true)
+				stamped_recipe[first] = true
+				var kept = board._recipe
+				board._recipe = stamped_recipe
+				check(where + ": a stamp already on says so", StampRow.price(board, first) == StampRow.PRICE_ON)
+				board._recipe = kept
+				var note_bottom: float = StampRow.beneath(column).y + board._font.get_multiline_string_size("x\nx", HORIZONTAL_ALIGNMENT_LEFT, -1, board.SMALL).y + StampRow.PRICE_GAP + board.SMALL
+				check(where + ": the price line fits on the screen under two lines of words", note_bottom < board.size.y - 4.0, "%.0f / %.0f" % [note_bottom, board.size.y])
 				board._mouse = Vector2(-1, -1)
 				var widest := Rect2()
 				for ex in Seal.EXAMPLES:

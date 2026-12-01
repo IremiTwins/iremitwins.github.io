@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `ui` The board's stamp help line shows the stamp's price (what it adds to this seal) beside its words.
 - `looks` The mage's hat brim flutters a little while running (a small sway on the hat bone).
 - `looks` Footprints in the forest press the grass flat for a moment where the hero walks (the grass part already leans; a short trail of flattened blades).
 
@@ -49,6 +48,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 252: `ui` On the board, a hovered stamp's words now have its price under them, in gold: "Adds 16 mana to this seal (8 to 24)." (or "Costs nothing more on this seal.", or "Already on this seal."; nothing with no whole seal yet or no scroll for it). `StampRow.price`, `PRICE`, `PRICE_GAP` in `sigil/stamp_row.gd`. Pictured at 1280x720 and 960x540 (Sentry's two lines of words and the price fit). Test: `tests/test_board_layout.gd` (+6). Run 251's deploy confirmed.
 - Run 251: `looks` A Thunderclap's burst leaves a ring of short yellow sparks crackling on the ground for a moment after the shockwave (`_crackle` in `spells/burst_extras.gd`, a new layer in its `BLEND_LOOKS` row: `CRACKLE_DELAY` 0.2 s, `CRACKLE_TIME` 1.2 s, `CRACKLE_SPARK_LIFE`, `CRACKLE_PER_METRE`, `CRACKLE_MOST`; 1.2 times the burst's radius). Solid colour, not added light: pale added sparks vanished on sunlit ground in the first pictures. Pictured slowed down, before and after. Test: `tests/test_bursts.gd` (+6). Run 250's deploy confirmed.
 - Run 250: `health` The Knight's shield out of `player/knight.gd` into `player/knight_shield.gd` (`KnightShield`: blocking, the gold flash, where a bash lands, and their numbers; 350 to 264 lines; `BASH_TIME` and `BASH_REST` stay with the Knight, which times the bash). Every screen pictured at 960x540 (menu, waves, sandbox, the board in both modes, cards, end of run, pause, lessons): the pause screen's Settings card said "hud size"; now "HUD size" (`_in_line` in `ui/overlay.gd`). README brought up to date. Full tests and fuzz (the hit-stop test's source check now reads `knight_shield.gd`). Test: `tests/test_pause.gd` (+1). Run 249's deploy confirmed.
 - Run 249: `ui` The settings panel has a **Reset to defaults** button beside Back: volume, sound, mouse look speed, screen shake, bright flashes and HUD size go back as made, saved at once; full screen, the hero and the place are left alone (`Settings.reset`, `Settings.at_defaults`). Dimmed while everything is already at its default. Down from Full screen reaches it, then Back. Pictured at the defaults and after a change. Test: `tests/test_settings.gd` (+11). Run 248's deploy confirmed.

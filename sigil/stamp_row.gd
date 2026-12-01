@@ -25,6 +25,10 @@ const GROUPS := [
 	["On a kill", Color(0.95, 0.47, 0.42), ["shatter", "siphon"]],
 	["On you", Color(0.5, 0.85, 0.5), ["aura"]],
 ]
+const PRICE := "Adds %d mana to this seal (%d to %d)."   ## the hovered stamp's price, under its words (run 252)
+const PRICE_FREE := "Costs nothing more on this seal."
+const PRICE_ON := "Already on this seal."
+const PRICE_GAP := 4.0       ## between the stamp's words and its price
 const NEW_CORNER := 9.0      ## a stamp learned this run and not used yet has a gold corner this big (run 231)
 const EDGE_WIDTH := 3.0      ## the group's colour down a button's left edge
 const SWATCH := 9.0          ## the little square before each group's name on the line beneath
@@ -106,11 +110,33 @@ static func draw(board: Control, right: Vector2, column: float, recipe, mouse: V
 		if not book.knows(hovered):   # its first sentence only, so the note fits
 			text = "No scroll for this yet. " + text.get_slice(". ", 0).get_slice(": ", 0).trim_suffix(".") + "."
 		board._para(beneath(right), kind + text, board.SMALL, board.INK, column, 2)
+		var said: float = board._font.get_multiline_string_size(kind + text, HORIZONTAL_ALIGNMENT_LEFT, column, board.SMALL, 2).y
+		var cost := price(board, hovered)
+		if cost != "":
+			board._text(beneath(right) + Vector2(0, said + PRICE_GAP), cost, board.SMALL, Look.GOLD, column)
 	elif help != "":   # an essence or behaviour under the mouse (BoardColumns.help_at, run 153)
 		board._para(beneath(right), help, board.SMALL, board.INK, column, 2)
 	else:
 		_legend(board, beneath(right))
 		board._text(beneath(right) + Vector2(0, board.SMALL + 5.0), HINT, board.SMALL, board.MUTED, column)
+
+
+## What `stamp` would do to the price of the seal on the board, for the line under its words:
+## "Adds 6 mana to this seal (8 to 14).", or that it is free or already on; "" when there is
+## no whole seal yet, or no scroll for the stamp.
+static func price(board: Control, stamp: String) -> String:
+	var recipe = board._recipe
+	if recipe == null or not Seal.is_complete(recipe) or not board._book.knows(stamp):
+		return ""
+	if recipe[stamp]:
+		return PRICE_ON
+	var now: int = Seal.cost(recipe, board._recipes(), board._slot)
+	var tried: Dictionary = recipe.duplicate(true)
+	SealPieces.add(tried, "stamp", stamp, null, board._slot)
+	if tried == recipe or not Seal.is_complete(tried):
+		return ""
+	var then: int = Seal.cost(tried, board._recipes(), board._slot)
+	return PRICE % [then - now, now, then] if then > now else PRICE_FREE
 
 
 ## The line beneath the stamps when nothing is under the mouse: each group's colour and name.
