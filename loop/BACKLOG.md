@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `health` Forest scenery as MultiMesh where it is not already, to cut draw calls (baseline 815 in the standard forest picture).
 - `ui` Settings, first slice: a UI scale row (90% to 125%) for the HUD's text and slots, kept with the settings; rebinding keys and colour-blind shapes stay in Next.
 
 ## Next
@@ -53,6 +52,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 204: `health` Repeated props drawn together: `_prop` takes `many`, gathering the stumps, logs, the old ring of stones and the ruins' edge pieces by model, and `_draw_many` draws each model as one MultiMesh with the model's own colours (colliders unchanged; `world/forest.gd`). Standard forest picture: draw calls 833 to 739 (-11%), objects 1,142 to 1,048; the frozen ruins 782 to 649. The standard picture looks the same (differences only swaying grass, animation and shadow edges); the stone ring up close is identical before and after, and a scattered log keeps its colours. Test: `tests/test_biomes.gd` (+2, and the edge-ruins check now counts MultiMesh copies: headless keeps no places). Run 203's deploy checked next run.
 - Run 203: `looks` Footprints in snow: a biome's `prints` overrides `player/footprints.gd`'s colour, darkness and life (`Footprints._look`, merged at `_ready`; the forest's row is empty, so its damp dirt is as before). The ruins: blue-grey (0.24, 0.3, 0.45), `strength` 0.72, lasting 9 s. A first, paler blue (0.36, 0.43, 0.58 at 0.6) read fainter than the old brown on snow. Pictured a run through the snow before and after, and the forest. Test: `tests/test_biomes.gd` (+2). Run 201's deploy confirmed.
 - Run 202: `looks` The frozen ruins read as ruins: a biome's `edge_ruins` (forest 0, ruins 16) stands broken columns, damaged columns and stone rings (the Kenney statue pieces already in `nature/kenney/`) round the clearing's edge, 3 to 11 m beyond it, sized 3.6 to 5 and turned at random, each with a collider like the other props (`world/forest.gd` `_add_props`). No snow caps (the pieces have no part to whiten; left out). Ruins draw calls 724 to 782 (+8%); the forest's 833 unchanged. Pictured in the sandbox and a wave run at 960x540. Test: `tests/test_biomes.gd` (+1). Run 201's deploy checked next run.
 - Run 201: `looks` Clearing a wave is an event (`ui/hud_cleared.gd`, `HudCleared.draw` before the big words; `world/waves.gd` calls the HUD's `wave_cleared` with the chime): a soft gold band behind "Wave n cleared" (`BAND_ALPHA`, fading over `TIME` 1.1 s), a brighter stripe sweeping across it left to right (`SWEEP_WIDTH`, `SWEEP_ALPHA`) and a gold line opening out under the words (`LINE_REACH`). A first try with a dark layer under the gold looked muddy and stepped; now gold only, 10 soft steps. Pictured with `loop/clear_shot.gd` before and after. Test: `tests/test_hud_cleared.gd` (5). Run 199's deploy confirmed.

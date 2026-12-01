@@ -55,6 +55,17 @@ func _initialize() -> void:
 			grass_count += n.multimesh.instance_count
 	check("the forest is built from its row (its grass, all of it)", grass_count > 0 and grass_count <= Biomes.FOREST["grass_count"], str(grass_count))
 	# Run 198: the hero's breath shows in the cold ruins, not in the forest.
+	# Run 204: the stumps, logs and old stones are drawn one MultiMesh per model, each still with a collider.
+	var props: Node = scene.get_node("Land/Props")
+	var together: Array = props.get_children().filter(func(c): return c is MultiMeshInstance3D and c.name.begins_with("Many_"))
+	var copies := 0
+	for m in together:
+		copies += m.multimesh.instance_count
+	check("repeated props are drawn together, one MultiMesh per model", together.size() >= 4 and copies >= 15, "%d nodes, %d copies" % [together.size(), copies])
+	var forest_stones := 0   # the old ring of stones, in every place
+	for m in together.filter(func(c): return c.name.begins_with("Many_statue")):
+		forest_stones += m.multimesh.instance_count
+	check("...and none of them is also a scene of its own", props.get_children().filter(func(c): return String(c.scene_file_path).contains("stump_")).is_empty())
 	check("no breath in the warm forest", scene.get_node_or_null("Breath") == null and not Biomes.FOREST["breath"])
 	scene.queue_free()
 	await frames(3)
@@ -67,9 +78,12 @@ func _initialize() -> void:
 	check("in the ruins the hero's breath shows, a puff now and then", Biomes.FROZEN_RUINS["breath"] and breath is CPUParticles3D and breath.get_child(0) is Timer
 		and is_equal_approx(breath.get_child(0).wait_time, Ambience.BREATH_EVERY))
 	# Run 202: broken columns round the ruins' clearing, none added in the forest.
-	var columns := func(level: Node) -> int:
-		return level.get_node("Land/Props").get_children().filter(func(c): return c is Node3D and not c is CollisionShape3D and c.position.length() > 15.0 and c.position.length() < 27.0 and String(c.scene_file_path).contains("statue_")).size()
-	check("the ruins have broken columns round their clearing", columns.call(ruins) >= Biomes.FROZEN_RUINS["edge_ruins"] / 2, str(columns.call(ruins)))
+	var columns := func(level: Node) -> int:   # stone pieces drawn together, one MultiMesh per model (run 204; headless keeps no places, so count them)
+		var n := 0
+		for many in level.get_node("Land/Props").get_children().filter(func(c): return c is MultiMeshInstance3D and c.name.begins_with("Many_statue")):
+			n += many.multimesh.instance_count
+		return n
+	check("the ruins have broken columns round their clearing", columns.call(ruins) - forest_stones >= Biomes.FROZEN_RUINS["edge_ruins"] / 2, "%d against the forest's %d" % [columns.call(ruins), forest_stones])
 	# Run 203: footprints in snow are bluer, deeper and last longer; the forest's are as they were.
 	var prints: Footprints = get_nodes_in_group("player")[0].find_children("*", "Footprints", true, false).front() if not get_nodes_in_group("player").is_empty() else null
 	var snow: Dictionary = Biomes.FROZEN_RUINS["prints"]
