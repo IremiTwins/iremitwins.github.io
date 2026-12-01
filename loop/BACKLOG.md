@@ -13,16 +13,18 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
+- `content` A Wall stamp (behaviour): where the seal lands, its burst spreads into a short line across the bolt's path (a wall of fire, of ice...), so a crowd walks into it. More behaviour marks are wanted (Nika).
+- `looks` Frost skeletons lay a faint cold rime glow on the ground under them (the ember's ground glow from run 209, a `pool` colour in its `KindFx` row, fainter), so a frost wave reads at a glance.
+- `health` Largest game files after run 215 (health run 220): `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355.
+- `ui` The title's Waves card flares gold once the first time it shows after a new best wave, so a new record is noticed.
+- `looks` Wraiths cast a faint blue glow on the ground below them as they float (same `pool` row), so their height off the ground reads.
+- `looks` A blended seal's bolt shows its blend: its colour from the blend (plasma pink, steam white...) rather than the first essence (`Runes.first_essence` in `sigil/spell_caster.gd` `_launch`), and lightning blends crackle (run 214's `CRACKLE` already lists them).
 
 ## Next
 
 ### Looks
-- `looks` A blended seal's bolt shows its blend: its colour from the blend (plasma pink, steam white...) rather than the first essence (`Runes.first_essence` in `sigil/spell_caster.gd` `_launch`), and lightning blends crackle (run 214's `CRACKLE` already lists them).
-- `looks` Frost skeletons lay a faint cold rime glow on the ground under them (the ember's ground glow from run 209, a `pool` colour in its `KindFx` row, fainter), so a frost wave reads at a glance.
-- `looks` Wraiths cast a faint blue glow on the ground below them as they float (same `pool` row), so their height off the ground reads.
 
 ### UI and UX
-- `ui` The title's Waves card flares gold once the first time it shows after a new best wave, so a new record is noticed.
 - `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 - `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
@@ -34,14 +36,12 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` Tune wave sizes, costs and Surge fill from the simulator's table. One pass, then leave it for Nika.
 
 ### Content
-- `content` A Wall stamp (behaviour): where the seal lands, its burst spreads into a short line across the bolt's path (a wall of fire, of ice...), so a crowd walks into it. More behaviour marks are wanted (Nika).
 - `content` (`loop/ARENA_PLAN.md` slice 5, Nika's call) The ruins change the fight: more frost skeletons, fewer embers, ice patches already on the ground, deeper footprints. Wait for Nika's answer to the plan's question 3.
 - `feel` Shield skeleton: is 70 degrees of guard and 0.9 m "on top" fair, and does it come too often from wave 4? Listed for Nika.
 - `content` Between runs, last slice: a small reward for reaching a new best wave (a cosmetic for the mage: a hat band colour or a staff gem, picked on the title), kept in `world/records.gd`. Needs Nika's taste on what; list the idea for him first.
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Health
-- `health` Largest game files after run 215 (health run 220): `sigil/ink_reader.gd` 362, `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
