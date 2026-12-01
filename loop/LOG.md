@@ -200,3 +200,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 189 | 2026-12-01 | feel: a charged Knight swing that fells something bursts 1.6 times as wide | done | all quick pass (+knight 2) | 833 | #157 | yes (deploy confirmed in run 190) | - |
 | 190 | 2026-12-01 | health: where a spell goes out of spell_caster.gd into `sigil/spell_aim.gd` (374 to 328), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
 | 191 | 2026-12-01 | feel: slow motion instead of a pause while the board is open, behind `BoardPause.SLOW_MOTION` (default 0: pause, as before) | done | all quick pass (+board_pause 11) | 833 | - | no (default unchanged) | - |
+| 192 | 2026-12-01 | health: the fuzz suite measured: about 3.5 min, peak about 580 MB, memory follows live wards and pillars, no leak; no change | done | fuzz clean (244 casts) | 833 | - | no (nothing changed) | - |
