@@ -29,6 +29,8 @@ func _initialize() -> void:
 	var ground: float = land.height(w.global_position.x, w.global_position.z)
 	var up: float = w.global_position.y - ground
 	check("a wraith floats about HEIGHT above the ground", absf(up - SkeletonHover.HEIGHT) < SkeletonHover.BOB + 0.35, "%.2f m up" % up)
+	var glow: Node3D = w.visual.get_node_or_null("KindPool")
+	check("its faint glow lies on the ground below it, not up with it (run 222)", glow != null and absf(glow.global_position.y - ground - KindFx.POOL_LIFT) < 0.3, str(glow.global_position.y - ground) if glow != null else "none")
 	var before: int = w.health
 	var under := Vector3(w.global_position.x, ground + 0.3, w.global_position.z)
 	Elements.infuse(mage, "fire", under, 3.0)

@@ -19,7 +19,8 @@ const FX := {
 		"rise": -0.6, "spread": 60.0, "box": Vector3(0.35, 0.7, 0.3), "glow": Color(0.35, 0.6, 1.0),
 		"pool": Color(0.45, 0.72, 1.0), "pool_strength": 0.5},   # run 219: a faint cold rime glow under it
 	"wraith": {"amount": 36, "life": 1.4, "color": Color(0.8, 0.9, 1.0, 0.7), "end": Color(0.45, 0.6, 1.0, 0.0), "size": 0.14,
-		"rise": -1.4, "spread": 25.0, "box": Vector3(0.25, 0.35, 0.25), "glow": Color(0.35, 0.5, 1.0)},
+		"rise": -1.4, "spread": 25.0, "box": Vector3(0.25, 0.35, 0.25), "glow": Color(0.35, 0.5, 1.0),
+		"pool": Color(0.4, 0.55, 1.0), "pool_strength": 0.7},   # run 222: on the ground below it as it floats (creatures/hover.gd keeps it there)
 }
 const GLOW := 0.45                          ## how strongly an ember's or frost's bones glow
 const POOL_RADIUS := 1.3                    ## metres: how far an ember's glow reaches on the ground

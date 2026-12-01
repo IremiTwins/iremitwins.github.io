@@ -2,6 +2,7 @@ class_name SkeletonHover
 extends RefCounted
 ## Skeletons that float (a kind with "hover" in its KINDS row, creatures/skeleton.gd): they
 ## hold HEIGHT above the ground, bobbing a little, until they fall, then drop like any other.
+## A glow of theirs on the ground (KindFx's "pool") is kept on the ground below them.
 ## The one rule (world/elements.gd asks out_of_reach()): a spell that goes off below one, on
 ## the ground, cannot reach it; a bolt flying into it, or a burst up beside it, can.
 
@@ -20,6 +21,9 @@ static func lift(body: CharacterBody3D, delta: float) -> void:
 	var hit := body.get_world_3d().direct_space_state.intersect_ray(ray)
 	if hit.is_empty():
 		return
+	var pool = body.get("visual").get_node_or_null("KindPool") if body.get("visual") != null else null
+	if pool != null:   # its glow stays on the ground below it (run 222: a wraith's, creatures/kind_fx.gd)
+		pool.global_position.y = hit["position"].y + KindFx.POOL_LIFT
 	var bob := sin(Time.get_ticks_msec() / 1000.0 * BOB_SPEED + body.get_instance_id() % 7) * BOB
 	var wanted: float = hit["position"].y + HEIGHT + bob
 	body.velocity.y = (wanted - body.global_position.y) * EASE
