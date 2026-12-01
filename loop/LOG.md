@@ -194,4 +194,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 183 | 2026-12-01 | looks: the mana bar flashes red on a refused cast, lights as mana comes back | done | all quick pass (+hud 4) | 833 | #153 | yes (deploy pending) | session ended after this run (a fresh session picks up) |
 | 184 | 2026-12-01 | looks: skeletons' eyes glow, brightly in their kind's colour for the awkward kinds | done | all quick pass (+eye_glow 4) | 833 | #154 | yes (deploy confirmed in run 185) | - |
 | 185 | 2026-12-01 | health: the key sheet out of hud.gd into `ui/hud_keys.gd` (408 to 325), every screen pictured | done | all full pass, fuzz clean | 833 | - | no (nothing visible) | - |
-| 186 | 2026-12-01 | looks: the frozen ruins sound of a cold wind with hollow gusts instead of the forest's birds | done | all quick pass (+biomes 1) | 833 | #PR | yes (deploy pending) | - |
+| 186 | 2026-12-01 | looks: the frozen ruins sound of a cold wind with hollow gusts instead of the forest's birds | done | all quick pass (+biomes 1) | 833 | #155 | yes (deploy pending) | - |
