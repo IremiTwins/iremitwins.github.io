@@ -71,6 +71,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_fit_scale()
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 	if _player != null:
@@ -313,6 +314,18 @@ func _text(at: Vector2, text: String, font_size: int, color: Color, max_width :=
 		clipped.append(text)
 	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, OUTLINE_SIZE, Color(0, 0, 0, OUTLINE_ALPHA * color.a))
 	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
+## The HUD at its size (Settings.hud, the HUD size row, run 206): scaled from the top left
+## corner and made that much smaller, so it still fills the screen and lays itself out again.
+func _fit_scale() -> void:
+	var s := Settings.hud
+	if is_equal_approx(scale.x, s) and size.is_equal_approx(get_viewport_rect().size / s):
+		return
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
+	scale = Vector2(s, s)
+	size = get_viewport_rect().size / s
 
 
 ## A wave was just cleared (world/waves.gd): the gold sweep starts.
