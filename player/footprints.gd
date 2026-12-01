@@ -19,6 +19,8 @@ const SCUFF_EVERY := 1.1           ## metres between scuffs while dodging
 const COLOR := Color(0.16, 0.11, 0.07)    ## damp dirt
 const SHADER := preload("res://player/footprint.gdshader")
 
+var count := MAX                     ## prints this trail keeps (the creatures' shared trail keeps more; set before it is added)
+var faint := 1.0                     ## times STRENGTH (and the place's own): the creatures' prints are fainter
 var _born: PackedFloat32Array = []   ## when each print was made (seconds; -1 = never)
 var _places: Array[Transform3D] = []  ## where each print lies (kept here too: a headless MultiMesh keeps nothing)
 var _alphas: PackedFloat32Array = [] ## how dark each print is now
@@ -52,6 +54,7 @@ static func attach(player: Node3D) -> Footprints:
 
 func _ready() -> void:
 	_look.merge(Biomes.now().get("prints", {}), true)
+	_look["strength"] = _look["strength"] * faint
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -65,11 +68,11 @@ func _ready() -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
 	multimesh.mesh = quad
-	multimesh.instance_count = MAX
-	_born.resize(MAX)
-	_places.resize(MAX)
-	_alphas.resize(MAX)
-	for i in MAX:
+	multimesh.instance_count = count
+	_born.resize(count)
+	_places.resize(count)
+	_alphas.resize(count)
+	for i in count:
 		_born[i] = -1.0
 		_place(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		_fade(i, 0.0)
@@ -109,13 +112,13 @@ func stamp(feet: Vector3, way: Vector3, scuff := false) -> void:
 	_place(_next, Transform3D(basis, at + Vector3.UP * 0.02))
 	_fade(_next, _look["strength"])
 	_born[_next] = _now()
-	_next = (_next + 1) % MAX
+	_next = (_next + 1) % count
 
 
 ## How many prints still show.
 func showing() -> int:
 	var n := 0
-	for i in MAX:
+	for i in count:
 		if _born[i] >= 0.0:
 			n += 1
 	return n
@@ -124,7 +127,7 @@ func showing() -> int:
 func _process(delta: float) -> void:
 	_clock += delta
 	var now := _now()
-	for i in MAX:
+	for i in count:
 		if _born[i] < 0.0:
 			continue
 		var age := now - _born[i]

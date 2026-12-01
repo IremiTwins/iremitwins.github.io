@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `looks` Skeletons leave footprints in the snow of the frozen ruins (the hero's footprint MultiMesh, fainter, for creatures).
 - `looks` Walking through a water puddle (world/zone.gd) leaves a ring of ripples where each step lands.
 - `looks` A boss's entrance: the camera nudges toward it for half a second as it climbs out (a look, not a lock), so it is noticed.
 - `ui` The board's slot tabs (1 to 5) show each slot's cost under its number.
@@ -57,6 +56,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 262: `looks` In the frozen ruins skeletons leave footprints in the snow: fainter than the hero's (`FAINT` 0.6), all of them in one shared trail on the level (`COUNT` 64, one draw call), a print every `EVERY` 0.7 m walked (`creatures/creature_prints.gd`, `CreaturePrints`; `Footprints` can now keep more prints and be fainter: `count`, `faint`; a place's row says `creature_prints`). Pictured in a wave in the ruins, before and after. Test: `tests/test_creature_prints.gd` (9). Run 261's deploy confirmed.
 - Run 261: `ui` The mana bar's tick at the chosen seal's cost was already there (white, since an early run); now, while there is not enough mana for that seal, the tick is red and the stretch of the bar still missing is shaded red (`SHORT_FILL` 0.35 in `ui/hud.gd`), so whether it can be cast shows at a glance. Pictured short (17 of 25) and with enough (48). Test: `tests/test_hud.gd` (+6; the tick's state is read from `tick_shown`, as a part it would cross the bar in the overlap checks). Run 260 was not published.
 - Run 260: `health` The spell tree a recipe makes out of `sigil/seal.gd` into `sigil/seal_tree.gd` (`SealTree.build`, `placed`, `landing`, `effect_at`, `burst`, `shrunk`, `all_of`; `Seal.to_tree` calls it; 348 to 178 lines). Every screen pictured at 960x540 (menu, the Knight's menu, waves in both places, sandbox with a Watchtower cast, the board in both modes, cards, end of run, pause): the picture tool kept a picture's place (biome=) and hero (C) in the settings file, so later pictures showed the Knight in the ruins; `loop/shot.gd` now puts both back when it finishes. Listed: the picture tool cannot show the Knight after C on the menu. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 259's deploy confirmed.
 - Run 259: `ui` The Grimoire's found blend tiles show how many wave-run casts have held each blend, small in the top right corner above the marks ("x14"), and the hovered tile's line ends "Cast 14 times." Kept between visits in `Records.blend_casts` (`casts_of`; once per spell however often it holds the blend; a blend found before counts were kept reads as cast once). Pictured with six blends found (a records file written for the picture, then put back), before and after. Tests: `tests/test_records.gd` (+3), `tests/test_grimoire.gd` (+5). Run 258's deploy confirmed (it carried run 257's too).

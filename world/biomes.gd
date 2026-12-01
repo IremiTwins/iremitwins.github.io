@@ -64,6 +64,7 @@ const FROZEN_RUINS := {
 	"edge_ruins": 16,   ## run 202: so the place reads as ruins, not only a snowy wood
 	"prints": {"color": Color(0.24, 0.3, 0.45), "strength": 0.72, "life": 9.0},   ## run 203: deeper, bluer prints in snow, lasting longer
 	"step_puff": true,   ## run 258: running steps kick up a puff of snow (player/step_puff.gd)
+	"creature_prints": true,   ## run 262: skeletons leave fainter prints in the snow (creatures/creature_prints.gd)
 	"rise": {   ## run 194: snow thrown up, a soft white puff, churned snow with a little dark earth in its cracks
 		"clod": Color(0.9, 0.92, 0.97), "dust": Color(0.93, 0.95, 1.0, 0.8),
 		"patch": Color(0.55, 0.58, 0.66, 0.7), "cracks": Color(0.3, 0.27, 0.25),

@@ -118,6 +118,9 @@ func _ready() -> void:
 			SpawnDirt.show.call_deferred(get_parent(), global_position, scale.x, SpawnDirt.BONES if kind == "splitling" else {})   # a splitling: bone dust (run 243)
 
 
+var _prints := CreaturePrints.here()   ## whether it leaves prints here (snow)
+
+
 func _physics_process(delta: float) -> void:
 	var hovering: bool = _traits.has("hover") and not _down
 	if hovering:   # floats over the ground until it falls (creatures/hover.gd)
@@ -173,6 +176,8 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, wanted.x, grip * delta)
 		velocity.z = move_toward(velocity.z, wanted.z, grip * delta)
 	move_and_slide()
+	if _prints:   # in snow, a trail of fainter prints (creatures/creature_prints.gd, run 262)
+		CreaturePrints.step(self, delta)
 
 	anim.speed_scale = 0.0 if status.frozen > 0.0 else status.speed_factor()  # frozen: stopped mid-pose
 	if able and _swing < 0.0 and not anim.current_animation.contains("Attack") and not anim.current_animation.contains("Spellcast"):
