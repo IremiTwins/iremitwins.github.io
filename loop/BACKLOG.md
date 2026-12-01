@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `looks` The seal map (`sigil/seal_map.gd` `_landing`) shows Sentry: three faint darts from the landing spot, a beat apart, as it shows Fork and Scatter.
 - `looks` Sentry's rune: while its volley fires, a small glowing diamond in the seal's colour hangs where the bolt landed, turning, and fades after the last shot, so you see where the shots come from.
 - `health` Largest game files after run 220 (health run 225): `sigil/ink_reader.gd` 362 (its step 2, `read`, about 110 lines, is a seam), `player/player.gd` 361, `world/waves.gd` 359, `ui/hud.gd` 355.
 - `content` A fifth Knight lesson in the sandbox: the shield bash (hold right click, then left click), passed by bashing once (`KNIGHT_LESSONS` in `ui/tutorial.gd`).
@@ -53,6 +52,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 223: `looks` The board's map from above shows Sentry: from where the bolt lands, its shots fly off to one side (`SENTRY_TURN` 50 degrees, `SENTRY_REACH` 4 m: "the nearest creature"), one a beat, each a smaller burst, marked "x3". Pictured with the example Watchtower on the board. Test: `tests/test_seal_map.gd` (+1). Run 222's deploy confirmed.
 - Before run 223 (a check, no change): the Now item "a blended seal's bolt shows its blend" was already true: a fire+lightning seal's bolt is `plasma` (`Runes.first_essence` returns the blend's rune), so it is plasma-coloured and, with run 214, crackles. Item removed; run 214's note corrected. The run went on to the next item.
 - Run 222: `looks` A wraith lays a pale blue glow on the ground below it as it floats (a `pool` row in `KindFx.FX`, `pool_strength` 0.7, so it reads on the sand), kept on the ground under it each physics frame by `SkeletonHover.lift` rather than up at its feet, so its height off the ground reads. Pictured with `loop/kind_shot.gd wraith`, before and after. Test: `tests/test_wraith.gd` (+1). Run 221's deploy confirmed.
 - Run 221: `ui` The first time the title shows after a new best wave of the hero you play, the Waves card flares gold: a gold edge swells out from it and fades, twice (`FLARE_TIME` 1.1 s, `FLARE_PULSES` 2, `FLARE_GROW` 22 px, `FLARE_WIDTH` in `ui/title.gd`), with a faint gold wash over the card. `Records.fresh_best` holds the hero until the title shows it; the overlay redraws while it moves. Pictured mid-swell at 1280x720 and 960x540. Test: `tests/test_title_flare.gd` (6). Run 220 was not published.

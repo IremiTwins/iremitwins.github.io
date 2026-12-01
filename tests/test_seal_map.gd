@@ -28,6 +28,9 @@ func _initialize() -> void:
 	check("Mirror: a second copy straight behind you", mirror.bursts.size() == 2 and mirror.bursts[1][0].y > SealMap.LOOK_DISTANCE - 0.1)
 	var fork := measured({"frost": 2, "arrows": [0.0], "fork": true})
 	check("Fork: three smaller bursts further on", fork.bursts.size() == 4 and fork.bursts.slice(1).all(func(b): return b[1] < fork.bursts[0][1] and b[0].y < fork.bursts[0][0].y))
+	var sentry := measured({"lightning": 2, "arrows": [0.0], "sentry": true})
+	check("Sentry (run 223): its shots land as smaller bursts off to one side, one a beat", sentry.bursts.size() == 1 + Seal.SENTRY_SHOTS
+		and sentry.bursts.slice(1).all(func(b): return b[1] < sentry.bursts[0][1] and absf(b[0].x - sentry.bursts[0][0].x) > 1.0), str(sentry.bursts.size()))
 	var scatter := measured({"fire": 2, "arrows": [0.0], "scatter": true})
 	check("Scatter: a ring of five smaller bursts round where it lands", scatter.bursts.size() == 1 + Seal.SCATTER_TURNS.size()
 		and scatter.bursts.slice(1).all(func(b): return absf(b[0].distance_to(scatter.bursts[0][0]) - SealMap.BESIDE) < 0.01 and b[1] < scatter.bursts[0][1]))

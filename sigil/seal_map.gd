@@ -17,6 +17,8 @@ const FORK_REACH := 6.0       ## how far Fork's three smaller bolts fly on, in m
 const FORK_FAN := [-35.0, 0.0, 35.0]   ## Fork's three bolts, in degrees from the way the first one flew (sigil/seal.gd)
 const BESIDE := 3.5           ## a few steps out: Orbit's circle, Mirror's spots with no line out, Scatter's ring (spell_caster's orbit_reach)
 const RETURN_SHORT := 3.0     ## how far in front of you a returning bolt stops and bursts (spell_caster's return_short)
+const SENTRY_REACH := 4.0     ## Sentry's shots on the map: how far from the landing spot they fly (to "the nearest creature"), in metres
+const SENTRY_TURN := 50.0     ## ...and how far off the bolt's way, in degrees (a creature to one side)
 const COMET_BEND := 0.3       ## Comet's path on the map bends aside by this share of its length (from above, an arc)
 const COPY_FADE := 0.45       ## Orbit's and Mirror's other copies are drawn this faint, so the first one leads
 const MARGIN := 6.0           ## room kept clear inside the map's edge, in pixels
@@ -302,7 +304,7 @@ static func _trail(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2) 
 
 
 ## What the stamps add where a bolt lands, each one size smaller (as sigil/seal.gd casts them):
-## Fork's three bolts flying on, Scatter's ring, Return's bolt back towards you.
+## Fork's three bolts flying on, Scatter's ring, Sentry's shots, Return's bolt back towards you.
 static func _landing(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2, heading: Vector2) -> void:
 	var small := Seal._shrunk(recipe)
 	for stamp in Seal.TRAITS:
@@ -321,6 +323,13 @@ static func _landing(pen: Pen, recipe: Dictionary, from: Vector2, where: Vector2
 		pen.beat = landed
 		for turn: float in Seal.SCATTER_TURNS:
 			_burst(pen, where + heading.rotated(deg_to_rad(turn)) * BESIDE, small, false)
+	if recipe["sentry"]:   # run 223: its shots, one a beat, all at the one creature nearest
+		var at := where + heading.rotated(deg_to_rad(SENTRY_TURN)) * SENTRY_REACH
+		for k in Seal.SENTRY_SHOTS:
+			pen.beat = landed + k
+			pen.arrow(where + (at - where).normalized() * pen.metres(6.0), at, faint, 1.2)
+			_burst(pen, at, small, false)
+		pen.text(at, Vector2(8, -8), "x%d" % Seal.SENTRY_SHOTS, INK)
 	if recipe["return"] and from.distance_to(where) > RETURN_SHORT:
 		var back := from + heading * RETURN_SHORT
 		pen.beat = landed
