@@ -264,3 +264,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 253 | 2026-12-01 | looks: the mage's hat sways as it runs | done | all quick pass (+hat_sway 11) | 739 | #204 | yes (deploy confirmed in run 254) | - |
 | 254 | 2026-12-01 | looks: grass stays pressed flat for a moment where the hero walked | done | all quick pass (+grass_trail 15) | 739 | #205 | yes (deploy confirmed in run 255) | - |
 | 255 | 2026-12-01 | health: settings and grimoire input out of overlay.gd into `ui/overlay_menus.gd` (353 to 285), every screen pictured | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
+| 256 | 2026-12-02 | looks: on the title the hero's head follows the mouse a little | done | all quick pass (+head_turn 8) | 739 | #PR | yes | - |

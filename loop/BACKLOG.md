@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `looks` On the title screen the mage turns its head a little toward the mouse (a few degrees on the head bone, easing), so the menu feels alive.
 - `ui` The pause screen shows the five seals in hand (the HUD's slot icons, small, under the run's lines), so a pause is a moment to plan.
 - `looks` In the frozen ruins the hero's running steps kick up a small puff of snow (the dust trail's emitter, snow-coloured, from `Biomes` `rise`).
 - `ui` The Grimoire's blend tiles say how many times each blend has been cast in wave runs (a small count in the corner; kept in `Records`).
@@ -61,6 +60,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 256: `looks` On the title screen the hero turns its head a little toward the mouse, easing there (`ui/head_turn.gd`, `HeadTurn`, a `SkeletonModifier3D` added by `Title.stage`: `TURN` 20 degrees, `TILT` 8, `EASE` 4; the skeleton keeps running while the world is paused behind the menu). The hat turns with it. None in play. Pictured with the mouse at the top right, before and after. Test: `tests/test_head_turn.gd` (8; a modifier's turn is read through the hat's bone attachment, since the skeleton's poses do not keep it). Run 255 was not published.
 - Run 255: `health` What keys and clicks do on the settings panel and the grimoire out of `ui/overlay.gd` into `ui/overlay_menus.gd` (`OverlayMenus.settings_input`, `activate`, `grimoire_input`; 353 to 285 lines). Every screen pictured at 960x540 (menu, settings, grimoire, waves, sandbox and its lesson, the board in both modes, cards, end of run, pause): nothing new looks wrong. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 254's deploy confirmed.
 - Run 254: `looks` Grass stays pressed flat for a moment where the hero walked: a short trail of the last four places trodden (`player/grass_trail.gd`: `SPACING` 0.6 m, `POINTS` 4, `LIFE` 2 s, none laid in the air), handed to the grass shader as four global vec4s (`grass_trail_0`..`3` in `project.godot`), where blades near a place lose up to `GRASS_PRESS` (0.7, `world/forest.gd`) of their height and splay out. Pictured from above beside a trail and without it (`loop/shots/after_254_trail.png`). Test: `tests/test_grass_trail.gd` (15). Run 253's deploy confirmed.
 - Run 253: `looks` The mage's hat sways as it runs: it leans back with speed (`LEAN` 7 degrees at a run), its tip swings side to side with the stride (`FLUTTER` 3.5, `FLUTTER_RATE`), and it springs upright on stopping (`SPRING`). The model has no hat bone (the hat is skinned to the head), so `player/hat_sway.gd` takes it off the skin and hangs it from the head on a pivot at its brim; it sits exactly where the skin had it. The first try leaned it forwards (the model faces its -z); the test now checks it goes behind. Pictured walking away and running across. Listed for Nika (feel). Test: `tests/test_hat_sway.gd` (11). Run 252's deploy confirmed.

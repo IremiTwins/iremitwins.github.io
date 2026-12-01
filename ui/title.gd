@@ -191,6 +191,7 @@ static func stage(tree: SceneTree) -> void:
 		light.shadow_enabled = false
 		player.get_parent().add_child(light)
 		light.global_position = cam.global_position + Vector3.UP * 0.8 + cam.global_basis.x * 0.6
+	HeadTurn.attach(player.get_node("Visual"), facing)   # the hero's head follows the mouse a little (ui/head_turn.gd, run 256)
 	var anim = player.get("anim")
 	if anim is AnimationPlayer:
 		anim.process_mode = Node.PROCESS_MODE_ALWAYS
