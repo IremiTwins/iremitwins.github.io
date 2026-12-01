@@ -38,6 +38,7 @@ func _initialize() -> void:
 	var settings_text: String = overlay._choices[1]["text"]
 	check("...its Settings card names every setting", Settings.ROWS.all(func(id): return id == "back" or settings_text.to_lower().contains(Settings.LABELS[id].to_lower())), settings_text)
 	check("...and hides the HUD", not get_first_node_in_group("hud").visible)
+	check("in the sandbox it just says Paused, with no run lines", overlay._headline == "Paused" and overlay._lines.is_empty(), overlay._headline)
 	key(overlay, KEY_2)
 	check("2 opens the settings, still paused", overlay.screen == "settings" and paused)
 	key(overlay, KEY_ESCAPE)
@@ -54,6 +55,29 @@ func _initialize() -> void:
 	overlay.close_settings()
 	check("settings from the title screen still return to it", overlay.screen == "menu")
 
+	scene.queue_free()
+	await frames(5)
+
+	# Run 216: in a wave run the pause screen says the run so far.
+	Game.mode = "waves"
+	scene = load("res://forest.tscn").instantiate()
+	root.add_child(scene)
+	await frames(10)
+	overlay = scene.get_node("Overlay/Screen")
+	var waves = get_first_node_in_group("waves")
+	overlay.pause()
+	check("before the first wave it just says Paused", overlay._headline == "Paused" and overlay._lines.is_empty(), overlay._headline)
+	key(overlay, KEY_ESCAPE)
+	waves.wave = 3
+	waves.tally["felled"] = 7
+	overlay.pause()
+	check("in a wave run the pause screen names the wave", overlay._headline == Overlay.PAUSED_ON % waves.wave, overlay._headline)
+	check("...and says the run so far, as the end screen does", overlay._lines == waves.tally_lines() and overlay._lines[0].contains("felled: 7"), str(overlay._lines))
+	key(overlay, KEY_2)
+	key(overlay, KEY_ESCAPE)
+	check("...still there after the settings", overlay.screen == "paused" and overlay._lines == waves.tally_lines())
+	key(overlay, KEY_ESCAPE)
+	Game.mode = ""
 	scene.queue_free()
 	await frames(5)
 	print("pause: %d failures" % failures)

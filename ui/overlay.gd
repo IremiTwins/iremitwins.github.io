@@ -11,6 +11,7 @@ extends Control
 ## the cards' hint). Pick with the mouse or the number keys.
 
 const BEST_AS := "Best as the %s: wave %d."   ## the end screen's record line: the hero, their furthest wave (run 213)
+const PAUSED_ON := "Paused on wave %d."          ## the pause screen's headline in a wave run (run 216)
 const BEST_EVER := "Best ever: wave %d."         ## ...before any hero has a record of their own
 const INK := Look.INK
 const MUTED := Look.MUTED
@@ -73,8 +74,14 @@ func show_fallen(wave: int, best: int, lines: Array = []) -> void:
 
 
 ## Stops the fight and offers to go on, change settings, or go back to the menu.
+## In a wave run it also says the run so far (run 216): the wave in the headline, and the same
+## lines as the end screen under it (skeletons felled, seals cast, blends, the biggest hit).
 func pause() -> void:
-	_show("paused", _pause_choices(), "Paused", "Esc or 1 to go on.     1, 2 or 3, or click.")
+	var waves := get_tree().get_first_node_in_group("waves") if is_inside_tree() else null
+	var running: bool = waves != null and Game.mode == "waves" and waves.state in ["break", "fighting", "choosing"] and waves.wave >= 1   # not before the first wave
+	_show("paused", _pause_choices(), PAUSED_ON % waves.wave if running else "Paused", "Esc or 1 to go on.     1, 2 or 3, or click.")
+	if running:
+		_lines = waves.tally_lines()
 
 
 ## The pause screen's cards, the Settings card naming what is in the settings, so it stays true.

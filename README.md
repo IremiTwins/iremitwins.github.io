@@ -57,7 +57,7 @@ The **Grimoire** button beside it (or G) opens two pages in the same place (Tab 
 
 **Warm-up.** A browser builds each shader the first time something using it is drawn, and stalls while it does. So once a visit, while the title screen is up, one of every element's burst, every ground patch, a bolt, a fuse, shards, a hit's bits, a mana spark and a spawn's earth are set off for a moment in the forest itself, behind the title's cards (`world/warm_up.gd`: `DEPTH`, `AT`, `TIME`), with no sound and no shake, then cleared away.
 
-**Pause.** Letting go of the mouse in play (Esc, or the browser taking the pointer back) stops the fight and shows a pause screen: go on (1 or Esc), settings (2), or back to the menu (3). It is in `ui/overlay.gd` (`PAUSE_CHOICES`, `should_pause`).
+**Pause.** Letting go of the mouse in play (Esc, or the browser taking the pointer back) stops the fight and shows a pause screen: go on (1 or Esc), settings (2), or back to the menu (3). In a wave run it says the run so far (run 216): "Paused on wave 3." (`PAUSED_ON`) over the end screen's lines (felled, cast, blends, the biggest hit; `Waves.tally_lines`). It is in `ui/overlay.gd` (`PAUSE_CHOICES`, `should_pause`).
 
 **Sandbox** is the game as it was: nothing fights back, every word is
 unlocked, mana is yours to set, and the lessons run here.
@@ -425,7 +425,7 @@ godot --headless --path . -s tests/test_hand_glow.gd   # the casting glow: hidde
 godot --headless --path . -s tests/test_aura.gd        # the Aura stamp: boons by essence, a blend gives both, it wears off
 godot --headless --path . -s tests/test_fragment.gd    # seal fragments: dropped, the HUD's preview, a mark added (or a blend), mana when full, fade
 godot --headless --path . -s tests/test_tally.gd       # the end of a run: felled, cast and blends counted, a new best, Enter goes again
-godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc
+godot --headless --path . -s tests/test_pause.gd       # the pause screen: when letting go of the mouse pauses, go on, settings and back, Esc; a wave run's run so far
 godot --headless --path . -s tests/test_return.gd      # the Return stamp: a smaller burst a few steps in front of the mage after the first
 godot --headless --path . -s tests/test_grow.gd        # the Grow stamp: a burst wider the further its bolt flew, up to grow_most
 godot --headless --path . -s tests/test_records.gd     # the best wave (overall and each hero's) is kept in its own file, read back, never lowered; the Waves card's line
