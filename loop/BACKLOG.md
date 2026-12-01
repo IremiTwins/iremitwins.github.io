@@ -13,7 +13,6 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
 
-- `feel` The shield bash gets its own sound: a short heavy wooden thud with a ring of metal, made at the end of `audio/make_sounds.py` (`bash`), instead of the earth sound. Listed for Nika.
 
 ## Next
 
@@ -50,6 +49,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 227: `feel` The shield bash has its own sound: a short heavy wooden thud (a falling sweep and low noise) with a ring of metal (three partials) over it, made at the end of `audio/make_sounds.py` (`bash`; every other sound byte for byte the same), played as the bash starts, at `BASH_DB` when it meets something and 6 dB quieter when it meets nothing. Checked by its waveform and spectrogram. Listed for Nika. Test: `tests/test_shield_bash.gd` (+1). Run 226's deploy confirmed.
 - Run 226: `content` A fifth Knight lesson in the sandbox: Shield bash (hold right click, then left click), passed by bashing once. Added last in `KNIGHT_LESSONS`, so a save's place in the lessons still means the same lesson; a Knight who had finished the four is shown the new one. Pictured the lesson panel at 960x540. Test: `tests/test_knight_lessons.gd` (+1). Run 225 was not published.
 - Run 225: `health` Health run. Step 2 of reading a drawing (all marks to one recipe, with its notes and helpers) moved out of `sigil/ink_reader.gd` into `sigil/ink_recipe.gd` (`InkRecipe.read`; `InkReader.read` passes to it, so its 24 callers are unchanged). 362 to 226. Full tests all pass, fuzz clean (241 casts). Every screen pictured (menu, settings, fallen, a wave run's board, keys at 960x540; the board in ink mode, cards, paused, grimoire, a wave): all as before. (The picture tool's own save was left in ink mode by a Tab; put back to pieces.) README updated. Run 224's deploy confirmed. Not published (nothing visible).
 - Run 224: `looks` Sentry's rune: while a Sentry volley fires, a small diamond in the seal's colour (the blend's too, from `Elements.INFO`) hangs over where the bolt landed, turning and bobbing in a soft halo, and fades after the last shot (`spells/sentry_rune.gd`: `SIZE` 0.6 m, `HEIGHT`, `SPIN`, `HALO`; placed by the caster for a pulse marked `sentry` in `Seal._landing`). Pictured close (lightning and fire) and in a Watchtower cast. Test: `tests/test_sentry.gd` (+2). Run 223's deploy confirmed.

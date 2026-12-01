@@ -16,6 +16,7 @@ func _initialize() -> void:
 	Spellbook.use_saves = false
 	Settings.hero = "knight"
 	check("the bash has an animation", RigAnims.library(RigAnims.KNIGHT).has_animation("Shield_Bash"))
+	check("...and its own sound (run 227)", Sound.FILES.has("bash") and Sound.FILES["bash"].get_length() > 0.2)
 	Game.mode = "sandbox"
 	var scene: Node = load("res://forest.tscn").instantiate()
 	root.add_child(scene)

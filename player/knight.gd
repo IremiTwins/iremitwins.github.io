@@ -44,6 +44,7 @@ const BASH_ARC := 100.0       ## degrees across in front that it covers
 const BASH_STUN := 1.2        ## seconds what it hits stands stunned
 const BASH_DAMAGE := 1
 const BASH_PUSH := 4.0        ## how hard it shoves what it hits
+const BASH_DB := -2.0         ## how loud the bash's thud is when it meets something (6 dB quieter when it meets nothing)
 const DASH_BOOST := 1.35     ## the dash is this much faster than the mage's dodge (MageDodge.SPEED)
 const DASH_REACH := 1.1      ## what comes this close to the Knight during a dash is bowled over
 const DASH_DAMAGE := 1
@@ -181,7 +182,6 @@ func bash() -> bool:
 	blocking = false
 	_lesson("bash")
 	mage._anim.play_once("Shield_Bash", BASH_TIME, 1.6)
-	Sound.at(mage.get_parent(), "earth", mage.global_position, -8.0, 1.8)
 	mage.get_tree().create_timer(BASH_HIT_AT, false).timeout.connect(_bash_hit)
 	return true
 
@@ -208,9 +208,10 @@ func _bash_hit() -> void:
 		if creature.has_method("apply_push"):
 			creature.apply_push(to.normalized() * BASH_PUSH)
 		hit = true
+	# Run 227: its own sound, a heavy wooden thud with a ring of metal (louder when it meets something).
+	Sound.at(mage.get_parent(), "bash", mage.global_position + Vector3.UP, BASH_DB if hit else BASH_DB - 6.0)
 	if hit:
 		SkeletonLook.hit_spark(mage, BLOCK_SPARK)
-		Sound.at(mage.get_parent(), "hit", mage.global_position + Vector3.UP, -2.0, 1.3, 0.05)
 		mage.shaker.kick("beat")
 
 

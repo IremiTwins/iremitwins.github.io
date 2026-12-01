@@ -142,3 +142,8 @@ x = t(1.6)
 horn = sum(np.sin(2 * np.pi * f * k * x) * a for f in (73.4, 110.0) for k, a in ((1, 1.0), (2, 0.45), (3, 0.25), (4, 0.12)))
 horn = lp(horn, 900, 2) * (np.minimum(x / 0.25, 1.0) * np.exp(-np.maximum(x - 0.6, 0.0) * 2.4)) + 0.05 * bp(noise(1.6), 200, 900) * np.exp(-x * 2.0)
 save("horn", horn, 0.7)
+# The Knight's shield bash (run 227): a short heavy wooden thud with a ring of metal over it.
+x = t(0.45)
+thud = sweep(0.45, 150, 70) * env(len(x), 0.002, 16) + 0.7 * lp(noise(0.45), 380) * env(len(x), 0.001, 28)
+ring = sum(np.sin(2 * np.pi * f * x) * a for f, a in ((880.0, 1.0), (1320.0, 0.55), (2210.0, 0.3))) * env(len(x), 0.002, 9)
+save("bash", thud + 0.22 * ring, 0.8)
