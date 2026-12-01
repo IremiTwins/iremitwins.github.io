@@ -37,6 +37,8 @@ const GLYPH_SIZE := 22.0     ## the essence marks on a tile
 const NAME_SIZE := 15
 const NOTE_Y := 348.0        ## the hovered tile's line (its baseline), from the panel's top
 const NOTE_SIZE := 15
+const COUNT_SIZE := 11       ## a found blend's cast count, in its tile's top right corner, above the marks (run 259)
+const COUNT_FORMAT := "x%d"
 const FOUND_FILL := 0.2      ## how strongly a found blend's tile takes its colour
 const UNFOUND_DIM := 0.4     ## how bright an unfound blend's marks are
 
@@ -100,7 +102,8 @@ static func note(i: int, page := 0) -> String:
 		return REACTION_UNFOUND % [Elements.INFO[r["by"][0]]["name"].to_lower(), PATCH_NAMES[r["from"]]]
 	var blend: String = blends()[i]
 	if blend in Records.blends:
-		return "%s: %s" % [Elements.INFO[blend]["name"], Elements.INFO[blend]["note"]]
+		var times := Records.casts_of(blend)
+		return "%s: %s. Cast %d %s." % [Elements.INFO[blend]["name"], Elements.INFO[blend]["note"].trim_suffix("."), times, "time" if times == 1 else "times"]
 	var parts := recipe(blend)
 	return UNFOUND_NOTE % [parts[0], parts[1]]
 
@@ -188,6 +191,12 @@ static func _tile(c: CanvasItem, i: int, hover: bool, parts: Array, clipped: Arr
 	c.draw_string(font, title_at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, Title.INK if found else Title.MUTED)
 	if title_w > box.size.x - 8.0:
 		clipped.append(title)
+	if found:   # how many wave-run casts have held it (Records.casts_of)
+		var count: String = COUNT_FORMAT % Records.casts_of(blend)
+		var count_w := font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE).x
+		var count_at := Vector2(box.end.x - count_w - 4.0, box.position.y + COUNT_SIZE + 1.0)
+		c.draw_string(font, count_at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE, Title.MUTED)
+		parts.append([blend + " count", Rect2(count_at - Vector2(0, COUNT_SIZE * 0.95), Vector2(count_w, COUNT_SIZE * 1.25))])
 
 
 ## A page's tab beside the heading: its name and how many of its tiles are found.

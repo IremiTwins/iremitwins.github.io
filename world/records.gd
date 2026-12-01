@@ -14,6 +14,7 @@ static var best_wave := 0   ## the furthest wave ever reached, by any hero
 static var best_by_hero := {}   ## hero ("mage", "knight") -> the furthest wave they reached (run 208)
 const HEROES := ["mage", "knight"]   ## the heroes a record is kept for
 static var blends: Array = []   ## the blends ever cast in a wave run (element names)
+static var blend_casts := {}   ## blend -> how many wave-run casts have held it (run 259; the grimoire shows it)
 static var reactions: Array = []   ## the reactions seen in a wave run, as "from>to" (Patches.reactions())
 static var fresh_best := ""   ## run 208/221: the hero who reached a new best of their own this visit, until the title has shown it
 static var _loaded := false
@@ -39,6 +40,11 @@ static func load_once() -> void:
 			for blend in kept:
 				if blend is String and Elements.BLENDS.values().has(blend) and not blend in blends:
 					blends.append(blend)
+		var counts = cfg.get_value("records", "blend_casts", {})
+		if counts is Dictionary:
+			for blend in counts:
+				if blend in blends:
+					blend_casts[blend] = maxi(int(blend_casts.get(blend, 0)), int(counts[blend]))
 		var seen = cfg.get_value("records", "reactions", [])
 		var known: Array = Patches.reactions().map(func(r): return key(r["from"], r["to"]))
 		if seen is Array:
@@ -65,15 +71,28 @@ static func reached(wave: int, hero := "") -> void:
 		_save()
 
 
-## Blends cast in a wave run: keep any not seen before. Returns how many were new.
+## Blends in a spell cast in a wave run: keep any not seen before, and count one more cast
+## for each (once per spell, however often it holds the blend). Returns how many were new.
 static func cast_blends(found: Array) -> int:
 	load_once()
-	var fresh := found.filter(func(b): return Elements.BLENDS.values().has(b) and not b in blends)
-	if fresh.is_empty():
+	var held: Array = []
+	for blend in found:
+		if Elements.BLENDS.values().has(blend) and not blend in held:
+			held.append(blend)
+	if held.is_empty():
 		return 0
+	for blend in held:   # counted before the new ones join `blends` (casts_of reads at least 1 for a found one)
+		blend_casts[blend] = casts_of(blend) + 1
+	var fresh := held.filter(func(b): return not b in blends)
 	blends.append_array(fresh)
 	_save()
 	return fresh.size()
+
+
+## How many wave-run casts have held `blend` (a blend found before counts were kept: at least 1).
+static func casts_of(blend: String) -> int:
+	load_once()
+	return maxi(int(blend_casts.get(blend, 0)), 1 if blend in blends else 0)
 
 
 ## How a reaction is kept: "from>to".
@@ -99,6 +118,7 @@ static func _save() -> void:
 	cfg.load(path)   # keep anything else the file holds
 	cfg.set_value("records", "best_wave", best_wave)
 	cfg.set_value("records", "blends", blends)
+	cfg.set_value("records", "blend_casts", blend_casts)
 	cfg.set_value("records", "reactions", reactions)
 	cfg.set_value("records", "best_by_hero", best_by_hero)
 	cfg.save(path)

@@ -266,4 +266,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 255 | 2026-12-01 | health: settings and grimoire input out of overlay.gd into `ui/overlay_menus.gd` (353 to 285), every screen pictured | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
 | 256 | 2026-12-01 | looks: on the title the hero's head follows the mouse a little | done | all quick pass (+head_turn 8) | 739 | #206 | yes (deploy confirmed in run 257) | - |
 | 257 | 2026-12-01 | ui: the pause screen shows the seals in hand | done | all quick pass (+pause 4) | 739 | #207 | yes (no deploy ran for it; deployed with run 258) | - |
-| 258 | 2026-12-01 | looks: running steps kick up puffs of snow in the frozen ruins | done | all quick pass (+step_puff 10) | 739 | #208 | yes (deploy pending) | - |
+| 258 | 2026-12-01 | looks: running steps kick up puffs of snow in the frozen ruins | done | all quick pass (+step_puff 10) | 739 | #208 | yes (deploy confirmed in run 259) | - |
+| 259 | 2026-12-01 | ui: the Grimoire counts how often each blend was cast | done | all quick pass (+records 3, grimoire 5) | 739 | #PR | yes | - |

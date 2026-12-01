@@ -26,10 +26,14 @@ func _initialize() -> void:
 	check("a higher one does", Records.best() == 5)
 	# Run 79: blends cast in wave runs are kept too, each once, and only real blends.
 	check("blends cast in a run are kept", Records.cast_blends(["steam", "fire", "magma"]) == 2 and Records.blends.has("steam") and not Records.blends.has("fire"))
+	check("each cast counts once per blend it holds (run 259)", Records.cast_blends(["steam", "steam"]) == 0 and Records.casts_of("steam") == 2 and Records.casts_of("magma") == 1, str(Records.blend_casts))
+	check("...an essence is not counted", Records.casts_of("fire") == 0)
 	check("...each only once", Records.cast_blends(["steam"]) == 0)
 	Records.blends = []
+	Records.blend_casts = {}
 	Records._loaded = false
 	check("...and read back next time", Records.best() == 5 and Records.blends.size() == 2, str(Records.blends))
+	check("...with their counts", Records.casts_of("steam") == 3 and Records.casts_of("magma") == 1, str(Records.blend_casts))
 	# Run 208: each hero's furthest wave is kept too, and the title's Waves card shows the
 	# one for the hero picked now.
 	var was_hero := Settings.hero

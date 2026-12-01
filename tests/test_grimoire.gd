@@ -38,6 +38,30 @@ func _initialize() -> void:
 	check("a found blend's line names it and says what it does", Grimoire.note(mud).begins_with("Mud:") and Grimoire.note(mud).contains(Elements.INFO["mud"]["note"]), Grimoire.note(mud))
 	check("an unfound blend's line says what to cast", Grimoire.note(steam).contains("fire") and Grimoire.note(steam).contains("water") and not Grimoire.note(steam).contains("Steam"), Grimoire.note(steam))
 	check("no line when the mouse is on no tile", Grimoire.note(-1) == "" and Grimoire.tile_at(Vector2(5, 5)) == -1)
+	# Run 259: how many times each found blend has been cast.
+	Records.blend_casts = {}
+	check("a blend found before counts were kept counts as cast once", Records.casts_of("mud") == 1 and Records.casts_of("steam") == 0)
+	check("...and its line says so", Grimoire.note(mud).ends_with("Cast 1 time."), Grimoire.note(mud))
+	Records.blend_casts = {"mud": 12}
+	check("twelve casts read as twelve", Grimoire.note(mud).ends_with("Cast 12 times."), Grimoire.note(mud))
+	var font := ThemeDB.fallback_font
+	var widest := 0.0
+	var longest := ""
+	for blend in Grimoire.blends():
+		Records.blends = [blend]
+		Records.blend_casts = {blend: 999}
+		var line := Grimoire.note(Grimoire.blends().find(blend))
+		var w := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, Grimoire.NOTE_SIZE).x
+		if w > widest:
+			widest = w
+			longest = line
+	check("every found blend's line, with its count, fits the panel", widest < SettingsPanel.PANEL.size.x - 40.0, "%.0f px: %s" % [widest, longest])
+	var count_w := font.get_string_size(Grimoire.COUNT_FORMAT % 999, HORIZONTAL_ALIGNMENT_LEFT, -1, Grimoire.COUNT_SIZE).x
+	var count_bottom := Grimoire.COUNT_SIZE + 1.0   # its baseline ("x" and figures have no tails below it)
+	var marks_top := 26.0 - Grimoire.GLYPH_SIZE / 2.0
+	check("a three-figure count fits the tile's corner, above the marks", count_w + 8.0 < Grimoire.tile_rect(0).size.x / 2.0 and count_bottom <= marks_top, "%.0f px wide; %.1f vs %.1f" % [count_w, count_bottom, marks_top])
+	Records.blends = ["mud"]
+	Records.blend_casts = {}
 	check("the mouse on a tile finds it", Grimoire.tile_at(Grimoire.tile_rect(7).get_center()) == 7)
 	check("the button sits beside Settings, not on it", not Grimoire.button_rect().intersects(SettingsPanel.button_rect()) and is_equal_approx(Grimoire.button_rect().position.y, SettingsPanel.button_rect().position.y))
 	# On the title: G opens it, G, Esc and Back go back.

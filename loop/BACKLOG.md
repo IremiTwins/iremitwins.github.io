@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `ui` The Grimoire's blend tiles say how many times each blend has been cast in wave runs (a small count in the corner; kept in `Records`).
 
 
 ## Next
@@ -58,6 +57,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 259: `ui` The Grimoire's found blend tiles show how many wave-run casts have held each blend, small in the top right corner above the marks ("x14"), and the hovered tile's line ends "Cast 14 times." Kept between visits in `Records.blend_casts` (`casts_of`; once per spell however often it holds the blend; a blend found before counts were kept reads as cast once). Pictured with six blends found (a records file written for the picture, then put back), before and after. Tests: `tests/test_records.gd` (+3), `tests/test_grimoire.gd` (+5). Run 258's deploy confirmed (it carried run 257's too).
 - Run 258: `looks` In the frozen ruins each running step kicks up a small puff of snow behind the hero's feet (`player/step_puff.gd`, `StepPuff`: `BITS` 10, `PUFF_LIFE` 0.55 s, `SIZE`, `KICK`; a place puffs when its `world/biomes.gd` row has `step_puff`). The first puffs in the snow's own white did not show against the snow; they are now a shade darker (`SHADE` 0.86). Walking and the forest do not puff. Pictured slowed, running across the ruins. Test: `tests/test_step_puff.gd` (10). Run 257's deploy did not run (GitHub answered the merge with an error and no workflow started for #207); run 258's publish deploys both.
 - Run 257: `ui` The pause screen shows the seals in hand: a row of the five slots under the cards (each seal as drawn, its number and cost, the chosen one outlined in gold, an empty one a faint ring), labelled "Seals in hand" (`OverlayCards.draw_hand`, `hand_box`, `HAND_ICON`, `HAND_GAP`, `HAND_BELOW`). Under the cards rather than the run's lines, where there was no room. Pictured at 1280x720 and 960x540, before and after. Test: `tests/test_pause.gd` (+4). Run 256's deploy confirmed.
 - Run 256: `looks` On the title screen the hero turns its head a little toward the mouse, easing there (`ui/head_turn.gd`, `HeadTurn`, a `SkeletonModifier3D` added by `Title.stage`: `TURN` 20 degrees, `TILT` 8, `EASE` 4; the skeleton keeps running while the world is paused behind the menu). The hat turns with it. None in play. Pictured with the mouse at the top right, before and after. Test: `tests/test_head_turn.gd` (8; a modifier's turn is read through the hat's bone attachment, since the skeleton's poses do not keep it). Run 255 was not published.
