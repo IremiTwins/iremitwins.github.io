@@ -12,6 +12,12 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
+- `ui` The end screen's "Furthest this session" line gets a row of small pips, one per wave reached, the best ones gold.
+- `looks` The Knight's sword catches a glint of light now and then while idle (a small star at the blade's tip).
+- `feel` A felled skeleton's bones scatter a little further with a bigger hit (the push of the last hit carried into the bones).
+- `health` Largest game files after run 265 (health run 270): `sigil/inscription.gd` 341, `sigil/board_columns.gd` 340, `ui/hud.gd`.
+- `ui` Settings: colour-blind friendly essence shapes, first slice: a small shape drawn on each essence's mark on the board (triangle fire, flake frost...).
+- `ui` Gamepad, first slice: the left stick moves, the right stick looks, the right trigger casts, the face buttons pick slots 1 to 4 (board and menus stay mouse and keys).
 
 
 ## Next
@@ -19,9 +25,9 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Looks
 
 ### UI and UX
+- `ui` Gamepad, later slices: the menus and cards with the d-pad and A; the beats on the bumpers; a gamepad row on the key sheet.
 - `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
-- `ui` Gamepad support for moving, casting and the menus (board can stay mouse only).
 
 ### Feel and balance
 - `health` Simulator, next slice: a better bot (hit beats, put a learned word into a seal, strafe instead of only backing off) so its waves say more about the game than about the bot.
@@ -36,13 +42,14 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `content` Music: a calm loop and a fight loop made by `audio/make_sounds.py`. Needs Nika's ears; ship quiet by default.
 
 ### Ideas (run 254)
-- `ui` The end screen's "Furthest this session" line gets a row of small pips, one per wave reached, the best ones gold.
-- `ui` Settings: colour-blind friendly essence shapes, first slice: a small shape drawn on each essence's mark on the board (triangle fire, flake frost...).
-- `looks` The Knight's sword catches a glint of light now and then while idle (a small star at the blade's tip).
-- `feel` A felled skeleton's bones scatter a little further with a bigger hit (the push of the last hit carried into the bones).
 
+### Ideas (run 266)
+- `looks` A skeleton hit by frost leaves a few ice crystals on the ground where it stood when it thaws.
+- `ui` The pause screen's seals in hand name the chosen one under the row ("Fire bolt, 8 mana").
+- `looks` The title's Waves card picture swaps to the frozen ruins' own when the place is the ruins (it does for the Knight).
+- `feel` The hero's landing from a jump leaves a small dust ring (the earth burst's ring, small and brown).
+- `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
 ### Health
-- `health` Largest game files after run 265 (health run 270): `sigil/inscription.gd` 341, `sigil/board_columns.gd` 340, `ui/hud.gd`.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
