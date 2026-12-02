@@ -145,6 +145,16 @@ func _initialize() -> void:
 				check(where + ": with nothing under the mouse, the cost line says what one size bigger costs", plain.begins_with("; one size bigger, "), plain)
 				check(where + ": over an essence, what the seal would cost with it", frost.begins_with("; with Frost, "), frost)
 				check(where + ": over a stamp, what it would cost stamped", stamped.begins_with("; with " + Seal.TRAITS[StampRow.order()[0]]["title"]), stamped)
+				# Run 266: each other slot's cost on its chain button, small under its number.
+				check(where + ": the board's own slot shows no cost on its chain button", BoardColumns.slot_cost(board, board._slot) == "")
+				var other: int = (board._slot + 1) % Spellbook.SLOT_COUNT
+				var held: Dictionary = board._book.slots[other]
+				check(where + ": another slot's button shows what it costs", BoardColumns.slot_cost(board, other) == (str(held["cost"]) if held["tree"] != null else ""), BoardColumns.slot_cost(board, other))
+				var f2: Font = board._font
+				var num_w := f2.get_string_size("5", HORIZONTAL_ALIGNMENT_LEFT, -1, BoardColumns.SLOT_NUMBER_SIZE).x
+				var cost_w := f2.get_string_size("999", HORIZONTAL_ALIGNMENT_LEFT, -1, BoardColumns.SLOT_COST_SIZE).x
+				var button: Rect2 = BoardColumns.token_box(board, column, BoardColumns.PIECES.find(BoardColumns.PIECES.filter(func(p): return p[0] == "token")[0]), other)
+				check(where + ": a three-figure cost fits its button, on a line under the number", cost_w + 6.0 <= button.size.x and num_w + 4.0 < button.size.x and 13.0 < button.size.y - 4.0 - BoardColumns.SLOT_COST_SIZE * 0.7, "%.0f + %.0f in %.0f" % [num_w, cost_w, button.size.x])
 				# Run 252: the stamp's price, under its words.
 				var first: String = StampRow.order()[0]
 				var now: int = Seal.cost(board._recipe, board._recipes(), board._slot)

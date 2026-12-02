@@ -16,6 +16,8 @@ const KEYS_MORE := {"pieces": "Tab: draw by hand    Z: undo    X: clear    E: ex
 	"ink": "Tab: use pieces    Z: undo    X: clear    E: examples    1-5: chain    - = 0: mana"}
 const EXAMPLE_TAG := "Example: %s"   ## the header's right end while an example seal is on the board (run 239)
 const EXAMPLE_TAG_SIZE := 18
+const SLOT_NUMBER_SIZE := 12    ## a chain button's slot number when its cost shows under it (run 266)
+const SLOT_COST_SIZE := 10      ## ...and that cost, small, bottom right
 const NEW_TAG := "new"         ## after a word learned this run and not used yet (run 231)
 const NEW_TAG_SIZE := 12
 const KEYS_SIZE := 14
@@ -199,7 +201,13 @@ static func draw_behaviours(board: Control, at: Vector2) -> void:
 					var held: int = board._recipe["tokens"].count(slot)
 					board.draw_rect(slot_box, Color(1, 1, 1, 0.03 if mine else 0.16 if hover == {"kind": "token", "value": slot} else 0.07))
 					board.draw_rect(slot_box, Color(board.GOOD, 0.8) if held > 0 else Color(board.EDGE, 0.5 if mine else 1.0), false, 1.5)
-					board._text(slot_box.position + Vector2(10.0, 20.0), str(slot + 1), 14, Color(board.MUTED, 0.4) if mine else board.INK)
+					var cost := slot_cost(board, slot)
+					if cost == "":
+						board._text(slot_box.position + Vector2(10.0, 20.0), str(slot + 1), 14, Color(board.MUTED, 0.4) if mine else board.INK)
+					else:   # run 266: the slot's own cost, small, under its number (what chaining it adds)
+						board._text(slot_box.position + Vector2(4.0, 13.0), str(slot + 1), SLOT_NUMBER_SIZE, board.INK)
+						var w: float = board._font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, SLOT_COST_SIZE).x
+						board._text(slot_box.end - Vector2(w + 3.0, 4.0), cost, SLOT_COST_SIZE, board.MUTED)
 		SealArt.draw(board, example["marks"], example["reading"], at + Vector2(0, y - 2), 36.0 / InkReader.CANVAS, 0.55, board._book.slots)
 		if not known:
 			draw_locked(board, piece_box(board, at, i))
@@ -308,6 +316,15 @@ static func cost_preview(board: Control, cost: int) -> String:
 	if label == "":
 		label = "with " + (Elements.INFO[value]["name"] if kind == "essence" else Seal.TRAITS[value]["title"] if kind == "stamp" else PIECE_NAMES.get(kind, kind) if kind != "token" else "slot %d chained" % (value + 1))
 	return "; %s, %d" % [label, then]
+
+
+## What slot `slot`'s seal costs, for its chain button ("" for this board's own slot, an empty
+## one, or one with no scroll for chains yet).
+static func slot_cost(board: Control, slot: int) -> String:
+	if slot == board._slot or slot >= board._book.slots.size():
+		return ""
+	var held: Dictionary = board._book.slots[slot]
+	return str(held["cost"]) if held["tree"] != null else ""
 
 
 ## Above everything: the slot (and the lesson, if one is running) and the keys.

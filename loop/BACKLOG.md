@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `ui` The board's slot tabs (1 to 5) show each slot's cost under its number.
 
 
 ## Next
@@ -53,6 +52,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 266: `ui` On the board, the chain buttons 1 to 5 (the "Chain a slot" row: the board's only slot tabs) show each other slot's seal cost, small, bottom right under its number, so what chaining it adds is seen before clicking (`BoardColumns.slot_cost`; the board's own slot and empty slots show only the number). Pictured at 1280x720, before and after. Test: `tests/test_board_layout.gd` (+6). Run 265 was not published.
 - Run 265: `health` Out of `creatures/skeleton.gd` (351 to 312 lines): going round what it walks into into `creatures/skeleton_detour.gd` (`SkeletonDetour`, its own `BLOCKED_TIME`, `DETOUR_TIME`, `DETOUR_ANGLE`), and a burster's blowing up into `SkeletonAttack.burst`. The picture tool now loads the level as the current scene, so C or A on the menu work in a picture (the Knight's menu pictured at last), and it still puts the saved hero and place back. Every screen pictured at 960x540: nothing new looks wrong. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 264's deploy confirmed.
 - Run 264: `looks` When a boss rises, the camera turns part way toward it, once, eased over `NUDGE_TIME` 0.6 s (`NUDGE_SHARE` 0.6 of the way, at most `NUDGE_MOST` 35 degrees; `MageCamera.nudge_toward`, called from `KingEvents.rise`). A look, not a lock: the mouse still turns the camera during it, the two adding up. Scaled by the Screen shake setting; with it off there is none. Pictured with the Bone King rising to the right, before and after. Listed for Nika (feel). Test: `tests/test_boss_nudge.gd` (8). Run 263's deploy confirmed.
 - Run 263: `looks` Each step on a wet patch (a puddle, rain or a storm pool, `wet` in `Zone.KINDS`) leaves a pale ring of ripples spreading from the hero's feet (`player/step_ripple.gd`, `StepRipple`: `REACH` 0.7 m, `TIME` 0.7 s; the bursts' ring shader). Ice, mud and flames do not ripple. Pictured walking through a puddle, slowed, before and after. Test: `tests/test_step_ripple.gd` (11). Run 262's deploy confirmed.
