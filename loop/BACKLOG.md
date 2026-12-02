@@ -12,6 +12,12 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
+- `looks` A lightning strike leaves its scorch mark smoking for a moment (a thin curl rising).
+- `health` Largest game files after run 280 (health run 285): `world/elements.gd` 329, `world/waves.gd` 324, `ui/hud.gd` 320.
+- `feel` A seal fragment pings softly when it drops, so a fragment behind you is not missed.
+- `looks` Skeletons in the frozen ruins breathe out a faint puff now and then, as the hero does there.
+- `ui` The key sheet shows the Knight's gamepad buttons when the Knight is played.
+- `ui` Gamepad, later slices: the beats on the bumpers and face buttons while casting; jump and the board on buttons.
 
 
 ## Next
@@ -19,7 +25,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Looks
 
 ### UI and UX
-- `ui` Gamepad, later slices: the beats on the bumpers and face buttons while casting; jump and the board on buttons.
+- `ui` Gamepad, last slice: the board on the gamepad (the d-pad picks pieces, A adds, B takes out, Y seals).
 - `ui` Settings, later slices: rebind keys.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 
@@ -39,13 +45,14 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Ideas (run 266)
 ### Ideas (run 277)
-- `looks` A lightning strike leaves its scorch mark smoking for a moment (a thin curl rising).
 - `ui` The title's Waves card shows the best wave in the place picked now (forest or ruins) as well as the hero's.
-- `looks` Skeletons in the frozen ruins breathe out a faint puff now and then, as the hero does there.
-- `feel` A seal fragment pings softly when it drops, so a fragment behind you is not missed.
-- `ui` The key sheet shows the Knight's gamepad buttons when the Knight is played.
+### Ideas (run 283)
+- `looks` A fire burst in the forest leaves a few embers glowing in the grass for a moment.
+- `ui` The Grimoire's blend tiles show the blend's own colour swatch even before it is found, dimmed, so the page reads as a palette.
+- `feel` The Knight's combo third swing hits a little later and harder-feeling: a tiny hit-stop on the third swing that connects.
+- `looks` A boss's footsteps shake the camera a little when it walks close to the hero.
+- `ui` The pause screen names the wave's kinds still standing ("3 skeletons, an ember").
 ### Health
-- `health` Largest game files after run 280 (health run 285): `world/elements.gd` 329, `world/waves.gd` 324, `ui/hud.gd` 320.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
