@@ -96,6 +96,7 @@ longer pause before wave 1; `INTRO` in `world/waves.gd`, remembered in the setti
   (6 m) the chosen slot glows in its colour and a line beside the slots says what that
   slot would become, so pressing 1 to 5 first picks another.
 - When you fall, the end screen shows the wave and what felled you (run 248: "Felled by an ember on wave 6.", `FELLED_BY`, `felled_name` in `ui/overlay.gd`; the player keeps `felled_by`), whether it is a new best for the hero you played (run 213: "Best as the Knight: wave 12", `BEST_AS` in `ui/overlay.gd`; "Best ever" before any hero has a record), and
+- Under the end screen's bottom line, a row of pips: one per wave reached this session, this run's filled, an earlier run's further ones hollow, your best ever gold (run 267: `draw_pips`, `PIP_RADIUS`, `PIPS_MOST` in `ui/overlay_cards.gd`).
   the run's tally: skeletons felled, seals cast, and the blends you cast. Enter
   or 1 goes again (`tally` in `world/waves.gd`).
 

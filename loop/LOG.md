@@ -274,4 +274,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 263 | 2026-12-01 | looks: steps in water leave rings of ripples | done | all quick pass (+step_ripple 11) | 739 | #212 | yes (deploy confirmed in run 264) | - |
 | 264 | 2026-12-02 | looks: the camera turns part way toward a rising boss | done | all quick pass (+boss_nudge 8) | 739 | #213 | yes (deploy confirmed in run 265) | - |
 | 265 | 2026-12-02 | health: detour and burst out of skeleton.gd (351 to 312), pictures load the level as the current scene, every screen pictured | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
-| 266 | 2026-12-02 | ui: the board's chain buttons show each slot's cost | done | all quick pass (+board_layout 6) | 739 | #214 | yes (deploy pending) | - |
+| 266 | 2026-12-02 | ui: the board's chain buttons show each slot's cost | done | all quick pass (+board_layout 6) | 739 | #214 | yes (deploy confirmed in run 267) | - |
+| 267 | 2026-12-02 | ui: the end screen shows a pip per wave reached this session | done | all quick pass (+records 5) | 739 | #PR | yes | - |

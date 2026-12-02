@@ -29,6 +29,7 @@ var _choices: Array = []    ## the cards on show
 var _headline := ""
 var _detail := ""
 var _lines: Array = []      ## lines under the headline (the end-of-run tally)
+var pips := {}              ## the end screen's row of waves (run 267): {"run", "session", "record"}; {} elsewhere
 var _mouse := Vector2(-1, -1)
 var _font: Font
 var _row := 0               ## the settings row chosen with the keys
@@ -73,6 +74,7 @@ func show_fallen(wave: int, best: int, lines: Array = [], by := "") -> void:
 	_show("fallen", [{"id": "again", "title": "Again", "text": "Start a new run from wave 1. (Enter)"}, {"id": "menu", "title": "Menu", "text": "Back to choosing waves or sandbox."}],
 		headline, "Furthest this session: wave %d.   %s     1 or 2, Enter, or click." % [best, record])
 	_lines = lines
+	pips = {"run": wave, "session": maxi(best, wave), "record": ever}
 
 
 ## How the end screen names the kind of skeleton that felled you (run 248): "an ember", "the
@@ -121,6 +123,7 @@ static func should_pause(had_mouse: bool, has_mouse: bool, screen_up: bool, boar
 
 
 func _show(which: String, choices: Array, headline: String, detail: String) -> void:
+	pips = {}
 	screen = which
 	_choices = choices
 	_lines = []

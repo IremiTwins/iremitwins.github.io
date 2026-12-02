@@ -28,6 +28,12 @@ const HAND_ICON := 56.0         ## one slot's box
 const HAND_GAP := 10.0          ## between slots
 const HAND_BELOW := 200.0       ## the row's top, below the middle of the screen
 const HAND_LABEL := "Seals in hand"
+# The end screen's row of waves (run 267), under the line at the bottom: a pip per wave reached
+# this session; this run's filled, an earlier run's further ones hollow, the best ever gold.
+const PIP_RADIUS := 7.0
+const PIP_GAP := 7.0
+const PIP_BELOW := 186.0       ## the row's middle, below the middle of the screen
+const PIPS_MOST := 25          ## more waves than this: the row stops with "+N"
 
 
 ## Draws the screen of cards on show (`ov.screen`: "cards", "fallen" or "paused").
@@ -60,6 +66,8 @@ static func draw(ov: Control) -> void:
 			ov.draw_string(ov._font, box.position + Vector2(18, KIND_Y), kind, HORIZONTAL_ALIGNMENT_LEFT, -1, KIND_SIZE, MUTED)
 		ov.draw_multiline_string(ov._font, box.position + Vector2(18, 134), card["text"], HORIZONTAL_ALIGNMENT_LEFT, CARD_TEXT_WIDTH, CARD_TEXT_SIZE, CARD_TEXT_LINES, INK)
 	centred(ov, ov.size.y / 2.0 + 160.0, ov._detail, 15, MUTED)
+	if ov.screen == "fallen" and not ov.pips.is_empty():
+		draw_pips(ov, ov.pips)
 	if ov.screen == "paused":
 		var mage := ov.get_tree().get_first_node_in_group("player")
 		if mage != null and mage.get("spellbook") is Spellbook:
@@ -112,3 +120,32 @@ static func centred(ov: Control, y: float, text: String, font_size: int, color: 
 	ov.draw_string(ov._font, Vector2(ov.size.x / 2.0 - width / 2.0, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 	if text != "":
 		ov.parts.append([text, Rect2(ov.size.x / 2.0 - width / 2.0, y - font_size * 0.95, width, font_size * 1.25)])
+
+
+## The centre of pip `i` (0 = wave 1) of a row of `count`.
+static func pip_center(ov: Control, i: int, count: int) -> Vector2:
+	var shown := mini(count, PIPS_MOST)
+	var width := shown * PIP_RADIUS * 2.0 + (shown - 1) * PIP_GAP
+	return Vector2((ov.size.x - width) / 2.0 + PIP_RADIUS + i * (PIP_RADIUS * 2.0 + PIP_GAP), ov.size.y / 2.0 + PIP_BELOW)
+
+
+## The end screen's row: a pip per wave reached this session (`pips`: run, session, record).
+static func draw_pips(ov: Control, pips: Dictionary) -> void:
+	var count: int = pips["session"]
+	if count <= 0:
+		return
+	for i in mini(count, PIPS_MOST):
+		var wave := i + 1
+		var at := pip_center(ov, i, count)
+		var best: bool = wave == pips["record"]
+		var colour: Color = GOLD if best else INK
+		if wave <= pips["run"]:
+			ov.draw_circle(at, PIP_RADIUS, Color(colour, 0.95 if best else 0.7))
+		else:
+			ov.draw_arc(at, PIP_RADIUS - 1.0, 0.0, TAU, 16, Color(colour, 0.7), 1.5, true)
+		if best:
+			ov.draw_arc(at, PIP_RADIUS + 2.5, 0.0, TAU, 20, Color(GOLD, 0.8), 1.5, true)
+		ov.parts.append(["wave pip %d" % wave, Rect2(at - Vector2.ONE * PIP_RADIUS, Vector2.ONE * PIP_RADIUS * 2.0)])
+	if count > PIPS_MOST:
+		var after := pip_center(ov, PIPS_MOST - 1, count) + Vector2(PIP_RADIUS + 6.0, 5.0)
+		ov.draw_string(ov._font, after, "+%d" % (count - PIPS_MOST), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, MUTED)

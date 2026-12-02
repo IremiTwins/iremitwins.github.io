@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `ui` The end screen's "Furthest this session" line gets a row of small pips, one per wave reached, the best ones gold.
 - `looks` The Knight's sword catches a glint of light now and then while idle (a small star at the blade's tip).
 - `feel` A felled skeleton's bones scatter a little further with a bigger hit (the push of the last hit carried into the bones).
 - `health` Largest game files after run 265 (health run 270): `sigil/inscription.gd` 341, `sigil/board_columns.gd` 340, `ui/hud.gd`.
@@ -46,7 +45,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Ideas (run 266)
 - `looks` A skeleton hit by frost leaves a few ice crystals on the ground where it stood when it thaws.
 - `ui` The pause screen's seals in hand name the chosen one under the row ("Fire bolt, 8 mana").
-- `looks` The title's Waves card picture swaps to the frozen ruins' own when the place is the ruins (it does for the Knight).
+- `looks` A skeleton's eyes flare brighter for a moment just before its attack lands (the wind-up reads at a glance).
 - `feel` The hero's landing from a jump leaves a small dust ring (the earth burst's ring, small and brown).
 - `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
 ### Health
@@ -59,6 +58,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 267: `ui` Under the end screen's bottom line, a row of pips, one per wave reached this session: this run's waves filled, the further ones of an earlier run this session hollow, the hero's best ever gold with a ring (`OverlayCards.draw_pips`, `pip_center`, `PIP_RADIUS`, `PIP_GAP`, `PIPS_MOST` 25 then "+N"; `overlay.pips`). Pictured at 1280x720 and 960x540, before and after. Test: `tests/test_records.gd` (+5). Run 266's deploy confirmed.
 - Run 266: `ui` On the board, the chain buttons 1 to 5 (the "Chain a slot" row: the board's only slot tabs) show each other slot's seal cost, small, bottom right under its number, so what chaining it adds is seen before clicking (`BoardColumns.slot_cost`; the board's own slot and empty slots show only the number). Pictured at 1280x720, before and after. Test: `tests/test_board_layout.gd` (+6). Run 265 was not published.
 - Run 265: `health` Out of `creatures/skeleton.gd` (351 to 312 lines): going round what it walks into into `creatures/skeleton_detour.gd` (`SkeletonDetour`, its own `BLOCKED_TIME`, `DETOUR_TIME`, `DETOUR_ANGLE`), and a burster's blowing up into `SkeletonAttack.burst`. The picture tool now loads the level as the current scene, so C or A on the menu work in a picture (the Knight's menu pictured at last), and it still puts the saved hero and place back. Every screen pictured at 960x540: nothing new looks wrong. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 264's deploy confirmed.
 - Run 264: `looks` When a boss rises, the camera turns part way toward it, once, eased over `NUDGE_TIME` 0.6 s (`NUDGE_SHARE` 0.6 of the way, at most `NUDGE_MOST` 35 degrees; `MageCamera.nudge_toward`, called from `KingEvents.rise`). A look, not a lock: the mouse still turns the camera during it, the two adding up. Scaled by the Screen shake setting; with it off there is none. Pictured with the Bone King rising to the right, before and after. Listed for Nika (feel). Test: `tests/test_boss_nudge.gd` (8). Run 263's deploy confirmed.

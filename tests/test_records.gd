@@ -94,6 +94,26 @@ func _initialize() -> void:
 	overlay.show_fallen(3, 4)
 	check("...which counts this session's furthest (no new best below it)", overlay._detail.contains("Best ever: wave 4") and not overlay._headline.contains("new best"), overlay._detail + " / " + overlay._headline)
 	check("...and a run past the best is a new best", (func(): overlay.show_fallen(12, 12); return overlay._headline.contains("new best")).call())
+	# Run 267: a pip per wave reached this session under the bottom line.
+	overlay.size = Vector2(1280, 720)   # the game's canvas (headless, the overlay has none of its own here)
+	Records.best_wave = 0
+	overlay.show_fallen(3, 5)
+	check("the end screen keeps this run, the session and the record for its pips", overlay.pips == {"run": 3, "session": 5, "record": 5}, str(overlay.pips))
+	overlay.queue_redraw()
+	await process_frame
+	await process_frame
+	var pip_parts: Array = overlay.parts.filter(func(p): return str(p[0]).begins_with("wave pip"))
+	check("...five pips, one per wave", pip_parts.size() == 5, str(pip_parts.size()))
+	var bottom: Array = overlay.parts.filter(func(p): return p[0] == overlay._detail)
+	check("...under the bottom line, on the screen, not on it", bottom.size() == 1 and pip_parts.all(func(p): return (p[1] as Rect2).position.y > (bottom[0][1] as Rect2).end.y and Rect2(Vector2.ZERO, overlay.size).encloses(p[1])))
+	overlay.show_fallen(30, 30)
+	overlay.queue_redraw()
+	await process_frame
+	await process_frame
+	pip_parts = overlay.parts.filter(func(p): return str(p[0]).begins_with("wave pip"))
+	check("...at most PIPS_MOST of them", pip_parts.size() == OverlayCards.PIPS_MOST and Rect2(Vector2.ZERO, overlay.size).encloses(pip_parts[-1][1]), str(pip_parts.size()))
+	overlay.pause()
+	check("other screens have no pips", overlay.pips.is_empty())
 	get_root().get_tree().paused = false
 	overlay.queue_free()
 	print("records: %d failures" % failures)
