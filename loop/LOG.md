@@ -291,4 +291,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 280 | 2026-12-02 | health: bounce, push and puffs out of spell_caster.gd into `sigil/spell_small.gd` (337 to 278), every screen pictured | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
 | 281 | 2026-12-02 | ui: the Grimoire counts how often each reaction happened | done | all quick pass (+grimoire 3, records 1) | 739 | #226 | yes (deploy confirmed in run 282) | - |
 | 282 | 2026-12-02 | feel: a soft chime when the mana bar fills up | done | all quick pass (+hud 4) | 739 | #227 | yes (deploy confirmed in run 283) | - |
-| 283 | 2026-12-02 | looks: a wind burst in the forest brings leaves swirling down | done | all quick pass (+bursts 4) | 739 | #228 | yes (deploy pending) | - |
+| 283 | 2026-12-02 | looks: a wind burst in the forest brings leaves swirling down | done | all quick pass (+bursts 4) | 739 | #228 | yes (deploy confirmed in run 284) | - |
+| 284 | 2026-12-02 | looks: lightning's scorch smokes for a moment | done | all quick pass (+bursts 3) | 739 | #PR | yes | - |

@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `looks` A lightning strike leaves its scorch mark smoking for a moment (a thin curl rising).
 - `health` Largest game files after run 280 (health run 285): `world/elements.gd` 329, `world/waves.gd` 324, `ui/hud.gd` 320.
 - `feel` A seal fragment pings softly when it drops, so a fragment behind you is not missed.
 - `looks` Skeletons in the frozen ruins breathe out a faint puff now and then, as the hero does there.
@@ -62,6 +61,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 284: `looks` Lightning's scorch mark sends up a thin curl of grey smoke for a moment, drifting a little sideways as it rises (`_smoke_curl` in `spells/burst_layers.gd`: `CURL_BITS`, `CURL_SIZE`, `CURL_RISE`, `CURL_COLOR`; a `smoke` key on a `MARKS` row, 2.2 s on lightning's; the curl hangs on the mark, which outlasts the burst). Pictured before and after. Test: `tests/test_bursts.gd` (+3). Run 283's deploy confirmed.
 - Run 283: `looks` A plain wind burst in the forest brings a few leaves swirling down after it, drifting, turning and circling slowly as they fall, green to autumn red (`_leaves` in `spells/explosion.gd`: `LEAF_COUNT` 14, `LEAF_SIZE`, `LEAF_FALL` 2.4 s, `LEAF_COLORS`; the burst stays until they are down; the place's row says `leaves`, so none in the frozen ruins; blends with a wind look such as a firestorm have none). The first leaves were small and green and lost against the trees: bigger and warmer now. Pictured slowed. Test: `tests/test_bursts.gd` (+4). Run 282's deploy confirmed.
 - Run 282: `feel` A soft chime the moment the mana bar fills right up: a short rising pair of glassy notes made by `audio/make_sounds.py` (`chime_full`), played quietly (`FULL_DB` -14 dB in `ui/hud.gd`); not with unlimited mana. The other sounds came out the same (the generator is seeded). Nothing to picture; listed for Nika (his ears). Test: `tests/test_hud.gd` (+4). Run 281's deploy confirmed.
 - Run 281: `ui` The Grimoire's seen reaction tiles count how many times each reaction has happened in wave runs, small in the top right corner ("x23"), and the hovered tile's line ends "Seen 23 times." Kept between visits in `Records.reaction_counts` (`times_seen`; counted every time, not only the first; one seen before counts were kept reads as once). Pictured with a records file written for the picture, then put back. Tests: `tests/test_grimoire.gd` (+3), `tests/test_records.gd` (+1). Run 280 was not published.

@@ -185,6 +185,20 @@ func _initialize() -> void:
 	check("rupture is ice tearing out with a shockwave, no fireball", Burst.layers("rupture", ["fire", "frost"]).map(func(l): return l[0]) == ["frost", "shockwave"])
 	check("thunderclap is one stroke, a shockwave and a crackling ring (run 251), no whirlwind", Burst.layers("thunderclap", ["lightning", "wind"]).map(func(l): return l[0]) == ["lightning", "shockwave", "crackle"]
 		and Burst.BLEND_LOOKS["thunderclap"]["layers"][0][1]["strokes"] == 1)
+	# Run 284: lightning's scorch smokes a moment, and stops; fire's does not.
+	clear_marks()
+	burst("lightning")
+	await frames(3)
+	var scorch: Array = marks()
+	var curl: Array = scorch[0].find_children("MarkSmoke", "CPUParticles3D", false, false) if scorch.size() == 1 else []
+	check("a lightning scorch sends up a curl of smoke", curl.size() == 1 and curl[0].emitting and curl[0].direction.y > 0.9, str(scorch.size()))
+	await create_timer(Burst.MARKS["lightning"]["smoke"] + 0.3).timeout
+	check("...for a moment only", curl.size() == 1 and is_instance_valid(curl[0]) and not curl[0].emitting)
+	clear_marks()
+	burst("fire")
+	await frames(3)
+	check("...fire's scorch has none", marks().size() == 1 and marks()[0].find_children("MarkSmoke", "", false, false).is_empty())
+	clear_marks()
 	# Run 283: a plain wind burst in the forest brings leaves swirling down; a firestorm does not.
 	Biomes.current = "forest"
 	var gust := burst("wind")

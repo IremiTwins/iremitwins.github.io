@@ -28,6 +28,7 @@ const FLARES := {
 ## (see spells/fx/ground_mark.gdshader). size = times the burst's reach, glow_time =
 ## seconds for the embers, glints or sheen to die, linger = seconds before it fades;
 ## hot (optional, 0 to 1) = how much a cracked mark's cracks glow in the glow colour.
+## smoke (optional) = seconds the fresh mark sends up a thin curl of smoke (run 284: lightning's scorch).
 ## A blend's own row (steam, magma...) is used before its essences' rows; a blend with
 ## no row of its own uses its first essence's. An essence with no row leaves no mark.
 const MARKS := {
@@ -35,7 +36,7 @@ const MARKS := {
 	"frost": {"pattern": 1, "color": Color(0.85, 0.94, 1.0, 0.75), "glow": Color(1.0, 1.0, 1.0), "size": 1.1, "glow_time": 3.0, "linger": 5.0},
 	"water": {"pattern": 2, "color": Color(0.07, 0.09, 0.11, 0.7), "glow": Color(0.75, 0.88, 1.0), "size": 1.7, "glow_time": 2.0, "linger": 4.0},
 	"wind": {"pattern": 3, "color": Color(0.95, 0.97, 0.78, 0.7), "glow": Color(1.0, 1.0, 1.0), "size": 1.25, "glow_time": 0.8, "linger": 3.0},
-	"lightning": {"pattern": 4, "color": Color(0.05, 0.05, 0.07, 0.85), "glow": Color(0.6, 0.8, 1.0), "size": 1.3, "glow_time": 1.2, "linger": 4.0},
+	"lightning": {"pattern": 4, "color": Color(0.05, 0.05, 0.07, 0.85), "glow": Color(0.6, 0.8, 1.0), "size": 1.3, "glow_time": 1.2, "linger": 4.0, "smoke": 2.2},
 	"earth": {"pattern": 5, "color": Color(0.22, 0.15, 0.09, 0.8), "glow": Color(0.55, 0.45, 0.33), "size": 1.2, "glow_time": 0.1, "linger": 5.0},
 	# Blends whose first essence's mark would read wrong (ice, rain, hail and boulder
 	# read right with their first essence's, so have no row).
@@ -176,11 +177,45 @@ func _ground_mark(row: Dictionary) -> void:
 	var up: Vector3 = hit["normal"]
 	var side := up.cross(Vector3.FORWARD).normalized() if absf(up.z) < 0.99 else Vector3.RIGHT
 	mark.global_transform = Transform3D(Basis(side, up, side.cross(up)), hit["position"] + up * 0.05)
+	if row.has("smoke"):
+		_smoke_curl(mark, row["smoke"])
 	var tween := mark.create_tween().set_parallel()
 	tween.tween_method(func(v: float): material.set_shader_parameter("grow", v), 0.0, 1.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_method(func(v: float): material.set_shader_parameter("heat", v), 1.0, 0.0, row["glow_time"])
 	tween.tween_method(func(v: float): material.set_shader_parameter("fade", v), 0.0, 1.0, MARK_FADE).set_delay(row["linger"])
 	tween.chain().tween_callback(mark.queue_free)
+
+
+## A thin curl of grey smoke rising from a fresh mark for `seconds` (run 284), then thinning out.
+const CURL_BITS := 16
+const CURL_SIZE := 0.19
+const CURL_RISE := 0.9       ## metres a second it rises
+const CURL_COLOR := Color(0.38, 0.38, 0.42, 0.65)
+func _smoke_curl(mark: Node3D, seconds: float) -> void:
+	var curl := _particles(CURL_BITS, 1.6, CURL_COLOR, CURL_SIZE, false, false)
+	curl.name = "MarkSmoke"
+	curl.one_shot = false
+	curl.explosiveness = 0.0
+	curl.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	curl.emission_sphere_radius = 0.12
+	curl.direction = Vector3.UP
+	curl.spread = 12.0
+	curl.gravity = Vector3(0.25, 0.0, 0.0)   # a slight drift sideways, so it curls
+	curl.initial_velocity_min = CURL_RISE * 0.7
+	curl.initial_velocity_max = CURL_RISE
+	curl.scale_amount_min = 0.8
+	curl.scale_amount_max = 1.6
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.5))
+	grow.add_point(Vector2(1.0, 1.6))
+	curl.scale_amount_curve = grow
+	curl.color_ramp = _fade(CURL_COLOR, Color(CURL_COLOR, 0.0))
+	curl.reparent(mark, false)   # _particles puts it on the burst; it belongs to the mark, which outlasts the burst
+	curl.position = Vector3.ZERO
+	curl.emitting = true
+	get_tree().create_timer(seconds, false).timeout.connect(func():
+		if is_instance_valid(curl):
+			curl.emitting = false)
 
 
 ## The signatures a burst of `element` is drawn with, as [name, strength, look]: a blend's

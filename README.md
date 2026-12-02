@@ -253,7 +253,7 @@ One circle. Inside it: what the spell is made of. Around it: how it behaves.
 | Frost `v` | chills (half speed) |
 | Water `~` | soaks, leaves a puddle |
 | Wind (a line that loops over) | shoves hard; in the forest a few leaves come swirling down after it (run 283: `_leaves` in `spells/explosion.gd`, `LEAF_COUNT`, `LEAF_FALL`; a place's `leaves` row) |
-| Lightning (a jagged bolt) | stuns and hurts |
+| Lightning (a jagged bolt) | stuns and hurts; its scorch mark smokes for a moment (run 284: `_smoke_curl`, the `smoke` key on its `MARKS` row) |
 | Earth `M` | a stone pillar pushes up, lifting whatever stood there |
 
 More marks make a bigger burst (1 small, 2 wide, 3 huge, 4 or more vast), and a bigger
