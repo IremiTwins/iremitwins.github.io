@@ -98,7 +98,8 @@ static func note(i: int, page := 0) -> String:
 		if Records.key(r["from"], r["to"]) in Records.reactions:
 			var spells: Array = r["by"].map(func(e): return Elements.INFO[e]["name"].to_lower())
 			var who: String = spells[0] if spells.size() == 1 else ", ".join(spells.slice(0, -1)) + " or " + spells[-1]
-			return REACTION_NOTE % [who.substr(0, 1).to_upper() + who.substr(1), PATCH_NAMES[r["from"]], PATCH_NAMES[r["to"]].trim_prefix("a ")]
+			var times := Records.times_seen(Records.key(r["from"], r["to"]))
+			return (REACTION_NOTE % [who.substr(0, 1).to_upper() + who.substr(1), PATCH_NAMES[r["from"]], PATCH_NAMES[r["to"]].trim_prefix("a ")]) + " Seen %d %s." % [times, "time" if times == 1 else "times"]
 		return REACTION_UNFOUND % [Elements.INFO[r["by"][0]]["name"].to_lower(), PATCH_NAMES[r["from"]]]
 	var blend: String = blends()[i]
 	if blend in Records.blends:
@@ -236,6 +237,12 @@ static func _reaction_tile(c: CanvasItem, i: int, hover: bool, parts: Array, cli
 	c.draw_string(font, title_at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, Title.INK if seen else Title.MUTED)
 	if title_w > box.size.x - 8.0:
 		clipped.append(title)
+	if seen:   # how many times it has happened in wave runs (run 281), as a blend tile counts its casts
+		var count: String = COUNT_FORMAT % Records.times_seen(Records.key(r["from"], r["to"]))
+		var count_w := font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE).x
+		var count_at := Vector2(box.end.x - count_w - 4.0, box.position.y + COUNT_SIZE + 1.0)
+		c.draw_string(font, count_at, count, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE, Title.MUTED)
+		parts.append(["%s>%s count" % [r["from"], r["to"]], Rect2(count_at - Vector2(0, COUNT_SIZE * 0.95), Vector2(count_w, COUNT_SIZE * 1.25))])
 
 
 ## A small closed book: two covers and the pages' edge.

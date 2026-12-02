@@ -97,7 +97,22 @@ func _initialize() -> void:
 	Records.reactions = ["puddle>ice"]
 	var iced: int = list.find_custom(func(r): return r["from"] == "puddle" and r["to"] == "ice")
 	var steamed: int = list.find_custom(func(r): return r["from"] == "puddle" and r["to"] == "steam")
-	check("a seen reaction's line says which spells do it", Grimoire.note(iced, 1).begins_with("Frost") and Grimoire.note(iced, 1).contains("puddle") and Grimoire.note(iced, 1).ends_with("ice."), Grimoire.note(iced, 1))
+	check("a seen reaction's line says which spells do it", Grimoire.note(iced, 1).begins_with("Frost") and Grimoire.note(iced, 1).contains("puddle") and Grimoire.note(iced, 1).contains("ice."), Grimoire.note(iced, 1))
+	# Run 281: and how many times it has happened.
+	Records.reaction_counts = {}
+	check("...seen once before counts were kept", Grimoire.note(iced, 1).ends_with("Seen 1 time."), Grimoire.note(iced, 1))
+	Records.reaction_counts = {Records.key(Grimoire.reactions()[iced]["from"], Grimoire.reactions()[iced]["to"]): 7}
+	check("...or as many times as it happened", Grimoire.note(iced, 1).ends_with("Seen 7 times."), Grimoire.note(iced, 1))
+	var widest_note := 0.0
+	for k in Grimoire.reactions().size():
+		var rr: Dictionary = Grimoire.reactions()[k]
+		var was_seen: Array = Records.reactions.duplicate()
+		Records.reactions = [Records.key(rr["from"], rr["to"])]
+		Records.reaction_counts = {Records.key(rr["from"], rr["to"]): 999}
+		widest_note = maxf(widest_note, ThemeDB.fallback_font.get_string_size(Grimoire.note(k, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, Grimoire.NOTE_SIZE).x)
+		Records.reactions = was_seen
+	check("...and every such line fits the panel", widest_note < SettingsPanel.PANEL.size.x - 40.0, "%.0f" % widest_note)
+	Records.reaction_counts = {}
 	check("an unseen one says what to try", Grimoire.note(steamed, 1).begins_with("Not found yet") and Grimoire.note(steamed, 1).contains("fire on a puddle"), Grimoire.note(steamed, 1))
 	check("the tabs count what is found on each page", Grimoire.found(1) == 1 and Grimoire.found(0) == Records.blends.size())
 	check("the tabs sit right of the heading, apart", Grimoire.tab_rect(0).position.x > SettingsPanel.PANEL.position.x + 160.0 and not Grimoire.tab_rect(0).intersects(Grimoire.tab_rect(1)))

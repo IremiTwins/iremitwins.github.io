@@ -15,6 +15,7 @@ static var best_by_hero := {}   ## hero ("mage", "knight") -> the furthest wave 
 const HEROES := ["mage", "knight"]   ## the heroes a record is kept for
 static var blends: Array = []   ## the blends ever cast in a wave run (element names)
 static var blend_casts := {}   ## blend -> how many wave-run casts have held it (run 259; the grimoire shows it)
+static var reaction_counts := {}   ## "from>to" -> how many times it happened in wave runs (run 281; the grimoire shows it)
 static var reactions: Array = []   ## the reactions seen in a wave run, as "from>to" (Patches.reactions())
 static var fresh_best := ""   ## run 208/221: the hero who reached a new best of their own this visit, until the title has shown it
 static var _loaded := false
@@ -45,6 +46,11 @@ static func load_once() -> void:
 			for blend in counts:
 				if blend in blends:
 					blend_casts[blend] = maxi(int(blend_casts.get(blend, 0)), int(counts[blend]))
+		var rcounts = cfg.get_value("records", "reaction_counts", {})
+		if rcounts is Dictionary:
+			for r in rcounts:
+				if r is String:
+					reaction_counts[r] = maxi(int(reaction_counts.get(r, 0)), int(rcounts[r]))
 		var seen = cfg.get_value("records", "reactions", [])
 		var known: Array = Patches.reactions().map(func(r): return key(r["from"], r["to"]))
 		if seen is Array:
@@ -104,11 +110,18 @@ static func key(from: String, to: String) -> String:
 static func found_reaction(from: String, to: String) -> bool:
 	load_once()
 	var reaction := key(from, to)
-	if reaction in reactions:
-		return false
-	reactions.append(reaction)
+	reaction_counts[reaction] = times_seen(reaction) + 1   # counted each time (run 281)
+	var fresh := not reaction in reactions
+	if fresh:
+		reactions.append(reaction)
 	_save()
-	return true
+	return fresh
+
+
+## How many times a reaction ("from>to") has happened in wave runs (one seen before counts were kept: at least 1).
+static func times_seen(reaction: String) -> int:
+	load_once()
+	return maxi(int(reaction_counts.get(reaction, 0)), 1 if reaction in reactions else 0)
 
 
 static func _save() -> void:
@@ -120,6 +133,7 @@ static func _save() -> void:
 	cfg.set_value("records", "blends", blends)
 	cfg.set_value("records", "blend_casts", blend_casts)
 	cfg.set_value("records", "reactions", reactions)
+	cfg.set_value("records", "reaction_counts", reaction_counts)
 	cfg.set_value("records", "best_by_hero", best_by_hero)
 	cfg.save(path)
 

@@ -34,6 +34,11 @@ func _initialize() -> void:
 	Records._loaded = false
 	check("...and read back next time", Records.best() == 5 and Records.blends.size() == 2, str(Records.blends))
 	check("...with their counts", Records.casts_of("steam") == 3 and Records.casts_of("magma") == 1, str(Records.blend_casts))
+	# Run 281: each reaction counted every time it happens.
+	Records.reaction_counts = {}
+	var first := Records.found_reaction("puddle", "ice")
+	var again := Records.found_reaction("puddle", "ice")
+	check("a reaction is new once, counted each time", first and not again and Records.times_seen(Records.key("puddle", "ice")) == 2, str(Records.reaction_counts))
 	# Run 208: each hero's furthest wave is kept too, and the title's Waves card shows the
 	# one for the hero picked now.
 	var was_hero := Settings.hero

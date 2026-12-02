@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `ui` The Grimoire's reaction tiles count how often each reaction was seen in wave runs, as the blend tiles do.
 - `feel` The mana bar gives a soft chime the moment it fills right up (not in the sandbox with unlimited mana).
 - `looks` A wind burst in the forest sends a few leaves swirling down after it.
 
@@ -58,6 +57,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 281: `ui` The Grimoire's seen reaction tiles count how many times each reaction has happened in wave runs, small in the top right corner ("x23"), and the hovered tile's line ends "Seen 23 times." Kept between visits in `Records.reaction_counts` (`times_seen`; counted every time, not only the first; one seen before counts were kept reads as once). Pictured with a records file written for the picture, then put back. Tests: `tests/test_grimoire.gd` (+3), `tests/test_records.gd` (+1). Run 280 was not published.
 - Run 280: `health` A bounce, a push, the fizzle and the puff out of `sigil/spell_caster.gd` (337 to 278 lines) into `sigil/spell_small.gd` (`SpellSmall.bounce`, `push`, `fizzle`, `puff`; `sigil/spell_watch.gd` calls the fizzle there too). Every screen pictured at 960x540, and Chain lightning cast in the sandbox to see a bounce still jump: nothing new looks wrong. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 279's deploy confirmed.
 - Run 279: `feel` A gamepad rumbles a little when the hero is hurt, when a surge goes and when a big seal leaves the hand: a row each in `PadInput.RUMBLE` [weak, strong, seconds], called from `CameraShake.kick`, scaled by the Screen shake setting and none with it off. Nothing to picture (a rumble); headless has no gamepad, so the test reads what was asked (`last_rumble`). Listed for Nika (feel). Test: `tests/test_pad.gd` (+4). Run 278's deploy confirmed.
 - Run 278: `ui` Gamepad, second slice: Start pauses; on the screens of cards (the title, the cards after a wave, the end and pause screens) the d-pad moves between cards, shown as under the mouse, A takes one (the first if none is chosen), and B goes on from the pause screen (`OverlayMenus.pad_input`, `overlay.pad_choice`). A key sheet row and the game page's text say so. Pictured: the end screen with Menu chosen by the d-pad. Test: `tests/test_pad.gd` (+6). Run 277's deploy confirmed.
