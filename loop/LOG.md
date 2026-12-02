@@ -276,4 +276,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 265 | 2026-12-02 | health: detour and burst out of skeleton.gd (351 to 312), pictures load the level as the current scene, every screen pictured | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
 | 266 | 2026-12-02 | ui: the board's chain buttons show each slot's cost | done | all quick pass (+board_layout 6) | 739 | #214 | yes (deploy confirmed in run 267) | - |
 | 267 | 2026-12-02 | ui: the end screen shows a pip per wave reached this session | done | all quick pass (+records 5) | 739 | #215 | yes (deploy confirmed in run 268) | - |
-| 268 | 2026-12-02 | looks: the Knight's sword glints now and then while it stands still | done | all quick pass (+sword_glint 10) | 739 | #PR | yes | - |
+| 268 | 2026-12-02 | looks: the Knight's sword glints now and then while it stands still | done | all quick pass (+sword_glint 10) | 739 | #216 | yes (deploy pending) | - |
