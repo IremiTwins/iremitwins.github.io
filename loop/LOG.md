@@ -286,4 +286,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 275 | 2026-12-02 | health: undo, switch and examples out of inscription.gd into board_keys.gd (341 to 297), the hits test's scatter checks loosened, every screen pictured | done | full pass but for the hits flake (fixed, passes), fuzz clean | 739 | - | no (nothing to see) | - |
 | 276 | 2026-12-02 | looks: a thaw leaves ice crystals where the skeleton stood | done | all quick pass (+thaw_crystals 7; player caught a crystal placed at the centre first, fixed) | 739 | #222 | yes (deploy confirmed in run 277) | - |
 | 277 | 2026-12-02 | ui: a kind arriving flashes in the HUD's kinds row | done | all quick pass (+hud_kinds 5) | 739 | #223 | yes (deploy confirmed in run 278) | - |
-| 278 | 2026-12-02 | ui: a gamepad pauses and chooses on the screens of cards | done | all quick pass (+pad 6) | 739 | #224 | yes (deploy pending) | - |
+| 278 | 2026-12-02 | ui: a gamepad pauses and chooses on the screens of cards | done | all quick pass (+pad 6) | 739 | #224 | yes (deploy confirmed in run 279) | - |
+| 279 | 2026-12-02 | feel: a gamepad rumbles when hurt, on a surge and a big seal | done | all quick pass (+pad 4) | 739 | #PR | yes | - |

@@ -81,5 +81,21 @@ func _initialize() -> void:
 	check("(back on the pause screen)", overlay.screen == "paused")
 	pad.call(JOY_BUTTON_B)
 	check("B goes on", overlay.screen == "" and not paused, overlay.screen)
+	# Run 279: a light rumble when hurt, a surge or a big seal, scaled by the shake setting.
+	PadInput.last_rumble = []
+	var shaker := CameraShake.new()
+	shaker.kick("beat")
+	check("a beat does not rumble", PadInput.last_rumble.is_empty())
+	shaker.kick("hurt")
+	check("being hurt rumbles", PadInput.last_rumble.size() == 3 and PadInput.last_rumble[1] > 0.0)
+	var was_shake := Settings.shake
+	Settings.shake = 0.5
+	shaker.kick("hurt")
+	check("...half as hard at half shake", is_equal_approx(PadInput.last_rumble[1], PadInput.RUMBLE["hurt"][1] * 0.5))
+	Settings.shake = 0.0
+	PadInput.last_rumble = []
+	shaker.kick("surge")
+	check("...and none with shake off", PadInput.last_rumble.is_empty())
+	Settings.shake = was_shake
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)

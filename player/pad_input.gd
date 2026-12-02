@@ -12,6 +12,10 @@ const TRIGGER := 0.5          ## how far a trigger is pulled before it counts
 const FACE_SLOTS := [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y]   ## slots 1 to 4
 const MOVES := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
 	"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0]}
+## Run 279: a light rumble for some of the camera's kicks: [weak motor, strong motor, seconds],
+## scaled by the Screen shake setting (off: none).
+const RUMBLE := {"hurt": [0.35, 0.7, 0.25], "surge": [0.5, 0.45, 0.35], "big_cast": [0.4, 0.15, 0.18]}
+static var last_rumble := []   ## the last rumble asked for [weak, strong, seconds] (tests read it; [] for none)
 const PAD_CAST := "pad_cast"          ## the triggers, as actions of their own: a pull is pressed once
 const PAD_SURGE := "pad_surge"
 
@@ -69,3 +73,15 @@ static func triggers(m: CharacterBody3D, cast: bool, surge: bool) -> void:
 			press.action = pair[1]
 			press.pressed = true
 			PlayerKeys.handle(m, press)
+
+
+## The camera kicked for `name` (player/camera_shake.gd): every gamepad rumbles a little, if
+## that kick has a row in RUMBLE and the Screen shake setting is on.
+static func rumble(name: String) -> void:
+	if not RUMBLE.has(name) or Settings.shake <= 0.0:
+		return
+	var row: Array = RUMBLE[name]
+	var scale := minf(Settings.shake, 1.0)
+	last_rumble = [row[0] * scale, row[1] * scale, row[2]]
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(device, last_rumble[0], last_rumble[1], last_rumble[2])

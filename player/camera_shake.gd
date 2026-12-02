@@ -26,6 +26,7 @@ var amount := 0.0               ## how hard it shakes right now
 ## A named kick (see KICKS), scaled by the setting. A bigger shake already going wins.
 func kick(name: String) -> void:
 	amount = maxf(amount, KICKS[name] * Settings.shake)
+	PadInput.rumble(name)   # and a gamepad rumbles for the big ones (player/pad_input.gd, run 279)
 
 
 ## A burst of this reach, this far away.
