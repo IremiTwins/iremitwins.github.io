@@ -84,10 +84,11 @@ static func jolt(sk: Node3D, visual: Node3D, home: Vector3, knock: Tween) -> Twe
 
 ## Fallen: the body comes apart into bones that scatter and sink (bone_burst.gd), with its
 ## kind's headgear among them.
-static func crumble(sk: Node3D, visual: Node3D, color: Color) -> void:
+static func crumble(sk: Node3D, visual: Node3D, color: Color, fling := Vector3.ZERO) -> void:
 	visual.visible = false
 	var bones := BONE_BURST.new()
 	bones.tint = color
+	bones.fling = fling   # a big felling hit throws the bones further (run 269)
 	bones.size = sk.scale.x
 	var prop := headgear(visual)
 	if prop != null:   # the brute's helmet, the hexer's hat, the stalker's hood

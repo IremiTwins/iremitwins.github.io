@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `feel` A felled skeleton's bones scatter a little further with a bigger hit (the push of the last hit carried into the bones).
 - `health` Largest game files after run 265 (health run 270): `sigil/inscription.gd` 341, `sigil/board_columns.gd` 340, `ui/hud.gd`.
 - `ui` Settings: colour-blind friendly essence shapes, first slice: a small shape drawn on each essence's mark on the board (triangle fire, flake frost...).
 - `ui` Gamepad, first slice: the left stick moves, the right stick looks, the right trigger casts, the face buttons pick slots 1 to 4 (board and menus stay mouse and keys).
@@ -57,6 +56,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 269: `feel` A big felling hit throws a skeleton's bones further, away from the hero: `FLING_PER_HIT` 0.9 m/s more per point of the hit past 1, at most `FLING_MOST` 5 m/s (`BoneBurst.fling_for`, `fling`; the skeleton keeps `felling_blow`; `SkeletonLook.crumble` passes it on). A hit of 1 scatters them as before. `tests/test_hits.gd` now fells its skeleton with a small hit, so its "near where it fell" check still means that. Pictured: a skeleton felled by 1 beside one felled by 14. Listed for Nika (feel). Test: `tests/test_bone_fling.gd` (5). Run 268's deploy confirmed.
 - Run 268: `looks` Now and then, while the Knight stands still, its sword catches the light: a small four-pointed star (a texture made once in code) swells and fades at the blade's tip, facing the camera (`player/sword_glint.gd`, `SwordGlint`: every `EVERY_MIN` 2.5 to `EVERY_MAX` 5 s, `TIME` 0.45 s, `SIZE`, `GLOW`). Not while swinging, blocking, bashing, dashing or moving. The blade's ends are found once, shared with the arc (`SwordTrail.blade_ends`). Pictured mid-glint. Test: `tests/test_sword_glint.gd` (10). Run 267's deploy confirmed.
 - Run 267: `ui` Under the end screen's bottom line, a row of pips, one per wave reached this session: this run's waves filled, the further ones of an earlier run this session hollow, the hero's best ever gold with a ring (`OverlayCards.draw_pips`, `pip_center`, `PIP_RADIUS`, `PIP_GAP`, `PIPS_MOST` 25 then "+N"; `overlay.pips`). Pictured at 1280x720 and 960x540, before and after. Test: `tests/test_records.gd` (+5). Run 266's deploy confirmed.
 - Run 266: `ui` On the board, the chain buttons 1 to 5 (the "Chain a slot" row: the board's only slot tabs) show each other slot's seal cost, small, bottom right under its number, so what chaining it adds is seen before clicking (`BoardColumns.slot_cost`; the board's own slot and empty slots show only the number). Pictured at 1280x720, before and after. Test: `tests/test_board_layout.gd` (+6). Run 265 was not published.

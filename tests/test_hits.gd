@@ -61,7 +61,8 @@ func _initialize() -> void:
 	# The fall.
 	s.respawn_delay = 3.5
 	var before := bone_bursts().size()
-	s.status.hurt(99)
+	s._health_left = 1
+	s.status.hurt(1)   # a small felling hit: a big one throws the bones further (run 269, tests/test_bone_fling.gd)
 	await frames(2)
 	check("a fallen skeleton keeps its body while it falls", s.visual.visible and bone_bursts().size() == before)
 	await create_timer(Skeleton.CRUMBLE_DELAY + 0.1).timeout

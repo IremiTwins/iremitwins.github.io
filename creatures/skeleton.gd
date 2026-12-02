@@ -58,6 +58,7 @@ var attack := SkeletonAttack.new(self)   ## when and how it attacks (creatures/s
 var _weave := randf() * TAU
 var _visual_home: Vector3   ## where the body sits when nothing has jolted it
 var _knock: Tween
+var felling_blow := 0   ## how hard the hit that felled it was (0: not felled by a hit)
 var detour := SkeletonDetour.new()   ## going round what it walks into (creatures/skeleton_detour.gd, run 265)
 var burrow: SkeletonBurrow = null   ## a burrower's going under (creatures/burrow.gd), null for other kinds
 
@@ -227,6 +228,7 @@ func hurt(amount: int = 1) -> void:
 	get_tree().call_group("waves", "note_hit", amount)   # the run's biggest hit, for the end screen
 	Sound.at(get_parent(), "hit", global_position + Vector3.UP, -2.0, 1.0, 0.15)
 	if _health_left <= 0:
+		felling_blow = amount   # the bones fly as far as the hit was big (creatures/bone_burst.gd, run 269)
 		_fall()
 		return
 	# The Bone King raises help when it is down to two thirds, and again at one third.
@@ -285,7 +287,9 @@ func _jolt() -> void:
 ## Fallen: the body comes apart into bones (creatures/skeleton_look.gd).
 func _crumble() -> void:
 	if _down and is_inside_tree():
-		SkeletonLook.crumble(self, visual, _traits["tint"])
+		var hero := get_tree().get_first_node_in_group("player") as Node3D
+		var fling: Vector3 = SkeletonLook.BONE_BURST.fling_for(felling_blow, hero.global_position, global_position) if hero != null else Vector3.ZERO
+		SkeletonLook.crumble(self, visual, _traits["tint"], fling)
 
 
 ## A number that floats up from the skeleton: how much that hit took (0 = blocked, -1 = immune).

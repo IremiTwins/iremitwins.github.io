@@ -10,6 +10,8 @@ const PIECES := 8           ## how many long bones fly off (the skull comes as w
 const SPREAD := 2.6         ## how fast they fly apart sideways, metres per second
 const LIFT := 3.4           ## how fast they fly up
 const GRAVITY := 14.0
+const FLING_PER_HIT := 0.9  ## run 269: metres a second more, away from the hero, per point of the felling hit past 1
+const FLING_MOST := 5.0     ## ...at most (a huge hit throws the bones well clear)
 const BOUNCE := 0.3         ## how much of its fall speed a bone keeps when it bounces
 const REST := 1.5           ## seconds the bones lie on the ground before they sink
 const SINK_TIME := 0.7      ## seconds they take to sink out of sight
@@ -21,6 +23,7 @@ var size := 1.0             ## the skeleton's size
 var prop_mesh: Mesh         ## something it wore on its head (a helmet, hat or hood), or null
 var prop_material: Material
 var prop_start := Transform3D.IDENTITY   ## where that was when it fell (world space)
+var fling := Vector3.ZERO   ## a push carried into every bone (the felling hit's: `fling_for`), flat
 
 var _bones: MultiMeshInstance3D
 var _skull: MeshInstance3D
@@ -72,12 +75,21 @@ func _ready() -> void:
 		if i == PIECES + 1:   # the headgear starts where it was worn, and flies a little higher
 			start = prop_start.origin - global_position
 			away *= 0.8
+		away += fling * randf_range(0.6, 1.0)
 		_pieces.append({"pos": start, "vel": away + Vector3.UP * LIFT * randf_range(0.6, 1.0),
 			"axis": Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized(),
 			"spin": randf_range(6.0, 14.0), "angle": randf() * TAU, "length": randf_range(0.6, 1.2),
 			"resting": false, "floor": _floor_under(start + away * 0.7, floor_y)})
 	_dust()
 	_place()
+
+
+## The push a felling hit of `amount` carries into the bones, away from `from` (the hero) toward `at`.
+static func fling_for(amount: int, from: Vector3, at: Vector3) -> Vector3:
+	var away := Vector3(at.x - from.x, 0.0, at.z - from.z)
+	if away.length() < 0.01 or amount <= 1:
+		return Vector3.ZERO
+	return away.normalized() * minf((amount - 1) * FLING_PER_HIT, FLING_MOST)
 
 
 ## The ground's height (relative to the burst) near where a bone will land.
