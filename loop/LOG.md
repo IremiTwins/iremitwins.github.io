@@ -281,4 +281,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 270 | 2026-12-02 | health: the board's header out of board_columns.gd into `sigil/board_header.gd` (357 to 318), every screen pictured | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
 | 271 | 2026-12-02 | ui: a gamepad moves, looks, casts and picks seals | done | all quick pass (+pad 13; hits flaked once, passed alone) | 739 | #218 | yes (deploy confirmed in run 272) | - |
 | 272 | 2026-12-02 | ui: the pause screen names the chosen seal under the row | done | all quick pass (+pause 2) | 739 | #219 | yes (deploy confirmed in run 273) | - |
-| 273 | 2026-12-02 | looks: a skeleton's eyes flare as its attack winds up | done | all quick pass (+eye_flare 7) | 739 | #220 | yes (deploy pending) | - |
+| 273 | 2026-12-02 | looks: a skeleton's eyes flare as its attack winds up | done | all quick pass (+eye_flare 7) | 739 | #220 | yes (deploy confirmed in run 274) | - |
+| 274 | 2026-12-02 | feel: a landing raises a ring of dust | done | all quick pass (+land_ring 9) | 739 | #PR | yes | - |

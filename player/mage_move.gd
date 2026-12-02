@@ -68,6 +68,7 @@ static func step(m: CharacterBody3D, delta: float) -> void:
 static func steps(m: CharacterBody3D, delta: float, falling_speed: float) -> void:
 	if m.is_on_floor() and not m._was_on_floor and falling_speed > 2.0:
 		Sound.at(m.get_parent(), "land", m.global_position, clampf(falling_speed - 10.0, -8.0, 0.0))
+		LandRing.land(m.get_parent(), m.global_position, falling_speed)   # a ring of dust round the feet (player/land_ring.gd, run 274)
 	m._was_on_floor = m.is_on_floor()
 	if m.footprints != null:
 		m.footprints.follow(delta, m.global_position, m.velocity, m.is_on_floor(), m.dodging.left > 0.0)

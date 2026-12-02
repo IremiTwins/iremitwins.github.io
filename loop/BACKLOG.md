@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `feel` The hero's landing from a jump leaves a small dust ring (the earth burst's ring, small and brown).
 - `health` Largest game files after run 270 (health run 275): `sigil/inscription.gd` 341, `sigil/spell_caster.gd` 337, `ui/hud.gd` 320. Also: `tests/test_hits.gd` "near where it fell, not flung away" failed once in run 271's suite and passed alone: a bone's random scatter can reach 3 m. Seed it or allow a little more.
 - `looks` A skeleton hit by frost leaves a few ice crystals on the ground where it stood when it thaws.
 - `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
@@ -52,6 +51,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 274: `feel` Landing from a jump or a fall raises a pale ring and a low puff of the ground's own dust round the hero's feet, wider the harder the landing (`player/land_ring.gd`, `LandRing`: nothing under `MIN_FALL` 4 m/s; `REACH_MIN` 0.7 to `REACH_MAX` 1.5 m at `HARD_FALL` 12 m/s; the ring is the bursts' ring shader, the puff `DustTrail.emitter` in the place's rise dust). Pictured slowed, a jump landing. Test: `tests/test_land_ring.gd` (9). Run 273's deploy confirmed.
 - Run 273: `looks` As a skeleton winds up an attack its eyes brighten all the while, brightest as the attack lands (`FLARE_ADD` 3 more), then settle again over `FLARE_BACK` 0.25 s (`EyeGlow.flare`, called from `SkeletonAttack.start`; each skeleton's eye material is its own). Pictured close on a skeleton's head, at rest and at the peak. Test: `tests/test_eye_flare.gd` (7). Run 272's deploy confirmed.
 - Run 272: `ui` Under the pause screen's row of seals in hand, the chosen one by name and cost ("Fire bolt, 8 mana"), or, for an empty slot, "Slot 3 is empty: Q opens the board" (`OverlayCards.chosen_line`, `HAND_CHOSEN`, `HAND_EMPTY`). Pictured at 960x540, before and after. Test: `tests/test_pause.gd` (+2). Run 271's deploy confirmed.
 - Run 271: `ui` A gamepad, first slice: the left stick moves (it is on the move actions; clicking it runs), the right stick looks (`LOOK_SPEED` 2.6 rad/s, `PITCH_SHARE`, times the Mouse look speed setting; the pitch stops where the mouse's does), the right trigger casts and the left surge-casts, once per pull (actions `pad_cast`, `pad_surge`, read with just-pressed), A B X Y choose seals 1 to 4 (`player/pad_input.gd`, `PadInput`). Three gamepad rows on the key sheet; the game page's text says a gamepad works. The board and menus stay mouse and keys (later slices in Next). Nothing to picture but the key sheet (pictured). Test: `tests/test_pad.gd` (13). Also found already true, so dropped: "colour-blind essence shapes on the board": each essence's mark there is already its own shape (Λ fire, V frost, a wave, a swirl, a bolt, M earth), not only a colour. `tests/test_hits.gd`'s "bones near where it fell" failed once in the suite and passed alone (bones scatter at random; listed under Health). Run 270 was not published.
