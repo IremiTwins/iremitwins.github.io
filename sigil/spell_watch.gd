@@ -8,7 +8,7 @@ extends RefCounted
 ## Marks a creature. When it falls, `effect` happens where it fell (Intruder = that creature).
 static func curse(c: SpellCaster, victim: Node3D, effect, env: Dictionary) -> void:
 	if not victim.has_signal("fell"):
-		c._fizzle(env)
+		SpellSmall.fizzle(c, env)
 		return
 	# The mark: a dark ring turning over its head until it falls.
 	var mark := MeshInstance3D.new()

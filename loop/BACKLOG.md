@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `health` Largest game files after run 275 (health run 280): `sigil/spell_caster.gd` 337, `world/elements.gd` 329, `ui/hud.gd` 320.
 - `ui` The Grimoire's reaction tiles count how often each reaction was seen in wave runs, as the blend tiles do.
 - `feel` The mana bar gives a soft chime the moment it fills right up (not in the sandbox with unlimited mana).
 - `looks` A wind burst in the forest sends a few leaves swirling down after it.
@@ -49,6 +48,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` A seal fragment pings softly when it drops, so a fragment behind you is not missed.
 - `ui` The key sheet shows the Knight's gamepad buttons when the Knight is played.
 ### Health
+- `health` Largest game files after run 280 (health run 285): `world/elements.gd` 329, `world/waves.gd` 324, `ui/hud.gd` 320.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -58,6 +58,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 280: `health` A bounce, a push, the fizzle and the puff out of `sigil/spell_caster.gd` (337 to 278 lines) into `sigil/spell_small.gd` (`SpellSmall.bounce`, `push`, `fizzle`, `puff`; `sigil/spell_watch.gd` calls the fizzle there too). Every screen pictured at 960x540, and Chain lightning cast in the sandbox to see a bounce still jump: nothing new looks wrong. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 279's deploy confirmed.
 - Run 279: `feel` A gamepad rumbles a little when the hero is hurt, when a surge goes and when a big seal leaves the hand: a row each in `PadInput.RUMBLE` [weak, strong, seconds], called from `CameraShake.kick`, scaled by the Screen shake setting and none with it off. Nothing to picture (a rumble); headless has no gamepad, so the test reads what was asked (`last_rumble`). Listed for Nika (feel). Test: `tests/test_pad.gd` (+4). Run 278's deploy confirmed.
 - Run 278: `ui` Gamepad, second slice: Start pauses; on the screens of cards (the title, the cards after a wave, the end and pause screens) the d-pad moves between cards, shown as under the mouse, A takes one (the first if none is chosen), and B goes on from the pause screen (`OverlayMenus.pad_input`, `overlay.pad_choice`). A key sheet row and the game page's text say so. Pictured: the end screen with Menu chosen by the d-pad. Test: `tests/test_pad.gd` (+6). Run 277's deploy confirmed.
 - Run 277: `ui` In the HUD's row of kinds under the wave counter, a kind that just arrived blinks gold and a gold ring spreads from its dot for `FLASH_TIME` 1.6 s (`HudKinds.notice`, `flash_of`, `arrived`, `FLASH_RING`); one more of a kind already there does not flash it again, one gone and back does. Pictured as an ember joins a frost skeleton. Test: `tests/test_hud_kinds.gd` (+5). Run 276's deploy confirmed.

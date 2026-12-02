@@ -73,7 +73,7 @@ func _run(node, env: Dictionary, delay: float) -> void:
 	if delay > 0.0:
 		await get_tree().create_timer(delay, false).timeout
 	if node == null:
-		_fizzle(env)
+		SpellSmall.fizzle(self, env)
 		return
 	var kids: Array = node["k"]
 	match node["r"]:
@@ -81,7 +81,7 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			var essence = _value(kids[0], env)
 			var area = _value(kids[1], env)
 			if essence == null or area == null:
-				_fizzle(env)
+				SpellSmall.fizzle(self, env)
 			else:
 				var heading: Vector3 = env["aim"].rotated(Vector3.UP, -deg_to_rad(env.get("turn", 0.0)))
 				Elements.infuse(caster, essence, area["pos"], area["r"], heading, env.get("spare", false), env.get("above", false))
@@ -96,12 +96,12 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			var start = _value(kids[0], env)
 			_launch(start + Vector3.UP * 0.4 if start != null else null, _value(kids[1], env), kids[2], env, 0.05, kids[3])
 		"bounce":
-			_bounce(kids[0], env, env.get("land"), [], Runes.BOUNCES)
+			SpellSmall.bounce(self, kids[0], env, env.get("land"), [], Runes.BOUNCES)
 		"curse":
 			var near = _value(kids[0], env)
 			var victim = SpellAim.creature_near(caster, near, curse_range) if near != null else null
 			if victim == null:
-				_fizzle(env)
+				SpellSmall.fizzle(self, env)
 			else:
 				SpellWatch.curse(self, victim, kids[1], env)
 		"orbit":
@@ -114,7 +114,7 @@ func _run(node, env: Dictionary, delay: float) -> void:
 			var area = _value(kids[0], env)
 			var floor_point = Elements.ground_below(caster, area["pos"]) if area != null else null
 			if floor_point == null:   # nowhere to draw it: no place given, or no ground there
-				_fizzle(env)
+				SpellSmall.fizzle(self, env)
 			else:
 				var ward := WARD.instantiate()
 				ward.radius = area["r"]
@@ -125,9 +125,9 @@ func _run(node, env: Dictionary, delay: float) -> void:
 		"push":
 			var creature = _value(kids[0], env)
 			if creature == null:
-				_fizzle(env)
+				SpellSmall.fizzle(self, env)
 			else:
-				_push(creature)
+				SpellSmall.push(self, creature)
 		"shatter":
 			# Watch the creatures in reach of where it goes off; each that falls soon after
 			# sets off the smaller copy where it fell.
@@ -160,7 +160,7 @@ func _run(node, env: Dictionary, delay: float) -> void:
 		"aura":
 			var element = _value(kids[0], env)
 			if element == null or not caster.has_method("wrap_in"):
-				_fizzle(env)
+				SpellSmall.fizzle(self, env)
 			else:
 				caster.wrap_in(element, node.get("n", 1))
 		"grow":
@@ -220,7 +220,7 @@ func trail_reach(behind) -> float:
 ## `behind`, if given, is run every few metres of the flight, as if the bolt had landed there.
 func _launch(from, to, on_landing, env: Dictionary, grace := 0.0, behind = null, comet := false) -> void:
 	if from == null or to == null:
-		_fizzle(env)
+		SpellSmall.fizzle(self, env)
 		return
 	var bolt := BOLT.instantiate()
 	bolt.target = to
@@ -251,65 +251,6 @@ func _value(node, env: Dictionary):
 ## The point in the world the mage is looking at (sigil/spell_aim.gd).
 func gaze_point() -> Vector3:
 	return SpellAim.gaze(caster, gaze_range)
-
-
-## Jumps from `from` to the nearest creature not yet visited, does `effect` there, and goes again.
-func _bounce(effect, env: Dictionary, from, visited: Array, left: int) -> void:
-	if from == null or left <= 0:
-		return
-	if visited.is_empty():   # whoever the bolt itself just hit does not count as a jump
-		for creature in get_tree().get_nodes_in_group("creature"):
-			if creature.global_position.distance_to(from) < 1.3:
-				visited.append(creature)
-	var next := SpellAim.creature_near(caster, from, bounce_range, visited)
-	if next == null:
-		return
-	visited.append(next)
-	var bolt := BOLT.instantiate()
-	bolt.target = next.global_position + Vector3.UP * 0.6
-	bolt.shooter = caster
-	bolt.grace = 0.05
-	bolt.speed = 22.0
-	var essence := Runes.first_essence(effect)
-	bolt.tint = Elements.INFO[essence]["color"] if essence != "" else Color(0.8, 0.8, 0.9)
-	bolt.element = essence
-	bolt.landed.connect(func(where: Vector3):
-		_run(effect, _with(_with(env, "land", where), "above", false), 0.0)
-		_bounce(effect, env, where, visited, left - 1))
-	Elements.place(_world(), bolt, from + Vector3.UP * 0.4)
-	Sound.at(_world(), "cast_bolt", from, -6.0, 1.3)
-
-
-# --- Small effects -------------------------------------------------------------------
-
-## Shoves a creature. Others are shoved away from the mage; the mage is
-## shoved away from where they are looking.
-func _push(creature: Node3D) -> void:
-	var away: Vector3
-	if creature == caster:
-		away = caster.global_position + Vector3.UP - gaze_point()
-	else:
-		away = creature.global_position - caster.global_position
-		away.y = 0.0
-	if away.length() < 0.01:
-		away = Vector3.UP
-	creature.apply_push(away.normalized() * push_force + Vector3.UP * 2.5)
-	_puff(creature.global_position + Vector3.UP * 0.8, 0.7, Color(0.94, 0.48, 0.64))
-
-
-## The small grey puff of a spell part that had nothing to do.
-func _fizzle(env: Dictionary) -> void:
-	var where: Vector3 = env.get("land", hand.global_position + Vector3.UP * 0.3)
-	_puff(where, 0.35, Color(0.6, 0.62, 0.68))
-	Sound.at(_world(), "fizzle", where)
-
-
-func _puff(where: Vector3, radius: float, color: Color) -> void:
-	var puff := BURST.instantiate()
-	puff.radius = radius
-	puff.tint = color
-	puff.spark_tint = Color(color.r, color.g, color.b) * 0.9
-	Elements.place(_world(), puff, where)
 
 
 # --- Small helpers ---------------------------------------------------------------
