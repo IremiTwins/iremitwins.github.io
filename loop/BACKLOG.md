@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `looks` A boss's entrance: the camera nudges toward it for half a second as it climbs out (a look, not a lock), so it is noticed.
 - `ui` The board's slot tabs (1 to 5) show each slot's cost under its number.
 
 
@@ -55,6 +54,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 264: `looks` When a boss rises, the camera turns part way toward it, once, eased over `NUDGE_TIME` 0.6 s (`NUDGE_SHARE` 0.6 of the way, at most `NUDGE_MOST` 35 degrees; `MageCamera.nudge_toward`, called from `KingEvents.rise`). A look, not a lock: the mouse still turns the camera during it, the two adding up. Scaled by the Screen shake setting; with it off there is none. Pictured with the Bone King rising to the right, before and after. Listed for Nika (feel). Test: `tests/test_boss_nudge.gd` (8). Run 263's deploy confirmed.
 - Run 263: `looks` Each step on a wet patch (a puddle, rain or a storm pool, `wet` in `Zone.KINDS`) leaves a pale ring of ripples spreading from the hero's feet (`player/step_ripple.gd`, `StepRipple`: `REACH` 0.7 m, `TIME` 0.7 s; the bursts' ring shader). Ice, mud and flames do not ripple. Pictured walking through a puddle, slowed, before and after. Test: `tests/test_step_ripple.gd` (11). Run 262's deploy confirmed.
 - Run 262: `looks` In the frozen ruins skeletons leave footprints in the snow: fainter than the hero's (`FAINT` 0.6), all of them in one shared trail on the level (`COUNT` 64, one draw call), a print every `EVERY` 0.7 m walked (`creatures/creature_prints.gd`, `CreaturePrints`; `Footprints` can now keep more prints and be fainter: `count`, `faint`; a place's row says `creature_prints`). Pictured in a wave in the ruins, before and after. Test: `tests/test_creature_prints.gd` (9). Run 261's deploy confirmed.
 - Run 261: `ui` The mana bar's tick at the chosen seal's cost was already there (white, since an early run); now, while there is not enough mana for that seal, the tick is red and the stretch of the bar still missing is shaded red (`SHORT_FILL` 0.35 in `ui/hud.gd`), so whether it can be cast shows at a glance. Pictured short (17 of 25) and with enough (48). Test: `tests/test_hud.gd` (+6; the tick's state is read from `tick_shown`, as a part it would cross the bar in the overlap checks). Run 260 was not published.

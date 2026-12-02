@@ -25,6 +25,8 @@ static func rise(world: Node, at: Vector3, mage: Node) -> void:
 	_column(world, at)
 	_words(mage, RISE_WORDS)
 	world.get_tree().call_group("hud", "boss_arrives")   # the screen's edges darken a moment (ui/hud_boss.gd)
+	if mage != null and mage.get("view") is MageCamera and not mage.get("dead"):
+		mage.view.nudge_toward(at)   # and the camera turns part way toward it (player/mage_camera.gd, run 264)
 	Sound.ui(world, "horn", HORN_DB)   # a low horn
 
 

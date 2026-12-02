@@ -271,4 +271,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 260 | 2026-12-01 | health: the spell tree out of seal.gd into `sigil/seal_tree.gd` (348 to 178), every screen pictured, the picture tool keeps the saved hero and place | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
 | 261 | 2026-12-01 | ui: the mana bar shows red when the chosen seal costs more than you hold | done | all quick pass (+hud 6) | 739 | #210 | yes (deploy confirmed in run 262) | - |
 | 262 | 2026-12-01 | looks: skeletons leave footprints in the snow of the ruins | done | all quick pass (+creature_prints 9) | 739 | #211 | yes (deploy confirmed in run 263) | - |
-| 263 | 2026-12-01 | looks: steps in water leave rings of ripples | done | all quick pass (+step_ripple 11) | 739 | #212 | yes (deploy pending) | - |
+| 263 | 2026-12-01 | looks: steps in water leave rings of ripples | done | all quick pass (+step_ripple 11) | 739 | #212 | yes (deploy confirmed in run 264) | - |
+| 264 | 2026-12-02 | looks: the camera turns part way toward a rising boss | done | all quick pass (+boss_nudge 8) | 739 | #PR | yes | - |
