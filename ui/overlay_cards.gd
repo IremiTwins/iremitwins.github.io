@@ -28,6 +28,8 @@ const HAND_ICON := 56.0         ## one slot's box
 const HAND_GAP := 10.0          ## between slots
 const HAND_BELOW := 200.0       ## the row's top, below the middle of the screen
 const HAND_LABEL := "Seals in hand"
+const HAND_CHOSEN := "%s, %d mana"   ## under the row, the chosen seal (run 272)
+const HAND_EMPTY := "Slot %d is empty: Q opens the board"
 # The end screen's row of waves (run 267), under the line at the bottom: a pip per wave reached
 # this session; this run's filled, an earlier run's further ones hollow, the best ever gold.
 const PIP_RADIUS := 7.0
@@ -105,6 +107,15 @@ static func draw_hand(ov: Control, book: Spellbook) -> void:
 			var w: float = ov._font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 			ov.draw_string(ov._font, box.end - Vector2(w + 4.0, 4.0), cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK if chosen else MUTED)
 		ov.parts.append(["hand slot %d" % (i + 1), box])
+	centred(ov, first.position.y + HAND_ICON + 22.0, chosen_line(book), 15, INK)
+
+
+## The line under the pause screen's row: the chosen seal's name and cost, or how to fill it.
+static func chosen_line(book: Spellbook) -> String:
+	var chosen: Dictionary = book.chosen()
+	if chosen["tree"] == null:
+		return HAND_EMPTY % (book.active + 1)
+	return HAND_CHOSEN % [chosen["name"], chosen["cost"]]
 
 
 ## The line under a card's title on `screen`: what kind of card it is ("" off the cards screen).

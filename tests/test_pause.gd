@@ -55,6 +55,17 @@ func _initialize() -> void:
 	var bottom_line: Array = overlay.parts.filter(func(p): return p[0] == overlay._detail)
 	check("...clear of the line under the cards", bottom_line.size() == 1 and hand.all(func(p): return not (p[1] as Rect2).intersects(bottom_line[0][1])))
 	check("...side by side, not overlapping", range(hand.size() - 1).all(func(i): return (hand[i][1] as Rect2).end.x < (hand[i + 1][1] as Rect2).position.x))
+	# Run 272: the chosen seal named under the row.
+	var line: String = OverlayCards.chosen_line(book)
+	var chosen: Dictionary = book.chosen()
+	check("...the chosen seal named under it, with its cost", line == (OverlayCards.HAND_CHOSEN % [chosen["name"], chosen["cost"]] if chosen["tree"] != null else OverlayCards.HAND_EMPTY % (book.active + 1)), line)
+	var named: Array = overlay.parts.filter(func(p): return p[0] == line)
+	check("...drawn under the row, on the screen", named.size() == 1 and (named[0][1] as Rect2).position.y > (hand[0][1] as Rect2).end.y and Rect2(Vector2.ZERO, overlay.size).encloses(named[0][1]))
+	var was_active := book.active
+	book.active = book.slots.find_custom(func(sl): return sl["tree"] == null) if book.slots.any(func(sl): return sl["tree"] == null) else book.active
+	if book.chosen()["tree"] == null:
+		check("...an empty slot says how to fill it", OverlayCards.chosen_line(book).contains("Q"))
+	book.active = was_active
 	key(overlay, KEY_2)
 	check("2 opens the settings, still paused", overlay.screen == "settings" and paused)
 	key(overlay, KEY_ESCAPE)
