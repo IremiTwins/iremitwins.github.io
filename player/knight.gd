@@ -60,6 +60,7 @@ var _bowled: Array = []      ## what this dash has already run into
 var dust: CPUParticles3D = null   ## the dash's dust at the Knight's feet (world/dust_trail.gd), made at the first dash
 var trail: SwordTrail = null ## the arc the blade leaves (player/sword_trail.gd), made once the sword is in hand
 var flash_tween: Tween       ## the shield's gold flash fading (player/knight_shield.gd)
+var glint: SwordGlint = null ## the blade catching the light while it stands still (player/sword_glint.gd, run 268)
 
 
 func _init(player: CharacterBody3D) -> void:

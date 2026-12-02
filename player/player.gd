@@ -126,6 +126,7 @@ func _ready() -> void:
 	if Settings.hero == "knight":   # the Knight in the mage's place, sword and shield in hand
 		knight = Knight.new(self)
 		staff_hand = Knight.dress(self)
+		knight.glint = SwordGlint.attach(knight, staff_hand)   # the blade glints now and then while it stands (run 268)
 		anim = RigAnims.give($Visual/Mage, RigAnims.KNIGHT)
 	var skeleton: Skeleton3D = $Visual/Mage.find_child("Skeleton3D")
 	if anim == null:   # the newer KayKit mage: shared animations, and the staff put in its hand

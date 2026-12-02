@@ -48,7 +48,15 @@ func hold(hand: Node3D) -> void:
 	if meshes.is_empty():
 		return
 	_blade = meshes[0]
-	var box: AABB = _blade.get_aabb()
+	var ends := blade_ends(_blade)
+	_hilt = ends[0].lerp(ends[1], INNER)
+	_tip = ends[1]
+
+
+## A blade's two ends in its own space, [hilt, tip]: along its longest side, the hilt the end
+## nearer the hand (its origin). Also used for the idle glint (player/sword_glint.gd, run 268).
+static func blade_ends(blade: MeshInstance3D) -> Array:
+	var box: AABB = blade.get_aabb()
 	var axis := box.get_longest_axis_index()
 	var near := box.position
 	var far := box.position
@@ -62,8 +70,7 @@ func hold(hand: Node3D) -> void:
 		var swap := near
 		near = far
 		far = swap
-	_hilt = near.lerp(far, INNER)
-	_tip = far
+	return [near, far]
 
 
 ## A swing starts: draw the arc for DRAW_TIME, in `color`.
