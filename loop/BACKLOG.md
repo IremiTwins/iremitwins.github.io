@@ -12,6 +12,12 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
+- `ui` Gamepad, second slice: the title, the cards after a wave, the end and pause screens with the d-pad and A (B back); Start pauses.
+- `feel` Gamepad, a light rumble when the hero is hit and when a big seal goes off (`Input.start_joy_vibration`, off with Screen shake off).
+- `health` Largest game files after run 275 (health run 280): `sigil/spell_caster.gd` 337, `world/elements.gd` 329, `ui/hud.gd` 320.
+- `ui` The Grimoire's reaction tiles count how often each reaction was seen in wave runs, as the blend tiles do.
+- `feel` The mana bar gives a soft chime the moment it fills right up (not in the sandbox with unlimited mana).
+- `looks` A wind burst in the forest sends a few leaves swirling down after it.
 
 
 ## Next
@@ -19,7 +25,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Looks
 
 ### UI and UX
-- `ui` Gamepad, later slices: the menus and cards with the d-pad and A; the beats on the bumpers; jump and the board on buttons.
+- `ui` Gamepad, later slices: the beats on the bumpers and face buttons while casting; jump and the board on buttons.
 - `ui` Settings, later slices: rebind keys.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 
@@ -38,8 +44,13 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Ideas (run 254)
 
 ### Ideas (run 266)
+### Ideas (run 277)
+- `looks` A lightning strike leaves its scorch mark smoking for a moment (a thin curl rising).
+- `ui` The title's Waves card shows the best wave in the place picked now (forest or ruins) as well as the hero's.
+- `looks` Skeletons in the frozen ruins breathe out a faint puff now and then, as the hero does there.
+- `feel` A seal fragment pings softly when it drops, so a fragment behind you is not missed.
+- `ui` The key sheet shows the Knight's gamepad buttons when the Knight is played.
 ### Health
-- `health` Largest game files after run 275 (health run 280): `sigil/spell_caster.gd` 337, `world/elements.gd` 329, `ui/hud.gd` 320.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
