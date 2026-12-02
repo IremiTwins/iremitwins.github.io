@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `health` Largest game files after run 270 (health run 275): `sigil/inscription.gd` 341, `sigil/spell_caster.gd` 337, `ui/hud.gd` 320. Also: `tests/test_hits.gd` "near where it fell, not flung away" failed once in run 271's suite and passed alone: a bone's random scatter can reach 3 m. Seed it or allow a little more.
 - `looks` A skeleton hit by frost leaves a few ice crystals on the ground where it stood when it thaws.
 - `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
 
@@ -42,6 +41,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ### Ideas (run 266)
 ### Health
+- `health` Largest game files after run 275 (health run 280): `sigil/spell_caster.gd` 337, `world/elements.gd` 329, `ui/hud.gd` 320.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -51,6 +51,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 275: `health` Undo, Tab's switch between pieces and ink, and E's examples out of `sigil/inscription.gd` (341 to 297 lines) into `sigil/board_keys.gd` (`BoardKeys.undo`, `switch_mode`, `load_example`), beside the keys that call them. `tests/test_hits.gd`'s two "near where it fell" checks allow 3.6 m (they failed now and then at 3.0: a bone or a hat bounces on at random). Every screen pictured at 960x540, the board in both modes (an example loaded, Tab to ink): nothing new looks wrong. Full tests and fuzz. Not published (nothing a player would see). Run 274's deploy confirmed.
 - Run 274: `feel` Landing from a jump or a fall raises a pale ring and a low puff of the ground's own dust round the hero's feet, wider the harder the landing (`player/land_ring.gd`, `LandRing`: nothing under `MIN_FALL` 4 m/s; `REACH_MIN` 0.7 to `REACH_MAX` 1.5 m at `HARD_FALL` 12 m/s; the ring is the bursts' ring shader, the puff `DustTrail.emitter` in the place's rise dust). Pictured slowed, a jump landing. Test: `tests/test_land_ring.gd` (9). Run 273's deploy confirmed.
 - Run 273: `looks` As a skeleton winds up an attack its eyes brighten all the while, brightest as the attack lands (`FLARE_ADD` 3 more), then settle again over `FLARE_BACK` 0.25 s (`EyeGlow.flare`, called from `SkeletonAttack.start`; each skeleton's eye material is its own). Pictured close on a skeleton's head, at rest and at the peak. Test: `tests/test_eye_flare.gd` (7). Run 272's deploy confirmed.
 - Run 272: `ui` Under the pause screen's row of seals in hand, the chosen one by name and cost ("Fire bolt, 8 mana"), or, for an empty slot, "Slot 3 is empty: Q opens the board" (`OverlayCards.chosen_line`, `HAND_CHOSEN`, `HAND_EMPTY`). Pictured at 960x540, before and after. Test: `tests/test_pause.gd` (+2). Run 271's deploy confirmed.

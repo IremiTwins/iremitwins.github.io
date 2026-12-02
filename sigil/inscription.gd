@@ -172,22 +172,6 @@ func _relay() -> void:
 	_reread()
 
 
-## Tab: the other way of working. The seal on the board is kept.
-func _switch_mode() -> void:
-	_mode = "ink" if _mode == "pieces" else "pieces"
-	_book.set_note("board", _mode)
-	_carry = {}
-	_grab = {}
-	if _mode == "pieces":
-		_adopt_recipe()
-		if _marks.is_empty():
-			_relay()
-		_status = "Pieces: click or drag them onto the circle. Tab goes back to drawing by hand."
-	else:
-		_status = "Ink: draw every mark by hand. Tab goes back to pieces."
-	queue_redraw()
-
-
 ## The centre of the tidy circle that pieces sit in, in canvas units (must match InkWriter.ink_for).
 func _seal_center() -> Vector2:
 	return Vector2(InkReader.CANVAS / 2.0, InkReader.CANVAS / 2.0 + 8.0)
@@ -213,23 +197,6 @@ func _refuse_unknown(word: String) -> bool:
 ## Which stamp button is under the mouse ("" if none). The buttons work in both modes.
 func _stamp_at(screen: Vector2) -> String:
 	return StampRow.at(BoardLayout.origin(self) + Vector2(BoardLayout.side(self) + GAP, BEHAVIOURS_TOP), screen, RIGHT_WIDTH)
-
-
-## E: loads the next example seal onto the board (sandbox only). Z brings back what was there.
-func _load_example() -> void:
-	if _book.in_run():
-		_status = "The examples are for the sandbox."
-		queue_redraw()
-		return
-	_example = (_example + 1) % Seal.EXAMPLES.size()
-	var example: Dictionary = Seal.EXAMPLES[_example]
-	_history.append(_marks.duplicate(true))
-	_marks = InkWriter.ink_for(Seal.recipe(example["seal"].duplicate(true)))
-	_reread()
-	_adopt_recipe()
-	_example_recipe = _reading["recipe"]
-	_status = "Example %d of %d, %s. %s  (E: next   Z: back to yours)" % [_example + 1, Seal.EXAMPLES.size(), example["name"], example["note"]]
-	Sound.ui(self, "ui_click", -4.0)
 
 
 ## The name of the example seal on the board, while it is still as loaded ("" otherwise).
@@ -306,17 +273,6 @@ func _remember() -> void:
 	_history.append(_marks.duplicate(true))
 	if _history.size() > 60:
 		_history.pop_front()
-
-
-func _undo() -> void:
-	if _history.is_empty():
-		_status = "Nothing to undo."
-	else:
-		_marks = _history.pop_back()
-		_status = "Undone."
-	_reread()
-	if _mode == "pieces":
-		_adopt_recipe()
 
 
 # --- Drawing the board ----------------------------------------------------------------
