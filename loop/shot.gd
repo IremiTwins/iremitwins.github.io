@@ -79,6 +79,7 @@ func _run() -> void:
 		Biomes.current = opts["biome"]
 	var scene: Node = load(opts["scene"]).instantiate()
 	root.add_child(scene)
+	current_scene = scene   # run 265: so C or A on the menu, which build the level again, work in a picture too
 	var events: Array = []   # {t, kind: "down"|"up", key}
 	for part in String(opts["keys"]).split(",", false):
 		var b := part.split(":")

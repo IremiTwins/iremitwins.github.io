@@ -1,6 +1,6 @@
 extends SceneTree
 # Checks that a skeleton gets round something in its way (creatures/skeleton.gd,
-# _around_obstacles, run 118): with a wall between it and the mage, it does not stand
+# SkeletonDetour, run 118): with a wall between it and the mage, it does not stand
 # against the wall for good, but comes round and reaches the mage. Before, one could stand
 # against a trunk far out and the wave could never end.
 #   godot --headless --path . -s tests/test_detour.gd

@@ -3,7 +3,8 @@ extends RefCounted
 ## A skeleton's attacks, split out of creatures/skeleton.gd: whether this kind would attack
 ## from where it stands, the wind-up (animation, a burster's blink, a slam's warning ring),
 ## and the attack landing (a swing, a hex, a summons, a burst, a slam). The skeleton keeps
-## the timing (`_swing`), its numbers (`damage`, `attack_reach`, `attack_windup`) and burst().
+## the timing (`_swing`) and its numbers (`damage`, `attack_reach`, `attack_windup`); a burster's
+## blowing up is here too (`burst`, run 265).
 
 var _body: Node
 var _ring: MeshInstance3D   ## the warning ring of a slam in progress
@@ -128,3 +129,25 @@ func clear_ring() -> void:
 	if _ring != null:
 		_ring.queue_free()
 		_ring = null
+
+
+## A burster blows up (run 265, from creatures/skeleton.gd): hurts the mage and every creature
+## close by, once, and falls if it was still standing.
+func burst() -> void:
+	var b := _body
+	if b._burst_done:
+		return
+	b._burst_done = true
+	var center: Vector3 = b.global_position + Vector3.UP * 0.6
+	Elements._show_burst(b.get_parent(), "fire", center, b.BURST_RADIUS)
+	for creature in b.get_tree().get_nodes_in_group("creature"):
+		if creature == b or creature.global_position.distance_to(b.global_position) > b.BURST_RADIUS:
+			continue
+		if creature.is_in_group("player"):
+			creature.hurt(b.damage, b)
+		elif creature.get("status") != null:
+			creature.status.hurt(3)
+			creature.apply_push((creature.global_position - b.global_position).normalized() * 6.0 + Vector3.UP * 3.0)
+	if not b._down:
+		b._health_left = 0
+		b._fall()

@@ -25,9 +25,6 @@ const KEEP_FAR := 13.0       ## ...and come closer when the mage is further than
 const HEX_SPEED := 11.0      ## metres per second
 const BURST_RADIUS := 3.2
 const CRUMBLE_DELAY := 0.75  ## seconds after falling before it comes apart into bones
-const BLOCKED_TIME := 0.4    ## seconds walking into something before it goes round
-const DETOUR_TIME := 1.1     ## seconds it angles off for
-const DETOUR_ANGLE := deg_to_rad(80.0)   ## how far off straight it angles, to get round
 
 @export var kind := "training"
 @export var hostile := false         ## true: it attacks and stays down when it falls
@@ -61,9 +58,7 @@ var attack := SkeletonAttack.new(self)   ## when and how it attacks (creatures/s
 var _weave := randf() * TAU
 var _visual_home: Vector3   ## where the body sits when nothing has jolted it
 var _knock: Tween
-var _blocked := 0.0     ## seconds it has been walking into something
-var _detour := 0.0      ## seconds left of going round it
-var _detour_side := 1.0 if randf() < 0.5 else -1.0
+var detour := SkeletonDetour.new()   ## going round what it walks into (creatures/skeleton_detour.gd, run 265)
 var burrow: SkeletonBurrow = null   ## a burrower's going under (creatures/burrow.gd), null for other kinds
 
 
@@ -167,7 +162,7 @@ func _physics_process(delta: float) -> void:
 		if distance > 0.1:  # always face the mage
 			visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-to_target.x, -to_target.z), 6.0 * delta)
 
-	wanted = _around_obstacles(wanted, delta)
+	wanted = detour.steer(self, wanted, delta)
 	# Grip: how fast it can change its own speed. Low while staggered, almost none on ice.
 	var grip := 10.0 if able else 4.0
 	if status.on_ice > 0.0:
@@ -194,45 +189,11 @@ func _physics_process(delta: float) -> void:
 			_respawn()
 
 
-## Walking into something (a trunk, a rock) for a moment, it angles off to one side for a
-## while to get round it, then heads straight again. Skeletons walk straight at the mage, so
-## without this one could stand against a tree for good and a wave could not end.
-func _around_obstacles(wanted: Vector3, delta: float) -> Vector3:
-	if wanted.length() < 0.1:
-		_blocked = 0.0
-		return wanted
-	if _detour > 0.0:
-		_detour -= delta
-		return wanted.rotated(Vector3.UP, DETOUR_ANGLE * _detour_side)
-	var going := Vector2(velocity.x, velocity.z).length()
-	_blocked = _blocked + delta if is_on_wall() and going < wanted.length() * 0.35 else 0.0
-	if _blocked > BLOCKED_TIME:
-		_blocked = 0.0
-		_detour = DETOUR_TIME
-		_detour_side = -_detour_side   # the other way each time, so it does not keep trying the same side
-	return wanted
-
-
 # --- Attacks (creatures/skeleton_attack.gd) ---------------------------------------
 
-## Blows up: hurts the mage and every creature close by. A burster does this once, then is gone.
+## Blows up: hurts the mage and every creature close by, once (SkeletonAttack.burst).
 func burst() -> void:
-	if _burst_done:
-		return
-	_burst_done = true
-	var center := global_position + Vector3.UP * 0.6
-	Elements._show_burst(get_parent(), "fire", center, BURST_RADIUS)
-	for creature in get_tree().get_nodes_in_group("creature"):
-		if creature == self or creature.global_position.distance_to(global_position) > BURST_RADIUS:
-			continue
-		if creature.is_in_group("player"):
-			creature.hurt(damage, self)
-		elif creature.get("status") != null:
-			creature.status.hurt(3)
-			creature.apply_push((creature.global_position - global_position).normalized() * 6.0 + Vector3.UP * 3.0)
-	if not _down:
-		_health_left = 0
-		_fall()
+	attack.burst()
 
 
 ## Shoves the skeleton. Called by spells.

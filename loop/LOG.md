@@ -272,4 +272,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 261 | 2026-12-01 | ui: the mana bar shows red when the chosen seal costs more than you hold | done | all quick pass (+hud 6) | 739 | #210 | yes (deploy confirmed in run 262) | - |
 | 262 | 2026-12-01 | looks: skeletons leave footprints in the snow of the ruins | done | all quick pass (+creature_prints 9) | 739 | #211 | yes (deploy confirmed in run 263) | - |
 | 263 | 2026-12-01 | looks: steps in water leave rings of ripples | done | all quick pass (+step_ripple 11) | 739 | #212 | yes (deploy confirmed in run 264) | - |
-| 264 | 2026-12-02 | looks: the camera turns part way toward a rising boss | done | all quick pass (+boss_nudge 8) | 739 | #213 | yes (deploy pending) | - |
+| 264 | 2026-12-02 | looks: the camera turns part way toward a rising boss | done | all quick pass (+boss_nudge 8) | 739 | #213 | yes (deploy confirmed in run 265) | - |
+| 265 | 2026-12-02 | health: detour and burst out of skeleton.gd (351 to 312), pictures load the level as the current scene, every screen pictured | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
