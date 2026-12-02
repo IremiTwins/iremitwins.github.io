@@ -389,6 +389,7 @@ seal, two essences blend instead.
 | `player/knight.gd`, `player/knight_shield.gd` | The Knight: its body, sword and shield, the combo, E's charge and the dash (`Knight`); what the raised shield turns away, its gold flash, and where a shield bash lands, with their numbers (`KnightShield`, run 250). |
 | `player/sword_glint.gd` | Now and then, while the Knight stands still, its sword catches the light: a small four-pointed star swells and fades at the blade's tip (run 268: `EVERY_MIN`, `EVERY_MAX`, `TIME`, `SIZE`, `GLOW`; the tip is found as the arc finds it, `SwordTrail.blade_ends`). Not while swinging, blocking, dashing or moving. |
 | `player/sword_trail.gd` | The arc a Knight's swing leaves: a ribbon from near the hilt to the tip, sampled each frame of the swing, fading over `LIFE`. |
+| `creatures/thaw_crystals.gd` | A frozen creature that thaws leaves a few pale ice shards on the ground where it stood, melting away over `LIFE` (run 276: `COUNT`, `SPREAD`, `SIZE`; one MultiMesh; left by `creatures/frost_glint.gd` when the ice goes; none if it falls while frozen). |
 | `creatures/creature_prints.gd` | Where the place's row says `creature_prints` (the frozen ruins), skeletons leave footprints in the snow (run 262): fainter than the hero's (`FAINT`), every skeleton's in one shared trail on the level (`COUNT` 64, one draw call; `player/footprints.gd` with its `count` and `faint`), a print every `EVERY` metres walked. |
 | `player/step_ripple.gd` | Each step on a wet patch (a puddle, rain or a storm pool) leaves a pale ring of ripples spreading from the feet (run 263: `REACH`, `TIME`, `TINT`; the bursts' ring shader). |
 | `player/step_puff.gd` | Where the place's row says `step_puff` (the frozen ruins), each running step kicks up a small puff of snow behind the feet (run 258: `BITS`, `PUFF_LIFE`, `SIZE`, `KICK`, `SHADE`; the rise row's dust colour a shade darker). |
@@ -475,6 +476,7 @@ godot --headless --path . -s tests/test_bone_fling.gd   # a big felling hit thro
 godot --headless --path . -s tests/test_pad.gd         # the gamepad: sticks on the actions, walking, looking, slots, a trigger casting
 godot --headless --path . -s tests/test_eye_flare.gd   # a skeleton's eyes flare as its attack winds up, then settle
 godot --headless --path . -s tests/test_land_ring.gd   # a landing raises a ring of dust: none when soft, wider when hard, gone soon after
+godot --headless --path . -s tests/test_thaw_crystals.gd  # a thaw leaves ice crystals where it stood, melting away; none for one felled while frozen
 godot --headless --path . -s tests/test_hat_sway.gd    # the mage's hat: hung from the head where the skin had it, leaning back and swinging while running, upright standing; none for the Knight
 godot --headless --path . -s tests/test_knight.gd      # the Knight: its body, sword and shield, the sword's combo hitting in front, the shield blocking from in front, E charging the sword, the dash
 godot --headless --path . -s tests/test_hud_pointer.gd # the arrow to an off-screen fragment: none in view, at the edge it lies past, behind too

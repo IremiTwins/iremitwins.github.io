@@ -46,5 +46,14 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+var _was_frozen := false
+
+
 func _process(_delta: float) -> void:
-	emitting = status != null and status.frozen > 0.0 and not get_parent().get("_down")
+	var frozen := status != null and status.frozen > 0.0
+	var down: bool = get_parent().get("_down") == true
+	emitting = frozen and not down
+	if _was_frozen and not frozen and not down and get_parent().is_inside_tree():
+		# Run 276: the ice goes, and a few crystals are left on the ground (creatures/thaw_crystals.gd).
+		ThawCrystals.leave(get_parent().get_parent(), (get_parent() as Node3D).global_position)
+	_was_frozen = frozen

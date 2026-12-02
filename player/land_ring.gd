@@ -36,8 +36,7 @@ static func land(parent: Node, feet: Vector3, fall: float) -> MeshInstance3D:
 	material.set_shader_parameter("tint", Color(dust.lightened(0.35), 0.8))
 	ring.material_override = material
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(ring)
-	ring.global_position = feet + Vector3.UP * 0.08
+	Elements.place(parent, ring, feet + Vector3.UP * 0.08)
 	var tween := ring.create_tween()
 	tween.tween_method(func(v: float): material.set_shader_parameter("progress", v), 0.0, 1.0, TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(ring.queue_free)
