@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
 
 
 ## Next
@@ -50,6 +49,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 277: `ui` In the HUD's row of kinds under the wave counter, a kind that just arrived blinks gold and a gold ring spreads from its dot for `FLASH_TIME` 1.6 s (`HudKinds.notice`, `flash_of`, `arrived`, `FLASH_RING`); one more of a kind already there does not flash it again, one gone and back does. Pictured as an ember joins a frost skeleton. Test: `tests/test_hud_kinds.gd` (+5). Run 276's deploy confirmed.
 - Run 276: `looks` A frozen skeleton that thaws leaves a few pale ice shards on the ground where it stood, leaning every which way and melting away over `LIFE` 3 s (`creatures/thaw_crystals.gd`, `ThawCrystals`: `COUNT` 9, `SPREAD`, `SIZE`; one MultiMesh; left by `FrostGlint` when the ice goes; none if it falls while frozen). The first shards were too small to see and were made bigger. The landing ring and the step ripples are now placed before they enter the level too (`Elements.place`), as `tests/test_player.gd` asks of everything a spell adds. Pictured beside a thawed skeleton. Test: `tests/test_thaw_crystals.gd` (7). Run 275 was not published.
 - Run 275: `health` Undo, Tab's switch between pieces and ink, and E's examples out of `sigil/inscription.gd` (341 to 297 lines) into `sigil/board_keys.gd` (`BoardKeys.undo`, `switch_mode`, `load_example`), beside the keys that call them. `tests/test_hits.gd`'s two "near where it fell" checks allow 3.6 m (they failed now and then at 3.0: a bone or a hat bounces on at random). Every screen pictured at 960x540, the board in both modes (an example loaded, Tab to ink): nothing new looks wrong. Full tests and fuzz. Not published (nothing a player would see). Run 274's deploy confirmed.
 - Run 274: `feel` Landing from a jump or a fall raises a pale ring and a low puff of the ground's own dust round the hero's feet, wider the harder the landing (`player/land_ring.gd`, `LandRing`: nothing under `MIN_FALL` 4 m/s; `REACH_MIN` 0.7 to `REACH_MAX` 1.5 m at `HARD_FALL` 12 m/s; the ring is the bursts' ring shader, the puff `DustTrail.emitter` in the place's rise dust). Pictured slowed, a jump landing. Test: `tests/test_land_ring.gd` (9). Run 273's deploy confirmed.

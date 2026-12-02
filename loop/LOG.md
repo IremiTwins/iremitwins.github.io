@@ -284,4 +284,5 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 273 | 2026-12-02 | looks: a skeleton's eyes flare as its attack winds up | done | all quick pass (+eye_flare 7) | 739 | #220 | yes (deploy confirmed in run 274) | - |
 | 274 | 2026-12-02 | feel: a landing raises a ring of dust | done | all quick pass (+land_ring 9) | 739 | #221 | yes (deploy confirmed in run 275) | - |
 | 275 | 2026-12-02 | health: undo, switch and examples out of inscription.gd into board_keys.gd (341 to 297), the hits test's scatter checks loosened, every screen pictured | done | full pass but for the hits flake (fixed, passes), fuzz clean | 739 | - | no (nothing to see) | - |
-| 276 | 2026-12-02 | looks: a thaw leaves ice crystals where the skeleton stood | done | all quick pass (+thaw_crystals 7; player caught a crystal placed at the centre first, fixed) | 739 | #222 | yes (deploy pending) | - |
+| 276 | 2026-12-02 | looks: a thaw leaves ice crystals where the skeleton stood | done | all quick pass (+thaw_crystals 7; player caught a crystal placed at the centre first, fixed) | 739 | #222 | yes (deploy confirmed in run 277) | - |
+| 277 | 2026-12-02 | ui: a kind arriving flashes in the HUD's kinds row | done | all quick pass (+hud_kinds 5) | 739 | #PR | yes | - |
