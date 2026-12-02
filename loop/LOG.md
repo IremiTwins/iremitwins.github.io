@@ -279,4 +279,4 @@ Web build: index.pck 10.6 MB, index.wasm 38.0 MB.
 | 268 | 2026-12-02 | looks: the Knight's sword glints now and then while it stands still | done | all quick pass (+sword_glint 10) | 739 | #216 | yes (deploy confirmed in run 269) | - |
 | 269 | 2026-12-02 | feel: a big felling hit throws the bones further | done | all quick pass (+bone_fling 5) | 739 | #217 | yes (deploy confirmed in run 270) | - |
 | 270 | 2026-12-02 | health: the board's header out of board_columns.gd into `sigil/board_header.gd` (357 to 318), every screen pictured | done | full pass, fuzz clean | 739 | - | no (nothing to see) | - |
-| 271 | 2026-12-02 | ui: a gamepad moves, looks, casts and picks seals | done | all quick pass (+pad 13; hits flaked once, passed alone) | 739 | #PR | yes | - |
+| 271 | 2026-12-02 | ui: a gamepad moves, looks, casts and picks seals | done | all quick pass (+pad 13; hits flaked once, passed alone) | 739 | #218 | yes (deploy pending) | - |
