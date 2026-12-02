@@ -12,6 +12,12 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
+- `ui` The pause screen's seals in hand name the chosen one under the row ("Fire bolt, 8 mana").
+- `looks` A skeleton's eyes flare brighter for a moment just before its attack lands (the wind-up reads at a glance).
+- `feel` The hero's landing from a jump leaves a small dust ring (the earth burst's ring, small and brown).
+- `health` Largest game files after run 270 (health run 275): `sigil/inscription.gd` 341, `sigil/spell_caster.gd` 337, `ui/hud.gd` 320. Also: `tests/test_hits.gd` "near where it fell, not flung away" failed once in run 271's suite and passed alone: a bone's random scatter can reach 3 m. Seed it or allow a little more.
+- `looks` A skeleton hit by frost leaves a few ice crystals on the ground where it stood when it thaws.
+- `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
 
 
 ## Next
@@ -19,8 +25,8 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Looks
 
 ### UI and UX
-- `ui` Gamepad, later slices: the menus and cards with the d-pad and A; the beats on the bumpers; a gamepad row on the key sheet.
-- `ui` Settings, later slices: rebind keys; colour-blind friendly essence shapes.
+- `ui` Gamepad, later slices: the menus and cards with the d-pad and A; the beats on the bumpers; jump and the board on buttons.
+- `ui` Settings, later slices: rebind keys.
 - `ui` End of run: kills by element (the backlog asked for it) need a hit to carry its element (`Status.hurt` has only the amount). Worth it only if a later item needs the element of a hit too.
 
 ### Feel and balance
@@ -38,14 +44,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 ### Ideas (run 254)
 
 ### Ideas (run 266)
-- `looks` A skeleton hit by frost leaves a few ice crystals on the ground where it stood when it thaws.
-- `ui` The pause screen's seals in hand name the chosen one under the row ("Fire bolt, 8 mana").
-- `looks` A skeleton's eyes flare brighter for a moment just before its attack lands (the wind-up reads at a glance).
-- `feel` The hero's landing from a jump leaves a small dust ring (the earth burst's ring, small and brown).
-- `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
 ### Health
-- `health` `tests/test_hits.gd` "near where it fell, not flung away" failed once in run 271's suite and passed alone: a bone's random scatter can reach 3 m. Seed it or allow a little more.
-- `health` Largest game files after run 270 (health run 275): `sigil/inscription.gd` 341, `sigil/spell_caster.gd` 337, `ui/hud.gd` 320.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
