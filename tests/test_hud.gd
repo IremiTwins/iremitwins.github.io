@@ -75,6 +75,20 @@ func _initialize() -> void:
 		await process_frame
 		check(path.get_file() + ": short of mana it is red, the missing stretch shaded", hud.tick_shown == "short", hud.tick_shown)
 		check(path.get_file() + ": the shade is a tint, not a block", hud.SHORT_FILL > 0.1 and hud.SHORT_FILL < 0.6)
+		# Run 282: a soft chime the moment the bar fills right up (not with unlimited mana).
+		var chimes: int = hud.full_chimed
+		mana_book.mana = mana_book.mana_max - 1.0
+		await process_frame
+		mana_book.mana = mana_book.mana_max
+		await process_frame
+		await process_frame
+		check(path.get_file() + ": the mana bar filling up chimes once", hud.full_chimed == chimes + 1, str(hud.full_chimed - chimes))
+		mana_book.unlimited = true
+		mana_book.mana = mana_book.mana_max - 1.0
+		await process_frame
+		mana_book.mana = mana_book.mana_max
+		await process_frame
+		check(path.get_file() + ": ...not with unlimited mana", hud.full_chimed == chimes + 1)
 		mana_book.mana = was_mana
 		mana_book.unlimited = was_unlimited
 		hud._unhandled_input(_key(KEY_K))

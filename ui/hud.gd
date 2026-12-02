@@ -30,6 +30,7 @@ const MESSAGE_COLOR := Color(1.0, 0.9, 0.6)
 ## Run 183: the mana bar answers. A cast refused for lack of mana flashes its edge red for
 ## SHORT_TIME; mana coming back leaves a bright edge where it fills, fading over GAIN_TIME.
 const SHORT_COLOR := Color(1.0, 0.3, 0.25)
+const FULL_DB := -14.0        ## how loud the soft chime when the mana bar fills right up (run 282)
 const SHORT_FILL := 0.35      ## how strongly the stretch of mana still missing for the chosen seal is shaded red (run 261)
 const SHORT_TIME := 0.6
 const GAIN_COLOR := Color(0.85, 0.95, 1.0)
@@ -45,6 +46,7 @@ var health := HudHealth.new()   ## the mage's health bar and a boss's, across th
 var _cleared_age := 99.0   ## seconds since a wave was cleared (HudCleared draws while under its TIME)
 var _boss_age := 99.0      ## seconds since a boss rose (HudBoss draws while under its TIME)
 var clipped: Array = []      ## text the last frame drew that did not fit its box (tests/test_hud.gd keeps it empty)
+var full_chimed := 0         ## how many times the full-mana chime has played (tests read it)
 var tick_shown := ""         ## the cost tick last drawn on the mana bar: "plain", "short" (red, run 261) or "" (tests read it)
 var parts: Array = []        ## what the last frame drew, [name, Rect2], so tests/test_screens.gd can check nothing overlaps
 var _lesson := HudLesson.new()   ## the lesson panel (ui/hud_lesson.gd)
@@ -314,4 +316,7 @@ func _mana_flashes(book: Spellbook, delta: float) -> void:
 	_gain = maxf(_gain - delta, 0.0)
 	if _mana_was >= 0.0 and book.mana > _mana_was + 0.01 and not book.unlimited:
 		_gain = GAIN_TIME
+		if book.mana >= book.mana_max and _mana_was < book.mana_max:   # run 282: filled right up, a soft chime
+			Sound.ui(self, "chime_full", FULL_DB)
+			full_chimed += 1
 	_mana_was = book.mana

@@ -21,6 +21,7 @@ const FILES := {
 	"ui_open": preload("res://audio/ui_open.wav"), "ui_click": preload("res://audio/ui_click.wav"),
 	"ui_error": preload("res://audio/ui_error.wav"), "ui_seal": preload("res://audio/ui_seal.wav"),
 	"chime_lesson": preload("res://audio/chime_lesson.wav"), "chime_blend": preload("res://audio/chime_blend.wav"),
+	"chime_full": preload("res://audio/chime_full.wav"),
 	"ambient_forest": preload("res://audio/ambient_forest.wav"), "ambient_yard": preload("res://audio/ambient_yard.wav"),
 	"ambient_ruins": preload("res://audio/ambient_ruins.wav"),
 	"horn": preload("res://audio/horn.wav"), "bash": preload("res://audio/bash.wav"),

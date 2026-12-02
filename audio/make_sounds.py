@@ -147,3 +147,5 @@ x = t(0.45)
 thud = sweep(0.45, 150, 70) * env(len(x), 0.002, 16) + 0.7 * lp(noise(0.45), 380) * env(len(x), 0.001, 28)
 ring = sum(np.sin(2 * np.pi * f * x) * a for f, a in ((880.0, 1.0), (1320.0, 0.55), (2210.0, 0.3))) * env(len(x), 0.002, 9)
 save("bash", thud + 0.22 * ring, 0.8)
+# The mana bar fills right up (run 282): a soft, short rising pair of glassy notes.
+save("chime_full", place(0.7, [(0.0, note(880, 0.55, 7, 0.15) * 0.8), (0.08, note(1319, 0.55, 7, 0.15) * 0.6)]), 0.35)

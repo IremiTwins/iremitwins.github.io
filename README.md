@@ -211,7 +211,7 @@ to take apart (sandbox). Four essence marks now make a fourth size, vast.
 
 The blue bar bottom left. A tick on it marks the chosen seal's cost; while there is not enough
 mana for it, the tick is red and the missing stretch of the bar is shaded red (run 261:
-`SHORT_FILL` in `ui/hud.gd`), and the slot's cost turns red too.
+`SHORT_FILL` in `ui/hud.gd`), and the slot's cost turns red too. The moment the bar fills right up a soft chime plays (run 282: `chime_full` in `audio/make_sounds.py`, `FULL_DB`; not with unlimited mana).
 
 ## Surge
 
