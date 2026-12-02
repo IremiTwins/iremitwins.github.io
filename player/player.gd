@@ -274,6 +274,7 @@ func landed_hit(amount: int) -> void:
 func _process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("hero_position", global_position)   # grass leans away (world/model_foliage.gdshader)
 	grass_trail.update(global_position, is_on_floor(), delta)   # and stays pressed a moment where it trod
+	PadInput.update(self, delta)   # a gamepad's right stick and triggers (player/pad_input.gd, run 271)
 	view.update(delta)
 	if knight != null:
 		knight.update(delta)

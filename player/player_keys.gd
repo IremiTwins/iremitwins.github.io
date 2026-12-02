@@ -35,6 +35,7 @@ static func setup() -> void:
 	_add_action("switch_level", [KEY_F2])
 	for i in Spellbook.SLOT_COUNT:
 		_add_action("slot_%d" % (i + 1), [KEY_1 + i])
+	PadInput.add_to_actions()   # run 271: a gamepad moves, casts and picks slots too (player/pad_input.gd)
 
 
 ## The essence whose beat key this event presses, or "".

@@ -32,6 +32,10 @@ const SHEET := [
 	["Z X C V B N", "add fire, frost, water, wind, lightning, earth", ["beat_fire", "beat_frost", "beat_water", "beat_wind", "beat_lightning", "beat_earth"]],
 	["E   R   G", "more bolts, bigger, on yourself", ["beat_more", "beat_bigger", "beat_self"]],
 	["", "", []],
+	["Gamepad sticks", "move (click left: run), look", []],   # run 271: player/pad_input.gd
+	["Gamepad RT / LT", "cast / with a full surge, cast free", ["pad_cast", "pad_surge"]],
+	["Gamepad A B X Y", "choose seal 1 to 4", []],
+	["", "", []],
 	["-  =  0", "less / more mana, unlimited (sandbox)", ["mana_down", "mana_up", "mana_unlimited"]],
 	["T", "lessons on / off", ["lessons"]],
 	["F2", "forest / training yard", ["switch_level"]],

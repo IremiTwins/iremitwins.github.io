@@ -12,8 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `ui` Settings: colour-blind friendly essence shapes, first slice: a small shape drawn on each essence's mark on the board (triangle fire, flake frost...).
-- `ui` Gamepad, first slice: the left stick moves, the right stick looks, the right trigger casts, the face buttons pick slots 1 to 4 (board and menus stay mouse and keys).
 
 
 ## Next
@@ -46,6 +44,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The hero's landing from a jump leaves a small dust ring (the earth burst's ring, small and brown).
 - `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
 ### Health
+- `health` `tests/test_hits.gd` "near where it fell, not flung away" failed once in run 271's suite and passed alone: a bone's random scatter can reach 3 m. Seed it or allow a little more.
 - `health` Largest game files after run 270 (health run 275): `sigil/inscription.gd` 341, `sigil/spell_caster.gd` 337, `ui/hud.gd` 320.
 
 ## Blocked
@@ -56,6 +55,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 271: `ui` A gamepad, first slice: the left stick moves (it is on the move actions; clicking it runs), the right stick looks (`LOOK_SPEED` 2.6 rad/s, `PITCH_SHARE`, times the Mouse look speed setting; the pitch stops where the mouse's does), the right trigger casts and the left surge-casts, once per pull (actions `pad_cast`, `pad_surge`, read with just-pressed), A B X Y choose seals 1 to 4 (`player/pad_input.gd`, `PadInput`). Three gamepad rows on the key sheet; the game page's text says a gamepad works. The board and menus stay mouse and keys (later slices in Next). Nothing to picture but the key sheet (pictured). Test: `tests/test_pad.gd` (13). Also found already true, so dropped: "colour-blind essence shapes on the board": each essence's mark there is already its own shape (Λ fire, V frost, a wave, a swirl, a bolt, M earth), not only a colour. `tests/test_hits.gd`'s "bones near where it fell" failed once in the suite and passed alone (bones scatter at random; listed under Health). Run 270 was not published.
 - Run 270: `health` The board's header out of `sigil/board_columns.gd` into `sigil/board_header.gd` (`BoardHeader.draw_header`, `empty_hint`, the key lines `KEYS_MAIN`, `KEYS_MORE`, `EXAMPLE_TAG`; 357 to 318 lines). Every screen pictured at 960x540 (the Knight's menu too): nothing new looks wrong (a forest wave at 12 s still counting down is the first-visit intro's 11 s break, the picture tool's settings having been cleared). README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 269's deploy confirmed.
 - Run 269: `feel` A big felling hit throws a skeleton's bones further, away from the hero: `FLING_PER_HIT` 0.9 m/s more per point of the hit past 1, at most `FLING_MOST` 5 m/s (`BoneBurst.fling_for`, `fling`; the skeleton keeps `felling_blow`; `SkeletonLook.crumble` passes it on). A hit of 1 scatters them as before. `tests/test_hits.gd` now fells its skeleton with a small hit, so its "near where it fell" check still means that. Pictured: a skeleton felled by 1 beside one felled by 14. Listed for Nika (feel). Test: `tests/test_bone_fling.gd` (5). Run 268's deploy confirmed.
 - Run 268: `looks` Now and then, while the Knight stands still, its sword catches the light: a small four-pointed star (a texture made once in code) swells and fades at the blade's tip, facing the camera (`player/sword_glint.gd`, `SwordGlint`: every `EVERY_MIN` 2.5 to `EVERY_MAX` 5 s, `TIME` 0.45 s, `SIZE`, `GLOW`). Not while swinging, blocking, bashing, dashing or moving. The blade's ends are found once, shared with the arc (`SwordTrail.blade_ends`). Pictured mid-glint. Test: `tests/test_sword_glint.gd` (10). Run 267's deploy confirmed.
