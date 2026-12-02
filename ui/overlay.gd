@@ -29,6 +29,7 @@ var _choices: Array = []    ## the cards on show
 var _headline := ""
 var _detail := ""
 var _lines: Array = []      ## lines under the headline (the end-of-run tally)
+var pad_choice := -1        ## the card a gamepad's d-pad is on (-1: none yet; run 278)
 var pips := {}              ## the end screen's row of waves (run 267): {"run", "session", "record"}; {} elsewhere
 var _mouse := Vector2(-1, -1)
 var _font: Font
@@ -124,6 +125,7 @@ static func should_pause(had_mouse: bool, has_mouse: bool, screen_up: bool, boar
 
 func _show(which: String, choices: Array, headline: String, detail: String) -> void:
 	pips = {}
+	pad_choice = -1
 	screen = which
 	_choices = choices
 	_lines = []
@@ -171,6 +173,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == "grimoire":
 		OverlayMenus.grimoire_input(self, event)
+		return
+	if OverlayMenus.pad_input(self, event):   # a gamepad on the screens of cards (run 278)
 		return
 	if screen == "paused" and _pressed(event, KEY_ESCAPE):
 		pick(0)

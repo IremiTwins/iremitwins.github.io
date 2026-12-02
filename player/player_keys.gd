@@ -108,6 +108,10 @@ static func handle(m: CharacterBody3D, event: InputEvent) -> void:
 			deg_to_rad(m.max_pitch_degrees))
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		var overlay := m.get_tree().get_first_node_in_group("overlay")   # Start pauses (run 278)
+		if overlay != null and overlay.screen == "":
+			overlay.pause()
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		# The mouse wheel steps through the seals, wrapping round at either end.
 		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1

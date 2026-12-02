@@ -58,5 +58,28 @@ func _initialize() -> void:
 	p.spellbook.unlimited = true
 	PadInput.triggers(p, true, false)
 	check("the right trigger casts the chosen seal", p._casting)
+	# Run 278: Start pauses; the d-pad and A choose on the screens of cards; B goes on.
+	p._casting = false
+	var overlay = get_first_node_in_group("overlay")
+	var start_button := InputEventJoypadButton.new()
+	start_button.button_index = JOY_BUTTON_START
+	start_button.pressed = true
+	PlayerKeys.handle(p, start_button)
+	check("Start pauses", overlay.screen == "paused", overlay.screen)
+	var pad := func(button: JoyButton) -> void:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
+		e.pressed = true
+		overlay._input(e)
+	pad.call(JOY_BUTTON_DPAD_RIGHT)
+	check("the d-pad lands on the first card", overlay.pad_choice == 0 and overlay._box(0).has_point(overlay._mouse))
+	pad.call(JOY_BUTTON_DPAD_RIGHT)
+	check("...and moves to the next", overlay.pad_choice == 1 and overlay._box(1).has_point(overlay._mouse))
+	pad.call(JOY_BUTTON_A)
+	check("A takes it (Settings)", overlay.screen == "settings", overlay.screen)
+	overlay.close_settings()
+	check("(back on the pause screen)", overlay.screen == "paused")
+	pad.call(JOY_BUTTON_B)
+	check("B goes on", overlay.screen == "" and not paused, overlay.screen)
 	print("FAILURES: %d" % failures)
 	quit(1 if failures > 0 else 0)

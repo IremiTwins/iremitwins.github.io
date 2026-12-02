@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `ui` Gamepad, second slice: the title, the cards after a wave, the end and pause screens with the d-pad and A (B back); Start pauses.
 - `feel` Gamepad, a light rumble when the hero is hit and when a big seal goes off (`Input.start_joy_vibration`, off with Screen shake off).
 - `health` Largest game files after run 275 (health run 280): `sigil/spell_caster.gd` 337, `world/elements.gd` 329, `ui/hud.gd` 320.
 - `ui` The Grimoire's reaction tiles count how often each reaction was seen in wave runs, as the blend tiles do.
@@ -60,6 +59,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 278: `ui` Gamepad, second slice: Start pauses; on the screens of cards (the title, the cards after a wave, the end and pause screens) the d-pad moves between cards, shown as under the mouse, A takes one (the first if none is chosen), and B goes on from the pause screen (`OverlayMenus.pad_input`, `overlay.pad_choice`). A key sheet row and the game page's text say so. Pictured: the end screen with Menu chosen by the d-pad. Test: `tests/test_pad.gd` (+6). Run 277's deploy confirmed.
 - Run 277: `ui` In the HUD's row of kinds under the wave counter, a kind that just arrived blinks gold and a gold ring spreads from its dot for `FLASH_TIME` 1.6 s (`HudKinds.notice`, `flash_of`, `arrived`, `FLASH_RING`); one more of a kind already there does not flash it again, one gone and back does. Pictured as an ember joins a frost skeleton. Test: `tests/test_hud_kinds.gd` (+5). Run 276's deploy confirmed.
 - Run 276: `looks` A frozen skeleton that thaws leaves a few pale ice shards on the ground where it stood, leaning every which way and melting away over `LIFE` 3 s (`creatures/thaw_crystals.gd`, `ThawCrystals`: `COUNT` 9, `SPREAD`, `SIZE`; one MultiMesh; left by `FrostGlint` when the ice goes; none if it falls while frozen). The first shards were too small to see and were made bigger. The landing ring and the step ripples are now placed before they enter the level too (`Elements.place`), as `tests/test_player.gd` asks of everything a spell adds. Pictured beside a thawed skeleton. Test: `tests/test_thaw_crystals.gd` (7). Run 275 was not published.
 - Run 275: `health` Undo, Tab's switch between pieces and ink, and E's examples out of `sigil/inscription.gd` (341 to 297 lines) into `sigil/board_keys.gd` (`BoardKeys.undo`, `switch_mode`, `load_example`), beside the keys that call them. `tests/test_hits.gd`'s two "near where it fell" checks allow 3.6 m (they failed now and then at 3.0: a bone or a hat bounces on at random). Every screen pictured at 960x540, the board in both modes (an example loaded, Tab to ink): nothing new looks wrong. Full tests and fuzz. Not published (nothing a player would see). Run 274's deploy confirmed.

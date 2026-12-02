@@ -79,3 +79,28 @@ static func grimoire_input(ov: Node, event: InputEvent) -> void:
 				ov.grimoire_page = page
 				Sound.ui(ov, "ui_click", -6.0)
 				ov.queue_redraw()
+
+
+## Run 278: a gamepad on the screens of cards (the title, the cards after a wave, the end and
+## pause screens): left and right on the d-pad (or the left stick) move between the cards (shown
+## as if the mouse were on it), A takes it (the first, if none is chosen yet), B goes on from the
+## pause screen. Returns true if `event` was one of these.
+static func pad_input(ov: Node, event: InputEvent) -> bool:
+	if not event is InputEventJoypadButton or not event.pressed or ov._choices.is_empty():
+		return false
+	var count: int = ov._choices.size()
+	match event.button_index:
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
+			var step := 1 if event.button_index == JOY_BUTTON_DPAD_RIGHT else -1
+			ov.pad_choice = 0 if ov.pad_choice < 0 else clampi(ov.pad_choice + step, 0, count - 1)
+			ov._mouse = ov._box(ov.pad_choice).get_center()   # the card lifts and lights as under the mouse
+			Sound.ui(ov, "ui_click", -8.0)
+			ov.queue_redraw()
+		JOY_BUTTON_A:
+			ov.pick(maxi(ov.pad_choice, 0))
+		JOY_BUTTON_B:
+			if ov.screen == "paused":
+				ov.pick(0)   # go on
+		_:
+			return false
+	return true

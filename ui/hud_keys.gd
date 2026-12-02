@@ -35,6 +35,7 @@ const SHEET := [
 	["Gamepad sticks", "move (click left: run), look", []],   # run 271: player/pad_input.gd
 	["Gamepad RT / LT", "cast / with a full surge, cast free", ["pad_cast", "pad_surge"]],
 	["Gamepad A B X Y", "choose seal 1 to 4", []],
+	["Gamepad Start", "pause; on the cards, d-pad and A choose", []],   # run 278
 	["", "", []],
 	["-  =  0", "less / more mana, unlimited (sandbox)", ["mana_down", "mana_up", "mana_unlimited"]],
 	["T", "lessons on / off", ["lessons"]],
