@@ -37,6 +37,7 @@ func may(distance: float) -> bool:
 func start() -> void:
 	var b := _body
 	b._swing = b.attack_windup
+	EyeGlow.flare(b.visual, b.kind, b.attack_windup)   # the eyes brighten as it winds up (run 273)
 	if b._traits.has("ranged"):
 		b.anim.play("Spellcast_Shoot", 0.05, 1.3)
 	elif b._traits.has("calls"):

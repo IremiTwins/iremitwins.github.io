@@ -26,6 +26,8 @@ const PLAIN := ["training", "minion"]           ## the kinds whose eyes only glo
 const PLAIN_COLOR := Color(1.0, 0.85, 0.55)     ## a plain skeleton's eyes: a dim warm yellow
 const FAINT := 0.6    ## how strongly a plain skeleton's eyes glow (0 = as the model is)
 const BRIGHT := 2.6   ## how strongly an awkward kind's eyes glow (above 1, they catch the screen's glow)
+const FLARE_ADD := 3.0   ## run 273: how much brighter the eyes get at the end of an attack's wind-up
+const FLARE_BACK := 0.25 ## seconds they take to settle again after it
 const UNDER := Color(0.25, 0.25, 0.25)   ## how much of the model's own eye colour is left under the glow
 
 
@@ -58,3 +60,27 @@ static func eyes_of(visual: Node3D) -> MeshInstance3D:
 	for part in visual.find_children("*_Eyes", "MeshInstance3D", true, false):
 		return part
 	return null
+
+
+## An attack winds up for `windup` seconds: the eyes brighten all the while, brightest as it
+## lands, then settle again (run 273). Returns the tween, or null if the model has no eyes.
+static func flare(visual: Node3D, kind: String, windup: float) -> Tween:
+	var eyes := eyes_of(visual)
+	if eyes == null:
+		return null
+	var base: float = of(kind)[1]
+	var lit: Array = []
+	for surface in eyes.mesh.get_surface_count():
+		var material = eyes.get_surface_override_material(surface)
+		if material is StandardMaterial3D and material.emission_enabled:
+			lit.append(material)
+	if lit.is_empty():
+		return null
+	var tween := eyes.create_tween()
+	tween.tween_method(func(v: float):
+		for material in lit:
+			material.emission_energy_multiplier = v, base, base + FLARE_ADD, maxf(windup, 0.05)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_method(func(v: float):
+		for material in lit:
+			material.emission_energy_multiplier = v, base + FLARE_ADD, base, FLARE_BACK)
+	return tween
