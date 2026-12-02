@@ -15,7 +15,7 @@ static func draw(board: Control) -> void:
 
 	board.clipped.clear()
 	board.draw_rect(Rect2(Vector2.ZERO, board.size), board.BACKDROP)
-	BoardColumns.draw_header(board, layout, full_width)
+	BoardHeader.draw_header(board, layout, full_width)
 
 	BoardColumns.draw_essences(board, layout)
 
@@ -25,7 +25,7 @@ static func draw(board: Control) -> void:
 		board.draw_polyline(PackedVector2Array(board._stroke.map(func(p): return BoardLayout.to_screen(board, p))), Color(board.INK, 0.8), 3.0, true)
 	if board._settle_time > 0.0 and board._settling.size() >= 2:
 		board.draw_polyline(PackedVector2Array(board._settling.map(func(p): return BoardLayout.to_screen(board, p))), Color(board.INK, 0.6 * board._settle_time / 0.7), 3.0, true)
-	var hint: String = BoardColumns.empty_hint(board)
+	var hint: String = BoardHeader.empty_hint(board)
 	if hint != "":
 		board._text(origin + Vector2(side / 2.0 - board._font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0, side - 14.0), hint, 14, board.MUTED)
 	if board._mode == "pieces" and not board._carry.is_empty():   # carrying a piece: the circle glows where to drop it

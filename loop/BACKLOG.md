@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `health` Largest game files after run 265 (health run 270): `sigil/inscription.gd` 341, `sigil/board_columns.gd` 340, `ui/hud.gd`.
 - `ui` Settings: colour-blind friendly essence shapes, first slice: a small shape drawn on each essence's mark on the board (triangle fire, flake frost...).
 - `ui` Gamepad, first slice: the left stick moves, the right stick looks, the right trigger casts, the face buttons pick slots 1 to 4 (board and menus stay mouse and keys).
 
@@ -47,6 +46,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 - `feel` The hero's landing from a jump leaves a small dust ring (the earth burst's ring, small and brown).
 - `ui` The HUD's row of kinds under the wave counter flashes the kind that just arrived.
 ### Health
+- `health` Largest game files after run 270 (health run 275): `sigil/inscription.gd` 341, `sigil/spell_caster.gd` 337, `ui/hud.gd` 320.
 
 ## Blocked
 - `looks` Clouds that drift (blocked, run 113): rotating the environment's `sky_rotation` moves the baked clouds at no cost (380 draw calls either way), but the sun disk turns with it (about 70 px at 25 degrees), off the real sun; turning the sun light too would sweep the shadows round. A separate moving cloud layer means a full-sky shader every frame and two sets of clouds (or taking them out of the baked sky). Needs Nika's call: is a slowly turning sky with the sun (a slow time of day) wanted, or a cloud layer worth its cost?
@@ -56,6 +56,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 270: `health` The board's header out of `sigil/board_columns.gd` into `sigil/board_header.gd` (`BoardHeader.draw_header`, `empty_hint`, the key lines `KEYS_MAIN`, `KEYS_MORE`, `EXAMPLE_TAG`; 357 to 318 lines). Every screen pictured at 960x540 (the Knight's menu too): nothing new looks wrong (a forest wave at 12 s still counting down is the first-visit intro's 11 s break, the picture tool's settings having been cleared). README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 269's deploy confirmed.
 - Run 269: `feel` A big felling hit throws a skeleton's bones further, away from the hero: `FLING_PER_HIT` 0.9 m/s more per point of the hit past 1, at most `FLING_MOST` 5 m/s (`BoneBurst.fling_for`, `fling`; the skeleton keeps `felling_blow`; `SkeletonLook.crumble` passes it on). A hit of 1 scatters them as before. `tests/test_hits.gd` now fells its skeleton with a small hit, so its "near where it fell" check still means that. Pictured: a skeleton felled by 1 beside one felled by 14. Listed for Nika (feel). Test: `tests/test_bone_fling.gd` (5). Run 268's deploy confirmed.
 - Run 268: `looks` Now and then, while the Knight stands still, its sword catches the light: a small four-pointed star (a texture made once in code) swells and fades at the blade's tip, facing the camera (`player/sword_glint.gd`, `SwordGlint`: every `EVERY_MIN` 2.5 to `EVERY_MAX` 5 s, `TIME` 0.45 s, `SIZE`, `GLOW`). Not while swinging, blocking, bashing, dashing or moving. The blade's ends are found once, shared with the arc (`SwordTrail.blade_ends`). Pictured mid-glint. Test: `tests/test_sword_glint.gd` (10). Run 267's deploy confirmed.
 - Run 267: `ui` Under the end screen's bottom line, a row of pips, one per wave reached this session: this run's waves filled, the further ones of an earlier run this session hollow, the hero's best ever gold with a ring (`OverlayCards.draw_pips`, `pip_center`, `PIP_RADIUS`, `PIP_GAP`, `PIPS_MOST` 25 then "+N"; `overlay.pips`). Pictured at 1280x720 and 960x540, before and after. Test: `tests/test_records.gd` (+5). Run 266's deploy confirmed.
