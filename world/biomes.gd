@@ -12,6 +12,7 @@ const FOREST := {
 	"Tree_4_A", "Tree_4_B", "Tree_4_B", "Tree_4_C", "Tree_4_C", "Tree_Bare_1_C", "Tree_Bare_2_B"],   ## a name listed twice grows twice as often
 	"tree_count": 300,
 	"leaf_shades": [Color(1, 1, 1), Color(1, 1, 1), Color(0.9, 0.95, 0.85), Color(1.15, 1.05, 0.7), Color(0.85, 1.0, 1.05), Color(1.3, 0.8, 0.55)],   ## most plain green; a few yellow, a few blue-green, one in a while turning red
+	"leaves": true,   ## run 283: a wind burst brings a few leaves swirling down (spells/explosion.gd _leaves)
 	"rocks": ["Rock_3_G", "Rock_3_J", "Rock_3_K", "Rock_3_L", "Rock_3_N", "Rock_3_P", "Rock_3_R", "Rock_1_J", "Rock_1_N"],
 	"rock_count": 45,
 	"bushes": ["Bush_1_D", "Bush_1_F", "Bush_1_G", "Bush_2_E", "Bush_4_C", "Bush_4_E", "Bush_4_F", "Bush_3_B"],

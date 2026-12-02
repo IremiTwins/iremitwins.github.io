@@ -12,7 +12,6 @@ Written 2026-11-28 from: the hub note's open list, feedback from Nika, Gio and K
 and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Now
-- `looks` A wind burst in the forest sends a few leaves swirling down after it.
 
 
 ## Next
@@ -56,6 +55,7 @@ and pictures of the game as it stood (HUD, board, menu at 1280x720 and 960x540).
 
 ## Done
 
+- Run 283: `looks` A plain wind burst in the forest brings a few leaves swirling down after it, drifting, turning and circling slowly as they fall, green to autumn red (`_leaves` in `spells/explosion.gd`: `LEAF_COUNT` 14, `LEAF_SIZE`, `LEAF_FALL` 2.4 s, `LEAF_COLORS`; the burst stays until they are down; the place's row says `leaves`, so none in the frozen ruins; blends with a wind look such as a firestorm have none). The first leaves were small and green and lost against the trees: bigger and warmer now. Pictured slowed. Test: `tests/test_bursts.gd` (+4). Run 282's deploy confirmed.
 - Run 282: `feel` A soft chime the moment the mana bar fills right up: a short rising pair of glassy notes made by `audio/make_sounds.py` (`chime_full`), played quietly (`FULL_DB` -14 dB in `ui/hud.gd`); not with unlimited mana. The other sounds came out the same (the generator is seeded). Nothing to picture; listed for Nika (his ears). Test: `tests/test_hud.gd` (+4). Run 281's deploy confirmed.
 - Run 281: `ui` The Grimoire's seen reaction tiles count how many times each reaction has happened in wave runs, small in the top right corner ("x23"), and the hovered tile's line ends "Seen 23 times." Kept between visits in `Records.reaction_counts` (`times_seen`; counted every time, not only the first; one seen before counts were kept reads as once). Pictured with a records file written for the picture, then put back. Tests: `tests/test_grimoire.gd` (+3), `tests/test_records.gd` (+1). Run 280 was not published.
 - Run 280: `health` A bounce, a push, the fizzle and the puff out of `sigil/spell_caster.gd` (337 to 278 lines) into `sigil/spell_small.gd` (`SpellSmall.bounce`, `push`, `fizzle`, `puff`; `sigil/spell_watch.gd` calls the fizzle there too). Every screen pictured at 960x540, and Chain lightning cast in the sandbox to see a bounce still jump: nothing new looks wrong. README brought up to date. Full tests and fuzz. Not published (nothing a player would see). Run 279's deploy confirmed.

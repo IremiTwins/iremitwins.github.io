@@ -252,7 +252,7 @@ One circle. Inside it: what the spell is made of. Around it: how it behaves.
 | Fire `^` | burns over time, throws things, leaves flames for a moment |
 | Frost `v` | chills (half speed) |
 | Water `~` | soaks, leaves a puddle |
-| Wind (a line that loops over) | shoves hard |
+| Wind (a line that loops over) | shoves hard; in the forest a few leaves come swirling down after it (run 283: `_leaves` in `spells/explosion.gd`, `LEAF_COUNT`, `LEAF_FALL`; a place's `leaves` row) |
 | Lightning (a jagged bolt) | stuns and hurts |
 | Earth `M` | a stone pillar pushes up, lifting whatever stood there |
 

@@ -185,6 +185,20 @@ func _initialize() -> void:
 	check("rupture is ice tearing out with a shockwave, no fireball", Burst.layers("rupture", ["fire", "frost"]).map(func(l): return l[0]) == ["frost", "shockwave"])
 	check("thunderclap is one stroke, a shockwave and a crackling ring (run 251), no whirlwind", Burst.layers("thunderclap", ["lightning", "wind"]).map(func(l): return l[0]) == ["lightning", "shockwave", "crackle"]
 		and Burst.BLEND_LOOKS["thunderclap"]["layers"][0][1]["strokes"] == 1)
+	# Run 283: a plain wind burst in the forest brings leaves swirling down; a firestorm does not.
+	Biomes.current = "forest"
+	var gust := burst("wind")
+	var leafless := burst("firestorm")
+	await frames(2)
+	var fall: Array = gust.find_children("Leaves", "CPUParticles3D", true, false)
+	check("a wind burst in the forest brings leaves down", fall.size() == 1 and fall[0].direction.y < 0.0 and fall[0].gravity.y > -3.0, str(fall.size()))
+	check("...and stays until the last is down", gust.life >= Burst.LEAF_FALL)
+	check("...a firestorm's wind does not", leafless.find_children("Leaves", "", true, false).is_empty())
+	Biomes.current = "frozen_ruins"
+	var cold := burst("wind")
+	await frames(2)
+	check("...nor wind in the frozen ruins (bare trees)", cold.find_children("Leaves", "", true, false).is_empty())
+	Biomes.current = "forest"
 	# Run 251: a thunderclap's ring of sparks crackles on the ground for a moment, after the shockwave.
 	var clap := burst("thunderclap")
 	await frames(2)

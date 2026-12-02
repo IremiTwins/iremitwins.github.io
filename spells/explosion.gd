@@ -188,6 +188,54 @@ func _wind(strength: float, look := {}) -> void:
 	dust.damping_min = 3.0
 	dust.damping_max = 5.0
 	dust.color_ramp = _fade(look.get("dust", Color(0.9, 1.0, 0.9, 0.8)), look.get("dust_end", Color(0.9, 1.0, 0.9, 0.0)))
+	if look.is_empty() and Biomes.now().get("leaves", false):   # plain wind, where there are leaves (run 283)
+		_leaves(strength)
+
+
+## Run 283: a few leaves torn loose come swirling down after a wind burst, in the place's leaf
+## colours, drifting and turning as they fall.
+const LEAF_COUNT := 14
+const LEAF_SIZE := 0.24
+const LEAF_FALL := 2.4        ## seconds a leaf takes to come down
+const LEAF_COLORS := [Color(0.55, 0.75, 0.25), Color(0.85, 0.75, 0.2), Color(0.95, 0.6, 0.15), Color(0.8, 0.32, 0.12)]   ## from fresh green to autumn red, so they show against the trees
+func _leaves(strength: float) -> void:
+	var leaves := CPUParticles3D.new()
+	leaves.name = "Leaves"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(LEAF_SIZE, LEAF_SIZE * 0.6)
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.roughness = 1.0
+	quad.material = material
+	leaves.mesh = quad
+	leaves.amount = int(LEAF_COUNT * strength)
+	leaves.lifetime = LEAF_FALL
+	leaves.one_shot = true
+	leaves.explosiveness = 0.85
+	leaves.lifetime_randomness = 0.3
+	leaves.position.y = radius * 0.8 + 1.4
+	leaves.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	leaves.emission_sphere_radius = radius
+	leaves.direction = Vector3.DOWN
+	leaves.spread = 60.0
+	leaves.gravity = Vector3(0, -1.4, 0)   # they float down, not drop
+	leaves.initial_velocity_min = 0.3
+	leaves.initial_velocity_max = 1.2
+	leaves.damping_min = 0.5
+	leaves.damping_max = 1.0
+	leaves.angular_velocity_min = -280.0
+	leaves.angular_velocity_max = 280.0
+	leaves.particle_flag_rotate_y = true
+	leaves.orbit_velocity_min = -0.15   # a slow swirl round the spot
+	leaves.orbit_velocity_max = 0.15
+	var shades := Gradient.new()
+	shades.offsets = PackedFloat32Array([0.0, 0.33, 0.66, 1.0])
+	shades.colors = PackedColorArray(LEAF_COLORS)
+	leaves.color_initial_ramp = shades
+	leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(leaves)
+	life = maxf(life, LEAF_FALL + 0.4)   # the burst stays until the last leaf is down
 
 
 ## look: bolt (the strokes' colour), strokes (3), width (0.16), crackles (5 along the ground),
