@@ -1,0 +1,37 @@
+---
+// GamePage.astro — one of Gio's games: a title, the switch and scores, the stage, and how to play.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/games.css';
+import { GAMES } from '../data/gio';
+interface Props { slug: string; how: { title: string; text: string }[]; modes: { id: string; label: string }[]; modeLabel: string }
+const { slug, how, modes, modeLabel } = Astro.props;
+const g = GAMES.find((x) => x.slug === slug)!;
+---
+<BaseLayout title={g.title} description={`${g.title}: ${g.summary}`} twin="gio">
+  <section class="container section--tight">
+    <p class="eyebrow"><a href="/gio/games">← All games</a></p>
+    <h1 class="title">{g.title}</h1>
+    <p class="lede">{g.summary}</p>
+    <div class="g-bar">
+      <div class="g-scores"><slot name="scores" /></div>
+      <div class="g-mode" id="mode" role="group" aria-label={modeLabel}>
+        {modes.map((m) => <button type="button" data-m={m.id} aria-pressed="false">{m.label}</button>)}
+      </div>
+    </div>
+    <slot />
+  </section>
+  <section class="container section--tight">
+    <h2>How to play</h2>
+    <div class="grid grid--3">{how.map((h) => <div class="card"><h3>{h.title}</h3><p class="muted">{h.text}</p></div>)}</div>
+    <p class="muted small">Built with Claude for the touchscreen at home. Scores stay in your own browser.</p>
+  </section>
+</BaseLayout>
+<style>
+  .title { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+  .eyebrow a { padding-block: 10px; margin-block: -10px; }
+  .lede { margin-bottom: 0; }
+  @media (max-width: 600px) { .section--tight:first-of-type { padding-top: 20px; } .title { margin-bottom: 0.25em; } .lede { font-size: 1.05rem; line-height: 1.5; } }
+  .card h3 { margin-top: 0; font-size: 1.15rem; }
+  .card p { margin: 0; }
+  .small { font-size: 0.95rem; margin-top: 24px; }
+</style>

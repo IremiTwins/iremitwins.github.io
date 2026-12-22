@@ -1,0 +1,16 @@
+---
+// Quick Draw — the game itself is src/scripts/games/quick-draw.js
+import GamePage from '../../../components/GamePage.astro';
+---
+<GamePage slug="quick-draw" modeLabel="Players" modes={[{ id: 'solo', label: 'One player' }, { id: 'duel', label: 'Two players' }]} how={[
+  { title: 'Wait for DRAW', text: 'It comes after a random pause. Tap the moment you see it.' },
+  { title: 'Too soon?', text: 'In a duel, tapping early gives the round to the other player. First to 3 wins.' },
+  { title: 'Two players', text: 'Take a half of the screen each, or use the keyboard: A for player 1, L for player 2.' },
+]}>
+  <Fragment slot="scores"><span>Duel <b id="score">0 – 0</b></span><span>Fastest <b id="best">–</b></span></Fragment>
+  <div class="g-stage qd solo" id="game" tabindex="0" role="application" aria-label="Quick Draw. Press Space to start and to draw. With two players, A and L.">
+    <div class="qd-side" id="sideL"><span>Player 1 · A</span><b></b></div><div class="qd-side" id="sideR"><span>Player 2 · L</span><b></b></div>
+    <div class="g-msg" id="msg" role="status"></div>
+  </div>
+</GamePage>
+<script>import '../../../scripts/games/quick-draw.js';</script>

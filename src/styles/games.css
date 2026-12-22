@@ -1,0 +1,76 @@
+/* games.css — the look of Gio's games: chunky, flat and inked, like the rest of the site */
+.g-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 22px 0 14px; }
+.g-scores { display: flex; gap: 20px; font-family: var(--font-mono); font-size: 0.92rem; color: var(--ink-2); }
+.g-scores b { font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; color: var(--ink); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.g-scores [hidden] { display: none; }
+.g-mode { display: inline-flex; border: var(--border); border-radius: 999px; overflow: hidden; background: var(--card); }
+.g-mode button { min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--ink); font: 600 0.98rem var(--font-sans); cursor: pointer; }
+.g-mode button + button { border-left: var(--border); }
+.g-mode button[aria-pressed='true'] { background: var(--accent); color: var(--paper); cursor: default; }
+.g-mode button:focus-visible { outline-offset: -6px; outline-color: currentColor; }
+
+.g-stage {
+  position: relative; overflow: hidden; background: var(--card);
+  border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.g-stage canvas { display: block; }
+.g-msg {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: min(86%, 380px);
+  display: grid; gap: 4px; padding: 14px 20px; text-align: center; pointer-events: none;
+  background: var(--card); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.g-msg[hidden] { display: none; }
+.g-msg b { font-family: var(--font-display); font-size: clamp(1.4rem, 3.4vw, 1.9rem); line-height: 1.15; }
+.g-msg span { line-height: 1.4; }
+.g-msg small { font-size: 0.98rem; line-height: 1.4; color: var(--ink-2); }
+
+/* Air Hockey */
+.g-stage--hockey { cursor: grab; touch-action: none; margin-inline: auto; }
+.g-stage--hockey canvas { touch-action: none; }
+
+/* Quick Draw */
+.qd { display: grid; grid-template-columns: 1fr 1fr; height: clamp(280px, 50vh, 420px); }
+.qd-side { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 16px; background: var(--gio-soft); }
+.qd-side + .qd-side { border-left: var(--border); background: var(--nika-soft); }
+.qd-side span { font-family: var(--font-mono); font-size: 0.92rem; color: var(--ink-2); }
+.qd-side b { min-height: 1.5em; font-family: var(--font-display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.qd-side.win { background: var(--gio); color: var(--paper); }
+.qd-side + .qd-side.win { background: var(--nika); }
+.qd-side.win span { color: inherit; }
+.qd[data-st='go'] .qd-side { background: var(--sun); }
+.qd[data-st='go'] .qd-side :is(span, b) { color: #1d1a16; }
+.qd[data-st='go'] .g-msg b { font-size: clamp(2.6rem, 9vw, 4.6rem); color: var(--accent); }
+.qd.solo { grid-template-columns: 1fr; }
+.qd.solo .qd-side + .qd-side { display: none; }
+.qd.solo .qd-side { background: var(--card); }
+.qd.solo[data-st='wait'] .qd-side { background: var(--accent-soft); }
+.qd.solo[data-st='go'] .qd-side { background: var(--sun); }
+.qd.solo .qd-side :is(span, b) { visibility: hidden; }
+
+/* Echo */
+.g-stage--echo { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 12px; width: min(100%, 500px); aspect-ratio: 1; margin-inline: auto; overflow: visible; background: none; border: 0; box-shadow: none; }
+.ec-p { --c: var(--gio); padding: 0; border: var(--border); box-shadow: var(--shadow); background: color-mix(in srgb, var(--c) 24%, var(--card)); cursor: pointer; transition: transform 0.08s ease, box-shadow 0.08s ease; }
+.ec-p:nth-child(1) { border-radius: 100% 14px 14px 14px; }
+.ec-p:nth-child(2) { --c: var(--nika); border-radius: 14px 100% 14px 14px; }
+.ec-p:nth-child(3) { --c: var(--sun); border-radius: 14px 14px 14px 100%; }
+.ec-p:nth-child(4) { --c: #8d4a7f; border-radius: 14px 14px 100% 14px; }
+.ec-p.lit { background: var(--c); transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.ec-p.bad { background: repeating-linear-gradient(45deg, var(--ink) 0 8px, var(--card) 8px 16px); }
+.ec-p.hint { background: var(--c); }
+.g-stage--echo[data-st='show'] .ec-p, .g-stage--echo[data-st='good'] .ec-p { cursor: default; }
+.g-stage--echo .g-msg { width: 38%; max-width: none; aspect-ratio: 1; align-content: center; padding: 6px; border-radius: 50%; }
+.g-stage--echo .g-msg b { font-size: clamp(1.3rem, 6vw, 2rem); }
+.g-stage--echo .g-msg small { font-size: 0.86rem; line-height: 1.25; }
+
+@media (max-width: 600px) {
+  .g-bar { margin-top: 14px; }
+  .g-mode button { padding-inline: 13px; }
+  .g-scores { gap: 14px; font-size: 0.86rem; }
+  .g-bar:has(+ .qd) .g-scores { width: 100%; }   /* its times are wide: always a row of their own, so nothing jumps */
+  .g-scores b { font-size: 1.25rem; }
+  .qd { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: 60vh; }
+  .qd.solo { grid-template-rows: 1fr; }
+  .qd-side + .qd-side { border-left: 0; border-top: var(--border); }
+  .qd:not(.solo) .qd-side:first-child { transform: rotate(180deg); }   /* players face each other across a phone */
+}

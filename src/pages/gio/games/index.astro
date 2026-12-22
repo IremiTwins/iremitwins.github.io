@@ -1,0 +1,18 @@
+---
+// /gio/games — the games index. Words and order come from src/data/gio.ts.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GameCard from '../../../components/GameCard.astro';
+import { GAMES } from '../../../data/gio';
+---
+<BaseLayout title="Gio's games" description="Four small browser games by Gio: Orbit Hop, Air Hockey, Echo and Quick Draw." twin="gio">
+  <section class="container section">
+    <p class="eyebrow">Games</p>
+    <h1>Quick rounds</h1>
+    <p class="lede">Made for the touchscreen at home, and now yours to play. Nothing to install, and two of them are better with a friend.</p>
+    <div class="grid games">{GAMES.map((g) => <GameCard game={g} />)}</div>
+  </section>
+</BaseLayout>
+<style>
+  .games { margin-top: 36px; }
+  @media (min-width: 640px) { .games { grid-template-columns: 1fr 1fr; } }
+</style>

@@ -47,6 +47,7 @@ export const TWINS: Record<TwinId, {
     emoji: '🎮',
     nav: [
       { label: 'Home', href: '/gio' },
+      { label: 'Games', href: '/gio/games' },
       { label: 'Reviews', href: '/gio/reviews' },
     ],
   },

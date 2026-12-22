@@ -1,0 +1,16 @@
+---
+// Echo — the game itself is src/scripts/games/echo.js
+import GamePage from '../../../components/GamePage.astro';
+---
+<GamePage slug="echo" modeLabel="Sound" modes={[{ id: 'on', label: 'Sound' }, { id: 'off', label: 'Mute' }]} how={[
+  { title: 'Watch, then repeat', text: 'The pads light up one after another. Tap them back in the same order.' },
+  { title: 'One slip ends it', text: 'Every round adds a step and plays a little faster. The pad you missed lights up at the end.' },
+  { title: 'Keyboard', text: 'Keys 1 to 4 are the pads, from the top left to the bottom right. Space starts.' },
+]}>
+  <Fragment slot="scores"><span>Round <b id="score">0</b></span><span>Best <b id="best">0</b></span></Fragment>
+  <div class="g-stage g-stage--echo" id="game" tabindex="0" role="application" aria-label="Echo. Press Space to start, then repeat the sequence with keys 1 to 4.">
+    {[0, 1, 2, 3].map((i) => <button type="button" class="ec-p" data-i={i} aria-label={`Pad ${i + 1}`} tabindex="-1"></button>)}
+    <div class="g-msg" id="msg" role="status"></div>
+  </div>
+</GamePage>
+<script>import '../../../scripts/games/echo.js';</script>

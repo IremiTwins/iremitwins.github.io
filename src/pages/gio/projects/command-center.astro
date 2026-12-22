@@ -1,0 +1,44 @@
+---
+// /gio/projects/command-center — everything shown in the pictures is made up; the real one is private.
+import ProjectPage from '../../../components/ProjectPage.astro';
+const img = (n: string) => `/gio/projects/command-center-${n}.webp`;
+---
+<ProjectPage
+  slug="command-center"
+  lede="One page for everything at home: the weather, tonight's game, today's workout, what's new to watch and how the server is doing. It runs on a Raspberry Pi, and it fits a phone, a computer and a wall display."
+  caption="Home on a wide screen. The teams, shows and numbers in these pictures are made up."
+  features={[
+    { title: 'Live tiles', text: 'Eleven tiles that keep themselves up to date. Tap one and it opens in place.' },
+    { title: 'The important thing first', text: 'When a workout or a game starts, its tile grows and moves to the top. “Not now” puts it back.' },
+    { title: 'One home for it all', text: 'Sixteen pages, from sports and news to a sky almanac, an arcade and two daily guessing games.' },
+    { title: 'It tells you what’s wrong', text: 'If something at home stops working, it says which part in plain words, not error codes.' },
+    { title: 'Dressed for the season', text: 'Six color themes, plus string lights in December.' },
+    { title: 'Works offline', text: 'Home still opens with no connection, and fills in the live parts once it’s back.' },
+  ]}
+  phones={[
+    { src: img('home-phone'), alt: 'Home on a phone: a greeting, app buttons, the weather and tiles for a workout and a game', caption: 'Home on the phone.' },
+    { src: img('live-phone'), alt: 'Two large tiles: a workout under way with a pixel-art fight, and a basketball game in the fourth quarter', caption: 'A workout and a game, both live. The pixel fight comes from Questlog.' },
+  ]}
+  facts={[
+    { n: '22,000 lines', text: 'Of plain JavaScript, and about 8,000 of CSS. No framework and no build step.' },
+    { n: '139 photos', text: 'The wall picks one to match the sun and the weather outside.' },
+    { n: '3 seconds', text: 'How often the wall checks which exercise you’re on during a workout.' },
+    { n: '1 Raspberry Pi', text: 'It runs every part of this, and Questlog too.' },
+  ]}
+>
+  <section class="container section--tight">
+    <h2>On the wall</h2>
+    <p class="prose">A tablet, turned into a wall display, shows the time over a landscape that matches the sky outside. Leave it a while and the photo slowly dissolves into an oil painting of itself, made by a brush-stroke script of our own. Swipe across during a workout and it shows the exercise you're on, your sets and your rest.</p>
+    <figure>
+      <img src={img('wall')} alt="The wall display: a large clock and the week's weather over green northern lights above a snowy forest" width="1368" height="780" loading="lazy" />
+      <figcaption class="muted">Photo: <a href="https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg">Aurora borealis over Eielson Air Force Base, Alaska</a>, United States Air Force photo by Senior Airman Joshua Strang, public domain.</figcaption>
+    </figure>
+  </section>
+  <p slot="credits" class="muted note">Built with Claude. It’s made for home use, so there’s no public version to open. You can <a href="/gio/games">play four of its games here</a>.</p>
+</ProjectPage>
+<style>
+  figure { margin: 24px 0 0; }
+  img { width: 100%; height: auto; border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  figcaption { margin-top: 12px; font-size: 0.95rem; line-height: 1.5; }
+  .note { margin: 24px 0 0; font-size: 0.95rem; max-width: 70ch; }
+</style>

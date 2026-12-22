@@ -1,0 +1,13 @@
+---
+// Orbit Hop — the game itself is src/scripts/games/orbit-hop.js
+import GamePage from '../../../components/GamePage.astro';
+---
+<GamePage slug="orbit-hop" modeLabel="Course" modes={[{ id: 'free', label: 'Free play' }, { id: 'daily', label: 'Daily' }]} how={[
+  { title: 'One button', text: 'Tap anywhere on the board, or press Space. That is the whole game.' },
+  { title: 'Crystals and spikes', text: 'Teal diamonds score a point and speed you up. Spikes end the run.' },
+  { title: 'Daily', text: 'The same course for everyone, all day. Tomorrow brings a new one.' },
+]}>
+  <Fragment slot="scores"><span>Score <b id="score">0</b></span><span><span id="bestLb">Best</span> <b id="best">0</b></span></Fragment>
+  <div class="g-stage" id="game" tabindex="0" role="application" aria-label="Orbit Hop. Press Space to start and to hop between the orbits."><canvas aria-hidden="true"></canvas><div class="g-msg" id="msg" role="status"></div></div>
+</GamePage>
+<script>import '../../../scripts/games/orbit-hop.js';</script>

@@ -21,6 +21,7 @@ npm run build      # production build into dist/
 | Blog posts | add a `.md` file to `src/content/blog/` (`tag: "Nika"` or `"Gio"`) |
 | Reviews | add a `.md` file to `src/content/reviews/<nika or gio>/` (`kind: anime` or `game`) |
 | Maker projects | add a `.md` file to `src/content/maker/` |
+| Gio's projects and games (cards) | `src/data/gio.ts`; the pages are in `src/pages/gio/`, the games' code in `src/scripts/games/` |
 | Colours, fonts, card style | `src/styles/global.css` |
 
 Frontmatter fields for each content type are defined (and validated) in `src/content.config.ts`.

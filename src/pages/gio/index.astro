@@ -1,8 +1,10 @@
 ---
-// /gio — Gio's corner. Same building blocks as Nika's section; Gio can fill it in.
+// /gio — Gio's corner. Projects and games come from src/data/gio.ts.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReviewCard from '../../components/ReviewCard.astro';
 import PostCard from '../../components/PostCard.astro';
+import GameCard from '../../components/GameCard.astro';
+import { GAMES, PROJECTS } from '../../data/gio';
 import { TWINS } from '../../data/site';
 import { getPosts, getReviews } from '../../lib/content';
 const t = TWINS.gio;
@@ -26,9 +28,27 @@ const skills = ['C#', '.NET 8', 'WPF', 'WinUI', 'gRPC', 'REST APIs', 'Desktop Ar
     <ul class="chips">{skills.map((s) => <li class="chip">{s}</li>)}</ul>
   </section>
 
-  <section class="container section--tight">
+  <section class="container section--tight" id="projects">
     <h2>Projects</h2>
-    <div class="card empty"><p class="muted">Projects coming soon.</p></div>
+    <div class="projects">
+      {PROJECTS.map((p) => (
+        <article class="card project">
+          <img class="shot" src={`/gio/projects/${p.slug}-wide.webp`} alt={p.alt} width="1368" height="780" loading="lazy" />
+          <div class="about">
+            <span class="chip chip--accent">{p.kind}</span>
+            <h3><a href={`/gio/projects/${p.slug}`}>{p.title}</a></h3>
+            <p class="muted">{p.summary}</p>
+            <ul class="chips">{p.tools.map((x) => <li class="chip">{x}</li>)}</ul>
+            <span class="go">See how it works →</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section--tight">
+    <div class="head"><h2>Games</h2><a class="btn" href="/gio/games">All games</a></div>
+    <div class="grid games">{GAMES.map((g) => <GameCard game={g} />)}</div>
   </section>
 
   <section class="container section--tight">
@@ -46,6 +66,21 @@ const skills = ['C#', '.NET 8', 'WPF', 'WinUI', 'gRPC', 'REST APIs', 'Desktop Ar
 </BaseLayout>
 <style>
   .chips { margin-top: 20px; }
+  .projects { display: grid; gap: 26px; }
+  .project { display: grid; gap: 20px; align-items: center; }
+  .shot { width: 100%; height: auto; border-radius: calc(var(--radius) - 4px); border: 2px solid var(--line); }
+  .about { display: grid; gap: 12px; justify-items: start; }
+  .about h3 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0; }
+  .about p { margin: 0; }
+  .go { font-weight: 600; color: var(--accent); }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .head h2 { margin: 0; }
+  @media (min-width: 640px) { .games { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1040px) { .games { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 860px) {
+    .project { grid-template-columns: 1.35fr 1fr; gap: 30px; }
+    .project:nth-child(even) .shot { order: 2; }
+  }
   .empty { border-style: dashed; box-shadow: none; }
   .empty p { margin: 0; }
 </style>

@@ -1,0 +1,55 @@
+---
+// ProjectPage.astro — one of Gio's projects: what it is, the big picture, then the page's own sections.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS } from '../data/gio';
+interface Props { slug: string; lede: string; caption?: string; phones: { src: string; alt: string; caption: string }[]; features: { title: string; text: string }[]; facts: { n: string; text: string }[] }
+const { slug, lede, caption, phones, features, facts } = Astro.props;
+const p = PROJECTS.find((x) => x.slug === slug)!;
+---
+<BaseLayout title={p.title} description={p.summary} twin="gio">
+  <section class="container section--tight">
+    <p class="eyebrow"><a href="/gio#projects">← Projects</a></p>
+    <h1 class="title">{p.title}</h1>
+    <p class="lede">{lede}</p>
+    <ul class="chips">{p.tools.map((t) => <li class="chip">{t}</li>)}</ul>
+    <figure class="big">
+      <img class="shot" src={`/gio/projects/${p.slug}-wide.webp`} alt={p.alt} width="1368" height="780" />
+      <figcaption class="muted">{caption}<slot name="credit" /></figcaption>
+    </figure>
+  </section>
+
+  <section class="container section--tight">
+    <h2>What it does</h2>
+    <div class="grid grid--3">{features.map((f) => <div class="card"><h3>{f.title}</h3><p class="muted">{f.text}</p></div>)}</div>
+  </section>
+
+  <section class="container section--tight">
+    <h2>On the phone</h2>
+    <div class="phones">
+      {phones.map((s) => <figure><img class="shot" src={s.src} alt={s.alt} width="780" height="1688" loading="lazy" /><figcaption class="muted">{s.caption}</figcaption></figure>)}
+    </div>
+  </section>
+
+  <slot />
+
+  <section class="container section--tight">
+    <h2>Under the hood</h2>
+    <ul class="facts">{facts.map((f) => <li class="card"><b>{f.n}</b><span class="muted">{f.text}</span></li>)}</ul>
+    <slot name="credits" />
+  </section>
+</BaseLayout>
+<style>
+  .title { font-size: clamp(2.4rem, 6vw, 3.6rem); }
+  .eyebrow a { padding-block: 10px; margin-block: -10px; }
+  .big { margin: 28px 0 0; }
+  .shot { width: 100%; height: auto; border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  figcaption { margin-top: 12px; font-size: 0.95rem; line-height: 1.5; }
+  .card h3 { margin-top: 0; font-size: 1.2rem; }
+  .card p { margin: 0; }
+  .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 300px)); gap: 28px; }
+  .phones figure { margin: 0; }
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .facts li { display: grid; gap: 4px; align-content: start; padding: 18px; }
+  .facts b { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.15; color: var(--accent); }
+  .facts span { line-height: 1.45; }
+</style>

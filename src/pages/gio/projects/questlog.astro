@@ -1,0 +1,32 @@
+---
+// /gio/projects/questlog — every number in the pictures is made up; the app itself is private.
+import ProjectPage from '../../../components/ProjectPage.astro';
+const img = (n: string) => `/gio/projects/questlog-${n}-phone.webp`;
+---
+<ProjectPage
+  slug="questlog"
+  lede="A workout tracker that plays like an old-school RPG. You're a knight, today's lift is the fight, and checking off an exercise is how you land a hit."
+  caption="Camp, where everything that isn't today's workout lives. The numbers in these pictures are made up."
+  features={[
+    { title: 'Every lift is a fight', text: 'The foe has one heart for each exercise. Check one off and your hero takes a heart. The last lift of the week is the boss.' },
+    { title: 'No reason to cheat', text: 'Falling short earns the same XP as a clean set, and body weight never counts. The honest log is always the best one.' },
+    { title: 'A coach that remembers', text: 'It looks back four days, gives tired muscles time to recover, and suggests a swap or a better routine. It never changes the plan by itself.' },
+    { title: 'Missed days are fine', text: 'A skipped lift is never piled onto next week. The plan picks up where it stopped.' },
+    { title: 'A camp to come back to', text: 'An armoury, a tavern, a tower of records and a dungeon to explore between workouts.' },
+    { title: 'Works in a dead zone', text: 'The phone keeps a full copy of the app, so it opens even with no signal.' },
+  ]}
+  phones={[
+    { src: img('today'), alt: 'The Today screen: a knight and a dog facing a boss, with three of five exercises done', caption: 'Today: one screen, one big button.' },
+    { src: img('fight'), alt: 'The workout screen: the knight strikes the boss while a bar curl set is checked off', caption: 'Mid-workout. Each exercise done takes a heart.' },
+    { src: img('camp'), alt: 'The camp at dusk: a castle, a tavern, an armoury and a dragon at the gate', caption: 'Camp at dusk, with the next foe at the gate.' },
+  ]}
+  facts={[
+    { n: '0 packages', text: 'Plain JavaScript on Node.js, with the SQLite that comes built in. No framework and no build step.' },
+    { n: '421 tests', text: 'They run on every build, and a new version can’t ship unless all of them pass.' },
+    { n: '3 image files', text: 'And those are the app icons. Every knight, dragon and castle is drawn by code.' },
+    { n: '1 Raspberry Pi', text: 'The whole thing runs on a small computer at home.' },
+  ]}
+>
+  <p slot="credits" class="muted note">Built with Claude. The pictures are set in Pixelify Sans and Silkscreen (SIL Open Font License). It’s made for home use, so there’s no public version to open.</p>
+</ProjectPage>
+<style>.note { margin: 24px 0 0; font-size: 0.95rem; max-width: 70ch; }</style>
