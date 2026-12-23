@@ -1,220 +1,138 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Egg Drop</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #22304a;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>Egg Drop</title>
+<!-- The page round the game: the loading screen, friendly words when something is wrong, and a
+     trick that makes the start much shorter. Godot fills in the $GODOT_ words (see export_presets.cfg). -->
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #22304a; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+#status { position: fixed; inset: 0; background: #22304a; color: #fbf3e2; display: flex; flex-direction: column; align-items: center; justify-content: center;
+	gap: min(22px, 3.5vh); padding: 16px; box-sizing: border-box; text-align: center; font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#status.gone { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+#name { width: min(268px, 62vw, 62vh); height: auto; }
+#egg { width: min(74px, 16vh); height: auto; transform-origin: 50% 88%; animation: wobble 1.6s ease-in-out infinite; }   /* the browser keeps this going even while the game is busy starting */
+@keyframes wobble { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) { #egg { animation: none; } }
+#bar { width: min(240px, 60vw); height: 10px; border-radius: 5px; background: rgba(251, 243, 226, .16); overflow: hidden; }
+#fill { height: 100%; border-radius: 5px; background: #f2b632; transform-origin: 0 50%; transform: scaleX(0); transition: transform .2s linear; }
+#fill.last { transition: transform 5s cubic-bezier(.1, .6, .3, 1); }
+#words { margin: 0; max-width: 24em; min-height: 1.45em; }
+#again { display: none; min-height: 48px; padding: 0 26px; border: 0; border-radius: 10px; background: #d9402f; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+#status.oops #bar { display: none; }
+#status.oops #egg { animation: none; transform-origin: 50% 50%; transform: rotate(74deg); }
+#status.oops #again { display: block; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name="description" content="Egg Drop: pad a box, drop the egg, go higher, all the way from the kitchen counter to space."><meta property="og:title" content="Egg Drop"><meta property="og:description" content="Pack a box, drop the egg, go higher, all the way to space."><meta property="og:type" content="website"><meta property="og:url" content="https://iremitwins.com/egg-drop/"><meta property="og:image" content="https://iremitwins.com/egg-drop/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#22304a"><style>html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;background:#22304a}</style>
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
+</head>
+<body>
+<canvas id="canvas">Egg Drop needs a browser that can draw 3D pictures.</canvas>
+<div id="status">
+	<svg id="name" viewBox="0 0 270 156" role="img" aria-label="Egg Drop">
+		<!--letters-->
+		<g transform="translate(73 40) rotate(3.4)"><rect x="-28" y="-26" width="56" height="64" rx="6" fill="#0003"/><rect x="-28" y="-32" width="56" height="64" rx="6" fill="#d9402f"/><path fill="#fbf3e2" d="M14.5 21.6H-10.9Q-13.9 21.6 -14.9 21.2Q-15.9 20.8 -15.9 19.9V-18.1Q-15.9 -19.7 -14.5 -20.3Q-13.1 -21 -9.4 -21H14.7Q16 -21 16 -16.8Q16 -12.7 15.4 -10.5Q14.9 -8.3 14 -8.3Q10.1 -8.3 0.8 -9.1V-5Q9.7 -5.4 12.4 -5.4Q14 -5.4 14 -1.6Q14 2.2 13.4 4.1Q12.8 6.1 11.7 6.1L0.8 5.8V9.7Q11.3 8.9 15.2 8.9Q16.5 8.9 16.5 13.1Q16.5 17.3 16 19.4Q15.4 21.6 14.5 21.6Z"/></g>
+		<g transform="translate(135 40) rotate(-1.0)"><rect x="-28" y="-26" width="56" height="64" rx="6" fill="#0003"/><rect x="-28" y="-32" width="56" height="64" rx="6" fill="#f2b632"/><path fill="#22304a" d="M-4.8 22.1Q-6.8 22.1 -8.6 21.7Q-10.3 21.2 -12.2 19.9Q-14.1 18.5 -15.4 16.3Q-18.4 11.3 -18.4 1.1Q-18.4 -4.4 -16.9 -8.7Q-15.4 -13 -13.1 -15.3Q-10.9 -17.7 -7.7 -19.2Q-4.5 -20.7 -1.7 -21.1Q1 -21.6 4.1 -21.6Q11.3 -21.6 14.3 -20.4Q17.2 -19.1 17.2 -15.7Q17.2 -12.9 16.2 -9.7Q15.2 -6.5 13.2 -6.5Q12.7 -6.5 9.1 -7.4Q5.5 -8.3 3.7 -8.3Q-1.4 -8.3 -1.4 0.4Q-1.4 4.7 -0.2 6.9Q1 9 2.8 9.2V3.8Q2.8 2.3 5.8 1.1Q8.9 -0.2 11.7 -0.2Q14.5 -0.2 15.8 0.2Q17.1 0.5 17.6 1.2Q18.4 2.3 18.4 3.1V19.7Q18.4 20.5 15.3 21Q12.1 21.5 8.7 21.5Q5.3 21.5 4.4 21.1Q3.5 20.8 3.4 19.3L3 15.8H2.5Q2.1 18.4 0.4 20.2Q-1.3 22.1 -4.8 22.1Z"/></g>
+		<g transform="translate(197 40) rotate(-1.9)"><rect x="-28" y="-26" width="56" height="64" rx="6" fill="#0003"/><rect x="-28" y="-32" width="56" height="64" rx="6" fill="#fbf3e2"/><path fill="#22304a" d="M-4.8 22.1Q-6.8 22.1 -8.6 21.7Q-10.3 21.2 -12.2 19.9Q-14.1 18.5 -15.4 16.3Q-18.4 11.3 -18.4 1.1Q-18.4 -4.4 -16.9 -8.7Q-15.4 -13 -13.1 -15.3Q-10.9 -17.7 -7.7 -19.2Q-4.5 -20.7 -1.7 -21.1Q1 -21.6 4.1 -21.6Q11.3 -21.6 14.3 -20.4Q17.2 -19.1 17.2 -15.7Q17.2 -12.9 16.2 -9.7Q15.2 -6.5 13.2 -6.5Q12.7 -6.5 9.1 -7.4Q5.5 -8.3 3.7 -8.3Q-1.4 -8.3 -1.4 0.4Q-1.4 4.7 -0.2 6.9Q1 9 2.8 9.2V3.8Q2.8 2.3 5.8 1.1Q8.9 -0.2 11.7 -0.2Q14.5 -0.2 15.8 0.2Q17.1 0.5 17.6 1.2Q18.4 2.3 18.4 3.1V19.7Q18.4 20.5 15.3 21Q12.1 21.5 8.7 21.5Q5.3 21.5 4.4 21.1Q3.5 20.8 3.4 19.3L3 15.8H2.5Q2.1 18.4 0.4 20.2Q-1.3 22.1 -4.8 22.1Z"/></g>
+		<g transform="translate(42 112) rotate(3.8)"><rect x="-28" y="-26" width="56" height="64" rx="6" fill="#0003"/><rect x="-28" y="-32" width="56" height="64" rx="6" fill="#fbf3e2"/><path fill="#22304a" d="M-0.4 21.6H-14.6Q-17.5 21.6 -18.5 21.2Q-19.5 20.8 -19.5 19.8V-18.1Q-19.5 -19.6 -18.2 -20.3Q-16.9 -21 -13.7 -21H-0.2Q11.4 -21 15.7 -16.5Q20.1 -11.9 20.1 0Q20.1 11.9 15.6 16.8Q11 21.6 -0.4 21.6ZM-0.9 -12.1Q-2.3 -12.1 -2.8 -11.8V12.4L-0.5 12.7Q1.3 12.7 2.2 9.8Q3.1 6.9 3.1 -0.2Q3.1 -7.3 2.2 -9.7Q1.2 -12.1 -0.9 -12.1Z"/></g>
+		<g transform="translate(104 112) rotate(-3.7)"><rect x="-28" y="-26" width="56" height="64" rx="6" fill="#0003"/><rect x="-28" y="-32" width="56" height="64" rx="6" fill="#d9402f"/><path fill="#fbf3e2" d="M-2.3 19.9Q-2.3 20.6 -5.9 21.1Q-9.6 21.6 -13.3 21.6Q-17 21.6 -18 21.2Q-19.1 20.8 -19.1 19.9V-18.7Q-19.1 -20.3 -15.2 -20.9Q-11.2 -21.6 -5.2 -21.6Q0.8 -21.6 2.5 -21.6Q4.3 -21.5 6.7 -21.4Q9.1 -21.2 10.5 -20.8Q11.9 -20.3 13.6 -19.7Q15.4 -19 16.3 -18Q17.3 -16.9 18.2 -15.5Q19.8 -12.9 19.8 -8.1Q19.8 -3.4 18.2 -0.1Q16.6 3.2 14 4.9Q20.9 15.7 20.9 18.7Q20.9 21.6 9.1 21.6Q5.6 21.6 4.3 21.3Q3 21 2.6 20L-1.3 7.6L-2.3 7.6ZM-2.3 -1.7H-0.7Q2.8 -1.7 2.8 -7.1Q2.8 -9.8 1.8 -11Q0.9 -12.1 -0.3 -12.1H-2.3Z"/></g>
+		<g transform="translate(166 112) rotate(1.7)"><rect x="-28" y="-26" width="56" height="64" rx="6" fill="#0003"/><rect x="-28" y="-32" width="56" height="64" rx="6" fill="#3f8f58"/><path fill="#fbf3e2" d="M0 22.1Q-5 22.1 -8.6 21.2Q-12.1 20.3 -15.1 17.9Q-21.2 13.1 -21.2 -0.3Q-21.2 -5.9 -19.5 -10.1Q-17.9 -14.3 -14.9 -16.8Q-9.2 -21.6 0 -21.6Q4.7 -21.6 8.2 -20.8Q11.8 -19.9 14.9 -17.7Q21.2 -13.1 21.2 -0.3Q21.2 11.2 15.5 16.7Q9.8 22.1 0 22.1ZM-2 11.9Q-1.3 12.7 -0 12.7Q1.3 12.7 2 11.9Q2.7 11 3.2 8.1Q3.7 5.3 3.7 0.2Q3.7 -4.9 3.2 -7.7Q2.7 -10.4 2 -11.3Q1.3 -12.1 -0 -12.1Q-1.3 -12.1 -2 -11.3Q-2.7 -10.4 -3.2 -7.7Q-3.7 -4.9 -3.7 0.2Q-3.7 5.3 -3.2 8.1Q-2.7 11 -2 11.9Z"/></g>
+		<g transform="translate(228 112) rotate(1.2)"><rect x="-28" y="-26" width="56" height="64" rx="6" fill="#0003"/><rect x="-28" y="-32" width="56" height="64" rx="6" fill="#f2b632"/><path fill="#22304a" d="M-2.1 19.9Q-2.1 20.6 -5.8 21.1Q-9.5 21.6 -13.1 21.6Q-16.8 21.6 -17.8 21.2Q-18.8 20.8 -18.8 19.9V-18.7Q-18.8 -21.6 -1.5 -21.6Q8.9 -21.6 12.3 -20.2Q16.3 -18.5 17.8 -15.6Q19.7 -11.9 19.7 -6.1Q19.7 1.9 16.9 5.5Q15 8.2 13 8.9Q11 9.7 9.7 10.1Q8.4 10.4 6.5 10.6Q3.9 10.8 -0.7 10.8L-2.1 10.7ZM-2.1 0.8H-0.6Q0.5 0.8 1.2 0.5Q1.8 0.1 2.3 -1.3Q2.8 -2.8 2.8 -5.5Q2.8 -8.2 2.3 -9.6Q1.7 -11 1.1 -11.2Q0.6 -11.5 -0.2 -11.5H-2.1Z"/></g>
+		<!--/letters-->
+	</svg>
+	<svg id="egg" viewBox="0 0 74 94" aria-hidden="true">
+		<path fill="#f5cfa0" d="M37 3C55 3 71 32 71 56 71 78 56 91 37 91S3 78 3 56C3 32 19 3 37 3Z"/>
+		<path fill="#fff" opacity=".45" d="M25 17C16 26 11 40 11 51 11 56 16 56 17 51 19 38 24 29 31 21 35 16 30 12 25 17Z"/>
+		<circle cx="27" cy="56" r="3.6" fill="#22304a"/><circle cx="47" cy="56" r="3.6" fill="#22304a"/>
+		<path d="M31 64Q37 70 43 64" fill="none" stroke="#22304a" stroke-width="3" stroke-linecap="round"/>
+	</svg>
+	<div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+	<p id="words" role="status">Loading</p>
+	<button id="again" type="button" onclick="location.reload()">Try again</button>
+</div>
+<noscript><style>#status { display: none; }</style><p style="color: #fbf3e2; padding: 2em; font: 17px sans-serif">Egg Drop needs JavaScript. Please switch it on and load the page again.</p></noscript>
 
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14848976,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
+<script>
+// Godot builds four spare versions of every material before the ones it draws with. They are for
+// games with a sky picture that lights things up ("radiance map"). This game has no such picture, so
+// they are never used, but the browser needs seconds to build them. Here each one is swapped for an
+// empty program. Should one be needed after all (somebody adds a Sky), the page loads once more
+// without this trick.
+(() => {
+	const KEY = 'egg-drop-all-shaders', GL = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	let off = false;
+	try { off = sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage is switched off: fine */ }
+	if (!GL || off) return;
+	const spare = /^#define USE_RADIANCE_MAP\b/m, VERTEX = 0x8B31;
+	const EMPTY = ['#version 300 es\nvoid main() { gl_Position = vec4(0.0); }', '#version 300 es\nvoid main() {}'];
+	const { shaderSource, attachShader, useProgram } = GL;
+	GL.shaderSource = function (shader, text) {
+		shader.spare = spare.test(text);
+		shaderSource.call(this, shader, shader.spare ? EMPTY[this.getShaderParameter(shader, 0x8B4F) === VERTEX ? 0 : 1] : text);
+	};
+	GL.attachShader = function (program, shader) {
+		if (shader.spare) program.uses = 0;
+		attachShader.call(this, program, shader);
+	};
+	GL.useProgram = function (program) {
+		// Godot selects a program once or twice while setting it up; more often means it draws with it
+		if (program && program.uses !== undefined && ++program.uses > 3) {
+			console.warn('Egg Drop: a spare material version is in use, loading again with all of them.');
+			try { sessionStorage.setItem(KEY, '1'); location.reload(); } catch (e) { /* drawn wrong, but it runs */ }
 		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+		useProgram.call(this, program);
+	};
+})();
+</script>
+<script src="index.js"></script>
+<script>
+(() => {
+	const $ = id => document.getElementById(id), box = $('status'), fill = $('fill'), words = $('words');
+	const oops = text => {
+		box.className = 'oops';
+		words.textContent = text;
+		document.body.appendChild(box);   // it may already have been taken away
+	};
+	if (typeof Engine === 'undefined') return oops('The game did not load. Check your internet connection and try again.');
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length) {
+		console.error('Missing: ' + missing.join('; '));
+		return oops(missing.some(m => m.includes('WebGL')) ? 'This browser cannot draw 3D pictures (WebGL 2). Update it, switch on hardware acceleration, or try Chrome, Firefox, Edge or Safari.'
+			: 'This browser is too old for Egg Drop. Please update it, or try another one.');
 	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
+	// A phone may take the graphics memory back while the game is in the background.
+	// (First in line, so that Godot's own bare alert box is not shown.)
+	$('canvas').addEventListener('webglcontextlost', e => {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		oops('The game lost its picture. Your progress is saved.');
 	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+	const show = part => {
+		fill.style.transform = 'scaleX(' + part + ')';
+		$('bar').setAttribute('aria-valuenow', Math.round(part * 100));
+	};
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9006440,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+		onProgress(now, all) {   // downloading is three quarters of the bar, the rest creeps on while the game starts
+			if (!all || now < all) return show(all ? 0.75 * now / all : 0.05);
+			fill.className = 'last';
+			words.textContent = 'Warming up';
+			show(0.97);
+		},
+	}).then(() => {
+		box.className = 'gone';
+		setTimeout(() => { if (box.className === 'gone') box.remove(); }, 400);
+	}, err => {
+		console.error(err);
+		const net = /fetch|network|load/i.test(String(err && err.message || err));
+		oops(net ? 'The game did not load. Check your internet connection and try again.' : 'Something went wrong while starting. Trying again often helps.');
+	});
+})();
+</script>
+</body>
 </html>
 
