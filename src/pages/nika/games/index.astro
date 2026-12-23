@@ -3,6 +3,14 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 const games = [
   {
+    slug: 'egg-drop',
+    title: 'Egg Drop',
+    summary: 'Pack a box so the egg survives the fall, then go higher. From the kitchen counter to the edge of space. Plays on phones too.',
+    tools: ['Godot', 'GDScript', 'built with Claude'],
+    cover: '/egg-drop/cover.jpg',
+    chip: 'new',
+  },
+  {
     slug: 'parabola-drop',
     title: 'Parabola Drop',
     summary: 'Drop or sling balls into a parabola you can reshape. Turn on doubling and every wall hit splits a ball in two.',
@@ -36,7 +44,7 @@ const games = [
   },
 ];
 ---
-<BaseLayout title="Games" description="Browser games made by Nika: a ball-doubling parabola toy, a chess roguelite, a 3D work in progress and a Flappy Bird clone." twin="nika">
+<BaseLayout title="Games" description="Browser games made by Nika: an egg drop from space, a ball-doubling parabola toy, a chess roguelite, a 3D work in progress and a Flappy Bird clone." twin="nika">
   <section class="container section">
     <p class="eyebrow">Games</p>
     <h1>The arcade</h1>
@@ -61,7 +69,7 @@ const games = [
 <style>
   .games { margin-top: 36px; }
   .game { display: flex; flex-direction: column; gap: 10px; }
-  .cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center top; border-radius: calc(var(--radius) - 4px); border: 2px solid var(--line); }
+  .cover { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center top; border-radius: calc(var(--radius) - 4px); border: 2px solid var(--line); }
   .cover--emoji { display: grid; place-items: center; font-size: 5rem; background: var(--accent-soft); }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .h3 { font-size: 1.45rem; margin: 0; }
