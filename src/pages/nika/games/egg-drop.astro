@@ -1,10 +1,14 @@
 ---
 // Egg Drop: the Godot web export lives untouched at public/egg-drop/ (re-export over it to update).
-// It only loads after "Play" is pressed, because the engine is a ~38 MB download.
+// It only loads after "Play" is pressed, because the engine is a ~16 MB download (compressed).
 // Phones go to the full page instead of the small frame, so the game gets the whole screen.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="Egg Drop" description="Egg Drop: pack a box, drop the egg, go higher. A physics game by Nika that starts on the kitchen counter and ends in space. Plays on phones too." twin="nika">
+  <Fragment slot="head">
+    <meta property="og:image" content="https://iremitwins.com/egg-drop/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </Fragment>
   <section class="container section--tight">
     <p class="eyebrow">Games</p>
     <h1 class="title">Egg Drop</h1>
@@ -13,7 +17,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     <div class="stage card" data-stage>
       <button class="btn btn--accent play" type="button" data-play>▶ Play</button>
     </div>
-    <p class="muted small">Works with a mouse or on a phone, upright or sideways. About a 38 MB download, so it only loads when you press Play. Progress is saved in your browser.</p>
+    <p class="muted small">Works with a mouse or on a phone, upright or sideways. About a 16 MB download, so it only loads when you press Play. Progress is saved in your browser.</p>
     <p><a href="/egg-drop/">Open full screen ↗</a></p>
   </section>
   <section class="container section--tight">
