@@ -9,7 +9,7 @@
 // 3. It can be switched off from the server: publish a build made with OFFLINE=off. Its page and this
 //    worker both see the word "off", throw everything away and sign off.
 // 4. It only looks at its own folder, and only at the files it knows. The rest is none of its business.
-const BUILD = '7fd2ac021d25', FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"2dd409362dc3ec72a19e42c8186e8e4cebe4b341c3126bcd5655adf366eaa4b5","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9","index.html":"ffb9a9e8d93c3c9c4805930e83d2f482fa446f1a85754e813f65c07b6ec1975f"}, ON = true;
+const BUILD = '7c7361c22762', FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"e45cee057293d210175cd8753817b074f468fa988fc88eb813b242d98502bcd6","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9","index.html":"2f9a111c230abad5f1fbc76ce0e30eb0da92b296630267be6342028d658a242f"}, ON = true;
 const HOME = new URL('./', self.location).href, STORE = 'egg-drop', PATIENCE = 3500;
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', wasm: 'application/wasm' };
 const kept = hash => HOME + '~/file/' + hash;

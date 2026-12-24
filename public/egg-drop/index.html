@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="egg-build" content="7fd2ac021d25">
+<meta name="egg-build" content="7c7361c22762">
 <meta name="egg-offline" content="on">
 <link rel="canonical" href="https://iremitwins.com/egg-drop/">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -85,11 +85,12 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	<button id="again" type="button">Try again</button>
 </div>
 <div id="carry" hidden><form>
-	<div class="top"><h2>Move progress</h2><button type="button" data-do="close" aria-label="Close">&#10005;</button></div>
-	<p>Your progress lives on this device only, and the Home Screen app keeps its own. A code carries it over: copy it in one place, paste it in the other.</p>
-	<div class="row"><button type="button" class="main" data-do="copy">Copy my code</button><button type="button" data-do="save">Save as a file</button></div>
+	<div class="top"><h2 id="carry-title">Move progress</h2><button type="button" data-do="close" aria-label="Close">&#10005;</button></div>
+	<p data-dare hidden>Paste the message from your friend, all of it. The game finds the dare in there.</p>
+	<p data-carry>Your progress lives on this device only, and the Home Screen app keeps its own. A code carries it over: copy it in one place, paste it in the other.</p>
+	<div class="row" data-carry><button type="button" class="main" data-do="copy">Copy my code</button><button type="button" data-do="save">Save as a file</button></div>
 	<textarea aria-label="Your code" placeholder="Paste a code here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-	<div class="row"><button type="button" data-do="paste">Paste</button><button type="button" data-do="open">Open a file</button></div>
+	<div class="row"><button type="button" data-do="paste">Paste</button><button type="button" data-do="open" data-carry>Open a file</button></div>
 	<p class="said" role="status"></p>
 	<div class="row" data-ask hidden><button type="button" class="main" data-do="take">Use this one</button><button type="button" data-do="keep">Keep mine</button></div>
 	<div class="row" data-undo hidden><button type="button" data-do="undo">Bring back what was here before</button></div>
@@ -100,7 +101,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 <script>
 // The game as a guest on this device: game/app.gd asks, this answers.
 (() => {
-	const BUILD = '7fd2ac021d25', UA = navigator.userAgent, $ = id => document.getElementById(id);
+	const BUILD = '7c7361c22762', UA = navigator.userAgent, $ = id => document.getElementById(id);
 	const ios = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, android = /Android/.test(UA);
 	const framed = window.top !== window, installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 	const box = kind => ({      // storage can be switched off, and then even looking at it is an error
@@ -111,14 +112,14 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	if (ios) $('paper').href = 'app-ios.webmanifest';
 
 	// Every file is asked for by its fingerprint, so that the browser never mixes an old one with a new one.
-	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"2dd409362dc3ec72a19e42c8186e8e4cebe4b341c3126bcd5655adf366eaa4b5","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"e45cee057293d210175cd8753817b074f468fa988fc88eb813b242d98502bcd6","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
 	window.fetch = (u, how) => realFetch.call(window, tag(u), how);
 	if (window.Worklet) {
 		const add = Worklet.prototype.addModule;
 		Worklet.prototype.addModule = function (u, how) { return add.call(this, tag(u), how); };
 	}
 
-	const app = window.eggApp = { build: BUILD, installed, place: '', calm: false, handled: false, say: null, was: '', gift: '' };
+	const app = window.eggApp = { build: BUILD, installed, place: '', calm: false, handled: false, say: null, was: '', gift: '', dare: '' };
 	app.canFill = !installed && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 	app.canBuzz = typeof navigator.vibrate === 'function';
 
@@ -193,6 +194,12 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	if (gift && installed && !local.get('egg_drop_save') && !local.get('egg_drop_unpacked')) app.gift = gift;
 	if (installed) local.set('egg_drop_unpacked', '1');
 	if (gift) history.replaceState(null, '', location.pathname + location.search);
+	// A friend's dare comes the same way: #dare=... It is kept until the game has read it, so that loading the
+	// page once more on the way does no harm.
+	const darePart = () => { const m = location.hash.match(/[#&]dare=([\w.-]{1,12000})/); return m ? m[1] : ''; };
+	app.dare = darePart();
+	app.dareTaken = () => { app.dare = ''; if (darePart()) history.replaceState(null, '', location.pathname + location.search); };
+	addEventListener('hashchange', () => { if (darePart() && app.say) { tell('dare', darePart()); app.dareTaken(); } });
 	let splash = null;
 	app.packForHome = code => {
 		if (!ios) return;
@@ -216,9 +223,15 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 
 	// ---- moving progress
 	const sheet = $('carry'), area = sheet.querySelector('textarea'), said = sheet.querySelector('.said'), pick = sheet.querySelector('input'), ready = sheet.querySelector('[data-ask]');
-	let mine = '', words = '', wait = 0;
+	let mine = '', words = '', wait = 0, daring = false;      // daring: the same window, for pasting a friend's dare
+	const dress = dare => {
+		daring = dare;
+		$('carry-title').textContent = dare ? 'Paste a dare' : 'Move progress';
+		sheet.querySelectorAll('[data-dare]').forEach(e => { e.hidden = !dare; });
+		sheet.querySelectorAll('[data-carry]').forEach(e => { e.hidden = dare; });
+	};
 	const say = (text, how) => { said.textContent = text; said.className = 'said ' + (how || ''); };
-	const look = () => { ready.hidden = true; say(''); if (area.value.trim()) tell('check', area.value.slice(0, 250000)); };
+	const look = () => { ready.hidden = true; say(''); if (area.value.trim()) tell(daring ? 'dare_check' : 'check', area.value.slice(0, daring ? 14000 : 250000)); };
 	const copyOld = () => {
 		const was = area.value;
 		area.value = mine; area.select(); area.setSelectionRange(0, mine.length);
@@ -227,7 +240,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 		say(ok ? 'Copied. Now paste it in the other place.' : 'Copying is not allowed here. Save it as a file instead.', ok ? 'good' : 'bad');
 	};
 	const carry = {
-		open: (code, text, undo) => { mine = code; words = text; area.value = ''; ready.hidden = true; sheet.querySelector('[data-undo]').hidden = !undo; say('Here now: ' + text); sheet.hidden = false; },
+		open: (code, text, undo) => { dress(false); mine = code; words = text; area.value = ''; ready.hidden = true; sheet.querySelector('[data-undo]').hidden = !undo; say('Here now: ' + text); sheet.hidden = false; },
 		close: () => { area.blur(); sheet.hidden = true; $('canvas').focus({ preventScroll: true }); },
 		copy: () => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mine).then(() => say('Copied. Now paste it in the other place.', 'good'), copyOld); else copyOld(); },
 		save: () => {
@@ -242,6 +255,8 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 		undo: () => { tell('undo'); carry.close(); },
 	};
 	app.carry = carry.open;
+	app.askDare = () => { dress(true); area.value = ''; ready.hidden = true; sheet.querySelector('[data-undo]').hidden = true; say(''); sheet.hidden = false; };
+	app.dareChecked = oops => { if (oops) say(oops, 'bad'); else carry.close(); };
 	app.checked = (good, text) => { ready.hidden = !good; say(good ? `In this code: ${text}. It takes the place of what is here now: ${words}.` : text, good ? 'good' : 'bad'); };
 	sheet.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) carry[b.dataset.do === 'open' ? 'open_' : b.dataset.do](); else if (e.target === sheet) carry.close(); });
 	sheet.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') carry.close(); });
@@ -361,7 +376,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	};
 	// (a damaged engine file ends in a promise that nobody hears about)
 	addEventListener('unhandledrejection', e => { if (!started && /WebAssembly|wasm/i.test(String(e.reason))) oops('The game did not arrive in one piece. Please try again.'); });
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14529232,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14597628,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress(now, all) {   // downloading is three quarters of the bar, the rest creeps on while the game starts
 			if (!all || now < all) return show(all ? 0.75 * now / all : 0.05);
 			fill.className = 'last';
