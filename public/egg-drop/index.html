@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="egg-build" content="d8785d3d7f77">
+<meta name="egg-build" content="2755e2591876">
 <meta name="egg-offline" content="on">
 <link rel="canonical" href="https://iremitwins.com/egg-drop/">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -101,7 +101,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 <script>
 // The game as a guest on this device: game/app.gd asks, this answers.
 (() => {
-	const BUILD = 'd8785d3d7f77', UA = navigator.userAgent, $ = id => document.getElementById(id);
+	const BUILD = '2755e2591876', UA = navigator.userAgent, $ = id => document.getElementById(id);
 	const ios = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, android = /Android/.test(UA);
 	const framed = window.top !== window, installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 	const box = kind => ({      // storage can be switched off, and then even looking at it is an error
@@ -112,14 +112,92 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	if (ios) $('paper').href = 'app-ios.webmanifest';
 
 	// Every file is asked for by its fingerprint, so that the browser never mixes an old one with a new one.
-	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"b4fb8cd34c16443c80d1c7f37d44eab32f58524ad93e50f8d1cf825ce1d331e7","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
-	window.fetch = (u, how) => realFetch.call(window, tag(u), how);
+	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.small.bin":"67b5480dd0b07da10db28c2b425bb21bfa920383284b363d9c6d9cff2d2ce7f3","index.pck":"2b194ad6da4a7119995a448cd01bb672d09c37b495a08da1721e85056210396e","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	// The engine is there twice: `index.small.bin` is a third smaller, for browsers that can unpack brotli by themselves
+	// (Safari and Firefox). If that ever goes wrong on a device, it takes the ordinary one until the next version.
+	const SMALL = 'index.small.bin', PLAIN = 'egg-drop-plain-engine', TRYING = 'egg-drop-trying-engine';
+	// A phone can also throw the page away without a word while it unpacks. Then this mark is still there at the next visit.
+	const trying = on => local.set(TRYING, on ? BUILD : null);
+	if (local.get(TRYING) === BUILD) { local.set(PLAIN, BUILD); trying(false); }
+	addEventListener('pagehide', () => trying(false));
+	const small = () => { try { return !!new DecompressionStream('brotli') && !!FILES[SMALL] && local.get(PLAIN) !== BUILD; } catch (e) { return false; } };
+	const watched = (body, sorry) => { const from = body.getReader(); return new ReadableStream({ pull: to => from.read().then(x => x.done ? to.close() : to.enqueue(x.value), e => { sorry(e); to.error(e); }) }); };
+	const cut = () => { trying(false); if (app.stuck) app.stuck(); };      // the line went dead halfway
+	window.fetch = async (u, how) => {
+		if (u === 'index.wasm' && small()) {
+			const r = await realFetch.call(window, tag(SMALL), how).catch(() => null);
+			let lost = false;
+			if (r && r.ok) trying(true);
+			if (r && r.ok) return new Response(watched(watched(r.body, () => { lost = true; }).pipeThrough(new DecompressionStream('brotli')), () => {
+				if (lost) return cut();
+				local.set(PLAIN, BUILD);
+				if (local.get(PLAIN) === BUILD) location.reload(); else cut();
+			}), { headers: { 'Content-Type': 'application/wasm' } });
+		}
+		const r = await realFetch.call(window, tag(u), how);
+		return u === 'index.pck' && r.ok ? new Response(watched(r.body.pipeThrough(unfold()), cut)) : r;
+	};
+	// The game's file travels in a form that squeezes well (tools/pack.js says how and why). This puts the lists of
+	// numbers in it back while it comes in; everything else goes straight through.
+	// <unfold>
+	const unfold = () => {
+		let have = new Uint8Array(0), table = null, next = 0, gap = 0, frames = null, frame = 0, till = 0;
+		const back = (b, how) => {
+			const n = b.length >> 1, lanes = how === 3 ? 4 : 1, each = n / lanes, out = new Uint16Array(n);
+			for (let k = 0, r = 0; k < lanes; k++, r += 2 * each) for (let i = 0, was = 0, top = 0; i < each; i++) {
+				const x = b[r + i] | b[r + each + i] << 8;
+				if (how === 1) { if (!x) top++; was = x ? top - x : top - 1; } else was += x >> 1 ^ -(x & 1);
+				out[i * lanes + k] = was;
+			}
+			return new Uint8Array(out.buffer);
+		};
+		// passes bytes on, with a frame in front of every unpacked piece
+		const give = (to, b) => {
+			for (let at = 0; ;) {
+				for (; frame < frames.length && !till; frame += 2) {
+					const n = frames[frame + 1];
+					to.enqueue(new Uint8Array([0x28, 0xB5, 0x2F, 0xFD, 0xA0, n, n >> 8, n >> 16, 0, n << 3 | 1, n >> 5, n >> 13]));
+					till = frames[frame + 2] || 0;
+				}
+				if (at >= b.length) return;
+				const n = frame < frames.length ? Math.min(till, b.length - at) : b.length - at;
+				to.enqueue(b.slice(at, at + n));
+				at += n; till -= n;
+			}
+		};
+		return new TransformStream({ transform(part, to) {
+			if (have.length) { const both = new Uint8Array(have.length + part.length); both.set(have); both.set(part, have.length); part = both; }
+			let at = 0;
+			const left = () => part.length - at;
+			if (!table) {
+				const top = new DataView(part.buffer, part.byteOffset), lists = left() < 12 ? 0 : 12 * top.getUint32(4, true), all = left() < 12 ? 12 : 12 + lists + 8 * top.getUint32(8, true);
+				if (left() < all) { have = part.slice(); return; }
+				if (String.fromCharCode(...part.subarray(0, 4)) !== 'EGGP') throw new Error('Failed loading: not the file that was meant');
+				table = new Uint32Array(part.slice(12, 12 + lists).buffer);
+				frames = new Uint32Array(part.slice(12 + lists, all).buffer);
+				gap = table[0] || 0;
+				till = frames[0] || 0;
+				at = all;
+			}
+			while (left()) {
+				if (next >= table.length) { give(to, part.subarray(at)); at = part.length; break; }
+				if (gap) { const n = Math.min(gap, left()); give(to, part.subarray(at, at + n)); at += n; gap -= n; continue; }
+				const n = table[next + 1];
+				if (left() < n) break;
+				give(to, back(part.subarray(at, at + n), table[next + 2]));
+				at += n; next += 3; gap = table[next] || 0;
+			}
+			have = part.slice(at);
+		}, flush() { if (!table || have.length) throw new Error('Failed loading: the file ended too early'); } });
+	};
+	// </unfold>
 	if (window.Worklet) {
 		const add = Worklet.prototype.addModule;
 		Worklet.prototype.addModule = function (u, how) { return add.call(this, tag(u), how); };
 	}
 
 	const app = window.eggApp = { build: BUILD, installed, place: '', calm: false, handled: false, say: null, was: '', gift: '', dare: '' };
+	app.engineFits = () => trying(false);
 	app.canFill = !installed && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 	app.canBuzz = typeof navigator.vibrate === 'function';
 
@@ -324,6 +402,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	};
 	const app = window.eggApp;
 	let started = false;
+	app.stuck = () => { if (!started) oops('The game did not load. Check your internet connection and try again.'); };
 	$('again').onclick = async () => {
 		// It did not start although the server can be reached: then the copy kept for offline play may be at
 		// fault, so it goes. Nobody can get stuck on a broken one.
@@ -376,7 +455,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	};
 	// (a damaged engine file ends in a promise that nobody hears about)
 	addEventListener('unhandledrejection', e => { if (!started && /WebAssembly|wasm/i.test(String(e.reason))) oops('The game did not arrive in one piece. Please try again.'); });
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":15175988,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20023992,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress(now, all) {   // downloading is three quarters of the bar, the rest creeps on while the game starts
 			if (!all || now < all) return show(all ? 0.75 * now / all : 0.05);
 			fill.className = 'last';
@@ -386,6 +465,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	}).then(() => {
 		started = true;
 		setTimeout(app.keepOffline, 5000);     // once the start is well over
+		setTimeout(app.engineFits, 5000);
 		box.className = 'gone';
 		setTimeout(() => { if (box.className === 'gone') box.remove(); }, 400);
 	}, err => {
