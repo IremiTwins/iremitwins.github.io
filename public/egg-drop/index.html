@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="egg-build" content="fef48a3978c1">
+<meta name="egg-build" content="b4a0282503e1">
 <meta name="egg-offline" content="on">
 <link rel="canonical" href="https://iremitwins.com/egg-drop/">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -100,7 +100,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 <script>
 // The game as a guest on this device: game/app.gd asks, this answers.
 (() => {
-	const BUILD = 'fef48a3978c1', UA = navigator.userAgent, $ = id => document.getElementById(id);
+	const BUILD = 'b4a0282503e1', UA = navigator.userAgent, $ = id => document.getElementById(id);
 	const ios = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, android = /Android/.test(UA);
 	const framed = window.top !== window, installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 	const box = kind => ({      // storage can be switched off, and then even looking at it is an error
@@ -111,7 +111,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	if (ios) $('paper').href = 'app-ios.webmanifest';
 
 	// Every file is asked for by its fingerprint, so that the browser never mixes an old one with a new one.
-	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"f8942480115948b8271aa2d76c844f93d0ad4316b1239d1f8dba297fc540313e","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"ce56a8f256c11703bc504160ae26f2c66abb389c90919e4dd171b5c8fe9b5864","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
 	window.fetch = (u, how) => realFetch.call(window, tag(u), how);
 	if (window.Worklet) {
 		const add = Worklet.prototype.addModule;
@@ -346,13 +346,22 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 		if (app.say) app.say('away', '');
 		app.redraw();
 	});
+	// Remember what the game's sound comes out of, so that a clip of the replay can have it too (ui/clip.gd).
+	if (window.AudioNode) {
+		const join = AudioNode.prototype.connect;
+		window.eggSound = new Set();
+		AudioNode.prototype.connect = function (to, ...rest) {
+			if (window.AudioDestinationNode && to instanceof AudioDestinationNode && eggSound.size < 8) eggSound.add(this);
+			return join.call(this, to, ...rest);
+		};
+	}
 	const show = part => {
 		fill.style.transform = 'scaleX(' + part + ')';
 		$('bar').setAttribute('aria-valuenow', Math.round(part * 100));
 	};
 	// (a damaged engine file ends in a promise that nobody hears about)
 	addEventListener('unhandledrejection', e => { if (!started && /WebAssembly|wasm/i.test(String(e.reason))) oops('The game did not arrive in one piece. Please try again.'); });
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14236092,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14271608,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress(now, all) {   // downloading is three quarters of the bar, the rest creeps on while the game starts
 			if (!all || now < all) return show(all ? 0.75 * now / all : 0.05);
 			fill.className = 'last';
