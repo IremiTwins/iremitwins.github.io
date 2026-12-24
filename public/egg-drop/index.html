@@ -2,14 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="egg-build" content="beaf7ef5bc3f">
+<meta name="egg-offline" content="on">
+<link rel="canonical" href="https://iremitwins.com/egg-drop/">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-apple.png">
+<link id="paper" rel="manifest" href="app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Egg Drop">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <title>Egg Drop</title>
 <!-- The page round the game: the loading screen, friendly words when something is wrong, and a
      trick that makes the start much shorter. Godot fills in the $GODOT_ words (see export_presets.cfg). -->
 <style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
-body { background: #22304a; overflow: hidden; touch-action: none; }
-#canvas { display: block; }
+/* an app does not scroll, zoom, bounce, select or pop up menus */
+html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #22304a;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+#canvas { display: block; position: absolute; left: 0; top: 0; }
+#notch { position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none;
+	padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 #canvas:focus { outline: none; }
 #status { position: fixed; inset: 0; background: #22304a; color: #fbf3e2; display: flex; flex-direction: column; align-items: center; justify-content: center;
 	gap: min(22px, 3.5vh); padding: 16px; box-sizing: border-box; text-align: center; font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -26,13 +41,27 @@ body { background: #22304a; overflow: hidden; touch-action: none; }
 #status.oops #bar { display: none; }
 #status.oops #egg { animation: none; transform-origin: 50% 50%; transform: rotate(74deg); }
 #status.oops #again { display: block; }
+#carry { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(34, 48, 74, .6); color: #22304a; font: 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+#carry[hidden], #carry [hidden] { display: none !important; }
+#carry form { box-sizing: border-box; width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; touch-action: pan-y; background: #fbf3e2; border-radius: 14px; padding: 18px; display: grid; gap: 10px; }
+#carry h2 { margin: 0; font-size: 24px; line-height: 44px; }
+#carry p { margin: 0; }
+#carry .top, #carry .row { display: flex; gap: 8px; }
+#carry .top h2, #carry .row > * { flex: 1; }
+#carry button { min-height: 48px; min-width: 48px; border: 0; border-radius: 10px; background: #e4dfd2; color: inherit; font: inherit; font-weight: 700; padding: 0 12px; cursor: pointer; }
+#carry button.main { background: #d9402f; color: #fff; }
+#carry textarea { box-sizing: border-box; width: 100%; height: 76px; resize: none; border: 2px solid #c9c2b2; border-radius: 10px; padding: 8px 10px; background: #fffaf0; color: inherit;
+	font: 16px/1.3 ui-monospace, monospace; -webkit-user-select: text; user-select: text; touch-action: pan-y; }   /* smaller letters and an iPhone zooms in */
+#carry .said { min-height: 1.4em; font-weight: 700; }
+#carry .said.bad { color: #b83222; }
+#carry .said.good { color: #24705f; }
 </style>
-<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<meta name="description" content="Egg Drop: pad a box, drop the egg, go higher, all the way from the kitchen counter to space."><meta property="og:title" content="Egg Drop"><meta property="og:description" content="Pack a box, drop the egg, go higher, all the way to space."><meta property="og:type" content="website"><meta property="og:url" content="https://iremitwins.com/egg-drop/"><meta property="og:image" content="https://iremitwins.com/egg-drop/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#22304a"><style>html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;background:#22304a}</style>
+<meta name="description" content="Egg Drop: pad a box, drop the egg, go higher, all the way from the kitchen counter to space."><meta property="og:title" content="Egg Drop"><meta property="og:description" content="Pack a box, drop the egg, go higher, all the way to space."><meta property="og:type" content="website"><meta property="og:url" content="https://iremitwins.com/egg-drop/"><meta property="og:image" content="https://iremitwins.com/egg-drop/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="A box with an egg in it, hanging from a red and white parachute high over green fields"><meta property="og:site_name" content="IremiTwins"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#22304a">
 </head>
 <body>
 <canvas id="canvas">Egg Drop needs a browser that can draw 3D pictures.</canvas>
+<div id="notch"></div>
 <div id="status">
 	<svg id="name" viewBox="0 0 270 156" role="img" aria-label="Egg Drop">
 		<!--letters-->
@@ -53,10 +82,190 @@ body { background: #22304a; overflow: hidden; touch-action: none; }
 	</svg>
 	<div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
 	<p id="words" role="status">Loading</p>
-	<button id="again" type="button" onclick="location.reload()">Try again</button>
+	<button id="again" type="button">Try again</button>
 </div>
+<div id="carry" hidden><form>
+	<div class="top"><h2>Move progress</h2><button type="button" data-do="close" aria-label="Close">&#10005;</button></div>
+	<p>Your progress lives on this device only, and the Home Screen app keeps its own. A code carries it over: copy it in one place, paste it in the other.</p>
+	<div class="row"><button type="button" class="main" data-do="copy">Copy my code</button><button type="button" data-do="save">Save as a file</button></div>
+	<textarea aria-label="Your code" placeholder="Paste a code here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+	<div class="row"><button type="button" data-do="paste">Paste</button><button type="button" data-do="open">Open a file</button></div>
+	<p class="said" role="status"></p>
+	<div class="row" data-ask hidden><button type="button" class="main" data-do="take">Use this one</button><button type="button" data-do="keep">Keep mine</button></div>
+	<div class="row" data-undo hidden><button type="button" data-do="undo">Bring back what was here before</button></div>
+	<input type="file" accept=".txt,text/plain" hidden>
+</form></div>
 <noscript><style>#status { display: none; }</style><p style="color: #fbf3e2; padding: 2em; font: 17px sans-serif">Egg Drop needs JavaScript. Please switch it on and load the page again.</p></noscript>
 
+<script>
+// The game as a guest on this device: game/app.gd asks, this answers.
+(() => {
+	const BUILD = 'beaf7ef5bc3f', UA = navigator.userAgent, $ = id => document.getElementById(id);
+	const ios = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, android = /Android/.test(UA);
+	const framed = window.top !== window, installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+	const box = kind => ({      // storage can be switched off, and then even looking at it is an error
+		get: k => { try { return window[kind].getItem(k); } catch (e) { return null; } },
+		set: (k, v) => { try { v === null ? window[kind].removeItem(k) : window[kind].setItem(k, v); } catch (e) { /* then not */ } } });
+	const local = box('localStorage'), visit = box('sessionStorage');
+	const tell = (what, data) => { if (app.say) app.say(what, data || ''); };
+	if (ios) $('paper').href = 'app-ios.webmanifest';
+
+	// Every file is asked for by its fingerprint, so that the browser never mixes an old one with a new one.
+	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"de37fa6eefac42bfd892b9fb31f4a80116fbd6ac353ad7fb48ba7e35fb91c2c7","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	window.fetch = (u, how) => realFetch.call(window, tag(u), how);
+	if (window.Worklet) {
+		const add = Worklet.prototype.addModule;
+		Worklet.prototype.addModule = function (u, how) { return add.call(this, tag(u), how); };
+	}
+
+	const app = window.eggApp = { build: BUILD, installed, place: '', calm: false, handled: false, say: null, was: '', gift: '' };
+	app.canFill = !installed && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+	app.canBuzz = typeof navigator.vibrate === 'function';
+
+	// ---- the notch and the bars that come and go
+	app.notch = () => { const s = getComputedStyle($('notch')); return [s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom].map(parseFloat).join(); };
+	if (window.ResizeObserver) new ResizeObserver(() => tell('notch')).observe($('notch'), { box: 'border-box' });
+	for (const what of ['gesturestart', 'contextmenu', 'selectstart', 'dragstart'])
+		document.addEventListener(what, e => { if (!e.target.closest || !e.target.closest('#carry')) e.preventDefault(); }, { passive: false });
+	document.addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 50));      // the keyboard may have pushed the page up
+
+	// ---- sound: quiet while out of sight, and awake again after a call (which only a tap may do on iPhones)
+	const Ctx = window.AudioContext || window.webkitAudioContext;
+	let sound = null;
+	if (Ctx) window.AudioContext = class extends Ctx { constructor(...a) { super(...a); sound = this; } };
+	const wake = () => { if (sound && !document.hidden && sound.state !== 'running' && sound.state !== 'closed') sound.resume().catch(() => {}); };
+	for (const what of ['touchend', 'pointerup', 'keydown']) addEventListener(what, wake, { capture: true, passive: true });
+
+	// ---- put away and back
+	let left = 0;
+	const PLACE = 'egg-drop-place';
+	app.was = visit.get(PLACE) || '';
+	visit.set(PLACE, null);
+	const away = () => {
+		if (left) return;
+		left = Date.now();
+		tell('away');
+		visit.set(PLACE, app.place || null);           // a phone may throw the page away now, without a word
+		if (sound && sound.state === 'running') sound.suspend().catch(() => {});
+	};
+	const back = () => {
+		if (!left) return;
+		const gone = Date.now() - left;
+		left = 0;
+		visit.set(PLACE, null);
+		wake();
+		if (app.lost) return app.redraw();
+		// An app that is only ever put away never starts anew, so it looks for a new version here.
+		if (gone > 20 * 60000 && app.calm && $('carry').hidden) realFetch('./', { cache: 'no-cache' }).then(r => r.text()).then(html => {
+			const now = (html.match(/<meta name="egg-build" content="(\w+)"/) || [])[1];
+			if (now && now !== BUILD && app.calm && !document.hidden) app.restart();
+		}).catch(() => {});
+	};
+	document.addEventListener('visibilitychange', () => document.hidden ? away() : back());
+	addEventListener('pagehide', away);
+	addEventListener('pageshow', back);
+	app.restart = () => { visit.set(PLACE, app.place || null); left = Date.now(); location.reload(); };
+
+	// ---- Android's back button. One step is put under the page at a tap, and stepping back is told to the game
+	let armed = false;
+	if (android && !framed) {
+		addEventListener('pointerup', () => { if (!armed) { armed = true; history.pushState({ egg: 1 }, ''); } }, true);
+		addEventListener('popstate', () => {
+			if (!armed) return;
+			armed = false;
+			if (!$('carry').hidden) return carry.close();
+			app.handled = false;
+			tell('goback');
+			if (!app.handled) history.back();
+		});
+	}
+
+	// ---- the Home Screen
+	let ask = null;
+	addEventListener('beforeinstallprompt', e => { if (android) { e.preventDefault(); ask = e; } });
+	addEventListener('appinstalled', () => { ask = null; app.added = true; });
+	app.wayHome = () => framed || installed || app.added ? '' : ask ? 'ask' : ios && !/FBAN|FBAV|Instagram|Line\/|MicroMessenger/.test(UA) ? 'ios' : android ? 'android' : '';
+	app.askHome = () => { if (ask) { ask.prompt(); ask = null; } };
+	// On an iPhone the Home Screen app starts with empty storage, but at this very address. So the progress
+	// waits in the address (behind the #, which is never sent to a server) until the icon has been made.
+	const GIFT = /[#&]egg=([\w.-]+)/;
+	const gift = (location.hash.match(GIFT) || [])[1];
+	if (gift && installed && !local.get('egg_drop_save') && !local.get('egg_drop_unpacked')) app.gift = gift;
+	if (installed) local.set('egg_drop_unpacked', '1');
+	if (gift) history.replaceState(null, '', location.pathname + location.search);
+	let splash = null;
+	app.packForHome = code => {
+		if (!ios) return;
+		document.querySelectorAll('link[rel=canonical]').forEach(l => l.remove());      // (Safari might take that address instead)
+		if (code.length < 30000) history.replaceState(null, '', '#egg=' + code);
+		if (splash) return;
+		// the picture an iPhone shows while the app opens: one for this very screen, both ways up
+		splash = new Image();
+		splash.onload = () => { for (const tall of [true, false]) {
+			const r = devicePixelRatio, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), w = tall ? a : b, h = tall ? b : a;
+			const c = Object.assign(document.createElement('canvas'), { width: w * r, height: h * r }), g = c.getContext('2d'), nw = Math.min(268, w * .62, h * .62) * r;
+			g.fillStyle = '#22304a'; g.fillRect(0, 0, c.width, c.height);
+			g.drawImage(splash, (c.width - nw) / 2, c.height / 2 - nw * .4, nw, nw * 156 / 270);
+			document.head.append(Object.assign(document.createElement('link'), { rel: 'apple-touch-startup-image', href: c.toDataURL('image/png'),
+				media: `(device-width: ${a}px) and (device-height: ${b}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: ${tall ? 'portrait' : 'landscape'})` }));
+		} };
+		splash.src = 'data:image/svg+xml,' + encodeURIComponent(name);
+	};
+	const name = new XMLSerializer().serializeToString($('name'));
+	if (installed && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+	// ---- moving progress
+	const sheet = $('carry'), area = sheet.querySelector('textarea'), said = sheet.querySelector('.said'), pick = sheet.querySelector('input'), ready = sheet.querySelector('[data-ask]');
+	let mine = '', words = '', wait = 0;
+	const say = (text, how) => { said.textContent = text; said.className = 'said ' + (how || ''); };
+	const look = () => { ready.hidden = true; say(''); if (area.value.trim()) tell('check', area.value.slice(0, 250000)); };
+	const copyOld = () => {
+		const was = area.value;
+		area.value = mine; area.select(); area.setSelectionRange(0, mine.length);
+		let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* no */ }
+		area.value = was; area.blur();
+		say(ok ? 'Copied. Now paste it in the other place.' : 'Copying is not allowed here. Save it as a file instead.', ok ? 'good' : 'bad');
+	};
+	const carry = {
+		open: (code, text, undo) => { mine = code; words = text; area.value = ''; ready.hidden = true; sheet.querySelector('[data-undo]').hidden = !undo; say('Here now: ' + text); sheet.hidden = false; },
+		close: () => { area.blur(); sheet.hidden = true; $('canvas').focus({ preventScroll: true }); },
+		copy: () => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mine).then(() => say('Copied. Now paste it in the other place.', 'good'), copyOld); else copyOld(); },
+		save: () => {
+			const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([mine], { type: 'text/plain' })), download: 'egg-drop-progress.txt' });
+			document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+			say('Saved as egg-drop-progress.txt', 'good');
+		},
+		paste: () => { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => { area.value = t; look(); }, () => { area.focus(); say('Hold your finger on the field and choose Paste.'); }); else area.focus(); },
+		open_: () => pick.click(),
+		take: () => { tell('take', area.value); carry.close(); },
+		keep: () => { area.value = ''; ready.hidden = true; say('Nothing changed.'); },
+		undo: () => { tell('undo'); carry.close(); },
+	};
+	app.carry = carry.open;
+	app.checked = (good, text) => { ready.hidden = !good; say(good ? `In this code: ${text}. It takes the place of what is here now: ${words}.` : text, good ? 'good' : 'bad'); };
+	sheet.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) carry[b.dataset.do === 'open' ? 'open_' : b.dataset.do](); else if (e.target === sheet) carry.close(); });
+	sheet.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') carry.close(); });
+	sheet.querySelector('form').addEventListener('submit', e => e.preventDefault());
+	area.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(look, 250); });
+	pick.addEventListener('change', () => { const f = pick.files[0]; pick.value = ''; if (f && f.size < 250000) f.text().then(t => { area.value = t; look(); }); else if (f) say('That file is too large to be a code.', 'bad'); });
+
+	// ---- playing without internet (see tools/web/sw.js, which says why this is safe)
+	const HOME = new URL('./', location.href).href;
+	const worker = () => { try { return navigator.serviceWorker || null; } catch (e) { return null; } };
+	app.forget = async () => {      // throws the kept copy away
+		try {
+			for (const r of await worker().getRegistrations()) if (r.scope === HOME) await r.unregister();
+			await caches.delete('egg-drop');
+		} catch (e) { /* there was none */ }
+	};
+	app.keepOffline = () => {
+		if (!worker() || !window.isSecureContext) return;
+		if (document.querySelector('meta[name="egg-offline"]').content !== 'on') return app.forget();
+		if (navigator.connection && navigator.connection.saveData) return;
+		worker().register('sw.js', { scope: './', updateViaCache: 'none' }).catch(e => console.warn('Egg Drop: no offline play here. ' + e.message));
+	};
+})();
+</script>
 <script>
 // Godot builds four spare versions of every material before the ones it draws with. They are for
 // games with a sky picture that lights things up ("radiance map"). This game has no such picture, so
@@ -89,7 +298,7 @@ body { background: #22304a; overflow: hidden; touch-action: none; }
 	};
 })();
 </script>
-<script src="index.js"></script>
+<script src="index.js?f=c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab"></script>
 <script>
 (() => {
 	const $ = id => document.getElementById(id), box = $('status'), fill = $('fill'), words = $('words');
@@ -98,6 +307,17 @@ body { background: #22304a; overflow: hidden; touch-action: none; }
 		words.textContent = text;
 		document.body.appendChild(box);   // it may already have been taken away
 	};
+	const app = window.eggApp;
+	let started = false;
+	$('again').onclick = async () => {
+		// It did not start although the server can be reached: then the copy kept for offline play may be at
+		// fault, so it goes. Nobody can get stuck on a broken one.
+		if (!started && await fetch('./', { cache: 'no-store' }).then(r => r.ok, () => false)) await app.forget();
+		location.reload();
+	};
+	// a page of one version with the engine of another: only when a new one was published this very second
+	const TWICE = 'egg-drop-reloaded', once = () => { try { if (sessionStorage.getItem(TWICE) === app.build) return false; sessionStorage.setItem(TWICE, app.build); return true; } catch (e) { return false; } };
+	if (window.eggEngine !== 'c430d0e8fbfd' && once()) return location.reload();
 	if (typeof Engine === 'undefined') return oops('The game did not load. Check your internet connection and try again.');
 	const missing = Engine.getMissingFeatures({ threads: false });
 	if (missing.length) {
@@ -105,18 +325,34 @@ body { background: #22304a; overflow: hidden; touch-action: none; }
 		return oops(missing.some(m => m.includes('WebGL')) ? 'This browser cannot draw 3D pictures (WebGL 2). Update it, switch on hardware acceleration, or try Chrome, Firefox, Edge or Safari.'
 			: 'This browser is too old for Egg Drop. Please update it, or try another one.');
 	}
-	// A phone may take the graphics memory back while the game is in the background.
+	// A phone may take the graphics memory back while the game is in the background. Then the page loads
+	// itself again and the game goes on where the player was. If that keeps happening, it says so.
 	// (First in line, so that Godot's own bare alert box is not shown.)
+	const LOST = 'egg-drop-lost';
+	app.redraw = () => {
+		let last = 0;
+		try { last = +sessionStorage.getItem(LOST) || 0; sessionStorage.setItem(LOST, Date.now()); } catch (e) { last = Date.now(); }
+		if (Date.now() - last < 60000) return oops('The game lost its picture. Your progress is saved.');
+		box.className = '';
+		words.textContent = 'Getting the picture back';
+		document.body.appendChild(box);
+		app.restart();
+	};
 	$('canvas').addEventListener('webglcontextlost', e => {
 		e.preventDefault();
 		e.stopImmediatePropagation();
-		oops('The game lost its picture. Your progress is saved.');
+		app.lost = true;
+		if (document.hidden) return;       // it waits until somebody looks
+		if (app.say) app.say('away', '');
+		app.redraw();
 	});
 	const show = part => {
 		fill.style.transform = 'scaleX(' + part + ')';
 		$('bar').setAttribute('aria-valuenow', Math.round(part * 100));
 	};
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":10858792,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	// (a damaged engine file ends in a promise that nobody hears about)
+	addEventListener('unhandledrejection', e => { if (!started && /WebAssembly|wasm/i.test(String(e.reason))) oops('The game did not arrive in one piece. Please try again.'); });
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12457852,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress(now, all) {   // downloading is three quarters of the bar, the rest creeps on while the game starts
 			if (!all || now < all) return show(all ? 0.75 * now / all : 0.05);
 			fill.className = 'last';
@@ -124,6 +360,8 @@ body { background: #22304a; overflow: hidden; touch-action: none; }
 			show(0.97);
 		},
 	}).then(() => {
+		started = true;
+		setTimeout(app.keepOffline, 5000);     // once the start is well over
 		box.className = 'gone';
 		setTimeout(() => { if (box.className === 'gone') box.remove(); }, 400);
 	}, err => {
