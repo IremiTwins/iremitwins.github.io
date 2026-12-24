@@ -9,7 +9,7 @@
 // 3. It can be switched off from the server: publish a build made with OFFLINE=off. Its page and this
 //    worker both see the word "off", throw everything away and sign off.
 // 4. It only looks at its own folder, and only at the files it knows. The rest is none of its business.
-const BUILD = 'd8785d3d7f77', FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.pck":"b4fb8cd34c16443c80d1c7f37d44eab32f58524ad93e50f8d1cf825ce1d331e7","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9","index.html":"3be08d94e87a7c6f97e09b18fe3ee9bc778cef92f3770f5760c98bb8fed8eeef"}, ON = true;
+const BUILD = '2755e2591876', FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.small.bin":"67b5480dd0b07da10db28c2b425bb21bfa920383284b363d9c6d9cff2d2ce7f3","index.pck":"2b194ad6da4a7119995a448cd01bb672d09c37b495a08da1721e85056210396e","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9","index.html":"fa393bd21a05955c3d9bc9dc851f2b862be5ef06932ec90725d13e6c18d8a424"}, ON = true;
 const HOME = new URL('./', self.location).href, STORE = 'egg-drop', PATIENCE = 3500;
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', wasm: 'application/wasm' };
 const kept = hash => HOME + '~/file/' + hash;
@@ -19,12 +19,15 @@ const isOff = html => /<meta name="egg-offline" content="off"/.test(html);
 self.addEventListener('install', e => e.waitUntil((ON ? fill() : Promise.resolve()).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(ON ? tidy().then(() => self.clients.claim()) : signOff()));
 
+// The engine is there twice (see shell.html): only the one that this browser takes is kept.
+const OTHER = (() => { try { return new DecompressionStream('brotli') && 'index.wasm'; } catch (e) { return 'index.small.bin'; } })();
+
 // Files that have not changed since the last version are not fetched again. Each file is written down
 // the moment it has been checked, so an install that was cut short goes on where it stopped.
 async function fill() {
 	const store = await caches.open(STORE);
 	for (const [name, hash] of Object.entries(FILES)) {
-		if (!await store.match(kept(hash))) await store.put(kept(hash), await fetchChecked(name, hash));
+		if (name !== OTHER && !await store.match(kept(hash))) await store.put(kept(hash), await fetchChecked(name, hash));
 	}
 }
 
