@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="egg-build" content="df334355b262">
+<meta name="egg-build" content="9be53fca200b">
 <meta name="egg-offline" content="on">
 <link rel="canonical" href="https://iremitwins.com/egg-drop/">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -101,7 +101,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 <script>
 // The game as a guest on this device: game/app.gd asks, this answers.
 (() => {
-	const BUILD = 'df334355b262', UA = navigator.userAgent, $ = id => document.getElementById(id);
+	const BUILD = '9be53fca200b', UA = navigator.userAgent, $ = id => document.getElementById(id);
 	const ios = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, android = /Android/.test(UA);
 	const framed = window.top !== window, installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 	const box = kind => ({      // storage can be switched off, and then even looking at it is an error
@@ -112,7 +112,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	if (ios) $('paper').href = 'app-ios.webmanifest';
 
 	// Every file is asked for by its fingerprint, so that the browser never mixes an old one with a new one.
-	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.small.bin":"67b5480dd0b07da10db28c2b425bb21bfa920383284b363d9c6d9cff2d2ce7f3","index.pck":"1761628636bbc30f71f68ba28b4df6c8f2c00e4136e573d091c5137f7458f232","later.pck":"8287b5bf1a43098996e34e02a2ed893203bbf7c497f50b35fb1c5662b66e03de","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	const FILES = {"index.js":"c9bf849fa7dbdbb5de3d2a30fed3a54dac2875257ada752e418b7b80b2e2c0ab","index.wasm":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","index.small.bin":"67b5480dd0b07da10db28c2b425bb21bfa920383284b363d9c6d9cff2d2ce7f3","index.pck":"a9adcbd959d06775ffb00458fe4a227eb35abf1be50e881448dd2059a947058c","later.pck":"8287b5bf1a43098996e34e02a2ed893203bbf7c497f50b35fb1c5662b66e03de","index.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","index.audio.position.worklet.js":"9563a71ccf01e408b2ca37f5a0c9945a49f03c24971c3c7b88bc0c8f047a74a9"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
 	// The engine is there twice: `index.small.bin` is a third smaller, for browsers that can unpack brotli by themselves
 	// (Safari and Firefox). If that ever goes wrong on a device, it takes the ordinary one until the next version.
 	const SMALL = 'index.small.bin', PLAIN = 'egg-drop-plain-engine', TRYING = 'egg-drop-trying-engine';
@@ -519,7 +519,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	// (a damaged engine file ends in a promise that nobody hears about)
 	addEventListener('unhandledrejection', e => { if (!started && /WebAssembly|wasm/i.test(String(e.reason))) oops('The game did not arrive in one piece. Please try again.'); });
 	// the second half of the game goes into the engine's own files, where game/later.gd opens it
-	const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":10260536,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+	const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":10263800,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 	app.unpackLater = () => {
 		if (!started || !app.later.data) return false;
 		engine.copyToFS('/later.pck', app.later.data);
