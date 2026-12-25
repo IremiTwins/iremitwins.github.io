@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="build" content="c06fa730fc7d">
+<meta name="build" content="7347bcf63d07">
 <meta name="theme-color" content="#14171f">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-apple.png">
@@ -78,7 +78,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 <script>
 // The game as a guest on this device: game/guest.gd asks, this answers.
 (() => {
-	const BUILD = 'c06fa730fc7d', $ = id => document.getElementById(id), android = /Android/.test(navigator.userAgent);
+	const BUILD = '7347bcf63d07', $ = id => document.getElementById(id), android = /Android/.test(navigator.userAgent);
 	const box = kind => ({      // storage can be switched off, and then even looking at it is an error
 		get: k => { try { return window[kind].getItem(k); } catch (e) { return null; } },
 		set: (k, v) => { try { v === null ? window[kind].removeItem(k) : window[kind].setItem(k, v); } catch (e) { /* then not */ } } });
@@ -87,7 +87,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	const tell = what => { if (app.say) app.say(what); };
 
 	// Every file is asked for by its fingerprint, so that the browser never mixes an old one with a new one.
-	const FILES = {"index.audio.position.worklet.js":"9563a71ccf01e408","index.audio.worklet.js":"5b476a9c9ce642c0","index.js":"c430d0e8fbfdbb75","index.pck":"87bd0669b0613a27","index.small.bin":"67b5480dd0b07da1","index.wasm":"ff9a6dd128625680","later.pck":"d20ef1e173398bb2"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	const FILES = {"index.audio.position.worklet.js":"9563a71ccf01e408","index.audio.worklet.js":"5b476a9c9ce642c0","index.js":"c430d0e8fbfdbb75","index.pck":"8aaee7533f48f934","index.small.bin":"67b5480dd0b07da1","index.wasm":"ff9a6dd128625680","later.pck":"fc582b06a5da6645"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
 	app.address = u => new URL(tag(u), location.href).href;      // game/later.gd asks for its file like this
 	// The engine is there twice: `index.small.bin` is a third smaller, for browsers that can unpack brotli by themselves.
 	// If that ever goes wrong on a device, also by the page being thrown away without a word, it takes the ordinary one.
@@ -222,7 +222,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	addEventListener('unhandledrejection', e => { if (!started && /WebAssembly|wasm/i.test(String(e.reason))) { app.plainNextTime(); oops('The game did not arrive in one piece. Please try again.'); } });
 	// the game says when its first picture stands
 	app.ready = () => { if (box.className === '') { box.className = 'gone'; setTimeout(() => { if (box.className === 'gone') box.remove(); }, 500); } };
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6202716,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6210476,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress(now, all) {      // downloading is three quarters of the bar, the rest creeps on while the game starts
 			if (!all || now < all) return show(all ? 0.75 * now / all : 0.05);
 			fill.className = 'last'; words.textContent = 'Drawing the blade'; show(0.97);
