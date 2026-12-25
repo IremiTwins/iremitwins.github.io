@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="build" content="1aeab2b41c71">
+<meta name="theme-color" content="#14171f">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-apple.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crosscut">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Crosscut</title>
+<!-- The page round the game: the loading picture, friendly words when something is wrong, and what a phone needs.
+     Godot fills in the $GODOT_ words (export_presets.cfg), tools/web.js the __OTHERS__. -->
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+/* a game does not scroll, zoom, bounce, select, pull to refresh or pop up menus */
+html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #14171f;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+#canvas { display: block; position: absolute; left: 0; top: 0; touch-action: none; }
+#canvas:focus { outline: none; }
+#notch { position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none;
+	padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+#status { position: fixed; inset: 0; background: #14171f; color: #f7f2e6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+	gap: min(20px, 3vh); padding: 16px; box-sizing: border-box; text-align: center; font: 16px/1.45 Georgia, "Times New Roman", serif; }
+#status.gone { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+#mark { width: min(520px, 88vw, 120vh); height: auto; }
+/* one stroke goes through the name, a breath, and again. The browser keeps this going while the game is busy starting */
+.half { animation: up 3s infinite; }
+.half.down { animation-name: down; }
+.cut { transform-box: fill-box; transform-origin: 0 50%; animation: cut 3s infinite; }
+@keyframes up { 0%, 27% { transform: none; } 40%, 86% { transform: translate(9px, -4px); } 100% { transform: none; } }
+@keyframes down { 0%, 27% { transform: none; } 40%, 86% { transform: translate(-9px, 4px); } 100% { transform: none; } }
+@keyframes cut { 0%, 24% { transform: scaleX(0); opacity: 1; } 29% { transform: scaleX(1); opacity: 1; } 70%, 100% { transform: scaleX(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .half, .cut { animation: none; } }
+#bar { width: min(240px, 60vw); height: 3px; background: rgba(247, 242, 230, .16); }
+#fill { height: 100%; background: #f5b32e; transform-origin: 0 50%; transform: scaleX(0); transition: transform .2s linear; }
+#fill.last { transition: transform 6s cubic-bezier(.1, .6, .3, 1); }
+#words { margin: 0; max-width: 26em; min-height: 1.45em; opacity: .75; }
+#again { display: none; min-height: 48px; padding: 0 28px; border: 2px solid #f7f2e6; border-radius: 3px; background: none; color: #f7f2e6; font: inherit; cursor: pointer; }
+#status.oops #bar { display: none; }
+#status.oops .half, #status.oops .cut { animation-play-state: paused; }
+#status.oops #words { opacity: 1; }
+#status.oops #again { display: block; }
+</style>
+<meta name="description" content="Crosscut: a sword duel where the direction of the cut decides everything. Swipe against their blade, and answer."><meta property="og:title" content="Crosscut"><meta property="og:description" content="A sword duel where the direction of the cut decides everything."><meta property="og:type" content="website">
+</head>
+<body>
+<canvas id="canvas">Crosscut needs a browser that can draw 3D pictures.</canvas>
+<div id="notch"></div>
+<div id="status">
+	<svg id="mark" viewBox="-40 -260 1235 328" role="img" aria-label="Crosscut">
+<defs><g id="name"><circle cx="970" cy="-84" r="121" fill="#f5b32e"/><path fill="#f7f2e6" stroke="#14171f" stroke-width="5" paint-order="stroke" d="M113 -131L110 -133L108 -135L106 -137L104 -139L102 -142L100 -144L99 -146L97 -149L96 -151L94 -153L92 -155L91 -156L89 -158L87 -159L85 -160L84 -160L81 -161L79 -161L77 -161L74 -161L71 -161L68 -161L66 -161L63 -161L60 -160L57 -159L54 -158L52 -157L71 -168L68 -166L66 -164L64 -162L62 -160L60 -157L58 -154L56 -150L54 -147L52 -143L51 -139L49 -134L48 -130L46 -126L45 -121L44 -117L43 -112L42 -108L41 -103L41 -99L41 -95L40 -90L40 -86L40 -81L40 -76L41 -71L41 -66L42 -61L42 -57L43 -52L44 -47L46 -43L47 -39L48 -35L50 -32L52 -29L54 -26L55 -23L57 -20L60 -18L62 -15L65 -13L67 -11L70 -9L72 -7L75 -6L78 -5L81 -4L84 -3L87 -2L89 -1L92 -1L94 -1L97 -1L100 -2L102 -3L105 -4L98 0L101 -2L104 -4L107 -6L110 -8L113 -11L116 -13L119 -16L122 -18L125 -20L128 -22L136 -24L134 -22L131 -20L128 -18L126 -16L123 -14L120 -12L118 -10L115 -7L112 -5L109 -4L96 4L93 6L90 7L87 8L84 8L80 9L77 9L74 8L71 8L67 7L64 6L61 5L58 3L55 1L52 -0L49 -2L46 -5L43 -7L40 -10L38 -12L36 -15L34 -18L31 -22L30 -25L28 -29L26 -33L25 -37L24 -42L22 -47L21 -51L20 -56L19 -61L19 -66L18 -71L18 -76L18 -80L18 -85L18 -89L18 -94L18 -98L19 -103L19 -107L20 -112L21 -117L22 -121L24 -126L25 -130L26 -134L28 -138L30 -142L32 -146L34 -149L36 -152L38 -155L41 -157L43 -159L46 -161L70 -175L73 -177L77 -178L80 -179L84 -180L87 -180L90 -181L94 -181L97 -181L100 -181L103 -181L106 -180L109 -180L112 -179L114 -178L117 -177L119 -175L121 -173L124 -171L126 -169L127 -167L129 -164L131 -162L132 -160L134 -157L135 -155L136 -152L138 -150L139 -148ZM26 -79L26 -75L27 -70L27 -65L28 -60L29 -55L30 -50L30 -45L32 -41L33 -36L35 -32L36 -29L38 -25L40 -22L42 -19L44 -16L46 -13L49 -11L51 -8L54 -6L57 -4L60 -2L63 -0L66 1L69 2L72 4L75 4L78 5L81 5L84 6L87 5L90 5L93 4L96 3L99 1L105 -2L108 -4L111 -6L114 -8L117 -11L119 -13L122 -15L125 -17L124 -17L122 -15L119 -13L116 -10L113 -8L110 -6L108 -4L105 -2L100 0L97 2L94 3L91 4L88 5L85 5L82 5L79 4L76 4L73 3L70 2L67 0L64 -1L61 -3L58 -5L55 -7L53 -9L50 -12L47 -14L45 -17L43 -19L41 -22L39 -26L37 -29L36 -33L34 -37L33 -41L31 -46L30 -51L29 -55L28 -60L28 -65L27 -70L27 -75L26 -79ZM55 -11L58 -9L61 -7L64 -5L66 -3L69 -1L72 0L75 1L78 2L81 3L84 3L87 3L90 3L92 3L95 2L98 1L101 -1L103 -1L106 -3L108 -6L111 -8L114 -10L114 -10L111 -7L108 -5L105 -3L102 -1L102 -1L99 0L96 1L93 2L90 2L88 2L85 2L82 2L79 1L76 0L73 -1L70 -2L67 -3L64 -5L61 -7L58 -9L56 -11ZM193 -176L195 -171L196 -166L195 -161L195 -155L195 -150L194 -144L194 -139L194 -133L194 -128L194 -122L193 -117L193 -111L192 -106L192 -100L192 -95L192 -89L192 -84L192 -78L192 -72L192 -67L192 -61L192 -56L191 -50L191 -44L190 -39L189 -33L189 -28L189 -22L189 -17L189 -11L189 -5L188 0L165 10L165 5L165 -1L165 -6L165 -12L165 -18L166 -23L166 -29L166 -34L166 -40L166 -45L166 -51L166 -56L166 -62L166 -67L166 -73L166 -78L166 -84L166 -89L166 -94L166 -100L166 -105L166 -110L166 -116L166 -121L165 -126L165 -132L165 -137L165 -142L165 -148L164 -153L164 -159L165 -165ZM181 -68L181 -62L181 -57L181 -51L180 -46L180 -40L179 -34L179 -29L179 -23L179 -18L179 -12L179 -7L180 -7L180 -13L180 -18L180 -24L181 -30L181 -35L182 -41L182 -46L182 -52L182 -57L182 -63L181 -68ZM185 -48L184 -42L183 -36L183 -30L183 -25L182 -19L182 -14L182 -8L184 -9L184 -14L184 -20L184 -26L185 -31L185 -37L185 -42L186 -48ZM175 -166L179 -167L182 -168L186 -170L189 -172L193 -174L196 -175L200 -177L203 -178L206 -179L210 -180L213 -180L217 -181L220 -181L223 -181L227 -181L230 -181L233 -180L236 -179L239 -178L242 -176L245 -175L248 -173L251 -171L254 -168L256 -166L259 -164L261 -161L263 -159L265 -156L266 -154L268 -151L269 -149L269 -146L269 -143L269 -141L269 -138L268 -135L267 -132L266 -130L265 -127L264 -124L263 -121L262 -118L260 -116L259 -113L257 -111L256 -108L254 -106L252 -104L250 -102L248 -101L246 -99L243 -97L241 -96L238 -94L235 -93L218 -84L215 -83L213 -82L210 -81L208 -80L206 -79L204 -78L201 -78L199 -77L197 -77L195 -76L193 -76L191 -76L189 -76L188 -76L186 -76L184 -76L182 -77L180 -77L179 -78L177 -78L176 -79L174 -79L172 -79L185 -88L187 -88L189 -88L191 -88L192 -88L194 -88L196 -88L198 -88L200 -88L202 -87L203 -87L205 -87L207 -87L209 -87L211 -87L213 -88L215 -88L217 -89L219 -90L221 -91L223 -92L226 -94L228 -95L231 -96L218 -90L220 -91L223 -92L225 -94L227 -95L229 -97L231 -98L233 -100L234 -102L235 -103L237 -105L238 -108L240 -110L241 -112L242 -115L244 -117L245 -120L246 -122L246 -125L247 -127L247 -130L247 -132L247 -134L247 -136L246 -138L246 -140L244 -142L243 -144L241 -146L240 -149L237 -151L235 -153L232 -155L230 -157L227 -159L224 -161L221 -162L218 -163L215 -164L212 -165L209 -166L206 -166L204 -166L201 -166L198 -165L194 -165L191 -164L188 -163L184 -162L181 -160L178 -159L174 -157L171 -156L168 -155L165 -154L162 -153L159 -152ZM223 -89L221 -88L218 -87L216 -86L214 -85L211 -84L209 -83L207 -82L205 -82L203 -81L201 -81L199 -81L198 -81L196 -81L194 -81L192 -81L190 -81L188 -82L187 -82L185 -82L183 -83L181 -83L181 -82L182 -82L184 -82L186 -81L187 -81L189 -80L191 -80L193 -80L195 -80L196 -80L198 -80L200 -80L202 -81L204 -81L206 -82L209 -82L211 -83L213 -84L216 -85L218 -86L221 -88L223 -89ZM244 -109L242 -107L241 -105L239 -103L238 -101L236 -99L234 -98L232 -96L229 -95L227 -93L225 -92L222 -91L228 -93L225 -92L223 -91L220 -90L218 -89L216 -87L214 -87L211 -86L210 -85L207 -85L205 -84L204 -84L202 -84L200 -84L198 -84L196 -85L194 -85L193 -85L191 -85L189 -85L187 -86L186 -85L188 -85L190 -85L192 -84L194 -84L195 -84L197 -84L199 -84L201 -84L203 -84L204 -84L206 -84L208 -84L210 -85L212 -86L215 -87L217 -88L219 -89L222 -90L224 -91L227 -92L223 -91L226 -92L228 -94L230 -95L233 -96L235 -98L237 -99L238 -101L240 -103L241 -105L243 -107L244 -109ZM217 -92L221 -90L224 -88L226 -85L228 -82L229 -79L231 -76L233 -73L235 -70L237 -67L239 -65L242 -62L244 -60L247 -57L249 -54L251 -50L253 -47L256 -44L259 -41L262 -38L265 -35L268 -32L272 -29L275 -26L278 -23L282 -19L285 -16L288 -13L291 -9L294 -6L298 -3L302 -0L306 3L277 20L274 17L271 13L268 10L265 6L262 3L259 -1L256 -4L253 -7L250 -11L247 -14L244 -18L242 -21L239 -24L236 -28L233 -31L231 -34L228 -37L226 -40L223 -43L221 -46L219 -49L216 -52L214 -54L213 -57L211 -60L209 -63L206 -66L204 -68L201 -70L199 -73L198 -77L197 -80ZM253 -23L256 -19L258 -16L262 -12L265 -9L268 -6L271 -2L274 1L277 5L280 8L282 7L279 4L276 0L273 -3L270 -7L266 -10L263 -13L260 -17L256 -20L253 -23ZM245 -33L248 -30L250 -26L253 -23L256 -19L259 -16L262 -13L265 -10L269 -6L272 -3L275 1L278 4L279 3L276 -0L273 -4L270 -7L267 -11L264 -14L261 -17L258 -20L254 -24L251 -27L248 -30L245 -33ZM396 -159L393 -158L389 -158L386 -158L383 -158L379 -158L377 -158L374 -159L371 -159L368 -159L366 -159L364 -159L361 -158L359 -157L379 -168L377 -167L375 -165L373 -162L371 -159L369 -156L367 -152L364 -148L362 -144L360 -139L358 -134L356 -129L354 -124L353 -119L352 -113L350 -108L349 -103L348 -99L348 -94L348 -90L347 -85L347 -81L348 -76L348 -72L348 -67L349 -62L350 -58L351 -53L353 -49L354 -45L355 -41L357 -37L359 -34L360 -30L362 -28L363 -25L365 -23L366 -21L368 -19L371 -17L372 -16L375 -14L377 -13L379 -12L382 -11L384 -10L386 -9L389 -8L390 -7L393 -6L395 -6L396 -5L398 -5L399 -5L401 -6L402 -6L403 -7L404 -7L405 -8L407 -8L408 -9L409 -9L411 -10L412 -10L414 -11L415 -11L417 -11L399 5L397 6L396 6L395 7L393 7L392 8L391 9L389 9L388 10L386 11L385 11L383 11L381 12L379 12L377 12L375 11L373 11L371 10L369 9L367 8L365 7L362 6L360 5L357 4L355 3L352 1L350 0L347 -2L344 -3L342 -6L340 -8L338 -11L336 -13L334 -17L333 -20L331 -24L330 -28L329 -32L328 -36L327 -41L326 -46L325 -50L324 -55L323 -60L322 -65L322 -70L321 -74L321 -79L321 -84L322 -88L323 -93L324 -98L325 -103L327 -108L329 -114L330 -119L332 -124L334 -129L336 -134L338 -138L340 -143L342 -147L344 -151L347 -154L349 -157L351 -159L354 -162L379 -175L382 -176L385 -177L388 -178L391 -178L394 -178L397 -178L400 -178L403 -177L406 -177L408 -176L410 -175L413 -175L415 -175ZM379 -3L381 -2L383 -1L385 -0L387 0L388 1L390 1L392 1L393 1L395 0L396 -0L397 -1L396 -1L395 -0L393 -0L392 -0L390 -0L388 -1L386 -1L384 -2L382 -3L379 -3ZM359 -16L361 -14L363 -12L365 -11L368 -9L370 -8L372 -7L375 -6L377 -4L379 -3L381 -2L383 -1L385 -1L387 0L389 0L391 0L392 0L394 0L396 -0L397 -1L398 -1L400 -2L401 -2L402 -3L401 -3L399 -2L398 -2L397 -1L395 -1L394 -1L392 -1L391 -1L389 -1L387 -2L385 -3L383 -4L381 -5L378 -6L376 -6L373 -8L371 -9L369 -10L366 -11L364 -13L361 -15L359 -16ZM381 -173L384 -174L386 -174L388 -174L391 -175L393 -176L396 -176L398 -177L400 -177L403 -177L405 -178L408 -178L410 -178L412 -178L415 -177L417 -176L420 -175L422 -174L424 -172L427 -170L429 -168L431 -166L434 -163L436 -161L438 -158L440 -156L442 -153L444 -150L446 -147L448 -144L449 -141L450 -138L452 -135L453 -132L454 -129L454 -126L455 -124L456 -121L456 -118L457 -115L457 -112L457 -109L458 -106L458 -102L458 -99L458 -96L458 -93L458 -90L458 -87L457 -83L457 -80L456 -76L456 -72L456 -68L455 -65L454 -61L453 -57L452 -53L451 -49L450 -45L449 -42L447 -39L446 -36L444 -32L443 -30L441 -27L439 -25L438 -23L436 -21L433 -18L432 -17L429 -15L427 -13L425 -12L423 -11L402 1L400 3L398 4L396 5L394 6L392 7L391 8L389 8L387 9L385 9L384 10L382 10L381 10L379 10L378 10L376 10L375 10L374 10L372 10L371 10L370 10L369 10L388 -8L389 -8L391 -8L392 -8L394 -7L395 -7L396 -7L397 -7L399 -7L400 -7L401 -7L402 -7L403 -7L405 -7L406 -8L407 -8L409 -9L410 -10L412 -11L414 -12L416 -13L418 -14L402 -4L404 -5L406 -6L408 -8L411 -9L413 -11L415 -13L416 -15L418 -17L420 -19L421 -21L423 -24L424 -27L425 -30L426 -33L427 -36L429 -40L430 -44L431 -48L432 -51L432 -55L433 -59L433 -63L434 -66L434 -70L435 -73L435 -77L435 -80L436 -83L436 -86L436 -89L435 -92L435 -95L435 -98L435 -101L434 -104L434 -107L433 -109L432 -112L432 -115L431 -117L430 -120L429 -123L428 -125L426 -128L425 -131L423 -133L421 -136L420 -139L417 -142L415 -144L413 -147L411 -149L409 -151L407 -153L405 -155L402 -157L401 -158L398 -159L397 -160L395 -161L393 -161L391 -162L389 -162L387 -162L384 -161L382 -161L380 -160L378 -160L376 -160L373 -160L372 -159L369 -159L367 -159L365 -159ZM448 -79L447 -75L447 -72L446 -68L445 -64L445 -60L444 -56L443 -53L442 -49L441 -45L440 -42L438 -38L437 -35L436 -31L434 -29L433 -26L431 -24L430 -21L428 -19L426 -17L424 -15L422 -13L420 -12L417 -10L415 -9L413 -7L410 -6L408 -5L406 -3L404 -2L402 -1L400 -0L398 0L397 1L396 1L394 2L392 2L391 2L390 2L388 2L387 2L385 2L384 2L383 2L381 2L380 2L379 2L378 3L379 3L380 3L382 3L383 3L384 3L386 3L387 3L388 3L390 3L391 3L393 3L394 2L396 2L397 1L399 1L401 -0L402 -1L404 -2L406 -3L408 -5L415 -8L417 -9L419 -11L421 -12L423 -14L425 -16L427 -18L429 -19L431 -22L433 -24L434 -26L436 -29L437 -32L438 -35L440 -38L441 -42L442 -45L443 -49L444 -53L445 -57L445 -61L446 -65L447 -68L447 -72L448 -76L448 -79ZM447 -82L447 -78L446 -75L446 -71L445 -67L444 -64L444 -60L443 -56L442 -52L441 -48L440 -45L439 -41L438 -37L436 -34L435 -31L433 -28L432 -25L430 -23L429 -21L427 -18L425 -17L423 -15L421 -13L419 -11L416 -10L414 -8L412 -7L410 -6L408 -5L406 -4L404 -3L402 -2L401 -1L399 -0L398 0L396 1L395 1L393 1L392 1L390 1L389 2L391 2L392 2L394 2L395 2L396 1L398 1L400 -0L401 -1L403 -2L405 -3L407 -4L409 -5L414 -8L416 -9L418 -10L420 -12L422 -13L424 -15L426 -17L428 -19L430 -21L432 -24L433 -26L435 -29L436 -32L438 -35L439 -38L440 -42L441 -45L442 -49L443 -53L444 -56L444 -60L445 -64L446 -68L446 -72L447 -75L447 -78L447 -82ZM576 -137L574 -138L572 -140L570 -142L568 -144L566 -146L564 -148L563 -150L561 -152L559 -153L558 -155L556 -157L554 -158L553 -160L551 -161L549 -162L547 -162L546 -163L543 -163L541 -163L538 -163L535 -163L533 -162L530 -162L527 -162L525 -161L522 -160L519 -159L517 -158L515 -157L535 -168L533 -167L531 -166L530 -164L528 -163L527 -161L525 -160L524 -157L522 -155L521 -153L520 -151L519 -148L518 -146L517 -144L517 -141L517 -139L517 -137L517 -134L517 -133L517 -131L518 -129L519 -127L520 -126L522 -124L523 -122L525 -120L526 -118L528 -116L530 -115L532 -113L534 -111L536 -109L538 -107L540 -105L542 -104L544 -102L546 -100L548 -99L551 -97L553 -96L555 -95L558 -93L561 -92L563 -90L566 -89L568 -87L571 -86L573 -84L576 -82L577 -81L579 -78L581 -76L583 -74L584 -72L586 -70L587 -67L588 -65L590 -62L591 -60L592 -57L592 -54L593 -52L593 -49L594 -47L594 -44L594 -42L593 -39L593 -36L592 -34L591 -32L590 -29L589 -27L588 -24L586 -22L584 -19L583 -17L581 -14L579 -12L577 -10L575 -8L573 -6L571 -5L569 -3L554 5L552 6L549 7L546 8L544 8L541 9L538 9L535 9L532 10L529 10L526 9L523 9L521 9L518 8L516 7L513 6L511 6L509 4L507 3L505 1L503 -1L501 -3L500 -5L498 -7L496 -9L494 -11L493 -13L491 -16L489 -18L488 -20L486 -22L484 -24L495 -30L497 -28L498 -26L500 -24L502 -22L504 -20L505 -17L507 -15L509 -13L510 -11L512 -9L514 -7L516 -5L518 -4L520 -2L522 -1L524 -0L527 0L529 0L532 1L534 1L537 1L540 0L543 0L546 -0L549 -1L552 -1L554 -2L557 -3L560 -4L562 -5L564 -6L554 -0L556 -1L558 -3L560 -4L562 -6L563 -8L565 -10L567 -12L569 -14L570 -16L571 -18L573 -21L574 -23L574 -25L575 -28L575 -30L575 -32L575 -34L575 -36L574 -38L574 -41L573 -43L572 -45L571 -47L570 -49L569 -52L568 -54L566 -56L565 -58L564 -60L562 -63L560 -65L559 -66L557 -68L555 -70L553 -71L551 -73L549 -74L546 -76L544 -77L541 -78L538 -79L535 -81L533 -82L530 -84L527 -85L525 -87L522 -88L520 -90L518 -92L516 -93L514 -95L511 -97L509 -99L507 -101L505 -102L503 -104L501 -106L499 -108L497 -110L496 -112L494 -114L493 -116L492 -119L491 -121L490 -124L490 -126L490 -129L490 -131L491 -134L491 -137L492 -139L493 -142L494 -145L495 -147L497 -150L498 -152L500 -154L501 -156L503 -158L505 -159L507 -161L510 -162L534 -175L537 -176L540 -177L543 -178L546 -179L549 -179L552 -180L555 -180L558 -180L562 -181L564 -181L567 -180L570 -180L573 -180L575 -179L577 -178L580 -177L582 -175L584 -174L586 -172L588 -170L589 -168L591 -166L592 -164L594 -162L595 -159L597 -157L598 -155L599 -153L601 -152ZM708 -138L706 -139L704 -141L702 -143L700 -144L699 -146L697 -148L695 -150L694 -151L692 -153L691 -155L689 -156L688 -157L686 -158L685 -159L683 -160L682 -161L680 -161L678 -162L675 -162L673 -162L670 -162L667 -162L664 -162L661 -161L659 -161L656 -160L653 -160L651 -159L648 -158L668 -168L666 -167L665 -166L663 -164L661 -163L660 -161L658 -159L657 -157L656 -155L654 -153L653 -150L652 -148L651 -145L651 -143L650 -141L650 -138L649 -136L649 -134L649 -132L650 -130L650 -128L651 -126L652 -125L653 -123L654 -121L655 -119L657 -117L659 -115L661 -113L662 -111L665 -109L666 -108L668 -106L671 -104L672 -102L674 -101L677 -99L679 -98L681 -96L684 -95L687 -93L689 -92L692 -90L695 -89L697 -88L700 -86L702 -85L705 -83L707 -81L709 -79L711 -78L713 -76L715 -73L717 -72L718 -69L720 -67L721 -65L723 -62L724 -60L725 -57L726 -55L727 -53L727 -50L728 -48L728 -45L728 -42L728 -40L727 -38L726 -35L725 -32L724 -30L723 -27L721 -25L720 -22L718 -19L716 -17L714 -15L712 -12L710 -10L708 -8L705 -6L703 -4L701 -3L686 5L684 6L681 7L678 7L676 8L673 9L670 9L667 9L664 9L661 9L659 9L656 9L653 9L651 8L648 7L646 6L644 6L642 4L640 3L638 1L636 -1L635 -3L633 -5L631 -7L630 -9L628 -11L627 -13L625 -16L624 -18L622 -20L620 -22L619 -24L627 -29L629 -27L631 -25L633 -23L635 -21L636 -19L638 -17L640 -15L642 -13L644 -11L645 -9L647 -7L649 -6L651 -4L653 -3L655 -2L657 -1L660 -0L662 0L665 0L667 0L670 1L673 1L676 0L678 0L681 -0L684 -1L687 -1L689 -2L692 -3L694 -4L697 -5L686 0L688 -1L690 -3L692 -4L694 -6L696 -8L698 -10L700 -12L701 -15L703 -17L704 -19L706 -22L707 -24L708 -27L708 -29L709 -31L709 -33L709 -35L709 -37L708 -39L708 -41L707 -43L706 -46L705 -48L704 -50L702 -52L701 -54L700 -56L698 -58L696 -60L695 -62L693 -64L691 -66L690 -67L688 -69L685 -71L683 -72L680 -73L678 -75L675 -76L672 -78L669 -79L667 -80L664 -82L661 -83L658 -84L656 -86L654 -88L651 -90L649 -91L647 -93L645 -95L643 -97L641 -98L638 -100L636 -102L635 -104L633 -106L631 -108L629 -110L628 -112L626 -114L625 -117L624 -119L624 -121L624 -124L623 -126L623 -129L624 -131L624 -134L625 -137L626 -139L627 -142L628 -144L629 -147L630 -150L632 -152L633 -154L635 -156L637 -158L639 -160L641 -161L643 -162L668 -175L671 -176L674 -177L677 -178L680 -179L684 -179L687 -180L690 -180L693 -180L696 -180L699 -180L702 -180L705 -179L707 -179L710 -178L712 -177L714 -176L716 -174L718 -173L720 -171L722 -169L723 -168L725 -166L726 -163L727 -162L728 -160L729 -158L731 -156L732 -154L733 -152ZM856 -134L853 -136L851 -138L849 -140L847 -142L844 -144L842 -146L841 -148L839 -150L838 -153L836 -155L834 -156L833 -158L831 -159L830 -160L828 -161L826 -162L824 -162L822 -162L820 -163L817 -163L814 -163L811 -162L809 -162L806 -162L803 -161L800 -160L797 -159L817 -168L814 -167L811 -165L809 -163L807 -161L805 -159L803 -156L801 -153L799 -150L797 -146L795 -142L793 -138L792 -134L790 -129L788 -125L787 -121L786 -116L784 -112L784 -107L783 -103L782 -99L782 -95L782 -90L782 -85L782 -80L783 -76L783 -71L784 -66L785 -61L786 -56L787 -51L788 -47L790 -42L791 -38L792 -34L794 -31L796 -28L798 -25L800 -22L802 -19L804 -17L806 -14L808 -12L811 -10L813 -8L816 -6L819 -4L821 -3L824 -2L827 -1L829 -0L832 0L834 0L837 -0L840 -1L842 -2L834 2L836 0L840 -1L842 -3L846 -6L849 -8L852 -10L855 -12L858 -15L861 -17L864 -19L868 -21L871 -23L880 -24L877 -23L874 -21L872 -18L869 -16L866 -14L863 -12L860 -10L858 -7L855 -5L852 -3L849 -2L846 0L832 6L829 8L826 8L823 9L820 9L816 8L813 8L810 7L807 6L804 5L801 4L798 2L794 0L792 -2L789 -4L786 -6L783 -9L781 -12L778 -15L776 -18L774 -21L772 -25L770 -29L768 -33L767 -37L765 -42L764 -47L763 -52L762 -57L761 -62L760 -67L760 -72L759 -77L759 -81L759 -86L759 -90L759 -95L760 -99L760 -104L761 -108L762 -113L762 -118L764 -122L765 -126L766 -131L768 -135L770 -139L772 -143L774 -147L776 -150L778 -153L780 -156L783 -158L785 -161L788 -162L791 -164L816 -177L820 -178L823 -179L827 -180L830 -181L834 -181L837 -182L840 -182L844 -182L847 -182L850 -182L853 -181L856 -180L858 -179L861 -178L863 -176L865 -174L867 -172L869 -169L871 -167L873 -165L874 -162L876 -160L877 -157L878 -155L879 -152L880 -150L881 -148ZM789 -16L792 -13L794 -11L796 -8L799 -6L802 -4L804 -2L807 -0L810 1L813 2L816 3L819 4L822 5L825 5L828 5L831 5L834 4L836 3L841 1L844 -1L846 -3L849 -5L849 -4L846 -2L843 -1L840 1L837 2L834 3L831 4L829 4L826 4L823 4L820 3L817 3L814 2L811 0L808 -1L805 -3L803 -5L800 -7L797 -9L794 -11L792 -14L790 -16ZM937 -178L938 -172L938 -166L939 -159L939 -153L939 -147L939 -140L939 -133L938 -127L938 -120L937 -114L937 -108L937 -102L936 -96L936 -90L936 -85L936 -80L936 -75L936 -70L937 -65L937 -61L937 -56L938 -52L938 -48L939 -44L940 -41L940 -37L941 -34L942 -30L942 -28L943 -25L945 -22L946 -20L947 -18L948 -16L950 -14L952 -12L954 -11L956 -10L958 -9L960 -7L962 -7L964 -6L966 -6L969 -5L971 -5L973 -5L975 -5L977 -5L978 -5L980 -5L982 -6L984 -6L986 -7L988 -8L990 -9L972 1L974 -0L976 -1L978 -3L980 -4L982 -5L984 -7L985 -8L986 -10L988 -12L989 -13L990 -16L990 -18L991 -20L992 -23L992 -25L993 -28L993 -30L994 -33L994 -36L995 -38L995 -41L996 -44L996 -47L997 -49L1019 -58L1018 -55L1018 -53L1017 -50L1017 -48L1016 -45L1016 -42L1015 -40L1015 -37L1015 -35L1014 -32L1014 -29L1013 -27L1013 -24L1012 -22L1011 -20L1009 -18L1008 -16L1007 -14L1005 -12L1003 -10L1001 -9L999 -7L997 -6L995 -5L973 7L971 9L969 10L966 11L964 11L962 12L959 12L957 12L955 12L952 12L950 12L948 12L945 11L942 10L940 10L937 9L935 8L932 6L930 5L927 4L925 2L923 0L921 -2L919 -5L918 -7L916 -10L915 -13L914 -16L913 -20L912 -23L911 -27L911 -30L910 -34L909 -38L908 -43L907 -47L907 -51L906 -56L906 -61L905 -66L905 -71L905 -76L905 -82L905 -88L906 -94L906 -100L906 -107L906 -113L906 -120L906 -126L906 -133L907 -139L908 -146L908 -153L909 -160L910 -166ZM987 -4L989 -6L991 -7L993 -8L995 -10L996 -12L998 -14L999 -16L1000 -18L1001 -20L1002 -22L1002 -25L1003 -27L1003 -30L1004 -32L1004 -35L1005 -38L1005 -40L1006 -43L1006 -46L1006 -48L1007 -51L1006 -50L1005 -48L1005 -45L1004 -42L1004 -40L1003 -37L1003 -34L1002 -32L1002 -29L1001 -26L1001 -24L1000 -22L999 -19L999 -17L997 -15L996 -13L995 -12L994 -10L992 -8L990 -7L988 -6L986 -4ZM977 -1L979 -2L981 -2L983 -3L985 -4L979 -1L981 -2L983 -3L985 -5L987 -6L989 -7L991 -9L992 -11L994 -12L995 -14L996 -16L997 -18L997 -21L998 -23L999 -25L999 -28L1000 -30L1000 -33L1000 -36L1001 -39L1001 -41L1002 -44L1001 -43L1000 -41L1000 -38L999 -35L999 -33L998 -30L997 -27L997 -25L996 -22L996 -20L995 -18L994 -16L993 -13L992 -12L990 -10L989 -8L987 -7L985 -6L984 -4L982 -3L980 -2L978 -0L985 -5L984 -4L981 -3L979 -2L977 -1ZM1020 -180L1021 -175L1022 -169L1022 -164L1021 -158L1021 -152L1021 -146L1021 -140L1021 -135L1021 -129L1021 -123L1020 -117L1020 -112L1020 -106L1020 -100L1020 -95L1020 -89L1020 -84L1020 -78L1020 -73L1020 -67L1020 -62L1020 -56L1021 -51L1021 -46L1021 -40L1022 -35L1022 -30L1022 -24L1023 -19L1023 -14L1023 -8L1023 -3L996 8L996 2L996 -3L996 -8L995 -14L995 -19L995 -24L995 -30L995 -35L994 -40L994 -46L993 -51L993 -56L993 -62L993 -67L993 -73L992 -78L992 -84L992 -89L991 -95L991 -101L991 -106L991 -112L991 -118L992 -123L992 -129L992 -134L991 -140L991 -146L990 -151L991 -157L992 -163L994 -169ZM1067 -162L1071 -163L1076 -164L1079 -164L1082 -164L1085 -165L1088 -165L1091 -165L1094 -165L1097 -165L1100 -165L1104 -166L1107 -166L1110 -167L1113 -167L1117 -167L1120 -167L1124 -168L1127 -169L1131 -169L1134 -170L1138 -171L1142 -171L1146 -172L1150 -173L1153 -174L1157 -174L1161 -175L1165 -175L1169 -176L1173 -177L1176 -178L1180 -178L1166 -165L1162 -165L1158 -164L1154 -163L1150 -162L1146 -162L1141 -161L1137 -160L1133 -159L1129 -157L1125 -156L1121 -156L1117 -155L1113 -155L1109 -154L1105 -153L1101 -152L1098 -151L1094 -151L1090 -150L1087 -149L1083 -149L1080 -148L1076 -147L1073 -147L1069 -146L1066 -145L1062 -145L1059 -145L1055 -145L1052 -144L1050 -144L1047 -145ZM1140 -167L1144 -168L1148 -169L1152 -170L1156 -170L1160 -170L1164 -171L1168 -172L1172 -173L1172 -174L1169 -173L1165 -172L1161 -172L1157 -171L1153 -170L1149 -170L1145 -168L1141 -168ZM1130 -168L1132 -163L1133 -159L1132 -154L1132 -149L1133 -144L1133 -139L1133 -134L1133 -129L1132 -124L1132 -119L1132 -114L1133 -109L1133 -104L1133 -99L1133 -94L1133 -88L1132 -83L1132 -77L1131 -72L1131 -66L1130 -60L1129 -55L1129 -49L1129 -43L1128 -37L1128 -31L1128 -25L1127 -20L1126 -14L1126 -8L1125 -2L1125 4L1104 11L1104 6L1104 0L1105 -6L1105 -12L1105 -17L1105 -23L1105 -29L1105 -35L1106 -40L1106 -46L1106 -51L1106 -57L1106 -63L1106 -68L1105 -73L1105 -79L1105 -84L1105 -89L1106 -94L1105 -99L1104 -104L1104 -108L1103 -113L1103 -118L1102 -123L1102 -127L1101 -132L1101 -137L1100 -142L1100 -147L1101 -152L1102 -157ZM1119 -62L1119 -56L1118 -50L1118 -45L1117 -39L1117 -33L1116 -27L1116 -21L1116 -16L1116 -10L1117 -10L1117 -16L1118 -22L1118 -28L1119 -34L1119 -39L1119 -45L1119 -51L1120 -56L1120 -62ZM1121 -62L1120 -57L1120 -51L1119 -45L1119 -39L1118 -33L1118 -28L1117 -22L1117 -16L1117 -10L1116 -5L1116 1L1117 1L1118 -5L1118 -11L1119 -17L1119 -23L1120 -28L1120 -34L1120 -40L1121 -46L1121 -51L1121 -57L1121 -62Z"/></g>
+<clipPath id="top"><path d="M-200 -900H1355V-176L1255 -176L-100 18H-200Z"/></clipPath><clipPath id="low"><path d="M-200 500H1355V-177L1255 -177L-100 17H-200Z"/></clipPath></defs>
+<g class="half down"><g clip-path="url(#low)"><use href="#name"/></g></g><g class="half up"><g clip-path="url(#top)"><use href="#name"/></g></g>
+<path class="cut" fill="#fff" d="M-100 18Q577 -84 1255 -176Q577 -74 -100 18Z"/>
+</svg>
+	<div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+	<p id="words" role="status">Loading</p>
+	<button id="again" type="button">Try again</button>
+</div>
+<noscript><style>#status { display: none; }</style><p style="color: #f7f2e6; padding: 2em">Crosscut needs JavaScript. Please switch it on and load the page again.</p></noscript>
+
+<script>
+// The game as a guest on this device: game/guest.gd asks, this answers.
+(() => {
+	const BUILD = '1aeab2b41c71', $ = id => document.getElementById(id), android = /Android/.test(navigator.userAgent);
+	const box = kind => ({      // storage can be switched off, and then even looking at it is an error
+		get: k => { try { return window[kind].getItem(k); } catch (e) { return null; } },
+		set: (k, v) => { try { v === null ? window[kind].removeItem(k) : window[kind].setItem(k, v); } catch (e) { /* then not */ } } });
+	const local = box('localStorage'), visit = box('sessionStorage');
+	const app = window.crosscut = { build: BUILD, place: '', was: '', say: null, visit };
+	const tell = what => { if (app.say) app.say(what); };
+
+	// Every file is asked for by its fingerprint, so that the browser never mixes an old one with a new one.
+	const FILES = {"index.audio.position.worklet.js":"9563a71ccf01e408","index.audio.worklet.js":"5b476a9c9ce642c0","index.js":"c430d0e8fbfdbb75","index.pck":"4834711d1ce22255","index.small.bin":"67b5480dd0b07da1","index.wasm":"ff9a6dd128625680"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	// The engine is there twice: `index.small.bin` is a third smaller, for browsers that can unpack brotli by themselves.
+	// If that ever goes wrong on a device, also by the page being thrown away without a word, it takes the ordinary one.
+	const SMALL = 'index.small.bin', PLAIN = 'crosscut-plain-engine', TRYING = 'crosscut-trying-engine';
+	if (local.get(TRYING) === BUILD) { local.set(PLAIN, BUILD); local.set(TRYING, null); }
+	addEventListener('pagehide', () => local.set(TRYING, null));
+	const small = () => { try { return !!new DecompressionStream('brotli') && !!FILES[SMALL] && local.get(PLAIN) !== BUILD; } catch (e) { return false; } };
+	window.fetch = async (u, how) => {
+		if (u === 'index.wasm' && small()) {
+			const r = await realFetch.call(window, tag(SMALL), how).catch(() => null);
+			if (r && r.ok) {
+				local.set(TRYING, BUILD);
+				return new Response(r.body.pipeThrough(new DecompressionStream('brotli')), { headers: { 'Content-Type': 'application/wasm' } });
+			}
+		}
+		return realFetch.call(window, tag(u), how);
+	};
+	app.engineFits = () => local.set(TRYING, null);
+	app.plainNextTime = () => local.set(PLAIN, BUILD);
+	if (window.Worklet) {
+		const add = Worklet.prototype.addModule;
+		Worklet.prototype.addModule = function (u, how) { return add.call(this, tag(u), how); };
+	}
+
+	// ---- the notch and the home bar: left, top, right, bottom in css pixels
+	app.notch = () => { const s = getComputedStyle($('notch')); return [s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom].map(parseFloat).join(); };
+	for (const what of ['gesturestart', 'gesturechange', 'contextmenu', 'selectstart', 'dragstart', 'dblclick'])
+		document.addEventListener(what, e => e.preventDefault(), { passive: false });
+	document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });      // Safari zooms and pulls although the css says no
+	document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+
+	// ---- sound: awake at the first touch (nothing else may wake it), quiet while out of sight
+	const Ctx = window.AudioContext || window.webkitAudioContext;
+	let sound = null;
+	if (Ctx) window.AudioContext = class extends Ctx { constructor(...a) { super(...a); sound = app.sound = this; } };
+	const wake = () => { if (sound && !document.hidden && sound.state !== 'running' && sound.state !== 'closed') sound.resume().catch(() => {}); };
+	for (const what of ['touchend', 'pointerdown', 'pointerup', 'keydown']) addEventListener(what, wake, { capture: true, passive: true });
+
+	// ---- put away and back. A phone may throw the page away without a word, so the place is kept
+	const PLACE = 'crosscut-place';
+	app.was = visit.get(PLACE) || '';
+	visit.set(PLACE, null);
+	let away = false;
+	const leave = () => {
+		if (away) return;
+		away = true; tell('away'); visit.set(PLACE, app.place || null);
+		if (sound && sound.state === 'running') sound.suspend().catch(() => {});
+	};
+	const back = () => {
+		if (!away) return;
+		away = false; visit.set(PLACE, null); wake(); tell('home');
+		if (app.lost) app.redraw();
+	};
+	document.addEventListener('visibilitychange', () => document.hidden ? leave() : back());
+	addEventListener('pagehide', leave);
+	addEventListener('pageshow', back);
+	app.restart = () => { visit.set(PLACE, app.place || null); away = true; location.reload(); };
+
+	// ---- Android's back button: one step is put under the page at a tap, and stepping back is told to the game
+	let armed = false;
+	if (android && window.top === window) {
+		addEventListener('pointerup', () => { if (!armed) { armed = true; history.pushState({ game: 1 }, ''); } }, true);
+		addEventListener('popstate', () => { if (armed) { armed = false; tell('back'); } });
+	}
+})();
+</script>
+<script>
+// Godot builds four spare versions of every material before the ones it draws with, for games with a sky that lights things up.
+// This game has none, so they are never used, but the browser needs seconds to build them. Here each is swapped for an empty
+// program. Should one be needed after all, the page loads once more without this trick.
+(() => {
+	const KEY = 'crosscut-all-shaders', GL = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	if (!GL || crosscut.visit.get(KEY) === '1') return;
+	const spare = /^#define USE_RADIANCE_MAP\b/m, VERTEX = 0x8B31;
+	const EMPTY = ['#version 300 es\nvoid main() { gl_Position = vec4(0.0); }', '#version 300 es\nvoid main() {}'];
+	const { shaderSource, attachShader, useProgram, enable, disable, getParameter } = GL;
+	GL.shaderSource = function (shader, text) {
+		shader.spare = spare.test(text);
+		shaderSource.call(this, shader, shader.spare ? EMPTY[this.getShaderParameter(shader, 0x8B4F) === VERTEX ? 0 : 1] : text);
+	};
+	GL.attachShader = function (program, shader) { if (shader.spare) program.uses = 0; attachShader.call(this, program, shader); };
+	GL.useProgram = function (program) {
+		// Godot selects a program once or twice while setting it up; more often means that it draws with it
+		if (program && program.uses !== undefined && ++program.uses > 3) {
+			console.warn('Crosscut: a spare material version is in use, loading again with all of them.');
+			crosscut.visit.set(KEY, '1'); if (crosscut.visit.get(KEY) === '1') location.reload();
+		}
+		useProgram.call(this, program);
+	};
+	// Once in every picture Godot asks whether the scissors are on, and Chrome stops until the graphics card is done to answer
+	const SCISSORS = 0x0C11;
+	GL.enable = function (what) { if (what === SCISSORS) this.cutting = true; enable.call(this, what); };
+	GL.disable = function (what) { if (what === SCISSORS) this.cutting = false; disable.call(this, what); };
+	GL.getParameter = function (what) { return what === SCISSORS ? !!this.cutting : getParameter.call(this, what); };
+})();
+</script>
+<script src="index.js?f=c430d0e8fbfdbb75"></script>
+<script>
+(() => {
+	const $ = id => document.getElementById(id), box = $('status'), fill = $('fill'), words = $('words'), app = window.crosscut;
+	let started = false;
+	const oops = text => { box.className = 'oops'; words.textContent = text; document.body.appendChild(box); };      // (it may have been taken away)
+	$('again').onclick = () => location.reload();
+	if (typeof Engine === 'undefined') return oops('The game did not load. Check your internet connection and try again.');
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length) return oops(missing.some(m => m.includes('WebGL')) ? 'This browser cannot draw 3D pictures (WebGL 2). Update it, switch on hardware acceleration, or try another one.'
+		: 'This browser is too old for Crosscut. Please update it, or try another one.');
+	// A phone may take the graphics memory back while the game is out of sight. Then the page loads itself again and the
+	// game goes on in the same fight. First in line, so that Godot's own bare alert box is not shown.
+	app.redraw = () => {
+		const last = +app.visit.get('crosscut-lost') || 0;
+		app.visit.set('crosscut-lost', String(Date.now()));
+		if (Date.now() - last < 60000) return oops('The game lost its picture. Your progress is saved.');
+		box.className = ''; words.textContent = 'Getting the picture back'; document.body.appendChild(box); app.restart();
+	};
+	$('canvas').addEventListener('webglcontextlost', e => {
+		e.preventDefault(); e.stopImmediatePropagation(); app.lost = true;
+		if (!document.hidden) app.redraw();
+	});
+	const show = part => { fill.style.transform = 'scaleX(' + part + ')'; $('bar').setAttribute('aria-valuenow', Math.round(part * 100)); };
+	addEventListener('unhandledrejection', e => { if (!started && /WebAssembly|wasm/i.test(String(e.reason))) { app.plainNextTime(); oops('The game did not arrive in one piece. Please try again.'); } });
+	// the game says when its first picture stands
+	app.ready = () => { if (box.className === '') { box.className = 'gone'; setTimeout(() => { if (box.className === 'gone') box.remove(); }, 500); } };
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7120968,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+		onProgress(now, all) {      // downloading is three quarters of the bar, the rest creeps on while the game starts
+			if (!all || now < all) return show(all ? 0.75 * now / all : 0.05);
+			fill.className = 'last'; words.textContent = 'Drawing the blade'; show(0.97);
+		},
+	}).then(() => { started = true; setTimeout(app.engineFits, 5000); setTimeout(app.ready, 12000); }, err => {
+		console.error(err);
+		oops(/fetch|network|load/i.test(String(err && err.message || err)) ? 'The game did not load. Check your internet connection and try again.' : 'Something went wrong while starting. Trying again often helps.');
+	});
+})();
+</script>
+</body>
+</html>
+

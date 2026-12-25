@@ -1,0 +1,56 @@
+---
+// Crosscut: the Godot web export lives untouched at public/crosscut/ (re-export over it to update; cover.jpg and fight.jpg there stay).
+// It only loads after "Play" is pressed, because the engine is a ~13 MB download (compressed).
+// Phones go to the full page instead of the small frame, so the game gets the whole screen.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Crosscut" description="Crosscut: a sword duel by Nika where the direction of the cut decides everything. Swipe against their blade to parry, then answer. Plays in the browser." twin="nika">
+  <Fragment slot="head">
+    <meta property="og:image" content="https://iremitwins.com/crosscut/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </Fragment>
+  <section class="container section--tight">
+    <p class="eyebrow">Games</p>
+    <h1 class="title">Crosscut</h1>
+    <p><a href="/nika/games">← All games</a></p>
+    <p class="lede">A sword duel where the direction of the cut decides everything. The blade goes the way you swipe. Swipe against theirs just before it lands, and you parry.</p>
+    <div class="stage card" data-stage>
+      <button class="btn btn--accent play" type="button" data-play>▶ Play</button>
+    </div>
+    <p class="muted small">An early version, still being worked on. Works with a mouse and keyboard, or by touch. About a 13 MB download, so it only loads when you press Play. Progress is saved in your browser.</p>
+    <p class="muted small"><strong>Flashing pictures:</strong> strong parries turn the screen black and white for a moment. Turn off "Bright flashes" in the game's settings to soften this.</p>
+    <p><a href="/crosscut/">Open full screen ↗</a></p>
+  </section>
+  <section class="container section--tight">
+    <h2>How it plays</h2>
+    <div class="grid grid--3">
+      <div class="card"><h3>Cut</h3><p class="muted">Every foe covers one side. Start your cut where the ring at their feet is open. Drag with the left mouse button, or swipe.</p></div>
+      <div class="card"><h3>Parry</h3><p class="muted">Swipe against their cut as it is about to land. The way you swipe is the way they are thrown, even into each other.</p></div>
+      <div class="card"><h3>Walk the road</h3><p class="muted">Ten fights in five places, a new technique after most of them, and an endless road by night. WASD walks, Space dashes, the right button guards.</p></div>
+    </div>
+    <img class="shot card" src="/crosscut/fight.jpg" alt="A swordsman in blue with a straw hat and a yellow scarf has just thrown a masked fighter off balance on a snowy bridge" width="1200" height="675" loading="lazy" />
+    <p class="muted small mt">Made in Godot 4.8 with Claude. Figures and places were modelled in Blender; the lettering, sounds and music are made by code.</p>
+  </section>
+</BaseLayout>
+<script>
+  document.querySelector('[data-play]')?.addEventListener('click', () => {
+    if (matchMedia('(pointer: coarse), (max-width: 760px)').matches) { location.href = '/crosscut/'; return; }
+    const stage = document.querySelector('[data-stage]')!;
+    const f = document.createElement('iframe');
+    f.src = '/crosscut/';
+    f.title = 'Crosscut';
+    f.allow = 'autoplay; fullscreen; gamepad';
+    stage.replaceChildren(f);
+    f.focus();
+  });
+</script>
+<style>
+  .title { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+  .stage { margin: 24px 0 16px; padding: 0; overflow: hidden; aspect-ratio: 16 / 9; max-height: 78vh; display: grid; place-items: center; background: #f6f1e4 url('/crosscut/cover.jpg') center / cover; }
+  .stage :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .play { font-size: 1.3rem; min-height: 60px; padding-inline: 34px; }
+  .small { font-size: 0.95rem; }
+  .shot { width: 100%; height: auto; margin-top: 24px; padding: 0; overflow: hidden; }
+  .mt { margin-top: 40px; }
+  .card h3 { margin-top: 0; font-size: 1.15rem; }
+</style>
