@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="build" content="1aeab2b41c71">
+<meta name="build" content="24a9579cf31e">
 <meta name="theme-color" content="#14171f">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-apple.png">
@@ -12,7 +12,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Crosscut">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Crosscut</title>
+<title>Crosscut: a sword duel</title>
+<!-- What a shared link shows. The picture needs a whole address: SITE=https://... bash tools/build.sh -->
+<meta name="description" content="A sword duel where the direction of the cut decides everything. Swipe against their blade to parry, then answer. Plays in the browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crosscut">
+<meta property="og:title" content="Crosscut: a sword duel">
+<meta property="og:description" content="The way you swipe is the way the blade goes. Swipe against their cut to parry it, then answer.">
+<meta property="og:image" content="https://iremitwins.com/crosscut/share.jpg?f=fc2b584c7e96bdfa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two swordsmen, blades crossed: one half in colour, the other a drawing in ink">
+<meta name="twitter:card" content="summary_large_image">
 <!-- The page round the game: the loading picture, friendly words when something is wrong, and what a phone needs.
      Godot fills in the $GODOT_ words (export_presets.cfg), tools/web.js the __OTHERS__. -->
 <style>
@@ -46,7 +57,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 #status.oops #words { opacity: 1; }
 #status.oops #again { display: block; }
 </style>
-<meta name="description" content="Crosscut: a sword duel where the direction of the cut decides everything. Swipe against their blade, and answer."><meta property="og:title" content="Crosscut"><meta property="og:description" content="A sword duel where the direction of the cut decides everything."><meta property="og:type" content="website">
+
 </head>
 <body>
 <canvas id="canvas">Crosscut needs a browser that can draw 3D pictures.</canvas>
@@ -67,7 +78,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 <script>
 // The game as a guest on this device: game/guest.gd asks, this answers.
 (() => {
-	const BUILD = '1aeab2b41c71', $ = id => document.getElementById(id), android = /Android/.test(navigator.userAgent);
+	const BUILD = '24a9579cf31e', $ = id => document.getElementById(id), android = /Android/.test(navigator.userAgent);
 	const box = kind => ({      // storage can be switched off, and then even looking at it is an error
 		get: k => { try { return window[kind].getItem(k); } catch (e) { return null; } },
 		set: (k, v) => { try { v === null ? window[kind].removeItem(k) : window[kind].setItem(k, v); } catch (e) { /* then not */ } } });
@@ -76,22 +87,27 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	const tell = what => { if (app.say) app.say(what); };
 
 	// Every file is asked for by its fingerprint, so that the browser never mixes an old one with a new one.
-	const FILES = {"index.audio.position.worklet.js":"9563a71ccf01e408","index.audio.worklet.js":"5b476a9c9ce642c0","index.js":"c430d0e8fbfdbb75","index.pck":"4834711d1ce22255","index.small.bin":"67b5480dd0b07da1","index.wasm":"ff9a6dd128625680"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	const FILES = {"index.audio.position.worklet.js":"9563a71ccf01e408","index.audio.worklet.js":"5b476a9c9ce642c0","index.js":"c430d0e8fbfdbb75","index.pck":"f1cf4b0e32f90f2b","index.small.bin":"67b5480dd0b07da1","index.wasm":"ff9a6dd128625680","later.pck":"7738b8b990b03b2d"}, tag = u => FILES[u] ? u + '?f=' + FILES[u] : u, realFetch = window.fetch;
+	app.address = u => new URL(tag(u), location.href).href;      // game/later.gd asks for its file like this
 	// The engine is there twice: `index.small.bin` is a third smaller, for browsers that can unpack brotli by themselves.
 	// If that ever goes wrong on a device, also by the page being thrown away without a word, it takes the ordinary one.
 	const SMALL = 'index.small.bin', PLAIN = 'crosscut-plain-engine', TRYING = 'crosscut-trying-engine';
 	if (local.get(TRYING) === BUILD) { local.set(PLAIN, BUILD); local.set(TRYING, null); }
 	addEventListener('pagehide', () => local.set(TRYING, null));
 	const small = () => { try { return !!new DecompressionStream('brotli') && !!FILES[SMALL] && local.get(PLAIN) !== BUILD; } catch (e) { return false; } };
+	// Both great files set out at once, before the script that will ask for them has even arrived
+	const get = u => realFetch.call(window, tag(u), { credentials: 'same-origin' }), early = {};
+	for (const u of [small() ? SMALL : 'index.wasm', 'index.pck']) early[u] = get(u).catch(() => null);
+	const take = async u => { const r = await early[u]; delete early[u]; return r && r.ok ? r : get(u); };
 	window.fetch = async (u, how) => {
 		if (u === 'index.wasm' && small()) {
-			const r = await realFetch.call(window, tag(SMALL), how).catch(() => null);
+			const r = await take(SMALL).catch(() => null);
 			if (r && r.ok) {
 				local.set(TRYING, BUILD);
 				return new Response(r.body.pipeThrough(new DecompressionStream('brotli')), { headers: { 'Content-Type': 'application/wasm' } });
 			}
 		}
-		return realFetch.call(window, tag(u), how);
+		return early[u] ? take(u) : realFetch.call(window, tag(u), how);
 	};
 	app.engineFits = () => local.set(TRYING, null);
 	app.plainNextTime = () => local.set(PLAIN, BUILD);
@@ -110,7 +126,10 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	// ---- sound: awake at the first touch (nothing else may wake it), quiet while out of sight
 	const Ctx = window.AudioContext || window.webkitAudioContext;
 	let sound = null;
-	if (Ctx) window.AudioContext = class extends Ctx { constructor(...a) { super(...a); sound = app.sound = this; } };
+	if (Ctx) window.AudioContext = class extends Ctx { constructor(...a) { super(...a); sound = app.sound = this;
+		// A call on an iPhone does not always hide the page, but it takes the sound: the fight waits, and the next touch wakes both
+		this.addEventListener('statechange', () => { if (this.state === 'interrupted' && !document.hidden) tell('away'); });
+	} };
 	const wake = () => { if (sound && !document.hidden && sound.state !== 'running' && sound.state !== 'closed') sound.resume().catch(() => {}); };
 	for (const what of ['touchend', 'pointerdown', 'pointerup', 'keydown']) addEventListener(what, wake, { capture: true, passive: true });
 
@@ -144,29 +163,33 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 </script>
 <script>
 // Godot builds four spare versions of every material before the ones it draws with, for games with a sky that lights things up.
-// This game has none, so they are never used, but the browser needs seconds to build them. Here each is swapped for an empty
-// program. Should one be needed after all, the page loads once more without this trick.
+// This game has none, so they are never used, but the browser needs seconds to build them. Here they are left out.
+// Should one be needed after all, the page loads once more without this trick.
 (() => {
 	const KEY = 'crosscut-all-shaders', GL = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
 	if (!GL || crosscut.visit.get(KEY) === '1') return;
-	const spare = /^#define USE_RADIANCE_MAP\b/m, VERTEX = 0x8B31;
-	const EMPTY = ['#version 300 es\nvoid main() { gl_Position = vec4(0.0); }', '#version 300 es\nvoid main() {}'];
-	const { shaderSource, attachShader, useProgram, enable, disable, getParameter } = GL;
-	GL.shaderSource = function (shader, text) {
-		shader.spare = spare.test(text);
-		shaderSource.call(this, shader, shader.spare ? EMPTY[this.getShaderParameter(shader, 0x8B4F) === VERTEX ? 0 : 1] : text);
-	};
-	GL.attachShader = function (program, shader) { if (shader.spare) program.uses = 0; attachShader.call(this, program, shader); };
-	GL.useProgram = function (program) {
+	const spare = /^#define USE_RADIANCE_MAP\b/m, old = {};
+	const over = (name, mine) => { old[name] = GL[name]; GL[name] = function (a, b, c, d) { return mine.call(this, a, b, c, d); }; };
+	const plain = name => over(name, function (a, b, c, d) { return a && a.spare ? undefined : old[name].call(this, a, b, c, d); });
+	// Not even an empty one is built, the browser would need five thousandths for each: the engine is told that all went well
+	over('shaderSource', function (shader, text) { shader.spare = spare.test(text); if (!shader.spare) old.shaderSource.call(this, shader, text); });
+	over('attachShader', function (program, shader) { if (shader.spare) { program.spare = true; program.uses = 0; } else old.attachShader.call(this, program, shader); });
+	for (const name of ['compileShader', 'linkProgram', 'bindAttribLocation', 'transformFeedbackVaryings', 'uniformBlockBinding', 'detachShader']) plain(name);
+	over('getShaderParameter', function (shader, what) { return shader.spare ? true : old.getShaderParameter.call(this, shader, what); });
+	over('getProgramParameter', function (program, what) { return program.spare ? (what === this.LINK_STATUS ? true : 0) : old.getProgramParameter.call(this, program, what); });
+	over('getUniformLocation', function (program, name) { return program.spare ? null : old.getUniformLocation.call(this, program, name); });
+	over('getUniformBlockIndex', function (program, name) { return program.spare ? 0xFFFFFFFF : old.getUniformBlockIndex.call(this, program, name); });
+	over('useProgram', function (program) {
+		if (!program || !program.spare) return old.useProgram.call(this, program);
 		// Godot selects a program once or twice while setting it up; more often means that it draws with it
-		if (program && program.uses !== undefined && ++program.uses > 3) {
+		if (++program.uses > 3) {
 			console.warn('Crosscut: a spare material version is in use, loading again with all of them.');
 			crosscut.visit.set(KEY, '1'); if (crosscut.visit.get(KEY) === '1') location.reload();
 		}
-		useProgram.call(this, program);
-	};
+		old.useProgram.call(this, null);
+	});
 	// Once in every picture Godot asks whether the scissors are on, and Chrome stops until the graphics card is done to answer
-	const SCISSORS = 0x0C11;
+	const SCISSORS = 0x0C11, { enable, disable, getParameter } = GL;
 	GL.enable = function (what) { if (what === SCISSORS) this.cutting = true; enable.call(this, what); };
 	GL.disable = function (what) { if (what === SCISSORS) this.cutting = false; disable.call(this, what); };
 	GL.getParameter = function (what) { return what === SCISSORS ? !!this.cutting : getParameter.call(this, what); };
@@ -199,7 +222,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 	addEventListener('unhandledrejection', e => { if (!started && /WebAssembly|wasm/i.test(String(e.reason))) { app.plainNextTime(); oops('The game did not arrive in one piece. Please try again.'); } });
 	// the game says when its first picture stands
 	app.ready = () => { if (box.className === '') { box.className = 'gone'; setTimeout(() => { if (box.className === 'gone') box.remove(); }, 500); } };
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7120968,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6201772,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress(now, all) {      // downloading is three quarters of the bar, the rest creeps on while the game starts
 			if (!all || now < all) return show(all ? 0.75 * now / all : 0.05);
 			fill.className = 'last'; words.textContent = 'Drawing the blade'; show(0.97);

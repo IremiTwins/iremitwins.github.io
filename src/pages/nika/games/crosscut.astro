@@ -1,6 +1,6 @@
 ---
 // Crosscut: the Godot web export lives untouched at public/crosscut/ (re-export over it to update; cover.jpg and fight.jpg there stay).
-// It only loads after "Play" is pressed, because the engine is a ~13 MB download (compressed).
+// It only loads after "Play" is pressed, because the engine is a ~12 MB download (compressed); four of the five places follow while the first fights are fought.
 // Phones go to the full page instead of the small frame, so the game gets the whole screen.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 ---
@@ -17,7 +17,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     <div class="stage card" data-stage>
       <button class="btn btn--accent play" type="button" data-play>▶ Play</button>
     </div>
-    <p class="muted small">An early version, still being worked on. Works with a mouse and keyboard, or by touch. About a 13 MB download, so it only loads when you press Play. Progress is saved in your browser.</p>
+    <p class="muted small">An early version, still being worked on. Works with a mouse and keyboard, by touch, or with a controller. About a 12 MB download, and 6 MB more while you play, so it only loads when you press Play. Progress is saved in your browser.</p>
     <p class="muted small"><strong>Flashing pictures:</strong> strong parries turn the screen black and white for a moment. Turn off "Bright flashes" in the game's settings to soften this.</p>
     <p><a href="/crosscut/">Open full screen ↗</a></p>
   </section>
@@ -26,9 +26,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     <div class="grid grid--3">
       <div class="card"><h3>Cut</h3><p class="muted">Every foe covers one side. Start your cut where the ring at their feet is open. Drag with the left mouse button, or swipe.</p></div>
       <div class="card"><h3>Parry</h3><p class="muted">Swipe against their cut as it is about to land. The way you swipe is the way they are thrown, even into each other.</p></div>
-      <div class="card"><h3>Walk the road</h3><p class="muted">Ten fights in five places, a new technique after most of them, and an endless road by night. WASD walks, Space dashes, the right button guards.</p></div>
+      <div class="card"><h3>Walk the road</h3><p class="muted">Ten fights in five places, a new technique after most of them, and an endless road by night. WASD walks, Space dashes, the right button guards. On a controller the right stick cuts.</p></div>
     </div>
-    <img class="shot card" src="/crosscut/fight.jpg" alt="A swordsman in blue with a straw hat and a yellow scarf has just thrown a masked fighter off balance on a snowy bridge" width="1200" height="675" loading="lazy" />
+    <img class="shot card" src="/crosscut/fight.jpg" alt="A swordsman in blue with a straw hat cuts in a wide yellow arc at a fighter in white, in the snow before a red gate" width="1200" height="675" loading="lazy" />
     <p class="muted small mt">Made in Godot 4.8 with Claude. Figures and places were modelled in Blender; the lettering, sounds and music are made by code.</p>
   </section>
 </BaseLayout>
