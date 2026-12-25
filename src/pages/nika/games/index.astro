@@ -3,6 +3,14 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 const games = [
   {
+    slug: 'crosscut',
+    title: 'Crosscut',
+    summary: 'A sword duel where the direction of the cut decides everything. Swipe against their blade to parry, then answer. An early version.',
+    tools: ['Godot', 'GDScript', 'built with Claude'],
+    cover: '/crosscut/cover.jpg',
+    chip: 'wip',
+  },
+  {
     slug: 'egg-drop',
     title: 'Egg Drop',
     summary: 'Pack a box so the egg survives the fall, then go higher. From the kitchen counter to the edge of space. Plays on phones too.',
@@ -44,7 +52,7 @@ const games = [
   },
 ];
 ---
-<BaseLayout title="Games" description="Browser games made by Nika: an egg drop from space, a ball-doubling parabola toy, a chess roguelite, a 3D work in progress and a Flappy Bird clone." twin="nika">
+<BaseLayout title="Games" description="Browser games made by Nika: a sword duel, an egg drop from space, a ball-doubling parabola toy, a chess roguelite, a 3D work in progress and a Flappy Bird clone." twin="nika">
   <section class="container section">
     <p class="eyebrow">Games</p>
     <h1>The arcade</h1>
