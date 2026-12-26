@@ -22,6 +22,7 @@ npm run build      # production build into dist/
 | Reviews | add a `.md` file to `src/content/reviews/<nika or gio>/` (`kind: anime` or `game`) |
 | Maker projects | add a `.md` file to `src/content/maker/` |
 | Gio's projects and games (cards) | `src/data/gio.ts`; the pages are in `src/pages/gio/`, the games' code in `src/scripts/games/` |
+| Ashen Vow (Gio's sword duel) | finished build in `public/ashen-vow/`, its page is `src/pages/gio/games/ashen-vow.astro` |
 | Colours, fonts, card style | `src/styles/global.css` |
 
 Frontmatter fields for each content type are defined (and validated) in `src/content.config.ts`.

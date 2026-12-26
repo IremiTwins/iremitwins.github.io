@@ -4,15 +4,15 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import GameCard from '../../../components/GameCard.astro';
 import { GAMES } from '../../../data/gio';
 ---
-<BaseLayout title="Gio's games" description="Four small browser games by Gio: Orbit Hop, Air Hockey, Echo and Quick Draw." twin="gio">
+<BaseLayout title="Gio's games" description="Browser games by Gio: the sword duel Ashen Vow, and four quick ones, Orbit Hop, Air Hockey, Echo and Quick Draw." twin="gio">
   <section class="container section">
     <p class="eyebrow">Games</p>
-    <h1>Quick rounds</h1>
-    <p class="lede">Made for the touchscreen at home, and now yours to play. Nothing to install, and two of them are better with a friend.</p>
+    <h1>One duel, four quick rounds</h1>
+    <p class="lede">A sword duel for your computer, and four small games made for the touchscreen at home. Nothing to install, and two of them are better with a friend.</p>
     <div class="grid games">{GAMES.map((g) => <GameCard game={g} />)}</div>
   </section>
 </BaseLayout>
 <style>
   .games { margin-top: 36px; }
-  @media (min-width: 640px) { .games { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 640px) { .games { grid-template-columns: 1fr 1fr; } .games > :global(:first-child) { grid-column: span 2; } }
 </style>
