@@ -1,0 +1,61 @@
+---
+// Ashen Vow: one finished file at public/ashen-vow/index.html (built in another repository; copy a new build over it to update).
+// It only loads after "Play" is pressed, because it is about a 12 MB download. It needs a mouse or a controller, so phones get a note instead of the button.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { GAMES } from '../../../data/gio';
+const g = GAMES.find((x) => x.slug === 'ashen-vow')!;
+---
+<BaseLayout title={g.title} description={`${g.title}: ${g.summary}`} twin="gio">
+  <Fragment slot="head">
+    <meta property="og:image" content="https://iremitwins.com/gio/games/ashen-vow-share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </Fragment>
+  <section class="container section--tight">
+    <p class="eyebrow"><a href="/gio/games">← All games</a></p>
+    <h1 class="title">{g.title}</h1>
+    <p class="lede">An anime sword duel built around the parry. The blade goes where you draw. Strike straight into theirs, and the fight turns around.</p>
+    <div class="stage card" data-stage>
+      <button class="btn btn--accent play" type="button" data-play>▶ Play</button>
+      <p class="needs">Ashen Vow needs a mouse or a controller. Open this page on a computer to play.</p>
+    </div>
+    <p class="full"><a href="/ashen-vow/">Open full screen ↗</a></p>
+    <p class="muted small">Best in full screen, on a computer with a graphics card. About a 12 MB download, so it only loads when you press Play. Your settings stay in your own browser.</p>
+    <p class="muted small"><strong>Flashing pictures:</strong> strong parries cut to black and white for a moment. Set "Impact frames" to Soft or Off in the game's settings if you are sensitive to flashing light.</p>
+  </section>
+  <section class="container section--tight">
+    <h2>How to play</h2>
+    <div class="grid grid--3">
+      <div class="card"><h3>Cut</h3><p class="muted">Hold the left mouse button and draw. Any direction works. Hold still until the ring is full first, and it becomes a heavy cut that goes through a block.</p></div>
+      <div class="card"><h3>Parry</h3><p class="muted">When their stroke turns white, draw straight into it. The closer you are to its angle, the better the parry. A perfect one opens them up.</p></div>
+      <div class="card"><h3>Answer</h3><p class="muted">After a parry it is your turn, but they can parry that too. Every blow of the exchange comes faster than the last.</p></div>
+    </div>
+    <img class="shot card" src="/gio/games/ashen-vow-impact.webp" alt="An impact frame: two swordsmen drawn in black ink on paper, with a white flash where the blades meet and blue splashes around it" width="1200" height="675" loading="lazy" />
+    <p class="muted small mt">WASD walks, Space dodges, the right mouse button blocks, Esc pauses. The game shows its other keys. It runs in the browser with Three.js. Characters made in VRoid Studio, part of the movement from Adobe Mixamo, sounds from Sonniss; the full credits are in the game's settings.</p>
+  </section>
+</BaseLayout>
+<script>
+  document.querySelector('[data-play]')?.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = '/ashen-vow/';
+    f.title = 'Ashen Vow';
+    f.allow = 'autoplay; fullscreen; gamepad';
+    const stage = document.querySelector('[data-stage]')!;
+    stage.replaceChildren(f);
+    stage.scrollIntoView({ block: 'center' }); // the whole picture, also on a laptop
+    f.focus();
+  });
+</script>
+<style>
+  .title { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+  .eyebrow a { padding-block: 10px; margin-block: -10px; }
+  .stage { margin: 24px 0 16px; padding: 0; overflow: hidden; aspect-ratio: 16 / 9; max-height: 78vh; display: grid; place-items: center; background: #10131c url('/gio/games/ashen-vow.webp') center / cover; }
+  .stage :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .play { font-size: 1.3rem; min-height: 60px; padding-inline: 34px; }
+  .needs { display: none; margin: 16px; padding: 12px 16px; border-radius: 10px; background: var(--card); color: var(--ink); text-align: center; }
+  @media (hover: none) and (pointer: coarse) { .play, .full { display: none; } .needs { display: block; } }
+  .small { font-size: 0.95rem; }
+  .shot { width: 100%; height: auto; margin-top: 24px; padding: 0; overflow: hidden; }
+  .mt { margin-top: 40px; }
+  .card h3 { margin-top: 0; font-size: 1.15rem; }
+  .card p { margin: 0; }
+</style>

@@ -75,8 +75,8 @@ const skills = ['C#', '.NET 8', 'WPF', 'WinUI', 'gRPC', 'REST APIs', 'Desktop Ar
   .go { font-weight: 600; color: var(--accent); }
   .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
   .head h2 { margin: 0; }
-  @media (min-width: 640px) { .games { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 1040px) { .games { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 640px) { .games { grid-template-columns: 1fr 1fr; } .games > :global(:first-child) { grid-column: span 2; } } /* the big game first, over the whole width */
+  @media (min-width: 1040px) { .games { grid-template-columns: repeat(4, 1fr); } .games > :global(:first-child) { grid-column: 1 / -1; display: grid; grid-template: auto auto 1fr / 1.2fr 1fr; column-gap: 28px; } .games > :global(:first-child .cover) { grid-row: 1 / -1; } }
   @media (min-width: 860px) {
     .project { grid-template-columns: 1.35fr 1fr; gap: 30px; }
     .project:nth-child(even) .shot { order: 2; }
