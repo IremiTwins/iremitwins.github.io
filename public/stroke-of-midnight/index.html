@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Stroke of Midnight</title><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjUlEQVR4nGPk5Rb5zzCAgGkgLR91AAiw4Aqap9usyApSaa9jQysKGNFzAbk+JzckmBgGGDB+Ouj3n5I4JDbEcJnLxDDY0gClAFeIjJwQIDUkmBiGawgQGxJMDAMMmEYdwEBjAIprfKUrE8MAA6ZRBzCMOmCAAdOoAxgGa7+AVmDQtQdYaG0BrD0waNuEAAgfIsRiHHelAAAAAElFTkSuQmCC"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A sword game: draw your strokes, cut on the beat, reach the twelfth hour.">
+<style>html,body{margin:0;height:100%;background:#0d0b14;overflow:hidden;user-select:none}#game,#ui{position:fixed;inset:0}#game canvas{display:block}#ui{pointer-events:none}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0d0b14;color:#efe0b8;font:16px/1.5 Georgia,serif;text-align:center;z-index:9}#start h1{margin:0;font-size:34px;font-weight:400;color:#f2c14e}#start [hidden]{display:none}
+#bar{width:320px;height:12px;border:2px solid #f2c14e;padding:2px;box-sizing:border-box}#fill{height:100%;width:0;background:#f2c14e}#say{margin:0;max-width:420px;min-height:24px}#go{font:inherit;padding:8px 22px;color:#0d0b14;background:#f2c14e;border:0;cursor:pointer}</style></head>
+<body><div id="game"></div><div id="ui"></div><div id="start"><h1>Stroke of Midnight</h1><div id="bar" hidden role="progressbar" aria-label="Loading"><div id="fill"></div></div><p id="say"></p><button id="go" hidden>Start</button></div>
+<script type="module">const KEY = '3577408d93bbf4e4a4a3754f6f3b5a58b0b1b2cf7f832d292454ee48697b598a', SIZES = {"game.dat":11036155,"music.dat":28288789}, $ = (id) => document.getElementById(id), say = (t) => { $('say').textContent = t; };
+const unhex = (s) => Uint8Array.from(s.match(/../g), (h) => parseInt(h, 16));
+const TYPE = { webp: 'image/webp', png: 'image/png', ogg: 'audio/ogg', json: 'application/json', ttf: 'font/ttf', js: 'text/javascript', txt: 'text/plain' };
+async function load(name, seen) {
+  const r = await fetch(name + '?' + KEY.slice(0, 8)); /* a new build has a new key: never open it with an old pack out of the cache */ if (!r.ok) throw new Error(name + ' ' + r.status);
+  const all = new Uint8Array(SIZES[name]), from = r.body.getReader(); let n = 0;
+  for (;;) { const { done, value } = await from.read(); if (done) break; if (n + value.length > all.length) throw new Error(name + ' has a wrong length'); all.set(value, n); n += value.length; seen?.(n / all.length); }
+  if (n !== all.length) throw new Error(name + ' came only in part'); return all;
+}
+/** 32 bytes half of the key, 12 bytes start value, the rest AES-GCM. Inside: length of the list, the list, the files */
+async function open(all, urls) {
+  const half = unhex(KEY), key = await crypto.subtle.importKey('raw', all.slice(0, 32).map((v, i) => v ^ half[i]), 'AES-GCM', false, ['decrypt']);
+  const d = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(32, 44) }, key, all.subarray(44))), n = new DataView(d.buffer).getUint32(0), list = JSON.parse(new TextDecoder().decode(d.subarray(4, 4 + n)));
+  for (const [path, at, len, zip] of list) {
+    let part = d.subarray(4 + n + at, 4 + n + at + len); const type = TYPE[path.split('.').pop()] ?? 'application/octet-stream';
+    if (zip) part = await new Response(new Blob([part]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    urls.set(path, URL.createObjectURL(new Blob([part], { type })));
+  }
+}
+async function start() {
+  $('go').hidden = true; $('bar').hidden = false; say('');
+  try {
+    const urls = new Map(); await open(await load('game.dat', (u) => { $('fill').style.width = Math.round(u * 100) + '%'; }), urls);
+    window.somFiles = { urls, rest: load('music.dat').then((d) => open(d, urls)).catch((e) => console.warn('no music', String(e))) };
+    await import(urls.get('game.js')); const t = Date.now(); while (!window.__ready && Date.now() - t < 30000) await new Promise((r) => setTimeout(r, 50)); $('start').remove();
+  } catch (e) { console.error(e); $('bar').hidden = true; say('The game could not be loaded. Please try again.'); $('go').textContent = 'Again'; $('go').hidden = false; }
+}
+const canvas = document.createElement('canvas'), missing = !canvas.getContext('webgl2') ? 'This browser cannot draw the game. It needs WebGL 2.' : !window.crypto?.subtle || !window.DecompressionStream ? 'This browser is too old for the game.' : '';
+$('go').onclick = () => void start();
+if (missing) say(missing); else if (!matchMedia('(any-pointer: fine)').matches) { say('You draw your sword strokes with a mouse. On a phone it will not work.'); $('go').textContent = 'Start anyway'; $('go').hidden = false; } else void start();
+</script></body></html>

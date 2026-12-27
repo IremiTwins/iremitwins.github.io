@@ -1,5 +1,6 @@
 // src/data/gio.ts — Gio's projects and games. Edit the words here; the cards and pages follow.
 export const GAMES = [
+  { slug: 'stroke-of-midnight', title: 'Stroke of Midnight', emoji: '🕛', summary: 'A pixel sword game. Draw your cuts with the mouse, keep the beat, and climb twelve hours to the King who stopped the clock. For a computer, not a phone.', tools: ['PixiJS', 'TypeScript', 'WebGL'] },
   { slug: 'ashen-vow', title: 'Ashen Vow', emoji: '⚔️', summary: 'An anime sword duel built around the parry. Draw your cuts with the mouse, and strike straight into theirs to turn the fight around. For a computer, not a phone.', tools: ['Three.js', 'TypeScript', 'WebGL'] },
   { slug: 'orbit-hop', title: 'Orbit Hop', emoji: '🪐', summary: 'A one-tap space game. Hop between two orbits, catch the crystals and dodge the spikes. It gets faster with every catch.', tools: ['Canvas', 'JavaScript'] },
   { slug: 'air-hockey', title: 'Air Hockey', emoji: '🏒', summary: 'First to 5. Play the computer, or a friend on the same screen or keyboard.', tools: ['Canvas', 'JavaScript'] },
