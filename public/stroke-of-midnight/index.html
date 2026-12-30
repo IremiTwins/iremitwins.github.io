@@ -4,7 +4,7 @@
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0d0b14;color:#efe0b8;font:16px/1.5 Georgia,serif;text-align:center;z-index:9}#start h1{margin:0;font-size:34px;font-weight:400;color:#f2c14e}#start [hidden]{display:none}
 #bar{width:320px;height:12px;border:2px solid #f2c14e;padding:2px;box-sizing:border-box}#fill{height:100%;width:0;background:#f2c14e}#say{margin:0;max-width:420px;min-height:24px}#go{font:inherit;padding:8px 22px;color:#0d0b14;background:#f2c14e;border:0;cursor:pointer}</style></head>
 <body><div id="game"></div><div id="ui"></div><div id="start"><h1>Stroke of Midnight</h1><div id="bar" hidden role="progressbar" aria-label="Loading"><div id="fill"></div></div><p id="say"></p><button id="go" hidden>Start</button></div>
-<script type="module">const KEY = '6ee14ef9ef3d2dc69cfd73a3c49f8ee3297e59f4ff1f6f1a3c4cf49afb453814', SIZES = {"game.dat":11176583,"music.dat":28288789}, $ = (id) => document.getElementById(id), say = (t) => { $('say').textContent = t; };
+<script type="module">const KEY = '46af909457f02080613ea4f82f2af063cca0800981c4cb093797ce23f06c58ff', SIZES = {"game.dat":11855682,"music.dat":28288789}, $ = (id) => document.getElementById(id), say = (t) => { $('say').textContent = t; };
 const unhex = (s) => Uint8Array.from(s.match(/../g), (h) => parseInt(h, 16));
 const TYPE = { webp: 'image/webp', png: 'image/png', ogg: 'audio/ogg', json: 'application/json', ttf: 'font/ttf', js: 'text/javascript', txt: 'text/plain' };
 async function load(name, seen) {
