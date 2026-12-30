@@ -1,0 +1,59 @@
+---
+// Amirani: three finished files in public/amirani (built in another repository with tools/web.mjs; copy a new build over them, always all three).
+// It only loads after "Play" is pressed, because it is about a 10 MB download. It needs a keyboard or a controller, so phones get a note instead of the button.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { GAMES } from '../../../data/gio';
+const g = GAMES.find((x) => x.slug === 'amirani')!;
+---
+<BaseLayout title={g.title} description={`${g.title}: ${g.summary}`} twin="gio">
+  <Fragment slot="head">
+    <meta property="og:image" content="https://iremitwins.com/gio/games/amirani-share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </Fragment>
+  <section class="container section--tight">
+    <p class="eyebrow"><a href="/gio/games">← All games</a></p>
+    <h1 class="title">{g.title}</h1>
+    <p class="lede">High in the mountains, between old stone towers, four masters meet: Kamari, daughter of the sky, with fire. Her mother, the Rain. The giant Ambri. And her father, the Lord of the Clouds. Choose one, and fight for the best of three rounds.</p>
+    <div class="stage card" data-stage>
+      <button class="btn btn--accent play" type="button" data-play>▶ Play</button>
+      <p class="needs">Amirani needs a keyboard or a controller. Open this page on a computer to play.</p>
+    </div>
+    <p class="full"><a href="/amirani/">Open full screen ↗</a></p>
+    <p class="muted small">Best in full screen, on a computer. About a 10 MB download, so it only loads when you press Play. Gamepads work too.</p>
+    <p class="muted small"><strong>Flashing pictures:</strong> strong blows and the great arts flash brightly for a moment. Please be careful if you are sensitive to flashing light.</p>
+  </section>
+  <section class="container section--tight">
+    <h2>How to play</h2>
+    <div class="grid grid--3">
+      <div class="card"><h3>Strike and answer</h3><p class="muted">Three strikes make a chain. Guard just before a blow lands, and you turn it against the other one.</p></div>
+      <div class="card"><h3>Know your element</h3><p class="muted">Fire gets hotter with every hit. Water gives back what you throw at it. Earth stands firm and raises walls. Wind is never where the blow lands.</p></div>
+      <div class="card"><h3>Great arts</h3><p class="muted">Gather your power, then let go. If both do it at once, it becomes a trial of strength. And where fire meets water, steam hides you both.</p></div>
+    </div>
+    <p class="muted small mt">Left side: WASD to move, F strike, G shot, H guard, Space step, R great art. Right side: arrow keys, J, K, L, N and I. Esc pauses. It runs in the browser with PixiJS. The full credits are in the game.</p>
+  </section>
+</BaseLayout>
+<script>
+  document.querySelector('[data-play]')?.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = '/amirani/';
+    f.title = 'Amirani';
+    f.allow = 'autoplay; fullscreen; gamepad';
+    const stage = document.querySelector('[data-stage]')!;
+    stage.replaceChildren(f);
+    stage.scrollIntoView({ block: 'center' }); // the whole picture, also on a laptop
+    f.focus();
+  });
+</script>
+<style>
+  .title { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+  .eyebrow a { padding-block: 10px; margin-block: -10px; }
+  .stage { margin: 24px 0 16px; padding: 0; overflow: hidden; aspect-ratio: 16 / 9; max-height: 78vh; display: grid; place-items: center; background: #10131c url('/gio/games/amirani.webp') center / cover; }
+  .stage :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .play { font-size: 1.3rem; min-height: 60px; padding-inline: 34px; }
+  .needs { display: none; margin: 16px; padding: 12px 16px; border-radius: 10px; background: var(--card); color: var(--ink); text-align: center; }
+  @media (hover: none) and (pointer: coarse) { .play, .full { display: none; } .needs { display: block; } }
+  .small { font-size: 0.95rem; }
+  .mt { margin-top: 24px; }
+  .card h3 { margin-top: 0; font-size: 1.15rem; }
+  .card p { margin: 0; }
+</style>
