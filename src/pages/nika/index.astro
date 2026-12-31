@@ -4,10 +4,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
 import ReviewCard from '../../components/ReviewCard.astro';
 import { TWINS, SITE, NIKA_LINKS } from '../../data/site';
+import { NIKA_GAMES } from '../../data/nika';
 import { getMaker, getPosts, getReviews } from '../../lib/content';
 import { publications } from '../../lib/publications';
 
 const t = TWINS.nika;
+const games = NIKA_GAMES.filter((g) => g.cover).slice(0, 3);
 const maker = (await getMaker('nika')).slice(0, 3);
 const reviews = (await getReviews('nika')).slice(0, 2);
 const posts = (await getPosts()).filter((p) => p.data.tag === 'Nika').slice(0, 2);
@@ -33,7 +35,7 @@ const jsonLd = {
       <p class="lede">
         I'm an associate director of sequencing operations at Ultima Genomics, where I've spent eight years
         helping make genome sequencing cheaper. Off the clock I 3D print, tinker with a lab robot,
-        and write about the anime and games I can't stop thinking about.
+        make small browser games, and write about the anime and games I can't stop thinking about.
       </p>
       <div class="btn-row">
         <a class="btn btn--accent" href="/nika/maker">See what I'm building</a>
@@ -51,7 +53,7 @@ const jsonLd = {
   <section class="container section--tight">
     <div class="qbar" aria-hidden="true">{[9,12,14,11,13,14,10,14,13,12,8,14,13,11,14,12,9,13].map((h) => <span style={`height:${h}px`} />)}</div>
     <h2>Right now</h2>
-    <div class="bento">
+    <div class="bento now">
       <a class="card feature size-wide" href="/nika/maker">
         <span class="chip chip--accent">Maker</span>
         <h3>Printers, robots and a smart-ish home</h3>
@@ -64,6 +66,12 @@ const jsonLd = {
         <p class="muted">Our family's qvevri winery in Ikalto, Kakheti, Georgia, making wine the 8,000-year-old way.</p>
         <span class="big" aria-hidden="true">🍷</span>
         <span class="go">Read the story →</span>
+      </a>
+      <a class="card feature size-wide" href="/nika/games">
+        <span class="chip chip--accent">Games</span>
+        <h3>{NIKA_GAMES.length} small games</h3>
+        <p class="muted">A sword duel, falling eggs and a chess roguelite. They run in the browser, and most are built with Claude.</p>
+        <span class="go">Play something →</span>
       </a>
       <a class="card feature" href="/nika/reviews">
         <span class="chip chip--accent">Reviews</span>
@@ -79,6 +87,27 @@ const jsonLd = {
       </a>
     </div>
   </section>
+
+  {games.length > 0 && (
+    <section class="container section--tight">
+      <div class="head">
+        <h2>From the arcade</h2>
+        <a href="/nika/games">All games →</a>
+      </div>
+      <div class="grid grid--3">
+        {games.map((g) => (
+          <article class="card game">
+            <img class="cover" src={g.cover} alt={`${g.title} title screen`} width="1200" height="675" loading="lazy" />
+            <div class="top">
+              <h3><a href={`/nika/games/${g.slug}`}>{g.title}</a></h3>
+              <span class={`chip chip--${g.chip}`}>{g.chip}</span>
+            </div>
+            <p class="muted">{g.summary}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 
   {maker.length > 0 && (
     <section class="container section--tight">
@@ -128,6 +157,21 @@ const jsonLd = {
     .tile { font-size: 1.8rem; border-radius: 12px; }
     .t1 { font-size: 0.7rem; }
   }
+  /* "Right now": set columns, so the five cards leave no empty cell at any width */
+  .now { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 600px) {
+    .now { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .now .size-wide { grid-column: span 2; }
+    .now .size-tall { grid-row: span 2; }
+  }
+  @media (min-width: 860px) {
+    .now { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .now .science { grid-column: span 2; }
+  }
+  @media (min-width: 1130px) {
+    .now { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .now .science { grid-column: auto; }
+  }
   .feature { display: flex; flex-direction: column; gap: 8px; min-height: 200px; }
   .feature h3 { margin: 4px 0 0; font-size: 1.5rem; }
   .feature .chip { align-self: flex-start; }
@@ -136,6 +180,15 @@ const jsonLd = {
   .winery .big { font-size: 4.5rem; margin: 8px 0; }
   .science { background: var(--accent-soft); }
   .winery .go, .science .go { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; margin-bottom: 1rem; }
+  .head h2 { margin: 0; }
+  .head a { padding-block: 8px; font-weight: 700; }
+  .game { display: flex; flex-direction: column; gap: 10px; }
+  .game p { margin: 0; }
+  .cover { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center top; border-radius: calc(var(--radius) - 4px); border: 1px solid var(--rule); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .top h3 { margin: 0; }
+  .chip--new { background: var(--accent-soft); border-color: var(--accent); }
   .emoji { font-size: 2rem; }
   .card h3 { margin-top: 8px; }
 </style>
