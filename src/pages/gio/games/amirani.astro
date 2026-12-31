@@ -1,6 +1,6 @@
 ---
 // Amirani: three finished files in public/amirani (built in another repository with tools/web.mjs; copy a new build over them, always all three).
-// It only loads after "Play" is pressed, because it is about a 16 MB download. It needs a keyboard or a controller, so phones get a note instead of the button.
+// It only loads after "Play" is pressed, because it is about a 20 MB download. It needs a keyboard or a controller, so phones get a note instead of the button.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { GAMES } from '../../../data/gio';
 const g = GAMES.find((x) => x.slug === 'amirani')!;
@@ -19,7 +19,7 @@ const g = GAMES.find((x) => x.slug === 'amirani')!;
       <p class="needs">Amirani needs a keyboard or a controller. Open this page on a computer to play.</p>
     </div>
     <p class="full"><a href="/amirani/">Open full screen ↗</a></p>
-    <p class="muted small">Best in full screen, on a computer. About a 16 MB download, so it only loads when you press Play. Gamepads work too.</p>
+    <p class="muted small">Best in full screen, on a computer. About a 20 MB download, so it only loads when you press Play. Gamepads work too.</p>
     <p class="muted small"><strong>Flashing pictures:</strong> strong blows and the great arts flash brightly for a moment. Please be careful if you are sensitive to flashing light. “Fewer flashes” on the title screen (“Calm picture” in the options) takes out the shaking and softens the flashes.</p>
   </section>
   <section class="container section--tight">
@@ -35,6 +35,8 @@ const g = GAMES.find((x) => x.slug === 'amirani')!;
       <div class="card"><h3>Know your element</h3><p class="muted">Fire gets hotter with every hit. Water gives back what you throw at it. Earth stands firm and raises walls. Wind is never where the blow lands.</p></div>
       <div class="card"><h3>Change your form</h3><p class="muted">Press T (right side: O), or shot and guard together. Kamari’s fire turns into lightning, Ambri’s earth into metal, and the Rain’s water into ice, each with moves of its own. The Lord of the Clouds calls in whatever lies around him instead.</p></div>
       <div class="card"><h3>Mix the elements</h3><p class="muted">Fire and water make steam, which hides you both. Water and rubble make mud. Stones that catch fire burst. Lightning runs through puddles, and metal thrown into fire comes back glowing. And a whirlwind picks up whatever it crosses.</p></div>
+      <div class="card"><h3>House rules</h3><p class="muted">Two players? While you choose your fighters, open “rules”: time of day, how many rounds, how long they last. Is one of you stronger? Put stones on the balance, and that player takes more damage.</p></div>
+      <div class="card"><h3>Your own keys</h3><p class="muted">Open “Keys” on the title screen and set every key the way you like it, for both players. Keys you hold down light up, so you can see what your keyboard hears.</p></div>
     </div>
     <p class="muted small mt">Left side: WASD to move, F strike, G shot, H guard, Space step, R great art, T other form. Right side: arrow keys, J, K, L, N, I and O. Esc pauses. It runs in the browser with PixiJS. The full credits are in the game.</p>
   </section>
