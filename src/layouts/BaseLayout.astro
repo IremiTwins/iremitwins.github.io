@@ -18,6 +18,8 @@ interface Props {
   wide?: boolean;
 }
 const { title, description = SITE.description, twin, jsonLd } = Astro.props;
+// pages with their own share picture put it in the "head" slot; all others get the logo
+const head = Astro.slots.has('head') ? await Astro.slots.render('head') : '';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
 ---
@@ -29,15 +31,19 @@ const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/Iremi.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="Iremi Twins blog" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#f6f1e7" />
-    <slot name="head" />
+    <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)" />
+    {!head.includes('og:image') && <meta property="og:image" content={new URL('/logo/share.jpg', Astro.site)} />}
+    <Fragment set:html={head} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <!-- apply saved theme before paint (avoids a flash) -->
     <script is:inline>

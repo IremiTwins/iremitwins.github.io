@@ -1,0 +1,18 @@
+---
+// Logo.astro: one stag, two antlers. "Iremi" is Georgian for stag, and where the name Iremadze comes from.
+// Left antler = a circuit (Gio), right antler = a strand of DNA (Nika), one head split down the middle.
+// bold: the simpler, thicker cut for small sizes (header, icons). Files to share are in public/logo/.
+interface Props { bold?: boolean; class?: string }
+const { bold = false, class: cls } = Astro.props;
+---
+{bold ? (
+  <svg class:list={['stag', cls]} viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><g class="a-gio"><path pathLength="1" d="M54.5 64 V57 L33 35.500 V12"/><path pathLength="1" d="M33 35.500 H20.500 L10 25 V21"/></g><g class="a-nika"><path pathLength="1" d="M65.5 64 C70.4 63.3 75 62.4 76.9 59.7 C78.8 56.9 77.9 52.3 76.8 47.5 C75.6 42.7 74.7 38.1 76.6 35.3 C78.5 32.6 83.1 31.7 88 31 C99.8 29.4 111 29 110 17"/><path pathLength="1" d="M65.5 64 C64.3 59.2 63.5 54.6 65.3 51.8 C67.2 49.1 71.8 48.2 76.8 47.5 C81.7 46.8 86.3 45.9 88.2 43.2 C90 40.4 89.2 35.8 88 31 C85.2 19.4 87 16 87 6"/></g></g><g class="n-gio"><circle cx="33" cy="9" r="6"/><circle cx="10" cy="18" r="6"/></g><g class="head"><path pathLength="1" d="M58.8 69 C56 69 53.5 69.500 51.500 71 C46 66 38 63.500 29 64 C31 72.500 37.500 78.500 47.300 79.500 C48 86 50.500 91 52 97 C52.800 101 51.800 103 52 107 C52.300 112 55 115.500 58.800 116 Z"/><path pathLength="1" d="M58.8 69 C56 69 53.5 69.500 51.500 71 C46 66 38 63.500 29 64 C31 72.500 37.500 78.500 47.300 79.500 C48 86 50.500 91 52 97 C52.800 101 51.800 103 52 107 C52.300 112 55 115.500 58.800 116 Z" transform="matrix(-1 0 0 1 120 0)"/></g></svg>
+) : (
+  <svg class:list={['stag', cls]} viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"><g class="a-gio"><path pathLength="1" d="M54.5 64 V57 L33 35.500 V11"/><path pathLength="1" d="M33 35.500 H20.500 L10 25 V20"/></g><g class="a-nika"><path pathLength="1" d="M65.5 64 C70.1 63.1 74.4 62 76.2 59.2 C78.1 56.5 77.6 52.1 76.8 47.5 C75.9 42.9 75.4 38.5 77.3 35.8 C79.1 33 83.4 31.9 88 31 C98.9 28.8 111 29 110 17"/><path pathLength="1" d="M65.5 64 C64.7 59.4 64.1 55 66 52.3 C67.9 49.5 72.2 48.4 76.8 47.5 C81.3 46.6 85.6 45.5 87.5 42.7 C89.4 40 88.8 35.6 88 31 C86.1 20 87 16 87 6"/><path pathLength="1" d="M76.2 59.2 L66 52.3 M77.3 35.8 L87.5 42.7" stroke-width="2.88"/></g></g><g class="n-gio"><circle cx="33" cy="8.5" r="5"/><circle cx="10" cy="17.5" r="5"/></g><g class="head"><path pathLength="1" d="M58.8 69 C56 69 53.5 69.500 51.500 71 C46 66 38 63.500 29 64 C31 72.500 37.500 78.500 47.300 79.500 C48 86 50.500 91 52 97 C52.800 101 51.800 103 52 107 C52.300 112 55 115.500 58.800 116 Z"/><path pathLength="1" d="M58.8 69 C56 69 53.5 69.500 51.500 71 C46 66 38 63.500 29 64 C31 72.500 37.500 78.500 47.300 79.500 C48 86 50.500 91 52 97 C52.800 101 51.800 103 52 107 C52.300 112 55 115.500 58.800 116 Z" transform="matrix(-1 0 0 1 120 0)"/></g></svg>
+)}
+<style is:global>
+  .stag .a-gio { stroke: var(--gio); }
+  .stag .a-nika { stroke: var(--nika); }
+  .stag .n-gio { fill: var(--gio); }
+  .stag .head { fill: var(--ink); }
+</style>

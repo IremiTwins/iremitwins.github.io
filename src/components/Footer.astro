@@ -1,10 +1,12 @@
 ---
+import Logo from './Logo.astro';
 import { SITE } from '../data/site';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
   <div class="container foot">
     <div>
+      <Logo class="foot__mark" />
       <p class="foot__big">Built by two brothers who should probably be sleeping.</p>
       <p class="muted small">© {year} Iremi Twins · Views are our own, not our employers'.</p>
     </div>
@@ -17,10 +19,11 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 <style>
-  .site-footer { border-top: 2px solid var(--line); background: var(--paper-2); margin-top: 64px; }
-  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; padding-block: 40px; }
+  .site-footer { border-top: 1px solid var(--rule); margin-top: 96px; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: end; padding-block: 56px; }
+  .foot :global(.foot__mark) { width: 72px; height: 72px; margin: 0 0 18px -6px; }
   .foot__big { font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 6px; }
   .small { font-size: 0.9rem; margin: 0; }
   .foot__links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
-  .foot__links a { font-weight: 600; display: inline-block; padding-block: 8px; }
+  .foot__links a { font-weight: 500; display: inline-block; padding-block: 8px; }
 </style>
