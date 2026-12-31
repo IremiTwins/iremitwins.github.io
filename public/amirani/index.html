@@ -4,7 +4,7 @@
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0b0d13;color:#efe0b8;font:16px/1.5 Georgia,serif;text-align:center;z-index:9}#start h1{margin:0;font-size:34px;font-weight:400;color:#f2c14e}#start [hidden]{display:none}
 #bar{width:320px;height:12px;border:2px solid #f2c14e;padding:2px;box-sizing:border-box}#fill{height:100%;width:0;background:#f2c14e}#say{margin:0;max-width:420px;min-height:24px}#go{font:inherit;padding:8px 22px;color:#0b0d13;background:#f2c14e;border:0;cursor:pointer}</style></head>
 <body><div id="start"><h1>Amirani</h1><div id="bar" hidden role="progressbar" aria-label="Loading"><div id="fill"></div></div><p id="say"></p><button id="go" hidden>Start</button></div>
-<script type="module">const KEY = '8962502475d0386ded494677b287bf7a3a3c0e2887a02f04f703d93815baccce', SIZES = {"game.dat":9515100,"music.dat":4549677}, $ = (id) => document.getElementById(id), say = (t) => { $('say').textContent = t; };
+<script type="module">const KEY = '79dd4f778fd0695ce6bdef5a1b41315012b8aee9ccae62d2089fc13b9f0b56c9', SIZES = {"game.dat":9515246,"music.dat":4549677}, $ = (id) => document.getElementById(id), say = (t) => { $('say').textContent = t; };
 const unhex = (s) => Uint8Array.from(s.match(/../g), (h) => parseInt(h, 16));
 const TYPE = { webp: 'image/webp', png: 'image/png', ogg: 'audio/ogg', json: 'application/json', ttf: 'font/ttf', bin: 'application/octet-stream', js: 'text/javascript', txt: 'text/plain' };
 async function load(name, seen) {
