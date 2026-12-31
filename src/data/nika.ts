@@ -1,0 +1,51 @@
+// src/data/nika.ts: Nika's games. Edit the words here; /nika/games and the shared /games page follow.
+export const NIKA_GAMES: { slug: string; title: string; summary: string; tools: string[]; cover?: string; emoji?: string; chip: string }[] = [
+  {
+    slug: 'crosscut',
+    title: 'Crosscut',
+    summary: 'A sword duel where the direction of the cut decides everything. Swipe against their blade to parry, then answer. An early version.',
+    tools: ['Godot', 'GDScript', 'built with Claude'],
+    cover: '/crosscut/cover.jpg',
+    chip: 'wip',
+  },
+  {
+    slug: 'egg-drop',
+    title: 'Egg Drop',
+    summary: 'Pack a box so the egg survives the fall, then go higher. From the kitchen counter to the edge of space. Plays on phones too.',
+    tools: ['Godot', 'GDScript', 'built with Claude'],
+    cover: '/egg-drop/cover.jpg',
+    chip: 'new',
+  },
+  {
+    slug: 'parabola-drop',
+    title: 'Parabola Drop',
+    summary: 'Drop or sling balls into a parabola you can reshape. Turn on doubling and every wall hit splits a ball in two.',
+    tools: ['HTML5 canvas', 'JavaScript', 'built with Claude'],
+    cover: '/parabola-drop/cover.jpg',
+    chip: 'new',
+  },
+  {
+    slug: 'rank-and-file',
+    title: 'Rank & File',
+    summary: 'A chess roguelite. Lead a king and the commoners who stayed through three acts; raise pawns rank by rank. Permadeath, and no dice.',
+    tools: ['HTML5 canvas', 'JavaScript', 'built with Claude'],
+    cover: '/rank-and-file/cover.jpg',
+    chip: 'new',
+  },
+  {
+    slug: 'first-3d-game',
+    title: 'Little Big Wizard',
+    summary: 'A work in progress, built one feature at a time. So far: a mage in a forest whose spells are built as seals, with six essences that blend into fifteen more.',
+    tools: ['Godot', 'GDScript', 'built with Claude'],
+    cover: '/first-3d-game/cover.jpg',
+    chip: 'wip',
+  },
+  {
+    slug: 'flappy-bird',
+    title: 'Flappy Bird clone',
+    summary: 'The classic, remade in Godot. Click, tap or press space to flap.',
+    tools: ['Godot', 'GDScript'],
+    emoji: '🐤',
+    chip: 'done',
+  },
+];

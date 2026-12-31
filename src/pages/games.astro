@@ -1,0 +1,63 @@
+---
+// /games: every game by both twins. The lists live in src/data/gio.ts and src/data/nika.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GAMES } from '../data/gio';
+import { NIKA_GAMES } from '../data/nika';
+import { TWINS, type TwinId } from '../data/site';
+
+type Item = { by: TwinId; href: string; title: string; summary: string; cover?: string; emoji?: string; wip?: boolean };
+const gio: Item[] = GAMES.map((g) => ({ by: 'gio', href: `/gio/games/${g.slug}`, title: g.title, summary: g.summary, cover: `/gio/games/${g.slug}.webp` }));
+const nika: Item[] = NIKA_GAMES.map((g) => ({ by: 'nika', href: `/nika/games/${g.slug}`, title: g.title, summary: g.summary, cover: g.cover, emoji: g.emoji, wip: g.chip === 'wip' }));
+// take turns: one of Gio's, one of Nika's
+const games = Array.from({ length: Math.max(gio.length, nika.length) }, (_, i) => [gio[i], nika[i]]).flat().filter(Boolean);
+const filters = [['all', 'All', games.length], ['gio', TWINS.gio.name, gio.length], ['nika', TWINS.nika.name, nika.length]];
+---
+<BaseLayout title="Games" description={`All ${games.length} browser games made by the Iremi twins, Gio and Nika, in one place.`}>
+  <section class="container section">
+    <h1 class="rise">All our games</h1>
+    <p class="lede rise" style="--i:1">Everything the two of us have made, in one place. They all run in the browser, nothing to install.</p>
+    <div class="filter rise" style="--i:2" role="group" aria-label="Whose games to show">
+      {filters.map(([id, label, n]) => <button type="button" data-show={id} data-twin={id} aria-pressed={String(id === 'all')}>{label} <span>{n}</span></button>)}
+    </div>
+    <div class="games rise" style="--i:3" id="games">
+      {games.map((g) => (
+        <article class="card game" data-twin={g.by}>
+          <div class="cover">{g.cover ? <img src={g.cover} alt="" width="1200" height="675" loading="lazy" /> : <span aria-hidden="true">{g.emoji}</span>}</div>
+          <div class="text">
+            <div class="top"><h2><a href={g.href}>{g.title}</a></h2><span class="by">{TWINS[g.by].name}</span></div>
+            <p class="muted">{g.summary}</p>
+            {g.wip && <span class="chip">Work in progress</span>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-show]');
+  const list = document.getElementById('games')!;
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    list.dataset.only = b.dataset.show;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>
+<style>
+  .filter { display: flex; gap: 8px; margin: 28px 0; }
+  .filter button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: 500 1rem var(--font-sans); cursor: pointer; transition: background-color 0.2s ease; }
+  .filter span { color: var(--ink-2); margin-left: 4px; }
+  .filter button:hover { background: var(--accent-soft); }
+  .filter button[aria-pressed='true'] { background: var(--accent); border-color: transparent; color: var(--paper); }
+  .filter button[aria-pressed='true'] span { color: inherit; opacity: 0.7; }
+  .games { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .games[data-only='gio'] [data-twin='nika'], .games[data-only='nika'] [data-twin='gio'] { display: none; }
+  .game { padding: 0; overflow: hidden; }
+  .cover { aspect-ratio: 16 / 9; overflow: hidden; display: grid; place-items: center; font-size: 4.5rem; background: var(--accent-soft); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .game:hover img { scale: 1.03; }
+  .text { padding: 18px 20px 22px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  h2 { font-size: 1.4rem; margin: 0; }
+  .by { color: var(--accent); font-weight: 500; }
+  .text p { margin: 0; font-size: 1rem; line-height: 1.55; }
+  .chip { display: inline-block; margin-top: 12px; }
+</style>

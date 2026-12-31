@@ -1,8 +1,8 @@
 /* ==========================================================================
    global.css — the design system for iremitwins.com
    --------------------------------------------------------------------------
-   "Playful maker": warm paper background, chunky cards with a hard offset
-   shadow (like a printed part sitting on a desk), one bold accent per twin.
+   Quiet and dark-first: thin lines, lots of room, and the only strong colours
+   are the twins' own, the same two as the antlers in the logo.
 
    TO RECOLOUR A TWIN: change --nika / --gio below (and their dark versions).
    Every page reads --accent, which is set per section in BaseLayout.
@@ -15,13 +15,13 @@
 
 :root {
   /* palette — light */
-  --paper: #f6f1e7;
-  --paper-2: #efe7d8;
-  --card: #fffdf8;
+  --paper: #f7f5f0;
+  --paper-2: #efece4;
+  --card: #fdfcf9;
   --ink: #1d1a16;
   --ink-2: #57514a;
-  --line: #1d1a16;
-  --rule: #d9cfbd;
+  --line: #1d1a1633;     /* thin outlines */
+  --rule: #1d1a161f;
 
   --nika: #0b7a6f;       /* flow-cell teal */
   --nika-soft: #cfeae5;
@@ -41,10 +41,10 @@
   /* shape */
   --radius: 14px;
   --radius-sm: 8px;
-  --border: 2px solid var(--line);
-  --shadow: 4px 4px 0 var(--line);
-  --shadow-lift: 7px 7px 0 var(--line);
-  --max-w: 1120px;
+  --border: 1px solid var(--line);
+  --shadow: 0 0 0 transparent;
+  --max-w: 1200px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --gutter: clamp(16px, 4vw, 32px);
 
 
@@ -54,16 +54,16 @@
 /* palette — dark (system preference, unless the visitor picked light) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #16140f; --paper-2: #1f1c16; --card: #221f19;
-    --ink: #f1ebdf; --ink-2: #b3aa9b; --line: #f1ebdf; --rule: #3a352c;
+    --paper: #0f0e0c; --paper-2: #171512; --card: #161411;
+    --ink: #f1ebdf; --ink-2: #b3aa9b; --line: #f1ebdf2e; --rule: #f1ebdf1c;
     --nika: #3cc8b4; --nika-soft: #12332e;
     --gio: #fb8a4c; --gio-soft: #3a2113;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --paper: #16140f; --paper-2: #1f1c16; --card: #221f19;
-  --ink: #f1ebdf; --ink-2: #b3aa9b; --line: #f1ebdf; --rule: #3a352c;
+  --paper: #0f0e0c; --paper-2: #171512; --card: #161411;
+  --ink: #f1ebdf; --ink-2: #b3aa9b; --line: #f1ebdf2e; --rule: #f1ebdf1c;
   --nika: #3cc8b4; --nika-soft: #12332e;
   --gio: #fb8a4c; --gio-soft: #3a2113;
   color-scheme: dark;
@@ -83,26 +83,24 @@ body {
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.65;
-  /* faint flow-cell hex texture */
-  background-image: radial-gradient(var(--rule) 1px, transparent 1.2px);
-  background-size: 22px 22px;
   overflow-x: hidden;
 }
 img, svg, video, iframe { max-width: 100%; display: block; }
-a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--accent); }
 a:hover { color: var(--accent); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-variation-settings: 'SOFT' 50, 'WONK' 0;
   line-height: 1.12;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   margin: 0 0 0.5em;
 }
-h1 { font-size: clamp(2.3rem, 6vw, 4rem); font-weight: 700; }
-h2 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 650; }
-h3 { font-size: 1.3rem; font-weight: 600; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 450; }
+h2 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 450; }
+h3 { font-size: 1.3rem; font-weight: 500; }
 p { margin: 0 0 1em; }
 code, kbd, .mono { font-family: var(--font-mono); font-size: 0.92em; }
 
@@ -119,11 +117,9 @@ code, kbd, .mono { font-family: var(--font-mono); font-size: 0.92em; }
 /* little monospace label above headings, e.g.  ▸ 02 / science */
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  font-size: 0.95rem; font-weight: 500; color: var(--accent);
   margin-bottom: 12px;
 }
-.eyebrow::before { content: ''; width: 10px; height: 10px; background: var(--accent); border-radius: 2px; }
 
 .lede { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--ink-2); max-width: 62ch; }
 .prose { max-width: 70ch; }
@@ -143,11 +139,12 @@ code, kbd, .mono { font-family: var(--font-mono); font-size: 0.92em; }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 22px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
   position: relative;
 }
 a.card, .card--link { text-decoration: none; color: inherit; display: block; }
-a.card:hover, .card--link:hover { transform: translate(-3px, -3px); box-shadow: var(--shadow-lift); color: inherit; }
+a.card:hover, .card--link:hover, .card:has(:is(h2, h3) a):hover { border-color: var(--accent); color: inherit; }
+.card img { transition: scale 0.7s var(--ease); }
 .card :is(h2, h3) a { text-decoration: none; }
 .card :is(h2, h3) a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); } /* whole card clickable */
 
@@ -166,30 +163,38 @@ a.card:hover, .card--link:hover { transform: translate(-3px, -3px); box-shadow: 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
 .chip {
   font-family: var(--font-mono); font-size: 0.78rem; line-height: 1;
-  padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper);
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-2);
   white-space: nowrap;
 }
-.chip--accent { background: var(--accent-soft); border-color: var(--accent); }
+.chip--accent { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
 
 .btn {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
   padding: 10px 18px; font-weight: 600; font-family: var(--font-sans); font-size: 1rem;
-  border: var(--border); border-radius: 999px; box-shadow: 3px 3px 0 var(--line);
+  border: var(--border); border-radius: 999px;
   background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, scale 0.12s ease;
 }
-.btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--line); color: var(--ink); }
-.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
-.btn--accent { background: var(--accent); color: var(--paper); }
-.btn--accent:hover { color: var(--paper); }
+.btn:hover { border-color: var(--accent); color: var(--ink); }
+.btn:active { scale: 0.97; }
+.btn--accent { background: var(--accent); border-color: transparent; color: var(--paper); }
+.btn--accent:hover { color: var(--paper); background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* quality-score bar used as a section divider */
 .qbar { display: flex; gap: 3px; height: 14px; align-items: flex-end; margin: 0 0 28px; }
 .qbar span { width: 6px; background: var(--accent); border-radius: 2px; opacity: 0.85; }
 
+/* pages fade into each other instead of flashing (browsers without it just load normally) */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: 0.28s; }
+
+/* content rises into place when a page opens; --i sets the order */
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+.rise { animation: rise 0.8s var(--ease) calc(var(--i, 0) * 80ms) backwards; }
+
 /* ---------- motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-  a.card:hover, .btn:hover { transform: none; }
+  @view-transition { navigation: none; }
 }

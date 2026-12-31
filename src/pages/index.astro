@@ -1,73 +1,137 @@
 ---
 // index.astro — the shared twin hub at iremitwins.com
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
+import Intro from '../components/Intro.astro';
+import Logo from '../components/Logo.astro';
 import ReviewCard from '../components/ReviewCard.astro';
 import { TWINS, SITE } from '../data/site';
-import { getPosts, getReviews } from '../lib/content';
+import { WORK } from '../data/home';
+import { fmtDate, getPosts, getReviews } from '../lib/content';
 
-const posts = (await getPosts()).slice(0, 3);
+const posts = (await getPosts()).slice(0, 4);
 const reviews = (await getReviews()).slice(0, 3);
 const twins = [TWINS.gio, TWINS.nika];
 ---
 <BaseLayout title={SITE.name} description={SITE.description}>
-  <section class="hero container section">
-    <p class="eyebrow">Two brothers · one website</p>
-    <h1>Same face, <span class="nika">different</span> <span class="gio">side&nbsp;projects.</span></h1>
-    <p class="lede">
-      One of us reads genomes for a living, the other writes software. Here is what we build, play and
-      think about when we're off the clock.
-    </p>
-  </section>
+  <Intro />
+  <div class="home">
+    <section class="hero container">
+      <div class="hero__text">
+        <h1 class="rise">Same face, different side&nbsp;projects.</h1>
+        <p class="lede rise" style="--i:1">
+          We're <a href="/gio" data-twin="gio">Gio</a> and <a href="/nika" data-twin="nika">Nika</a>, twin brothers.
+          One of us writes software, the other reads genomes.
+        </p>
+        <p class="lede rise" style="--i:2">
+          <span lang="ka">ირემი</span> (iremi) is Georgian for stag, and it's where our last name comes from. So that's us: one stag, two antlers.
+        </p>
+      </div>
+      <div class="hero__stag" data-hero-stag><Logo /></div>
+      <nav class="doors rise" style="--i:3" aria-label="The twins">
+        {twins.map((t) => (
+          <a class="door" href={`/${t.id}`} data-twin={t.id}>
+            <span class="door__name">{t.name}</span>
+            <span class="door__role">{t.role}</span>
+            <span class="door__go" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </nav>
+    </section>
 
-  <section class="container twins" aria-label="The twins">
-    {twins.map((t) => (
-      <a class="card twin" href={`/${t.id}`} data-twin={t.id}>
-        <span class="twin__emoji" aria-hidden="true">{t.emoji}</span>
-        <span class="twin__label mono">twin {t.id === 'gio' ? '01' : '02'}</span>
-        <h2>{t.name}</h2>
-        <p class="twin__role">{t.role}</p>
-        <p class="muted">{t.tagline}</p>
-        <span class="twin__go">Visit {t.name}'s corner →</span>
-      </a>
-    ))}
-  </section>
-
-  {posts.length > 0 && (
     <section class="container section--tight">
       <div class="head-row">
-        <h2>Latest from the blog</h2>
-        <a href="/blog" class="btn">All posts</a>
+        <h2>Things we've made</h2>
+        <p class="more"><a href="/games">All games</a></p>
       </div>
-      <div class="grid grid--3">{posts.map((p) => <PostCard post={p} />)}</div>
+      <div class="work">
+        {WORK.map((w) => (
+          <article class="card piece" data-twin={w.by}>
+            <div class="piece__shot"><img src={w.img} alt={w.alt} width="1200" height="675" loading="lazy" /></div>
+            <div class="piece__text">
+              <h3><a href={w.href}>{w.title}</a></h3>
+              <p class="muted">{w.kind}</p>
+              <span class="by">{TWINS[w.by].name}</span>
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
-  )}
 
-  {reviews.length > 0 && (
-    <section class="container section--tight">
-      <div class="head-row"><h2>Recently reviewed</h2></div>
-      <div class="grid grid--3">{reviews.map((r) => <ReviewCard review={r} />)}</div>
-    </section>
-  )}
+    {reviews.length > 0 && (
+      <section class="container section--tight">
+        <div class="head-row"><h2>Recently reviewed</h2></div>
+        <div class="grid grid--3">{reviews.map((r) => <ReviewCard review={r} />)}</div>
+      </section>
+    )}
+
+    {posts.length > 0 && (
+      <section class="container section--tight">
+        <div class="head-row"><h2>From the blog</h2><p class="more"><a href="/blog">All posts</a></p></div>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li data-twin={p.data.tag.toLowerCase()}>
+              <a href={`/blog/${p.id}`}><span class="posts__title">{p.data.title}</span><span class="by">{p.data.tag}</span><time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time></a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
 </BaseLayout>
 
 <style>
-  .hero { padding-bottom: 32px; }
-  .hero h1 { max-width: 15ch; }
-  .nika { color: var(--nika); }
-  .gio { color: var(--gio); }
-  .twins { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-  .twin { padding: 30px; background: var(--card); overflow: hidden; }
-  .twin::before {
-    content: ''; position: absolute; inset: 0 0 auto 0; height: 10px; background: var(--accent);
-    border-radius: var(--radius) var(--radius) 0 0;
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: center; gap: 24px clamp(24px, 5vw, 72px);
+    min-height: min(calc(100svh - 72px), 860px); padding-block: 24px 40px;
   }
-  .twin h2 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 4px 0; }
-  .twin__emoji { position: absolute; right: 24px; top: 26px; font-size: 3rem; transition: transform 0.2s ease; }
-  .twin:hover .twin__emoji { transform: rotate(-12deg) scale(1.1); }
-  .twin__label { font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
-  .twin__role { font-weight: 700; margin-bottom: 6px; }
-  .twin__go { font-weight: 700; color: var(--accent); }
-  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 24px 0 22px; }
-  .head-row h2 { margin: 0; }
+  .hero h1 { font-size: clamp(2.7rem, 6.4vw, 5.2rem); line-height: 1.02; letter-spacing: -0.035em; margin-bottom: 0.45em; }
+  .hero .lede { max-width: 44ch; margin-bottom: 0.8em; }
+  .hero .lede a { color: var(--accent); }
+  .hero__stag { width: min(100%, 440px); aspect-ratio: 1; justify-self: center; }
+  .hero__stag :global(svg) { width: 100%; height: 100%; }
+  .hero__stag :global(:is(.a-gio, .a-nika, .n-gio)) { transition: opacity 0.35s ease; }
+
+  /* pointing at one twin lights up his antler and dims the other */
+  .hero:has([data-twin='gio']:is(:hover, :focus-visible)) .hero__stag :global(.a-nika),
+  .hero:has([data-twin='nika']:is(:hover, :focus-visible)) .hero__stag :global(:is(.a-gio, .n-gio)) { opacity: 0.16; }
+
+  .doors { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+  .door { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 22px 8px 22px 0; text-decoration: none; }
+  .door + .door { border-left: 1px solid var(--line); padding-left: 28px; }
+  .door::before { content: ''; position: absolute; inset: -1px 0 auto 0; height: 2px; background: var(--accent); scale: 0 1; transform-origin: left; transition: scale 0.6s var(--ease); }
+  .door:hover::before, .door:focus-visible::before { scale: 1 1; }
+  .door:hover { color: inherit; }
+  .door__name { font: 450 clamp(1.7rem, 3vw, 2.3rem)/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--accent); }
+  .door__role { grid-row: 2; color: var(--ink-2); line-height: 1.4; }
+  .door__go { grid-row: 1 / 3; grid-column: 2; font-size: 1.6rem; color: var(--accent); transition: translate 0.4s var(--ease); }
+  .door:hover .door__go { translate: 6px 0; }
+
+  .head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin: 24px 0 26px; }
+  .head-row h2, .more { margin: 0; }
+  .more { display: flex; gap: 20px; }
+  .more a { padding-block: 8px; }
+
+  .work { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .piece { padding: 0; overflow: hidden; }
+  .piece__shot { overflow: hidden; aspect-ratio: 16 / 9; }
+  .piece__shot img { width: 100%; height: 100%; object-fit: cover; }
+  .piece:hover img { scale: 1.03; }
+  .piece__text { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 18px 22px 20px; }
+  .piece h3 { margin: 0; font-size: 1.4rem; }
+  .piece p { margin: 0; grid-row: 2; }
+  .by { color: var(--accent); font-weight: 500; }
+
+  .posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .posts a { display: grid; grid-template-columns: 1fr 60px 120px; gap: 16px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .posts__title { font: 500 1.25rem/1.3 var(--font-display); }
+  .posts time { color: var(--ink-2); text-align: right; font-size: 0.95rem; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding-top: 8px; }
+    .hero__stag { order: -1; width: 210px; justify-self: start; margin-left: -14px; }
+    .doors { grid-template-columns: 1fr; }
+    .door + .door { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+    .posts a { grid-template-columns: 1fr auto; gap: 2px 16px; }
+    .posts__title { grid-column: 1 / -1; }
+  }
 </style>

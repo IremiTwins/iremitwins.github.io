@@ -56,6 +56,7 @@ export const TWINS: Record<TwinId, {
 export const MAIN_NAV = [
   { label: 'Nika', href: '/nika', twin: 'nika' as TwinId },
   { label: 'Gio', href: '/gio', twin: 'gio' as TwinId },
+  { label: 'Games', href: '/games' },
   { label: 'Blog', href: '/blog' },
 ];
 
