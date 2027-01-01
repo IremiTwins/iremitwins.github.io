@@ -1,5 +1,5 @@
 ---
-// Amirani: three finished files in public/amirani (built in another repository with tools/web.mjs; copy a new build over them, always all three).
+// Amirani: the finished files in public/amirani (built in another repository with tools/web.mjs; copy a new build over them, always all of them).
 // It only loads after "Play" is pressed, because it is about a 20 MB download. It needs a keyboard or a controller, so phones get a note instead of the button.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { GAMES } from '../../../data/gio';
@@ -26,6 +26,7 @@ const g = GAMES.find((x) => x.slug === 'amirani')!;
     <h2>How to play</h2>
     <div class="grid grid--3">
       <div class="card"><h3>Practice yard</h3><p class="muted">New here? Open “Practice” on the title screen. Short lessons teach you one move at a time, against a partner who never falls. Come back whenever you like.</p></div>
+      <div class="card"><h3>Battle of four</h3><p class="muted">All four masters in one yard, everyone against everyone, and the last one standing wins. Push towards someone to aim at them. Play alone against three computers, or press a button to join: two at the keyboard, up to four with gamepads.</p></div>
       <div class="card"><h3>Strike and answer</h3><p class="muted">Three strikes make a chain. Guard just before a blow lands, and you turn it against the other one. Hold the great art to gather power, then let go. If both do it at once, it becomes a trial of strength.</p></div>
       <div class="card"><h3>Rows of moves</h3><p class="muted">Step, then strike: a dash attack. Strike, then shot: throw the other one away. Strike, strike, shot: leave your element under them. Strike, wait for the glint, strike again: that breaks a guard.</p></div>
       <div class="card"><h3>Let go in time</h3><p class="muted">Hold a shot until the ring closes, or the great art until it is just full, and let go right then. It hits much harder, and it looks the part.</p></div>
